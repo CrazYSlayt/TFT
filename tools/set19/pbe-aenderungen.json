@@ -2,6 +2,77 @@
  "_info": "PBE-Balance-Änderungen, die bauen.js auf die Set-19-Daten anwendet (Werte, Texte, Unlocks, Grundwerte, Trait-Texte, Item-Werte, Augments). Quelle je Update in data/patches-pbe.js. Ersetzt nur, solange noch der alte Stand drin ist.",
  "updates": [
   {
+   "tag": "2026-11-17",
+   "quelle": "https://www.youtube.com/watch?v=r3oCjVF9nIc (Riot Set-19-Rundown, Item-Folien 15:15 und 18:15 – tools/set19/video-notizen.md)",
+   "_info_itemTexte": "Standard-Items, die Riot für Set 19 umgebaut hat: fx ersetzt die Set-18-Werte komplett, de/en die Texte",
+   "itemTexte": {
+    "DA_Bloodthirster": {
+     "fx": {
+      "AD": 0.15,
+      "AP": 15,
+      "MagicResist": 20,
+      "StatOmnivamp": 0.2,
+      "HealthThreshold": 60,
+      "ShieldHealthPercent": 25,
+      "ShieldDuration": 5,
+      "BonusOmnivamp": 15
+     },
+     "de": "Einmal pro Kampf bei @HealthThreshold@&nbsp;% Leben: Erhält einen Schild in Höhe von @ShieldHealthPercent@&nbsp;% des maximalen Lebens, der bis zu @ShieldDuration@&nbsp;Sekunden hält.<br><br>Danach erhält er bis zum Ende des Kampfs zusätzlich @BonusOmnivamp@&nbsp;% Omnivampir.",
+     "en": "Once per combat at @HealthThreshold@% Health, gain a @ShieldHealthPercent@% max Health Shield that lasts up to @ShieldDuration@ seconds.<br><br>Afterwards, gain an additional @BonusOmnivamp@% Omnivamp for the rest of combat."
+    },
+    "DA_TitansResolve": {
+     "fx": {
+      "AS": 10,
+      "Armor": 20,
+      "StackCap": 25,
+      "StackingAD": 0.02,
+      "StackingSP": 2,
+      "StackedHealth": 20
+     },
+     "de": "Erhält @StackingAD*100@&nbsp;% Angriffsschaden und @StackingSP@&nbsp;% Fähigkeitsstärke, wenn der Träger angreift oder Schaden erleidet (bis zu @StackCap@ Steigerungen).<br><br>Bei vollen Steigerungen: Erhält @StackedHealth@&nbsp;% maximales Leben und wird unaufhaltsam.",
+     "en": "Gain @StackingAD*100@% Attack Damage and @StackingSP@% Ability Power when attacking or taking damage, stacking up to @StackCap@ times.<br><br>At full stacks, gain @StackedHealth@% max Health and become Unstoppable."
+    },
+    "DA_Crownguard": {
+     "fx": {
+      "Health": 100,
+      "AP": 10,
+      "Armor": 20,
+      "ShieldSize": 20,
+      "ShieldDuration": 8,
+      "HealShieldAmp": 25
+     },
+     "de": "Kampfbeginn: Erhält @ShieldDuration@&nbsp;Sekunden lang einen Schild in Höhe von @ShieldSize@&nbsp;% des maximalen Lebens.<br><br>Alle Heilungen und Schilde auf den Träger sind um @HealShieldAmp@&nbsp;% stärker.",
+     "en": "Combat Start: Gain a @ShieldSize@% max Health Shield for @ShieldDuration@ seconds.<br><br>All healing and shielding on the holder is @HealShieldAmp@% stronger."
+    },
+    "DA_BlueBuff": {
+     "fx": {
+      "AD": 0.15,
+      "AP": 15,
+      "ManaRegen": 6,
+      "StartMana": 10
+     },
+     "de": "Kampfbeginn: Erhält @StartMana@ Mana.",
+     "en": "Combat Start: Gain @StartMana@ Mana."
+    },
+    "DA_RabadonsDeathcap": {
+     "fx": {
+      "AP": 55,
+      "ModifiedAP": 0.15
+     },
+     "de": "Erhält aus allen Quellen @ModifiedAP*100@&nbsp;% zusätzliche Fähigkeitsstärke.",
+     "en": "Gain @ModifiedAP*100@% additional Ability Power from all sources."
+    },
+    "DA_Deathblade": {
+     "fx": {
+      "AD": 0.55,
+      "ModifiedAD": 0.15
+     },
+     "de": "Erhält aus allen Quellen @ModifiedAD*100@&nbsp;% zusätzlichen Angriffsschaden.",
+     "en": "Gain @ModifiedAD*100@% additional Attack Damage from all sources."
+    }
+   }
+  },
+  {
    "tag": "2026-11-19",
    "quelle": "https://x.com/TheTruexy/status/2123119511285227920",
    "werte": {
@@ -209,7 +280,78 @@
       ]
      ]
     }
-   }
+   },
+   "items": {
+    "DA_Deathblade": {
+     "AD": 0.6
+    },
+    "DA_RabadonsDeathcap": {
+     "AP": 60
+    }
+   },
+   "werte": {
+    "Locke": {
+     "v_125_185_2500": [
+      135,
+      205,
+      2500
+     ]
+    },
+    "Yuumi": {
+     "v_195_295_1500": [
+      185,
+      280,
+      1500
+     ]
+    }
+   },
+   "traits": {
+    "Hyperpop": {
+     "de": [
+      [
+       "scaleHealth% 150,",
+       "scaleHealth% 175,"
+      ],
+      [
+       "scaleHealth% 200,",
+       "scaleHealth% 250,"
+      ],
+      [
+       "scaleHealth% 350,",
+       "scaleHealth% 400,"
+      ]
+     ],
+     "en": [
+      [
+       "scaleHealth% 150,",
+       "scaleHealth% 175,"
+      ],
+      [
+       "scaleHealth% 200,",
+       "scaleHealth% 250,"
+      ],
+      [
+       "scaleHealth% 350,",
+       "scaleHealth% 400,"
+      ]
+     ]
+    },
+    "Ionic Spark": {
+     "de": [
+      [
+       "scaleHealth% 400;",
+       "scaleHealth% 450;"
+      ]
+     ],
+     "en": [
+      [
+       "scaleHealth% 400;",
+       "scaleHealth% 450;"
+      ]
+     ]
+    }
+   },
+   "_hinweis_abgleich": "28.11.: Locke, Yuumi, Hyperpop- und Ionic-Spark-Leben standen in den Basisdaten anders als in Truexys Patchnotes (Update 2/3) – Patchnotes gelten"
   },
   {
    "tag": "2026-11-23 (Wochenend-Patch) + 2026-11-24 + 2026-11-25 (Holiday-Patch)",
@@ -223,6 +365,10 @@
     },
     "Pyke": {
      "as": 0.85
+    },
+    "Briar": {
+     "ar": 45,
+     "mr": 45
     }
    },
    "unlocks": {
@@ -295,10 +441,32 @@
      "Health": 1300
     },
     "DA_Crownguard": {
-     "Health": 150
+     "Health": 150,
+     "HealShieldAmp": 20
+    },
+    "DA_Heartsteel19_Emblem": {
+     "AD": 0.15,
+     "AP": 15
+    },
+    "DA_Hitmaker19_Emblem": {
+     "AD": 0.25
+    },
+    "DA_IllBeats19_Emblem": {
+     "Health": 300,
+     "AS": 20
+    },
+    "DA_KDA19_Emblem": {
+     "Health": 100,
+     "AD": 0.1,
+     "AP": 10
+    },
+    "DA_Artifact_BlightingJewel": {
+     "AP": 20
+    },
+    "DA_Artifact_Fishbones": {
+     "AD": 0.35
     }
    },
-   "_hinweis_items": "Kronwacht „Bonus Healing/Shielding 25 → 20 %“ passt zu keinem Wert der Set-18-Kronwacht (Schild 25 % max. Leben) – nur auf der Patch-Seite, nicht in den Werten",
    "augments": {
     "DA_WeStickTogether": {
      "de": [
@@ -313,6 +481,22 @@
        "30% Attack Speed"
       ]
      ]
+    }
+   },
+   "texte": {
+    "Gragas": {
+     "de": [
+      [
+       "um 15 % stärker",
+       "um 12 % stärker"
+      ]
+     ]
+    }
+   },
+   "itemTexte": {
+    "DA_Artifact_LichBane": {
+     "de": "Der erste Angriff des Trägers nach jeder Aktivierung seiner Fähigkeit verursacht 200/200/300/400/500/600 zusätzlichen magischen Schaden.<br><br><Rules>Der Schaden erhöht sich basierend auf der Phase.</Rules>",
+     "en": "The holder’s first attack after each Ability cast deals 200/200/300/400/500/600 bonus magic damage.<br><br><Rules>Damage increases based on Stage.</Rules>"
     }
    }
   }

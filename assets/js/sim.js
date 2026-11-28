@@ -419,11 +419,12 @@ function sItemStats(u, fx){
 const SIM_ITEMS = {
   adaptivehelm(u, fx){ if(u.row <= 1){ u.ar += fx.FrontlineResists||30; u.mr += fx.FrontlineResists||30; } else { u.adP += (fx.BacklineADAP||10)/100; u.ap += fx.BacklineADAP||10; } },
   archangelsstaff(u, fx){ sEvery(u, fx.IntervalSeconds||5, ()=>{ u.ap += fx.APPerInterval||20; }); },
-  bloodthirster(u, fx){ sLow(u, (fx.HealthThreshold||40)/100, ()=>sShield(u, u, u.maxHp*(fx.ShieldHealthPercent||25)/100, fx.ShieldDuration||5, L('Blutdürster', 'Bloodthirster'))); },
+  bloodthirster(u, fx){ sLow(u, (fx.HealthThreshold||40)/100, ()=>{ sShield(u, u, u.maxHp*(fx.ShieldHealthPercent||25)/100, fx.ShieldDuration||5, L('Blutdürster', 'Bloodthirster')); u.omni += (fx.BonusOmnivamp||0)/100; }); },   // BonusOmnivamp: Set 19
+  bluebuff(u, fx){ u.mana += fx.StartMana||0; },   // Set 19: Kampfbeginn +10 Mana
   bramblevest(u, fx){ u.atkTaken *= 1 - (fx.AutoDamageReduction||0.05); let cd = 0;
     u.on.hurt.push((src, d, ty, o)=>{ if(!o.atk || SS.t < cd) return; cd = SS.t + (fx.ICD||2); sEnemiesNear(u, u.cell, 1).forEach(e=>sDamage(u, e, fx['1StarAoEDamage']||100, 'magic', {noHooks:true})); }); },
-  crownguard(u, fx){ u.on.start.push(()=>sShield(u, u, u.maxHp*(fx.ShieldSize||25)/100, fx.ShieldDuration||8, L('Kronenwächter', 'Crownguard'))); sAt(u, fx.ShieldDuration||8, ()=>{ u.ap += fx.ShieldBonusAP||25; }); },
-  deathblade(u, fx){ u.amp += fx.BonusDamage||0.1; },
+  crownguard(u, fx){ u.on.start.push(()=>sShield(u, u, u.maxHp*(fx.ShieldSize||25)/100, fx.ShieldDuration||8, L('Kronenwächter', 'Crownguard'))); sAt(u, fx.ShieldDuration||8, ()=>{ u.ap += fx.ShieldBonusAP||0; }); },   // Set 19 ohne AP-Bonus (stattdessen stärkere Heilung/Schilde, nicht simuliert)
+  deathblade(u, fx){ u.amp += fx.BonusDamage||fx.ModifiedAD||0.1; },   // Set 19: +15 % AD aus allen Quellen ≈ 15 % mehr Schaden
   dragonsclaw(u, fx){ sEvery(u, fx.HealthRegenInterval||2, ()=>sHeal(u, u, u.maxHp*(fx.PercentHealthDamage||2.5)/100)); },
   edgeofnight(u, fx){ sLow(u, (fx.HealthThreshold||60)/100, ()=>{ u.untarget = SS.t + (fx.StealthDuration||1); u.debs = []; u.stunEnd = Math.min(u.stunEnd, SS.t);
     SS.units.forEach(e=>{ if(e.tgt===u){ e.tgt = null; } }); sLog('proc', {s:u.id, txt:L(`${sName(u)} wird kurz unangreifbar (Schneide der Nacht)`, `${sName(u)} becomes untargetable for a moment (Edge of Night)`)}); }); },
@@ -443,7 +444,7 @@ const SIM_ITEMS = {
   nashorstooth(u, fx){ u.manaOnAtk += fx.BaseManaOnHit||2; },
   protectorsvow(u, fx){ u.mana += fx.CombatStartMana||20; sLow(u, (fx.HealthThreshold||40)/100, ()=>sShield(u, u, u.maxHp*(fx.ShieldHealthPercent||20)/100, fx.ShieldDuration||60, L('Beschützerschwur', 'Protector\'s Vow'))); },
   quicksilver(u, fx){ u.ccImm = fx.SpellShieldDuration||18; sEvery(u, 2, ()=>{ if(SS.t < u.ccImm) u.asP += fx.ProcAttackSpeed||0.03; }); },
-  rabadonsdeathcap(u, fx){ u.amp += fx.BonusDamage||0.15; },
+  rabadonsdeathcap(u, fx){ u.amp += fx.BonusDamage||fx.ModifiedAP||0.15; },
   redbuff(u, fx){ u.amp += fx.BonusDamage||0.06; u.on.hit.push(t=>{ sDebuff(t, 'burn', (fx.BurnPercent||1)/100, fx.Duration||5, u); sDebuff(t, 'wound', (fx.HealingReductionPct||33)/100, fx.Duration||5, u); }); },
   spearofshojin(u, fx){ u.manaOnAtk += fx.FlatManaRestore||5; },
   spiritvisage(u, fx){ sEvery(u, fx.HealTickRate||1, ()=>sHeal(u, u, Math.min(fx.MaxHeal||250, (u.maxHp - u.hp)*(fx.MissingHealthHeal||0.02)))); },
@@ -451,7 +452,7 @@ const SIM_ITEMS = {
   steraksgage(u, fx){ sLow(u, (fx.HealthThreshold||60)/100, ()=>sShield(u, u, u.maxHp*(fx.PercentHealthShield||0.4), fx.ShieldDuration||4, L('Steraks Pfand', 'Sterak\'s Gage'))); },
   strikersflail(u, fx){ u.on.hit.push((t, d, ty, o, crit)=>{ if(crit && u.buffs.filter(b=>b.k==='amp' && b.flail && b.end > SS.t).length < (fx.MaxStacks||4)) u.buffs.push({k:'amp', v:fx.BuffDamageAmp||0.05, end:SS.t + (fx.Duration||5), flail:1}); }); },
   sunfirecape(u, fx){ sEvery(u, fx.ICD||2, ()=>sEnemiesNear(u, u.cell, fx.HexRange||2).forEach(e=>{ sDebuff(e, 'burn', (fx.BurnPercent||1)/100, fx.BurnDuration||10, u); sDebuff(e, 'wound', (fx.GrievousWoundsPercent||33)/100, fx.BurnDuration||10, u); })); },
-  titansresolve(u, fx){ let n = 0; const cap = fx.StackCap||25; const add = ()=>{ if(n >= cap) return; n++; u.adP += fx.StackingAD||0.02; u.ap += fx.StackingSP||2; if(n===cap) u.amp += fx.StackedAmp||0.1; }; u.on.atk.push(add); u.on.hurt.push(add); },
+  titansresolve(u, fx){ let n = 0; const cap = fx.StackCap||25; const add = ()=>{ if(n >= cap) return; n++; u.adP += fx.StackingAD||0.02; u.ap += fx.StackingSP||2; if(n===cap){ u.amp += fx.StackedAmp||0; if(fx.StackedHealth){ const h = u.maxHp*fx.StackedHealth/100; u.maxHp += h; u.hp += h; } } }; u.on.atk.push(add); u.on.hurt.push(add); },   // Set 18: Schadensverstärkung, Set 19: +20 % max. Leben
   voidstaff(u, fx){ u.on.hit.push(t=>sDebuff(t, 'shred', (fx.MRShred||30)/100, fx.MRShredDuration||5, u)); },
   zhonyasparadox(u, fx){ sLow(u, (fx.PercentHealthThreshold||40)/100, ()=>{ u.invuln = SS.t + (fx.InvulnDuration||3); u.stunEnd = Math.max(u.stunEnd, u.invuln); sLog('proc', {s:u.id, txt:L(`${sName(u)} ist ${fx.InvulnDuration||3} s unverwundbar (Zhonyas Paradoxon)`, `${sName(u)} is invulnerable for ${fx.InvulnDuration||3} s (Zhonya's Paradox)`)}); }); },
   statikkshiv(u, fx){ u.on.atk.push(()=>{ if(u.attacks % 3) return; sByKey(sAlive(1-u.side), e=>SIM_GRID.D[u.cell][e.cell]).slice(0, fx.NumTargets||4).forEach(e=>{ sDamage(u, e, (fx.Damage||30) * sAP(u)/100, 'magic', {noHooks:true}); sDebuff(e, 'shred', 0.3, 5, u); }); }); },

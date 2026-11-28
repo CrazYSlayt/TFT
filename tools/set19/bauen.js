@@ -201,7 +201,9 @@ async function toWebp(jobs) {
   });
   // PBE-Änderungen an Trait-Texten: {Trait: {de: [[alt, neu]], en: [[alt, neu]]}}
   for (const u of PBE) for (const [n, tx] of Object.entries(u.traits || {})) { const o = traits.find(t => t.n === n); if (!o) { warn.push('PBE: Trait fehlt ' + n); continue; }
-    if (o.desc) o.desc = repAll(o.desc, tx.de, n + ' de'); if (EN_TR[o.api]) EN_TR[o.api] = repAll(EN_TR[o.api], tx.en, n + ' en'); }
+    if (o.desc) o.desc = repAll(o.desc, tx.de, n + ' de'); if (EN_TR[o.api]) EN_TR[o.api] = repAll(EN_TR[o.api], tx.en, n + ' en');
+    // Stufenwerte (fx) aus dem geänderten Text neu lesen, sonst bleiben die alten Zahlen in den Werten
+    const rr = [...String(EN_TR[o.api] || o.desc || '').matchAll(/<row>\((\d+)\) ([\s\S]*?)<\/row>/g)]; if (o.fx && rr.length === o.fx.length) o.fx = rr.map(m => ({min: +m[1], v: traitStats(m[2])})); }
   fs.writeFileSync(path.join(OUT_IMG, 'traits', 'leer.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 6l22 13v26L32 58 10 45V19z" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/></svg>');
   // Mitglieder prüfen: Riots Übersicht (Bands) gegen die Champion-Liste
   const RIOT = {'Beach Pop': 'Taric, Zoe, Ashe, Renekton, Syndra, Graves, Zac, Taliyah', 'Classical': 'Katarina, Nasus, Renata Glasc, Samira, Jhin, Thresh, Vladimir', 'EDM': 'Jax, Vi', 'Gu Feng': 'Wukong, Xayah, Janna, Lee Sin',
@@ -220,6 +222,12 @@ async function toWebp(jobs) {
   // Set-19-eigene Items (tools/set19/items-19.json): Embleme, Artefakte, Support, Trait-Items, Verbrauchsgegenstände; englischer Text → tft-data-19-en.js
   const I19 = fs.existsSync(path.join(__dirname, 'items-19.json')) ? require('./items-19.json') : [], EN_IT = {};
   for (const x of I19) { if (items.some(i => i.id === x.id)) continue; const {en_desc, ...o} = x; items.push(o); if (en_desc) EN_IT[x.id] = en_desc; }
+  // Englische Texte der Standard-Items aus Set 18 (sonst zeigt die englische Seite den deutschen Text)
+  global.window = {}; require(path.join(ROOT, 'data', 'tft-data-18-en.js')); const EN18 = (window.TFT_DATA_EN || {}).items || {};
+  for (const i of items) if (i.aus18 && EN18[i.id] && !EN_IT[i.id]) EN_IT[i.id] = EN18[i.id];
+  // Von Riot für Set 19 umgebaute Standard-Items: {Item-ID: {fx (ersetzt alle Werte), de, en}}
+  for (const u of PBE) for (const [id, x] of Object.entries(u.itemTexte || {})) { const it = items.find(i => i.id === id); if (!it) { warn.push('PBE: Item fehlt ' + id); continue; }
+    if (x.fx) it.fx = {...x.fx}; if (x.de) it.desc = x.de; if (x.en) EN_IT[id] = x.en; }
   // PBE-Änderungen an den Werten der Standard-Items (die kommen aus Set 18): {Item-ID: {Wert: neu}}
   for (const u of PBE) for (const [id, fx] of Object.entries(u.items || {})) { const it = items.find(i => i.id === id); if (!it) { warn.push('PBE: Item fehlt ' + id); continue; } it.fx = {...it.fx, ...fx}; }
   // Augments aus den Basistexten (Name, Stufe, Text DE/EN); Symbol: wie in Set 18 (gleiche ID/Name), sonst aus dem PBE-Client (tools/set19/augment-icons.js → C:\t19augpng),

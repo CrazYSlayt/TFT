@@ -25,6 +25,8 @@ Die Set-19-Daten sind **unsere eigenen Daten**: Basisdateien in diesem Ordner, a
    - `unlocks` – Freischaltungen (DE + EN)
    - `traits` – Trait-Texte `[alt, neu]`
    - `items` – Werte der Standard-Items aus Set 18 (`{Item-ID: {Wert: neu}}`)
+   - Danach immer `node tools/set19/pruefen.js`: zeigt Patchwerte, die nicht im Text stehen, und deutsche Texte mit anderen Zahlen als die englischen
+   - `itemTexte` – von Riot umgebaute Standard-Items (`{Item-ID: {fx, de, en}}`, fx ersetzt alle Werte). Seit 17.11.: Bloodthirster, Titan's Resolve, Crownguard, Blue Buff, Rabadon's, Deathblade (Rundown-Video). Neue Effekt-Werte (z. B. `StartMana`, `StackedHealth`) auch in `assets/js/sim.js` nachziehen
    - `augments` – Augment-Texte `[alt, neu]`
 2. `node tools/set19/bauen.js` – Hinweise „nicht gefunden“ prüfen.
 3. Patch-Seite `data/patches-pbe.js` (DE + EN, neuestes Update oben).
@@ -42,6 +44,6 @@ Die Set-19-Daten sind **unsere eigenen Daten**: Basisdateien in diesem Ordner, a
 
 Weitere Quellen: Champions, Kosten, Traits aus der Liste im Dev-Drop-Artikel (`data/news.js`), Band-Trait-Stufen aus Riots „Prismatic Tour Overview“, Bilder und Augment-Symbole aus dem PBE-Client (`augment-icons.js`), Standard-Items aus Set 18 (gleiche IDs).
 
-Offen (Stand 18.11.): Leben von Sona und Tibbers.
+Offen (Stand 28.11.): Leben von Sona und Tibbers (fehlt in allen Quellen, auch im Rundown-Video – braucht einen PBE-Tooltip).
 
 `update-data.ps1` übernimmt die Datei in `data/sets.js` (channel "pbe"). Es überschreibt sie erst, wenn CommunityDragon selbst ein Set 19 liefert.
