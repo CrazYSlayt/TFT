@@ -1409,6 +1409,8 @@ body.nd-mini .nds-gap{height:30px}
 .cp2-alt:hover{color:#fff;border-color:var(--g1);box-shadow:0 0 12px color-mix(in srgb,var(--g1) 30%,transparent)}
 .cp2-x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--muted);font-size:.95rem;cursor:pointer}
 .cp2-x:hover{color:#fff;border-color:var(--g1)}
+.cp2-tb{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.cp2-tb svg{width:17px;height:17px}
 .cp2-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;border:1px solid color-mix(in srgb,var(--g1) 55%,transparent);background:color-mix(in srgb,var(--g1) 12%,transparent);color:#fff;font:700 .8rem var(--ff-body);cursor:pointer;white-space:nowrap}
 .cp2-btn svg{width:15px;height:15px}
 .cp2-btn:hover{border-color:var(--g1);box-shadow:0 0 12px color-mix(in srgb,var(--g1) 35%,transparent)}

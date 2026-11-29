@@ -1764,7 +1764,7 @@
      40,
      100
     ],
-    "d": "Passiv: Unter 30% Leben oder wenn deine stärkste Annie stirbt, wirst du wütend und erhältst 300 max. Leben, 100% Angriffsschaden und 200% Angriffstempo. Diese Boni klingen über 6 Sekunden ab.\\nAktiv: Du erhältst 4 Sekunden lang einen Schild in Höhe von %i:scaleAP% @v_550_650_800@. Wenn wütend, wird das abklingende Angriffstempo zurückgesetzt.",
+    "d": "Passiv: Unter 30% Leben oder wenn deine stärkste Annie stirbt, wirst du wütend und erhältst @v_300_500_800@ max. Leben, 100% Angriffsschaden und 200% Angriffstempo. Diese Boni klingen über 6 Sekunden ab.\\nAktiv: Du erhältst 4 Sekunden lang einen Schild in Höhe von %i:scaleAP% @v_550_650_800@. Wenn wütend, wird das abklingende Angriffstempo zurückgesetzt.",
     "v": {
      "v_550_650_800": [
       550,
@@ -4437,7 +4437,7 @@
      40,
      100
     ],
-    "d": "Passive: At 30% Health or when your strongest Annie dies, become enraged, gaining 300 max Health, 100% Attack Damage, and 200% Attack Speed that decays over 6 seconds.\\nActive: Gain %i:scaleAP% @v_550_650_800@ Shield for 4 seconds. If enraged, refresh the decaying Attack Speed.",
+    "d": "Passive: At 30% Health or when your strongest Annie dies, become enraged, gaining @v_300_500_800@ max Health, 100% Attack Damage, and 200% Attack Speed that decays over 6 seconds.\\nActive: Gain %i:scaleAP% @v_550_650_800@ Shield for 4 seconds. If enraged, refresh the decaying Attack Speed.",
     "v": {
      "v_550_650_800": [
       550,

@@ -549,6 +549,7 @@ function panel2HTML(c){
       </div>
       <div class="cp2-acts">${alts.length ? `<nav class="cp2-alts" aria-label="${L('Alternativen mit demselben Carry', 'Alternatives with the same carry')}"><small>${L('Alternativen', 'Alternatives')}</small>${alts.map(v=>{ const vr = (v.tier === 'X' && v.sub ? v.sub : v.tier).toLowerCase();
           return `<button class="cp2-alt" data-variant="${v.slug}" title="${esc(v.name)} · ${TL2_NAME[v.tier === 'X' && v.sub ? v.sub : v.tier]}"><img src="assets/tierlist/tier-${vr}.webp" alt="" width="${tl2W(vr)}" height="160">${esc(v.name)}<span></span></button>`; }).join('')}</nav>` : ''}<button class="cp2-btn" type="button" data-planner="${c.slug}" title="${L('Code für den Team-Planer im Spiel kopieren', 'Copy a code for the in-game team planner')}">${csSvg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', 2)}${L('Planer-Code', 'Planner code')}<span></span></button>
+        <button class="cp2-x cp2-tb" type="button" data-builder="${c.slug}" title="${L('Im Team Builder öffnen', 'Open in Team Builder')}" aria-label="${L('Im Team Builder öffnen', 'Open in Team Builder')}">${csSvg('<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7.5l4 2.3v4.4L12 16.5l-4-2.3V9.8z"/>', 2)}<span></span></button>
         <button class="cp2-x" data-close-panel aria-label="${L('Schließen', 'Close')}">✕<span></span></button></div>
     </header>
     <div class="cp2-grid">
@@ -571,14 +572,14 @@ function panel2HTML(c){
   </div>`;
 }
 document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('.cp2-trmore'); if(!b) return; const w = b.closest('.cp2-trs'), o = !w.classList.contains('all'); w.classList.toggle('all', o); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? '–' : '+' + w.querySelectorAll('.cp2-tr.more').length; });
-// Code für den Team-Planer im Spiel: „02“, je Champion 3 Hex-Ziffern seiner Planer-Nummer (data/planner-<Set>.json, tools/planer-codes.js),
+// Code für den Team-Planer im Spiel: „02“, je Champion 3 Hex-Ziffern (groß) seiner Planer-Nummer (data/planner-<Set>.json, tools/planer-codes.js),
 // 10 Plätze (leer = 000), dahinter das Set (z. B. TFTSet18). Datei wird erst beim ersten Klick geladen
 const PLANNER = {};
 const plannerData = () => PLANNER[TFT_DATA.set] || (PLANNER[TFT_DATA.set] = fetch(`data/planner-${TFT_DATA.set}.json`).then(r=>r.ok ? r.json() : null).catch(()=>null));
 async function plannerCode(c){
   const d = await plannerData(); if(!d) return '';
   const units = [...new Set(c.board.filter(b=>!PLANTS[b.u]).map(b=>b.u))].filter(u=>d.codes[u] != null).slice(0, 10);
-  return '02' + units.map(u=>d.codes[u].toString(16).padStart(3, '0')).concat(Array(10 - units.length).fill('000')).join('') + d.key;
+  return '02' + units.map(u=>d.codes[u].toString(16).toUpperCase().padStart(3, '0')).concat(Array(10 - units.length).fill('000')).join('') + d.key;   // Hex groß wie im Spiel (klein ging nicht)
 }
 document.addEventListener('click', async e=>{
   const b = e.target.closest && e.target.closest('[data-planner]'); if(!b) return;
