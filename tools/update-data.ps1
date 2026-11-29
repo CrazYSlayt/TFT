@@ -590,6 +590,18 @@ function UpdatePatches([int]$liveSet) {
 }
 
 # ======================= 1. Live-Server =======================
+# Von Hand gebautes Live-Set (channel "live" + manual:true, z. B. Set 19 mit tools/set19/bauen.js): CommunityDragon liefert es nicht
+# (eigener TFT-Client seit 18.6). Dann bleibt es das Live-Set und wird hier nicht angefasst – sonst schaltete der geplante Lauf
+# das alte Set wieder live und veröffentlichte das sogar. Mit -Set <N> wird trotzdem aus CommunityDragon gebaut.
+$manualLive = 0
+foreach ($f in (Get-ChildItem $dataDir -Filter 'tft-data-*.js' | Where-Object { $_.Name -notlike '*-en.js' })) {
+  $m = [regex]::Match(((Get-Content $f.FullName -TotalCount 5 -Encoding UTF8) -join "`n"), 'set:(\d+), channel:"live",[^\n]*manual:true')
+  if ($m.Success -and [int]$m.Groups[1].Value -gt $manualLive) { $manualLive = [int]$m.Groups[1].Value }
+}
+if ($manualLive -and -not $Set) {
+  $liveSet = $manualLive
+  Step "Live-Set $liveSet wird von Hand gebaut (tools\set$liveSet\bauen.js) – CommunityDragon übersprungen."
+} else {
 if (-not $Version) {
   Step 'Neueste Live-Version ermitteln …'
   $meta = $ser.DeserializeObject((Invoke-WebRequest 'https://raw.communitydragon.org/latest/content-metadata.json' -UseBasicParsing).Content)
@@ -603,6 +615,7 @@ $liveSet = $(if ($Set) { $Set } else { NewestSet $EN })
 Step "Live-Set $liveSet aufbereiten …"
 Build $EN $DE $liveSet 'live' $Version $liveBase $ItemPrefix
 $EN = $null; $DE = $null; [GC]::Collect()
+}
 
 # ======================= 2. PBE-Server (nur wenn dort ein neueres Set läuft) =======================
 $pbeSet = 0

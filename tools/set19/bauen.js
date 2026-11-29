@@ -10,7 +10,11 @@ const fs = require('fs'), path = require('path'), os = require('os'), {spawn} = 
 const ROOT = path.join(__dirname, '..', '..');
 const CH_PNG = 'C:/t19png', TR_PNG = 'C:/t19trpng', DA_DIR = 'C:/t19/TFT/Plugins/GameFeatures/Set_19/Content/Champions';
 const OUT_IMG = path.join(ROOT, 'assets', 'img', 'set19'); fs.mkdirSync(path.join(OUT_IMG, 'champions'), {recursive: true}); fs.mkdirSync(path.join(OUT_IMG, 'traits'), {recursive: true});
-const VERSION = '16.24 PBE', TODAY = new Date().toISOString().slice(0, 10);
+// Kanal: --live / --pbe, sonst wie in der vorhandenen Datei (nach dem Set-Wechsel am 2.12. bleibt Set 19 so bei jedem Neubau live –
+// update-data.ps1 lässt eine Datei mit channel "live" + manual:true in Ruhe, siehe tools/set-wechsel.js)
+const CHANNEL = process.argv.includes('--live') ? 'live' : process.argv.includes('--pbe') ? 'pbe'
+  : ((() => { try { return fs.readFileSync(path.join(ROOT, 'data', 'tft-data-19.js'), 'utf8').slice(0, 800); } catch (e) { return ''; } })().match(/channel:"(\w+)"/) || [])[1] || 'pbe';
+const VERSION = CHANNEL === 'live' ? '16.24' : '16.24 PBE', TODAY = new Date().toISOString().slice(0, 10);
 
 // ---------- 1. Champions aus dem Dev-Drop-Artikel ----------
 global.window = {}; require(path.join(ROOT, 'data', 'news.js'));
@@ -214,7 +218,7 @@ async function toWebp(jobs) {
 
   await toWebp(jobs);
   const J = x => JSON.stringify(x);
-  const head = `// TFTClimb – Set 19 (PBE), von Hand zusammengebaut mit tools/set19/bauen.js – CommunityDragon liefert Set 19 nicht (eigener TFT-Client seit 18.6)\n// Quellen: Riot „Prismatic Tour Overview“ (Trait-Stufen), Dev-Drop-Liste (Kosten/Traits), PBE-Client (Bilder) · erzeugt am ${TODAY}\nwindow.TFT_DATA = {\nset:19, channel:"pbe", version:"${VERSION}", generated:"${TODAY}", cdn:"", manual:true,\n`;
+  const head = `// TFTClimb – Set 19 (${CHANNEL === 'live' ? 'Live' : 'PBE'}), von Hand zusammengebaut mit tools/set19/bauen.js – CommunityDragon liefert Set 19 nicht (eigener TFT-Client seit 18.6)\n// Quellen: Riot „Prismatic Tour Overview“ (Trait-Stufen), Dev-Drop-Liste (Kosten/Traits), PBE-Client (Bilder) · erzeugt am ${TODAY}\nwindow.TFT_DATA = {\nset:19, channel:"${CHANNEL}", version:"${VERSION}", generated:"${TODAY}", cdn:"", manual:true,\n`;
   // Items: die Standard-Items (Komponenten, fertige, strahlende) sind dieselben wie in Set 18 – Riots Empfehlungen für Set 19 (data/rollen-19.js)
   // verweisen genau auf diese IDs. Icons mit voller Adresse (cdn ist hier leer). Änderungen aus dem Video kommen später dazu (bp: „am PBE prüfen“)
   global.window = {}; require(path.join(ROOT, 'data', 'tft-data-18.js')); const D18 = window.TFT_DATA;

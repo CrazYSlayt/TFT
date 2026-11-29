@@ -4,7 +4,7 @@
 // Quellen stehen im Artikel (Box am Ende) – Regeln, die Riot pro Set ändern kann, mit Stand.
 window.TFT_ARTICLES = [
 {
-  key:'ranked-reset', slug:'tft-ranked-reset', crumb:'Ranked-Reset', frei:true, date:'2026-11-11',
+  key:'ranked-reset', slug:'tft-ranked-reset', crumb:'Ranked-Reset', frei:true, date:'2026-11-11', upd:'2026-11-29',
   hero:'assets/img/erklaert/ranked-reset.webp',   // Titelbild mit Nano Banana (tools/nano-banana.js), CrazYSlayt vor der Rang-Treppe
   t:'TFT Ranked-Reset', d:'Was zum neuen Set zurückgesetzt wird, wie die Platzierungsspiele funktionieren und wie du am besten startest.',
   title:'TFT Ranked-Reset: So funktioniert der Neustart',
@@ -13,16 +13,17 @@ window.TFT_ARTICLES = [
   body:[
     {k:'lead', h:'Mit jedem neuen Set beginnt in TFT eine neue Ranked-Saison – und dein Rang fängt von vorn an. Für Set 19 ist das laut Riots Patch-Plan der <b>2. Dezember 2026</b> mit Patch 19.1. Hier steht, was dabei zurückgesetzt wird, wie die Platzierungsspiele laufen und welche Regeln danach gelten.'},
     {k:'h', id:'start', t:'TFT Ranked-Reset: das Wichtigste in Kürze'},
-    {k:'stats', l:[['5', 'Platzierungsspiele zum Start', 'p'], ['Eisen II', 'dein Rang nach dem ersten Spiel', 'g'], ['bis 100 LP', 'pro Platzierungsspiel', 'p'], ['0 LP', 'Verlust in den Platzierungen', 'g']]},
+    {k:'stats', l:[['5', 'Platzierungsspiele zum Start', 'p'], ['Eisen II', 'dein Rang nach dem ersten Spiel', 'g'], ['100+ LP', 'für einen Sieg in den Platzierungen', 'p'], ['0 LP', 'Verlust in den Platzierungen', 'g']]},
     {k:'vote', id:'er-ranked-start', q:'Wann startest du nach dem Reset in Ranked?', o:[['sofort', '🚀', 'Sofort zum Release – keine Zeit verlieren'], ['spaeter', '⏰', 'Ein paar Stunden später, wie Claudio'], ['normals', '🧪', 'Erst nach ein paar normalen Partien'], ['meta', '😴', 'Erst, wenn die Meta steht']]},
     {k:'h', id:'reset', t:'Was passiert beim TFT Ranked-Reset?'},
     {k:'p', h:'Beim Ranked-Reset werden zwei Dinge zurückgesetzt: dein sichtbarer <b>Rang</b> und deine versteckte <b>MMR</b>, also die Spielstärke, nach der dir das Spiel Gegner sucht. Der Rang fängt komplett neu an. Die MMR dagegen bekommt nur einen <b>Soft Reset</b>: Riot zieht sie ein Stück in Richtung Mitte, aber nicht ganz auf null. Wer letzte Saison hoch stand, trifft also schnell wieder auf stärkere Gegner.'},
-    {k:'flow', l:[['Set-Start', 'Rang auf null, MMR Richtung Mitte'], ['1. Spiel', 'provisorisch Eisen II – oder bis Bronze IV, wenn du letzte Saison gerankt warst'], ['Spiel 1–5', 'Platzierung: bis 100 LP pro Spiel, kein Verlust'], ['Danach', 'normale LP – und dein Rang steht']]},
+    {k:'flow', l:[['Set-Start', 'Rang auf null, MMR Richtung Mitte'], ['1. Spiel', 'provisorisch Eisen II – oder bis Bronze IV, wenn du letzte Saison gerankt warst'], ['Spiel 1–5', 'Platzierung: viele LP pro Spiel, kein Verlust'], ['Danach', 'normale LP – und dein Rang steht']]},
     {k:'h', id:'platzierung', t:'Wie funktionieren die Platzierungsspiele in TFT?'},
     {k:'p', h:'Die ersten fünf Ranked-Partien sind <b>Platzierungsspiele</b>. Nach deinem ersten Spiel stehst du provisorisch auf <b>Eisen II</b>. Hast du letzte Saison Ranked gespielt, startest du je nach altem Rang irgendwo zwischen Eisen II und Bronze IV. Nach dem fünften Spiel bist du fest eingestuft.'},
+    {k:'p', h:'Riots Ranked-FAQ spricht von <b>bis zu 100 LP</b> pro Platzierungsspiel. In der Praxis gibt es für einen <b>Sieg</b> aber sogar <b>mehr als 100 LP</b> – gute Platzierungen bringen dich also schnell ein ganzes Stück nach oben.'},
     {k:'ranks', on:['iron', 'bronze'], cap:'Alle TFT-Ränge von Eisen bis Challenger. Nach dem ersten Platzierungsspiel stehst du auf Eisen II – mit Rang aus der Vorsaison bis Bronze IV.'},
     {k:'cmp', l:[
-      {t:'In den Platzierungen', c:'g', l:['Bis zu 100 LP pro Spiel', 'Kein LP-Verlust, auch nicht auf Platz 8', 'Kein Decay']},
+      {t:'In den Platzierungen', c:'g', l:['Viele LP pro Spiel, für einen Sieg über 100','Kein LP-Verlust, auch nicht auf Platz 8', 'Kein Decay']},
       {t:'Danach', c:'p', l:['Platz 1–4 bringt LP, Platz 5–8 kostet LP', 'Wie viel, hängt von deiner MMR ab', 'Bei 100 LP steigst du direkt auf']}]},
     {k:'p', h:'Weil du in den Platzierungen nichts verlieren kannst, kosten dich schlechte Partien dort nur die Chance auf mehr LP. Wie viele LP es pro Platzierung später ungefähr gibt, siehst du bei den einzelnen Rängen auf unserer Seite zu den <a class="art-a" href="/ranks">TFT Rängen</a>.'},
     {k:'h', id:'regeln', t:'TFT Ranked nach den Platzierungen: diese Regeln gelten'},
@@ -42,12 +43,12 @@ window.TFT_ARTICLES = [
     {k:'rules', t:'Meine Regeln für den Ranked-Start', l:['Nicht in der ersten Minute starten – ein paar Stunden nach Release, wenn du dich gut fühlst.', 'Die ersten Partien als Lernspiele sehen: Das Set ist für alle neu.', 'Vor der Session kurz die Tierlist und die Stats checken.', 'Nach zwei, drei schlechten Partien Pause – mindestens eine halbe Stunde.']},
     {k:'next', href:'/guides/tft-ranked-guide', ic:'guides', t:'TFT Ranked Guide', d:'Tilt, Routine, Patch-Vorbereitung und der größte Fehler in deinem Rang.'},
     {k:'next', href:'/tft-set-19', ic:'newset', s:'Set 19', t:'Alles zu TFT Set 19', d:'Termine, Champions, Traits und Augments des neuen Sets.'},
-    {k:'box', h:'<b>Stand:</b> Riots offizielle Ranked-FAQ (März 2026) und der Patch-Plan von Set 18. Riot kann einzelne Regeln mit einem neuen Set ändern – dann passen wir den Artikel an.'},
+    {k:'box', h:'<b>Stand 29.11.2026:</b> Riots offizielle Ranked-FAQ und Riots Patch-Plan für Set 19. Eigene Ranked-Regeln für Set 19 hat Riot bisher nicht veröffentlicht – ändert sich etwas, passen wir den Artikel an.'},
     {k:'h', id:'faq', t:'Häufige Fragen zum TFT Ranked-Reset'},
     {k:'faq', l:[
       ['Wann ist der Ranked-Reset in TFT?', 'Mit dem Start eines neuen Sets. Für Set 19 ist das laut Riots Patch-Plan der 2. Dezember 2026 mit Patch 19.1.'],
       ['Wie viele Platzierungsspiele gibt es in TFT?', 'Fünf. Nach dem ersten Spiel stehst du provisorisch auf Eisen II, nach dem fünften bist du fest eingestuft.'],
-      ['Verliert man in TFT-Platzierungsspielen LP?', 'Nein. In den Platzierungsspielen gibt es nur LP dazu, bis zu 100 pro Spiel – auch Platz 8 kostet nichts.'],
+      ['Verliert man in TFT-Platzierungsspielen LP?', 'Nein. In den Platzierungsspielen gibt es nur LP dazu – für einen Sieg sogar mehr als 100. Auch Platz 8 kostet nichts.'],
       ['Wird die MMR in TFT komplett zurückgesetzt?', 'Nein. Die MMR bekommt einen Soft Reset: Sie wird in Richtung Mitte gezogen, aber nicht ganz zurückgesetzt.'],
       ['Kann man in TFT absteigen?', 'Von Eisen bis Meister nicht in einen tieferen Rang, nur innerhalb eines Rangs um eine Division. Großmeister und Challenger können absteigen.']]}
   ],
@@ -59,16 +60,17 @@ window.TFT_ARTICLES = [
     body:[
       {k:'lead', h:'Every new set starts a new ranked season in TFT – and your rank starts over. For Set 19 that is <b>December 2, 2026</b> with patch 19.1, according to Riot\'s patch schedule. Here is what gets reset, how placement games work and which rules apply after that.'},
       {k:'h', id:'start', t:'TFT ranked reset: the key points'},
-      {k:'stats', l:[['5', 'placement games at the start', 'p'], ['Iron II', 'your rank after the first game', 'g'], ['up to 100 LP', 'per placement game', 'p'], ['0 LP', 'lost in placements', 'g']]},
+      {k:'stats', l:[['5', 'placement games at the start', 'p'], ['Iron II', 'your rank after the first game', 'g'], ['100+ LP', 'for a win in placements', 'p'], ['0 LP', 'lost in placements', 'g']]},
       {k:'vote', id:'er-ranked-start', q:'When do you start ranked after the reset?', o:[['sofort', '🚀', 'Right at release – no time to lose'], ['spaeter', '⏰', 'A few hours later, like Claudio'], ['normals', '🧪', 'Only after a few normal games'], ['meta', '😴', 'Only once the meta is settled']]},
       {k:'h', id:'reset', t:'What happens in the TFT ranked reset?'},
       {k:'p', h:'The ranked reset resets two things: your visible <b>rank</b> and your hidden <b>MMR</b>, the skill rating the game uses to find your opponents. Your rank starts completely fresh. Your MMR only gets a <b>soft reset</b>: Riot pulls it a bit towards the middle, but not all the way down. If you were high last season, you quickly meet stronger opponents again.'},
-      {k:'flow', l:[['Set start', 'rank to zero, MMR towards the middle'], ['Game 1', 'provisionally Iron II – or up to Bronze IV if you were ranked last season'], ['Games 1–5', 'placements: up to 100 LP per game, no loss'], ['After that', 'normal LP – and your rank is set']]},
+      {k:'flow', l:[['Set start', 'rank to zero, MMR towards the middle'], ['Game 1', 'provisionally Iron II – or up to Bronze IV if you were ranked last season'], ['Games 1–5', 'placements: lots of LP per game, no loss'], ['After that', 'normal LP – and your rank is set']]},
       {k:'h', id:'platzierung', t:'How do placement games work in TFT?'},
       {k:'p', h:'Your first five ranked games are <b>placement games</b>. After your first game you are provisionally <b>Iron II</b>. If you played ranked last season, you start somewhere between Iron II and Bronze IV depending on your old rank. After the fifth game your rank is set.'},
+      {k:'p', h:'Riot\'s ranked FAQ says <b>up to 100 LP</b> per placement game. In practice a <b>win</b> gives you even <b>more than 100 LP</b> – so good placements move you up a long way fast.'},
       {k:'ranks', on:['iron', 'bronze'], cap:'All TFT ranks from Iron to Challenger. After the first placement game you are Iron II – with a rank from last season up to Bronze IV.'},
       {k:'cmp', l:[
-        {t:'During placements', c:'g', l:['Up to 100 LP per game', 'No LP loss, not even on 8th place', 'No decay']},
+        {t:'During placements', c:'g', l:['Lots of LP per game, over 100 for a win','No LP loss, not even on 8th place', 'No decay']},
         {t:'After that', c:'p', l:['1st–4th place gains LP, 5th–8th loses LP', 'How much depends on your MMR', 'At 100 LP you rank up right away']}]},
       {k:'p', h:'Since you cannot lose anything in placements, bad games there only cost you the chance at more LP. Roughly how much LP each placement gives later is shown for every rank on our <a class="art-a" href="/ranks">TFT ranks</a> page.'},
       {k:'h', id:'regeln', t:'TFT ranked after placements: these rules apply'},
@@ -88,12 +90,12 @@ window.TFT_ARTICLES = [
       {k:'rules', t:'My rules for the ranked start', l:['Don\'t start in the first minute – a few hours after release, when you feel good.', 'See the first games as learning games: the set is new for everyone.', 'Check the tier list and the stats briefly before your session.', 'After two or three bad games take a break – at least half an hour.']},
       {k:'next', href:'/guides/tft-ranked-guide', ic:'guides', t:'TFT Ranked Guide', d:'Tilt, routine, patch prep and the biggest mistake in your rank.'},
       {k:'next', href:'/tft-set-19', ic:'newset', s:'Set 19', t:'Everything about TFT Set 19', d:'Dates, champions, traits and augments of the new set.'},
-      {k:'box', h:'<b>As of:</b> Riot\'s official ranked FAQ (March 2026) and the Set 18 patch schedule. Riot can change single rules with a new set – then we update this article.'},
+      {k:'box', h:'<b>As of November 29, 2026:</b> Riot\'s official ranked FAQ and Riot\'s Set 19 patch schedule. Riot has not published separate ranked rules for Set 19 yet – if anything changes, we update this article.'},
       {k:'h', id:'faq', t:'Frequently asked questions about the TFT ranked reset'},
       {k:'faq', l:[
         ['When is the ranked reset in TFT?', 'With the start of a new set. For Set 19 that is December 2, 2026 with patch 19.1, according to Riot\'s patch schedule.'],
         ['How many placement games are there in TFT?', 'Five. After the first game you are provisionally Iron II, after the fifth your rank is set.'],
-        ['Do you lose LP in TFT placement games?', 'No. Placement games only add LP, up to 100 per game – even 8th place costs nothing.'],
+        ['Do you lose LP in TFT placement games?', 'No. Placement games only add LP – even more than 100 for a win. And 8th place costs nothing.'],
         ['Is MMR fully reset in TFT?', 'No. MMR gets a soft reset: it is pulled towards the middle, but not fully reset.'],
         ['Can you demote in TFT?', 'From Iron to Master not to a lower tier, only one division within a tier. Grandmaster and Challenger can demote.']]}
     ]}

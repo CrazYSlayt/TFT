@@ -6,11 +6,13 @@ const path = require('path');
 // Sprechende Adressen mit Keyword – gleiche Liste wie in assets/js/app.js (TOOL_SLUG, CS_SLUG, BUILDER_PATH)
 const TOOL_SLUG = {rolldown: 'tft-rolldown-rechner', drops: 'tft-item-drop-chance', tierlist: 'tft-tierlist-maker', simulator: 'tft-kampf-simulator', dps: 'tft-dps-rechner', augments: 'tft-augment-chancen', streak: 'tft-streak-rechner'};
 const BIS = Object.fromEntries([1, 2, 3, 4, 5].map(k => ['item-builds-' + k, `tft-${k}-cost-bis`]));
-const CS_SLUG = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augments: 'tft-augment-stufen', orbs: 'tft-loot-orbs', loot: 'tft-loot-verteilung', damage: 'tft-spielerschaden', emblems: 'tft-embleme', solo: 'tft-stage-1-solo', 'patch-schedule': 'tft-patch-plan', carousel: 'tft-karussell', ...BIS};
+const CS_SLUG = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augments: 'tft-augment-stufen', orbs: 'tft-loot-orbs', loot: 'tft-loot-verteilung', damage: 'tft-spielerschaden', emblems: 'tft-embleme', solo: 'tft-stage-1-solo', 'patch-schedule': 'tft-patch-plan', carousel: 'tft-karussell', ...BIS,
+  crowns: 'tft-kronen-und-reife', 'prismatic-quests': 'tft-prismatische-quests'};
 const csPath = id => '/cheatsheet/' + (CS_SLUG[id] || 'tft-' + id);
 // Englische Adressen – gleiche Tabellen wie in app.js (TOOL_SLUG_EN, CS_SLUG_EN, PAGE_EN, langPath)
 const TOOL_SLUG_EN = {rolldown: 'tft-rolldown-calculator', drops: 'tft-item-drop-odds', tierlist: 'tft-tier-list-maker', simulator: 'tft-battle-simulator', dps: 'tft-dps-calculator', augments: 'tft-augment-odds', streak: 'tft-streak-calculator'};
-const CS_SLUG_EN = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augments: 'tft-augment-tiers', orbs: 'tft-loot-orbs', loot: 'tft-loot-distribution', damage: 'tft-player-damage', emblems: 'tft-emblems', solo: 'tft-solo-stage-1', 'patch-schedule': 'tft-patch-schedule', carousel: 'tft-carousel', ...BIS};
+const CS_SLUG_EN = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augments: 'tft-augment-tiers', orbs: 'tft-loot-orbs', loot: 'tft-loot-distribution', damage: 'tft-player-damage', emblems: 'tft-emblems', solo: 'tft-solo-stage-1', 'patch-schedule': 'tft-patch-schedule', carousel: 'tft-carousel', ...BIS,
+  crowns: 'tft-crowns-and-circlets', 'prismatic-quests': 'tft-prismatic-quests'};
 const PAGE_EN = {'tft-erklaert': 'tft-explained', tierlist: 'tier-list', bibliothek: 'library', impressum: 'legal-notice', datenschutz: 'privacy-policy', bedingungen: 'terms', 'tft-patch-countdown': 'tft-next-patch-countdown'};
 const keyOf = (map, slug) => (Object.entries(map).find(([, v]) => v === slug) || [slug])[0];
 function enPath(p) {
@@ -44,6 +46,25 @@ function newsList(){
 }
 const news = () => newsList().map(n => `/tft-set-${n.set}/${n.slug.de}`);
 
+// Cheatsheets des Live-Sets: hat data/custom-<Set>.js eine Liste cheatsShow, genau diese (wie app.js; „item-builds“ = die fünf BIS-Seiten),
+// sonst die feste Liste von Set 18 (Augment-/Attribut-Tabellen aus cheats.augTables / traitTables, dazu der Patch-Plan)
+const CS_SET18 = ['shop', 'power', 'augments', 'encounters', 'damage', 'orbs', 'loot', 'gold-subscription', 'reroll-subscription', 'emblems', 'solo',
+  'trait-ladder', 'we-stick-together', 'loaded-dice', 'blossoms-call', 'expedition', 'booster-pack', 'frontline-foundation', 'backline-blueprint', 'warpath',
+  'slightly-magic-roll', 'magic-roll', 'expected-unexpectedness', 'call-to-chaos', 'golden-egg', 'missed-connections', 'slice-of-life', 'hard-commit', 'solo-leveling',
+  'prismatic-traits', 'coven', 'riftbeast', 'blackthorn', 'fae', 'primal', 'avatar-lux', 'sprykin', 'patch-schedule'];
+function cheatsheets(){
+  let ids = CS_SET18;
+  try {
+    const sets = fs.readFileSync(path.join(process.cwd(), 'data', 'sets.js'), 'utf8');
+    const live = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)).find(s => s.status === 'live');
+    const w = {}; new Function('window', fs.readFileSync(path.join(process.cwd(), 'data', `custom-${live.set}.js`), 'utf8'))(w);
+    const show = w.TFT_CUSTOM && w.TFT_CUSTOM.cheatsShow;
+    // ohne Karussell: in app.js vorerst ausgeschaltet (CS_SHOW_CAROUSEL) – die Seite wäre nur die Übersicht
+    if (show && show.length) ids = show.filter(id => id !== 'carousel').flatMap(id => id === 'item-builds' ? [1, 2, 3, 4, 5].map(k => 'item-builds-' + k) : [id]);
+  } catch (e) {}
+  return ids.map(csPath);
+}
+
 const PAGES = [
   '/',
   '/tierlist', '/tierlist/items', '/tierlist/augments', '/tierlist/holds',
@@ -52,13 +73,7 @@ const PAGES = [
   '/ranks',
   ...['iron', 'bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master', 'grandmaster', 'challenger'].map(k => '/ranks/' + k),
   '/patches', '/tft-patch-countdown',
-  '/cheatsheet',
-  ...['shop', 'power', 'augments', 'encounters', 'damage', 'orbs', 'loot', 'gold-subscription', 'reroll-subscription', 'emblems', 'solo'].map(csPath),
-  // Augment-Tabellen (ids wie in data/custom-<Set>.js → cheats.augTables)
-  ...['trait-ladder', 'we-stick-together', 'loaded-dice', 'blossoms-call', 'expedition', 'booster-pack', 'frontline-foundation', 'backline-blueprint', 'warpath',
-    'slightly-magic-roll', 'magic-roll', 'expected-unexpectedness', 'call-to-chaos', 'golden-egg', 'missed-connections', 'slice-of-life', 'hard-commit', 'solo-leveling'].map(csPath),
-  // Attribut-Tabellen und Patch-Plan (cheats.traitTables / patchSchedule)
-  ...['prismatic-traits', 'coven', 'riftbeast', 'blackthorn', 'fae', 'primal', 'avatar-lux', 'sprykin', 'patch-schedule'].map(csPath),
+  '/cheatsheet', ...cheatsheets(),
   '/coaching', '/apply',
   '/about', '/about/crazyslayt', '/about/humbadobo',
   '/impressum', '/datenschutz', '/bedingungen',
@@ -96,7 +111,8 @@ function nextSet(){
     const list = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)), live = list.find(s => s.status === 'live') || list[0];
     // dazu die PBE-Tierlist (/tft-set-19/tierlist), solange das nächste Set im PBE ist – ab Release leitet sie auf /tierlist weiter
     const pbe = live && list.find(s => s.set === live.set + 1 && s.status === 'pbe');
-    return live ? ['/tft-set-' + (live.set + 1), ...(pbe ? ['/tft-set-' + pbe.set + '/tierlist'] : [])] : [];
+    // die Seite des Live-Sets bleibt nach dem Release drin (rankt für „TFT Set 19“, ihre News hängen daran) – Set-Seiten gibt es ab Set 19
+    return live ? [...(live.set >= 19 ? ['/tft-set-' + live.set] : []), '/tft-set-' + (live.set + 1), ...(pbe ? ['/tft-set-' + pbe.set + '/tierlist'] : [])] : [];
   } catch (e) { return []; }
 }
 
