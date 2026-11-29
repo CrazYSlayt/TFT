@@ -137,7 +137,7 @@ async function toWebp(jobs) {
       // Ersatz: Grundwerte aus tools/set19/basis-werte.json, Leben aus Riots Video, wo dort keins steht (Locke, Shyvana)
       const BW = fs.existsSync(path.join(__dirname, 'basis-werte.json')) ? require('./basis-werte.json') : {}, VIDEO_HP = {'Locke': 1000, 'Shyvana': 1000};
       const w = BW[c.n.toLowerCase().replace(/['.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')], hp = w && (w.hp || VIDEO_HP[c.n]);
-      if (w && hp && w.ad != null) o.st = {hp, mana: 0, mana0: 0, ad: w.ad, as: w.as, ar: w.ar, mr: w.mr, crit: 0.25, range: w.range || 1};
+      if (w && hp && w.ad != null) o.st = {hp, mana: w.mana || 0, mana0: w.mana0 || 0, ad: w.ad, as: w.as, ar: w.ar, mr: w.mr, crit: 0.25, range: w.range || 1};
       else warn.push(c.n + ': keine Grundwerte');
     }
     const abv = Object.fromEntries(Object.entries(cv).filter(([k]) => k !== 'AutoAttackDamage'));

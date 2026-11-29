@@ -44,6 +44,6 @@ Die Set-19-Daten sind **unsere eigenen Daten**: Basisdateien in diesem Ordner, a
 
 Weitere Quellen: Champions, Kosten, Traits aus der Liste im Dev-Drop-Artikel (`data/news.js`), Band-Trait-Stufen aus Riots „Prismatic Tour Overview“, Bilder und Augment-Symbole aus dem PBE-Client (`augment-icons.js`), Standard-Items aus Set 18 (gleiche IDs).
 
-Offen (Stand 28.11.): Leben von Sona und Tibbers (fehlt in allen Quellen, auch im Rundown-Video – braucht einen PBE-Tooltip).
+Offen (Stand 29.11.): Leben von Sona (fehlt in allen Quellen, auch im Rundown-Video – braucht einen PBE-Tooltip). Tibbers: 1000 Leben, 40/100 Mana aus dem PBE-Tooltip des Users (29.11.) in basis-werte.json.
 
 `update-data.ps1` übernimmt die Datei in `data/sets.js` (channel "pbe"). Es überschreibt sie erst, wenn CommunityDragon selbst ein Set 19 liefert.
