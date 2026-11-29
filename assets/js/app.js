@@ -296,7 +296,7 @@ const hexHTML = (name, cls='') => { const ch = champBy[name]; return `<div class
 function unitHex(b, o={}){
   const its = (b.i||[]).map(itemMini).join('');
   const lv = o.lv ? `<span class="uh-lv" title="${esc(o.lvTitle||'')}">${esc(o.lv)}</span>` : '';
-  return `<div class="uh${o.sm?' sm':''}"${champBy[b.u]?` data-champ="${esc(b.u)}"`:''} title="${esc(b.u)}">${b.s?`<span class="uh-stars">${'★'.repeat(b.s)}</span>`:''}${lv}${hexHTML(b.u)}${its?`<div class="uh-items">${its}</div>`:''}<span class="uh-name">${esc(b.u)}</span></div>`;
+  return `<div class="uh${o.sm?' sm':''}"${champBy[b.u]?` data-champ="${esc(b.u)}"`:''} title="${esc(b.u)}">${b.s===3?`<span class="uh-stars">★★★</span>`:''}${lv}${hexHTML(b.u)}${its?`<div class="uh-items">${its}</div>`:''}<span class="uh-name">${esc(b.u)}</span></div>`;
 }
 function boardHTML(c){
   const at = {}; c.board.forEach(b=>{ if(b.h!=null) at[b.h]=b; });
@@ -308,7 +308,7 @@ function boardHTML(c){
       if(!b){ cells += '<div class="hex"><div class="hex-bg"></div></div>'; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
       const its = (b.i||[]).map(itemMini).join('');
-      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}" title="${esc(b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s?`<span class="hex-stars">${'★'.repeat(b.s)}</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(b.u)}</span></div>`;
+      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}" title="${esc(b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(b.u)}</span></div>`;
     }
     rows += `<div class="board-row${r%2?' odd':''}">${cells}</div>`;
   }
