@@ -1212,9 +1212,9 @@ function boardRows(board, side){
       const btTag = h===btHex ? `<span class="bt-tag" title="Schwarzdorn-Opferfeld: Die Unit hier wird vor dem Kampf geopfert und stärkt dein Team">Opfer</span>` : '';
       if(!b){ cells += `<div class="hex${sel}" data-hex="${h}" data-side="${side}"><div class="hex-bg"></div>${btTag}</div>`; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
-      const its = b.i.map((id,n)=>{ const it=findItem(id); return it?`<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt · auf ein anderes Item ziehen tauscht" data-unequip="${key}:${n}" draggable="true">`:''; }).join('');
+      const its = b.i.map((id,n)=>{ const it=findItem(id); return it?`<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt · auf ein anderes Item ziehen tauscht" data-unequip="${key}:${n}" data-tti="${it.id}" draggable="true">`:''; }).join('');
       const slotTag = unitSlots(b.u) > 1 ? `<span class="hex-slots" title="Belegt ${unitSlots(b.u)} Teamplätze">${unitSlots(b.u)} Plätze</span>` : '';
-      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${sel}" data-hex="${h}" data-side="${side}" draggable="true" title="${esc(b.u)} – Klick: Sterne · Rechtsklick: entfernen · Ziehen: verschieben"><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${slotTag}`
+      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${sel}" data-hex="${h}" data-side="${side}"${ch ? ` data-ttc="${esc(b.u)}"` : ''} draggable="true" title="${esc(b.u)} – Klick: Sterne · Rechtsklick: entfernen · Ziehen: verschieben"><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${slotTag}`
         + `<button class="hex-stars b-star${b.s===1?' one':''}" data-star="${key}" type="button" title="Sterne ändern (${b.s}★)">${'★'.repeat(b.s)}<span></span></button>`
         + `<button class="b-x" data-remove="${key}" type="button" aria-label="${esc(b.u)} entfernen">✕<span></span></button>`
         + (its?`<div class="hex-items">${its}</div>`:'') + `<span class="hex-name">${esc(b.u)}</span>${btTag}</div>`;
@@ -1234,12 +1234,12 @@ function renderSide(side){
   const tr = bAllTraits(team);
   $('#bTraits'+S).innerHTML = tr.length ? tr.map(t=>{
     const bp = (traitBy[t.n]||{bp:['1']}).bp;
-    return `<button type="button" class="bt${t.lvl?'':' off'}${bTraitF===t.n?' on':''}" data-btrait="${esc(t.n)}" title="Champions mit ${esc(t.n)} zeigen">${traitHex(t.n, t.lvl?traitCls(t):'base', 26)}<div><b>${esc(t.n)}</b><span class="bt-bp">${bp.map(x=>`<i class="${+x<=t.k?'on':''}">${x}</i>`).join('')}</span></div><em>${t.k}</em></button>`;
+    return `<button type="button" class="bt${t.lvl?'':' off'}${bTraitF===t.n?' on':''}" data-btrait="${esc(t.n)}" data-ttt="${esc(t.n)}" data-tk="${t.k}" title="Champions mit ${esc(t.n)} zeigen">${traitHex(t.n, t.lvl?traitCls(t):'base', 26)}<div><b>${esc(t.n)}</b><span class="bt-bp">${bp.map(x=>`<i class="${+x<=t.k?'on':''}">${x}</i>`).join('')}</span></div><em>${t.k}</em></button>`;
   }).join('') : '<p class="note" style="margin:0">Noch keine Units auf dem Brett.</p>';
-  $('#bAugs'+S).innerHTML = augs.map((id,i)=>{ const a = augById[id]; return a ? `<button class="b-aug" type="button" data-baug-del="${side}:${i}" title="${esc(a.en)} – Klick entfernt"><img src="${augImg(a)}" alt="${esc(a.en)}"><span></span></button>` : ''; }).join('')
+  $('#bAugs'+S).innerHTML = augs.map((id,i)=>{ const a = augById[id]; return a ? `<button class="b-aug" type="button" data-baug-del="${side}:${i}" data-tta="${esc(id)}" title="${esc(a.en)} – Klick entfernt"><img src="${augImg(a)}" alt="${esc(a.en)}"><span></span></button>` : ''; }).join('')
     + (augs.length<3 ? `<button class="b-plus" type="button" data-baug-open="${side}" title="Augment hinzufügen" aria-label="Augment hinzufügen">+<span></span></button>` : '');
   const comps = bComponents(board);
-  $('#bComps'+S).innerHTML = comps.length ? comps.map(([id,n])=>{ const it = itemById[id]; return it ? `<span class="b-comp" title="${esc(it.en)}"><img src="${it.img}" alt="${esc(it.en)}"><b>×${n}</b></span>` : ''; }).join('') : '<p class="b-empty">Items ausrüsten, dann siehst du hier die Komponenten.</p>';
+  $('#bComps'+S).innerHTML = comps.length ? comps.map(([id,n])=>{ const it = itemById[id]; return it ? `<span class="b-comp" title="${esc(it.en)}" data-tti="${it.id}"><img src="${it.img}" alt="${esc(it.en)}"><b>×${n}</b></span>` : ''; }).join('') : '<p class="b-empty">Items ausrüsten, dann siehst du hier die Komponenten.</p>';
 }
 function renderBuilder(){
   if(bMode==='sim') bEnemy = true;
@@ -1250,7 +1250,7 @@ function renderBuilder(){
   $('#bEnemy').checked = bEnemy;
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('active', bEnemy && p.dataset.panel===bActive));
   renderSide('m'); if(bEnemy) renderSide('e');
-  $('#bAlt').innerHTML = bAlt.map((u,i)=>`<div class="b-altslot${u?' filled':''}" data-alt="${i}" title="${u?esc(u)+' – Klick entfernt':'Unit hierher ziehen'}">${u?hexHTML(u):'<div class="hx b-emptyhx"><div class="hx-in"></div></div>'}</div>`).join('');
+  $('#bAlt').innerHTML = bAlt.map((u,i)=>`<div class="b-altslot${u?' filled':''}" data-alt="${i}"${u && champBy[u] ? ` data-ttc="${esc(u)}"` : ''} title="${u?esc(u)+' – Klick entfernt':'Unit hierher ziehen'}">${u?hexHTML(u):'<div class="hx b-emptyhx"><div class="hx-in"></div></div>'}</div>`).join('');
   $('#bUndo').disabled = !bHist.length; $('#bRedo').disabled = !bRedo.length;
   try { localStorage.setItem(bKey(), bEncode()); if(bMode==='builder') localStorage.setItem(BUILDER_ENEMY_KEY, bEnemy ? '1' : '0'); } catch(e){}
   if(bMode==='sim') simOnEdit();
@@ -1259,7 +1259,7 @@ function bUnitBtn(n){
   const ch = champBy[n];
   const title = ch ? `${n} · ${ch.c} Gold · ${ch.t.join(', ')}` : `${n} (Elderwood-Pflanze)`;
   const av = PLANTS[n] ? `<div class="av av-52 c1"><img src="${PLANT_IMG[n]}" alt=""></div>` : avatar(n,52);
-  return `<button class="bp-u" type="button" draggable="true" data-bunit="${esc(n)}" title="${esc(title)}">${av}<span></span></button>`;
+  return `<button class="bp-u" type="button" draggable="true" data-bunit="${esc(n)}"${ch ? ` data-ttc="${esc(n)}"` : ''} title="${esc(title)}">${av}<span></span></button>`;
 }
 function renderPool(){
   const q = bQuery.toLowerCase().trim();
@@ -1279,7 +1279,7 @@ function renderPool(){
   $('#bPoolUnits').innerHTML = tf + (html || viSays('Keine Unit gefunden. Andere Schreibweise?'));
   const items = ITEMS.filter(i=>(bItemCat==='other' ? ['emblem','component'].includes(i.cat) : i.cat===bItemCat) && (!q || i.en.toLowerCase().includes(q) || i.de.toLowerCase().includes(q)))
     .sort((a,b)=>bItemCat==='other' ? a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en) : a.en.localeCompare(b.en));
-  $('#bPoolItems').innerHTML = items.length ? `<div class="bp-grid">${items.map(it=>`<button class="bp-i${bSel&&bSel.type==='item'&&bSel.id===it.id?' sel':''}" type="button" draggable="true" data-bitem="${it.id}" title="${esc(it.en)} · ${esc(it.de)}"><img src="${it.img}" alt="" draggable="false"><span></span></button>`).join('')}</div>` : '<p class="b-empty">Kein Item gefunden.</p>';
+  $('#bPoolItems').innerHTML = items.length ? `<div class="bp-grid">${items.map(it=>`<button class="bp-i${bSel&&bSel.type==='item'&&bSel.id===it.id?' sel':''}" type="button" draggable="true" data-bitem="${it.id}" data-tti="${it.id}" title="${esc(it.en)} · ${esc(it.de)}"><img src="${it.img}" alt="" draggable="false"><span></span></button>`).join('')}</div>` : '<p class="b-empty">Kein Item gefunden.</p>';
   document.querySelectorAll('#bSortPills [data-bsort]').forEach(x=>x.classList.toggle('on', x.dataset.bsort===bSort));
   document.querySelectorAll('#bItemPills [data-bcat]').forEach(x=>x.classList.toggle('on', x.dataset.bcat===bItemCat));
 }
@@ -2451,7 +2451,8 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-champ]')
 
 /* Hover-Tooltips (nur mit Maus): Champions, Items, Augments und Traits zeigen beim Drüberfahren ihre Details wie im Spiel – oben links das Symbol.
    Greift überall, wo data-champ / data-item / data-aug steht, dazu data-tti (Items auf dem Board, itemMini) und data-ttt (Trait-Symbole, traitHex) */
-const GT_SEL = '[data-champ],[data-item],[data-aug],[data-tti],[data-ttt]';
+// Team Builder: data-ttc (Champion) und data-tta (Augment) – nur Tooltip, kein Klick-Fenster (Klick setzt dort Sterne, entfernt usw.)
+const GT_SEL = '[data-champ],[data-item],[data-aug],[data-tti],[data-ttt],[data-ttc],[data-tta]';
 const GT_ROLE = {tank:'Tank', fighter:'Fighter', assassin:'Assassin', marksman:'Marksman', caster:'Caster', specialist:'Specialist'};
 const GT_RANGE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M9 3h4v4M3 9.5 6.5 13M2 12l2 2"/></svg>';
 const GT_MANA = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5C6 4.4 3.8 7 3.8 9.7a4.2 4.2 0 0 0 8.4 0C12.2 7 10 4.4 8 1.5z"/></svg>';
@@ -2492,8 +2493,8 @@ function gtTrait(n){
 }
 let gtEl, gtT = 0, gtCur = null;
 function gtShow(el){
-  const it = el.dataset.item || el.dataset.tti, a = el.dataset.aug && augById[el.dataset.aug];
-  const h = el.dataset.ttt ? gtTrait(el.dataset.ttt) : a ? gtAug(a) : it ? (findItem(it) ? gtItem(findItem(it)) : '') : champBy[el.dataset.champ] ? gtChamp(el.dataset.champ) : '';
+  const it = el.dataset.item || el.dataset.tti, a = augById[el.dataset.aug || el.dataset.tta], cn = el.dataset.champ || el.dataset.ttc;
+  const h = el.dataset.ttt ? gtTrait(el.dataset.ttt) : a ? gtAug(a) : it ? (findItem(it) ? gtItem(findItem(it)) : '') : champBy[cn] ? gtChamp(cn) : '';
   if(!h){ gtHide(); return; }
   if(!gtEl){ gtEl = document.createElement('div'); gtEl.className = 'gtip'; gtEl.setAttribute('role', 'tooltip'); document.body.append(gtEl); }
   gtEl.innerHTML = h;
