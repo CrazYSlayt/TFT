@@ -11,7 +11,7 @@ const rawPath = () => (FILE_MODE ? location.hash.replace(/^#/, '') : location.pa
 const curPath = () => { const p = rawPath(); return fromEn(EN ? (p.replace(/^\/en(?=\/|$)/, '') || '/') : p); };
 // Sprechende Adressen für Google: das Keyword steht in der Adresse (/tools/tft-item-drop-chance), intern bleiben die kurzen Schlüssel (drops).
 // Alte Adressen leiten weiter – online per 301 (vercel.json), in der Seite über seoPath(). Gleiche Listen in api/sitemap.js
-const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner'};
+const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner'};
 const CS_SLUG = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests', 'beach-pop':'tft-beach-pop-instrumente'};   // sonst „tft-“ + Schlüssel
@@ -20,7 +20,7 @@ const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
 // Englische Seite: eigene englische Adressen mit englischem Keyword (/en/tools/tft-rolldown-calculator, /en/library …).
 // toEn() macht aus einem internen (deutschen) Pfad den englischen, fromEn() umgekehrt
-const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tier-list-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator'};
+const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tier-list-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator'};
 const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
@@ -1119,7 +1119,7 @@ if(ND) renderRankHex();
 const BUILDER_KEY = 'tftfreaks_builder_v1_' + TFT_DATA.set, BUILDER_ENEMY_KEY = 'tftfreaks_builder_enemy';
 const B_UNITS = [...champions.map(c=>c.n), ...Object.keys(PLANTS)]; // feste Reihenfolge für Teil-Links
 const B_ITEM_CATS = ['component','craft','radiant','artifact','support','emblem'];
-let bBoard = {}, bAugs = [], bAlt = [null, null];   // dein Board: Hex-Index (0–27) -> {u, s, i:[itemIds]}
+let bBoard = {}, bAugs = [], bAlt = [null, null];   // bAlt: alternative Builds {u, i:[itemIds]}; dein Board: Hex-Index (0–27) -> {u, s, i:[itemIds]}
 let eBoard = {}, eAugs = [];                         // Gegner-Board (eigene Koordinaten, Anzeige um 180° gedreht)
 let bEnemy = false, bActive = 'm', bNamesOn = false, bAugSide = 'm';
 let bSel = null;            // {type:'item', id} oder {type:'hex', side, id}
@@ -1162,14 +1162,14 @@ function decBoard(str){
 }
 const decAugs = str => String(str||'').split(',').filter(Boolean).map(x=>AUGS[parseInt(x,36)]).filter(Boolean).map(a=>a.id).slice(0,3);
 function bEncode(){
-  const alt = bAlt.map(u=>u ? B_UNITS.indexOf(u).toString(36) : '').join(',');
+  const alt = bAlt.map(a=>a ? [B_UNITS.indexOf(a.u), ...a.i.map(id=>ITEMS.findIndex(x=>x.id===id)).filter(x=>x>=0)].map(x=>x.toString(36)).join('.') : '').join(',');   // Unit.Item.Item, Unit …
   const segs = [encBoard(bBoard), encAugs(bAugs), alt===',' ? '' : alt, encBoard(eBoard), encAugs(eAugs)];
   while(segs.length>1 && !segs[segs.length-1]) segs.pop();
   return segs.join('~');
 }
 function bDecode(code){
   const [b, a, alt, eb, ea] = String(code||'').split('~');
-  const al = String(alt||'').split(',').map(x=>x ? B_UNITS[parseInt(x,36)] || null : null);
+  const al = String(alt||'').split(',').map(x=>{ const [u, ...its] = x.split('.'), name = u ? B_UNITS[parseInt(u,36)] : null; return name ? {u:name, i:its.map(k=>ITEMS[parseInt(k,36)]).filter(Boolean).map(k=>k.id).slice(0,3)} : null; });
   return {board:decBoard(b), augs:decAugs(a), alt:[al[0]||null, al[1]||null], eboard:decBoard(eb), eaugs:decAugs(ea)};
 }
 function bApplyState(st){
@@ -1269,7 +1269,7 @@ function renderBuilder(){
   $('#bEnemy').checked = bEnemy;
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('active', bEnemy && p.dataset.panel===bActive));
   renderSide('m'); if(bEnemy) renderSide('e');
-  $('#bAlt').innerHTML = bAlt.map((u,i)=>`<div class="b-altslot${u?' filled':''}" data-alt="${i}"${u && champBy[u] ? ` data-ttc="${esc(u)}"` : ''} title="${u?esc(u)+' – Klick entfernt':'Unit hierher ziehen'}">${u?hexHTML(u):'<div class="hx b-emptyhx"><div class="hx-in"></div></div>'}</div>`).join('');
+  $('#bAlt').innerHTML = bAlt.map((a,i)=>{ const u = a && a.u; return `<div class="b-altslot${u?' filled':''}" data-alt="${i}" title="${u?esc(u)+' – Item hierher ziehen · Klick entfernt die Unit':'Unit hierher ziehen'}"><div class="b-althx"${u && champBy[u] ? ` data-ttc="${esc(u)}"` : ''}>${u?hexHTML(u):'<div class="hx b-emptyhx"><div class="hx-in"></div></div>'}</div>${u ? `<div class="b-altits">${a.i.map((id,n)=>{ const it = findItem(id); return it ? `<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt" data-tti="${it.id}" data-altun="${i}:${n}" draggable="false">` : ''; }).join('')}${a.i.length < 3 ? '<i></i>'.repeat(3 - a.i.length) : ''}</div>` : ''}</div>`; }).join('');
   $('#bUndo').disabled = !bHist.length; $('#bRedo').disabled = !bRedo.length;
   try { localStorage.setItem(bKey(), bEncode()); if(bMode==='builder') localStorage.setItem(BUILDER_ENEMY_KEY, bEnemy ? '1' : '0'); } catch(e){}
   if(bMode==='sim') simOnEdit();
@@ -1331,7 +1331,7 @@ function openInBuilder(c, ctx){
   bBoard = {};
   (c.board||[]).forEach(b=>{ if(b.h==null || b.h<0 || b.h>27) return; bBoard[b.h] = {u:b.u, s:b.s||1, i:(b.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)}; });
   bAugs = (c.augs||[]).filter(id=>augById[id]).slice(0,3);
-  bAlt = [(c.alt||[])[0] ? c.alt[0].u : null, (c.alt||[])[1] ? c.alt[1].u : null];
+  bAlt = [0, 1].map(k=>{ const a = (c.alt||[])[k]; return a ? {u:a.u, i:(a.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)} : null; });
   bActive = 'm'; bCtx = ctx || null; bLoaded = true; bResetHistory();
   if(curPath()==='/tft-team-builder') builderRoute(); else go('/tft-team-builder');
 }
@@ -1360,6 +1360,13 @@ function bEquip(side, h, id){
   if(b.i.length>=3){ bHint('Maximal 3 Items pro Unit.'); return false; }
   b.i.push(id); return true;
 }
+function bEquipAlt(i, id){
+  const a = bAlt[i];
+  if(!a){ bHint('Zieh zuerst eine Unit in den Alt-Build-Platz.'); return false; }
+  if(PLANTS[a.u]){ bHint(PLANT_INFO.noItems); return false; }
+  if(a.i.length>=3){ bHint('Maximal 3 Items pro Unit.'); return false; }
+  a.i.push(id); return true;
+}
 const splitKey = k => { const [s, h, n] = String(k).split(':'); return [s, +h, n===undefined ? undefined : +n]; };
 function bCopy(text, ok){ if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>bHint(ok), ()=>prompt('Kopieren:', text)); else prompt('Kopieren:', text); }
 function bOpenAugPicker(side){
@@ -1385,7 +1392,10 @@ document.addEventListener('click', e=>{
   const uneq = t.closest('[data-unequip]'); if(uneq){ const [s,h,n] = splitKey(uneq.dataset.unequip), b = sideBoard(s)[h]; if(b) b.i.splice(n,1); renderBuilder(); return; }
   const augDel = t.closest('[data-baug-del]'); if(augDel){ const [s,i] = augDel.dataset.baugDel.split(':'); sideAugs(s).splice(+i,1); renderBuilder(); return; }
   const augOpen = t.closest('[data-baug-open]'); if(augOpen){ bOpenAugPicker(augOpen.dataset.baugOpen); return; }
-  const alt = t.closest('[data-alt]'); if(alt){ if(bAlt[+alt.dataset.alt]){ bAlt[+alt.dataset.alt] = null; renderBuilder(); } else bHint('Zieh eine Unit aus der Liste in den Alt-Build-Platz.'); return; }
+  const altUn = t.closest('[data-altun]'); if(altUn && !(bSel && bSel.type==='item')){ const [i, n] = altUn.dataset.altun.split(':'); if(bAlt[+i]) bAlt[+i].i.splice(+n, 1); renderBuilder(); return; }
+  const alt = t.closest('[data-alt]'); if(alt){
+    if(bSel && bSel.type==='item'){ if(bEquipAlt(+alt.dataset.alt, bSel.id)){ bSel = null; renderPool(); bHint('Item ausgerüstet.'); renderBuilder(); } return; }
+    if(bAlt[+alt.dataset.alt]){ bAlt[+alt.dataset.alt] = null; renderBuilder(); } else bHint('Zieh eine Unit aus der Liste in den Alt-Build-Platz.'); return; }
   const hex = t.closest('.bboard .hex');
   if(hex){
     const h = +hex.dataset.hex, side = hex.dataset.side, b = sideBoard(side)[h];
@@ -1449,7 +1459,7 @@ document.addEventListener('dragstart', e=>{
 document.addEventListener('dragover', e=>{
   if(!bDrag || !e.target.closest) return;
   const hx = e.target.closest('#page-builder .bboard .hex'), pool = e.target.closest('#bPool'), alt = e.target.closest('[data-alt]');
-  if(!hx && !pool && !(alt && bDrag.startsWith('unit:'))) return;
+  if(!hx && !pool && !(alt && /^(unit|item|eq|hex):/.test(bDrag))) return;
   e.preventDefault();
   document.querySelectorAll('.bboard .hex.over,.b-altslot.over').forEach(x=>{ if(x!==hx && x!==alt) x.classList.remove('over'); });
   (hx || alt) && (hx || alt).classList.add('over');
@@ -1460,7 +1470,11 @@ document.addEventListener('drop', e=>{
   if(!hx && !pool && !alt) return;
   e.preventDefault();
   const kind = bDrag.slice(0, bDrag.indexOf(':')), rest = bDrag.slice(bDrag.indexOf(':')+1);
-  if(alt){ if(kind==='unit') bAlt[+alt.dataset.alt] = rest; }
+  if(alt){ const i = +alt.dataset.alt;   // Unit aus der Liste, Unit samt Items vom Brett (Kopie), Item aus der Liste oder von einer Unit (Kopie)
+    if(kind==='unit') bAlt[i] = {u:rest, i:bAlt[i] && bAlt[i].u===rest ? bAlt[i].i : []};
+    else if(kind==='hex'){ const [s,a] = splitKey(rest), b = sideBoard(s)[a]; if(b) bAlt[i] = {u:b.u, i:[...b.i]}; }
+    else if(kind==='item') bEquipAlt(i, rest);
+    else if(kind==='eq'){ const [s,a,n] = splitKey(rest), src = sideBoard(s)[a]; if(src && src.i[n]) bEquipAlt(i, src.i[n]); } }
   else if(hx){
     const h = +hx.dataset.hex, side = hx.dataset.side; bActive = side;
     if(kind==='unit') bPlace(side, h, rest);
@@ -1771,8 +1785,8 @@ function admInsertBefore(zone, x, y){
 function bApplyToComp(){
   admEnsure(); const c = bCtx && admBySlug(bCtx.slug); if(!c){ bCtx = null; return; }
   c.board = Object.entries(bBoard).map(([h,b])=>{ const o = {u:b.u, h:+h}; if(b.i.length) o.i = [...b.i]; if(b.s>1) o.s = b.s; return o; });
-  c.augs = [...bAugs];
-  c.alt = bAlt.filter(Boolean).map(u=>(c.alt||[]).find(a=>a.u===u) || {u});
+  c.augs = [...new Set([...bAugs, ...(c.augs||[]).filter(id=>augById[id]).slice(3)])];   // der Team Builder zeigt nur 3 – die übrigen Vorschläge bleiben
+  c.alt = [...bAlt.filter(Boolean).map(a=>a.i.length ? {u:a.u, i:[...a.i]} : {u:a.u}), ...(c.alt||[]).slice(2)];
   if(!c.board.some(b=>b.u===c.carry)){ const best = c.board.filter(b=>!PLANTS[b.u]).sort((a,b)=>(b.i||[]).length-(a.i||[]).length)[0]; c.carry = best ? best.u : ''; }
   admSel = c.slug; bCtx = null; admSave('Aufstellung übernommen'); go('/admin'); setTimeout(admReveal, 300);
 }
@@ -4510,9 +4524,238 @@ function skArticle(){
   return artFrame({id:'ts-streak', h2:L('TFT Streak-Gold und Zinsen: So rechnest du bis zum Rolldown', 'TFT streak gold and interest: how to count until your rolldown'), og:L('tft-streak-rechner', 'tft-streak-calculator'),
     alt:L('TFT Streak-Rechner: Wie viel Gold kostet der Bruch? – kostenloses Tool von TFTClimb', 'TFT streak calculator: what does a broken streak cost? – free tool by TFTClimb'), body, faq, tools:['rolldown', 'augments', 'drops', 'dps'], src:E.src});
 }
+/* ================= TRAIT-RECHNER (/tools/tft-trait-rechner) ================= */
+// Level, Anzahl Traits, erlaubte Kosten, eigene Units, Embleme → alle passenden Boards. Gezählt werden nur nicht-einzigartige Traits
+// (einzigartig = eine Stufe bei 1 Unit). Kollab zählt mit der Standardgruppe aus den Spieldaten. Alles rechnet mit einfachen Units (K/DA: 1 Stern = 1)
+// Suche: läuft im Hintergrund (Worker aus dem Quelltext von trSearch). Zuerst die Boards mit den wenigsten fehlenden Units, darin nach o.sort
+function trSearch(o){
+  const {C, bp, emb, N, G, sort, K, ms} = o, M = bp.length, t0 = Date.now(), have = new Uint8Array(M);
+  let stop = false, n = 0;
+  const must = C.filter(c=>c.must), dir = sort === 'high' ? -1 : 1, order = (a, b)=>dir * (a.c - b.c) || b.t.length - a.t.length;
+  const O = C.filter(c=>c.own && !c.must).sort(order), R = C.filter(c=>!c.own && !c.must).sort(order), left0 = N - must.length;
+  if(left0 < 0) return {list:[], err:'full'};
+  for(let t = 0; t < M; t++) have[t] = emb[t];
+  must.forEach(c=>c.t.forEach(t=>have[t]++));
+  let act0 = 0; for(let t = 0; t < M; t++) if(have[t] >= bp[t]) act0++;
+  const cost0 = must.reduce((s, c)=>s + c.c, 0);
+  const prep = L=>{ const cs = [0]; L.forEach((c, i)=>cs.push(cs[i] + c.c));
+    const av = [], top = [];
+    for(let i = 0; i <= L.length; i++){ const a = new Uint8Array(M); for(let j = i; j < L.length; j++) for(const t of L[j].t) a[t]++; av.push(a);
+      const s = L.slice(i).map(c=>c.t.length).sort((x, y)=>y - x), p = [0]; for(let k = 0; k < Math.min(N, s.length); k++) p.push(p[k] + s[k]); top.push(p); }
+    return {L, cs, av, top}; };
+  const PO = prep(O), PR = prep(R), zero = new Uint8Array(M), hist = new Uint8Array(32), pick = [];
+  let res = [], g = G, worst = null, bucket = [];
+  // Kann das Board mit den restlichen Plätzen noch g Traits erreichen? Billigste fehlende Traits gegen die höchstens noch möglichen Trait-Punkte
+  function can(act, left, slots, a1, a2){
+    let miss = g - act; if(miss <= 0) return true;
+    hist.fill(0);
+    for(let t = 0; t < M; t++){ const need = bp[t] - have[t]; if(need > 0 && need <= left && need <= a1[t] + a2[t]) hist[need]++; }
+    let s = 0; for(let k = 1; k < 32 && miss > 0; k++){ const q = hist[k] < miss ? hist[k] : miss; s += q * k; miss -= q; }
+    return miss === 0 && s <= slots;
+  }
+  const bad = c=>bucket.length >= K && dir * (c - worst) >= 0;
+  function add(act, cost){
+    if(sort === 'traits' && act !== g) return;
+    if(bad(cost)) return;
+    if(o.not.some(([a, b])=>[a, b].every(x=>pick.includes(x) || must.some(c=>c.i === x)))) return;
+    let lo = 0, hi = bucket.length; while(lo < hi){ const m = (lo + hi) >> 1; if(dir * (bucket[m].cost - cost) <= 0) lo = m + 1; else hi = m; }
+    bucket.splice(lo, 0, {act, cost, u:pick.slice()}); if(bucket.length > K) bucket.pop(); worst = bucket[bucket.length - 1].cost;
+  }
+  // P = Liste, i = ab hier, k = noch aus dieser Liste, m = danach noch aus R
+  function dfs(P, i, k, m, act, cost){
+    if(stop) return;
+    if((++n & 4095) === 0 && Date.now() - t0 > ms){ stop = true; return; }
+    if(k === 0){ if(P === PO && m > 0) dfs(PR, 0, m, 0, act, cost); else if(act >= g) add(act, cost); return; }
+    const {L, cs, av, top} = P, mc = P === PO ? PR.cs[m] : 0, ma = P === PO && m ? PR.av[0] : zero, mt = P === PO ? PR.top[0][m] : 0;
+    for(let j = i; j <= L.length - k; j++){
+      if(bad(cost + cs[j + k] - cs[j] + mc)) return;
+      if(!can(act, k + m, top[j][k] + mt, av[j], ma)) return;
+      const c = L[j]; let a = act; for(const t of c.t) if(++have[t] === bp[t]) a++;
+      pick.push(c.i); dfs(P, j + 1, k - 1, m, a, cost + c.c); pick.pop();
+      for(const t of c.t) have[t]--;
+    }
+  }
+  function run(goal){
+    res = [];
+    for(let m = Math.max(0, left0 - O.length); m <= Math.min(left0, R.length) && !stop; m++){
+      for(g = sort === 'traits' ? 20 : goal; g >= goal && !stop; g--){
+        bucket = []; worst = null; dfs(PO, 0, left0 - m, m, act0, cost0);
+        bucket.forEach(b=>res.push({...b, miss:m, u:must.map(c=>c.i).concat(b.u)}));
+        if(res.length >= K) break;
+        if(sort !== 'traits') break;
+      }
+      if(res.length >= K) break;
+    }
+  }
+  let goal = G; run(goal);
+  while(!res.length && !stop && goal > 1) run(--goal);
+  return {list:res.slice(0, K), goal, stop, full:res.length >= K, n, time:Date.now() - t0};
+}
+const TRC_T = TFT_DATA.traits.filter(t=>!(t.bp.length === 1 && +t.bp[0] === 1)), TRC_I = Object.fromEntries(TRC_T.map((t, i)=>[t.n, i])), TRC_BP = TRC_T.map(t=>+t.bp[0]);
+const TRC_CH = champions.filter(c=>c.c <= 5), TRC_LV = [6, 7, 8, 9, 10], TRC_SHOW = 12;
+const TRC_EMB = ITEMS.filter(it=>emblemTrait(it) && TRC_I[emblemTrait(it)] !== undefined);
+const TRC_DEF = () => ({lv:9, n:9, cost:[1, 2, 3, 4, 5], unl:true, sort:'cheap', mark:{}, emb:{}, mode:'own', on:false});
+const trc = TRC_DEF(), TRC_KEY = 'tftfreaks_traitcalc_' + TFT_DATA.set;
+try { const s = JSON.parse(localStorage.getItem(TRC_KEY)); if(s){ Object.assign(trc, {lv:TRC_LV.includes(s.lv) ? s.lv : 9, n:Math.max(3, Math.min(13, +s.n || 9)), cost:[1, 2, 3, 4, 5].filter(c=>(s.cost || []).includes(c)), unl:s.unl !== false, sort:['cheap', 'high', 'traits'].includes(s.sort) ? s.sort : 'cheap'});
+  Object.entries(s.mark || {}).forEach(([n, m])=>{ if(TRC_CH.some(c=>c.n === n) && ['own', 'must', 'no'].includes(m)) trc.mark[n] = m; });
+  Object.entries(s.emb || {}).forEach(([n, k])=>{ if(TRC_EMB.some(it=>emblemTrait(it) === n)) trc.emb[n] = Math.max(1, Math.min(3, +k || 1)); }); if(!trc.cost.length) trc.cost = [1, 2, 3, 4, 5]; } } catch(e){}
+const trcSave = () => { try { localStorage.setItem(TRC_KEY, JSON.stringify({...trc, on:undefined, mode:undefined})); } catch(e){} };
+const trcUnl = n => !!(CH_DATA[n] || {}).unlock;
+function trcOpts(o = trc, K = 240, ms = 5000){
+  const emb = TRC_T.map(t=>o.emb[t.n] || 0);
+  const not = ((TFT_CUSTOM_SET.traitCalc || {}).not || []).map(p=>p.map(n=>TRC_CH.findIndex(c=>c.n === n)));
+  return {bp:TRC_BP, emb, not, N:o.lv, G:o.n, sort:o.sort, K, ms, C:TRC_CH.map((c, i)=>({i, c:c.c, own:['own', 'must'].includes(o.mark[c.n]), must:o.mark[c.n] === 'must', no:o.mark[c.n] === 'no',
+    t:c.t.filter(t=>TRC_I[t] !== undefined).flatMap(t=>Array(unitTraitAdd(c.n, t)).fill(TRC_I[t])), n:c.n}))
+    .filter(c=>!c.no && (c.own || (o.cost.includes(c.c) && (o.unl || !trcUnl(c.n)) && c.t.length)))};
+}
+let trcWorker = null, trcJob = 0, trcRes = null, trcMore = TRC_SHOW;
+function trcRun(){
+  const job = ++trcJob, o = trcOpts(), done = r=>{ if(job !== trcJob) return; trcRes = r; trcMore = TRC_SHOW; trcShow(); };
+  if(trcWorker){ trcWorker.terminate(); trcWorker = null; }
+  if(!trcSheetBusy()) return;
+  try {
+    const url = URL.createObjectURL(new Blob([`${trSearch};onmessage=e=>postMessage(trSearch(e.data))`], {type:'text/javascript'}));
+    trcWorker = new Worker(url); trcWorker.onmessage = e=>{ URL.revokeObjectURL(url); done(e.data); };
+    trcWorker.onerror = ()=>{ if(job === trcJob) done(trSearch({...o, ms:1500})); };
+    trcWorker.postMessage(o);
+  } catch(e){ setTimeout(()=>done(trSearch({...o, ms:1500})), 20); }
+}
+function trcSheetBusy(){ const el = $('#trcList'); if(!el) return false; $('#trcRes').classList.add('busy'); if(!trcRes) el.innerHTML = `<p class="trc-load">${L('Suche Kombinationen …', 'Searching for combinations …')}</p>`; return true; }
+let trcWait = 0;
+const trcChanged = () => { trcSave(); trcForm(); if(trc.on){ clearTimeout(trcWait); trcWait = setTimeout(trcRun, 180); } };
+let trcMounted = false;
+function trcMount(){
+  if(trcMounted) return; trcMounted = true;
+  const app = $('#trcApp'); if(!app) return;
+  const art = document.querySelector('[data-pre="traitcalc"]'), trust = document.querySelector('[data-pre="traitcalc-trust"]');
+  if(trust) trust.innerHTML = tioTrust(L('Wir halten unsere Tools für euren Climb aktuell: Champions, Traits und Stufen kommen nach jedem Patch frisch aus den Spieldaten.', 'We keep our tools up to date for your climb: champions, traits and breakpoints are refreshed from the game data after every patch.'));
+  const cb = (c, sub)=>TRC_CH.filter(x=>x.c === c).sort((a, b)=>a.n.localeCompare(b.n)).map(x=>`<button type="button" class="trc-p c${c}" data-trcu="${esc(x.n)}" data-ttc="${esc(x.n)}" data-q="${esc((x.n + ' ' + x.t.join(' ')).toLowerCase())}" aria-label="${esc(x.n)}"><i style="background-image:${champBg(x.n)}"></i>${trcUnl(x.n) ? '<u class="ch-lock"></u>' : ''}<s></s></button>`).join('');
+  app.innerHTML = `<div class="trc">
+    <section class="card trc-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
+      ${tioHead(false, tioReset('id="trcReset"'), L('Level und Traits einstellen, dann suchen. Alles andere ist optional.', 'Set level and traits, then search. Everything else is optional.'))}
+      <section class="trc-two"><div><h3 class="rd-h">${L('Level', 'Level')}</h3><div class="trc-lv">${TRC_LV.map(l=>`<button type="button" data-trclv="${l}">${l}</button>`).join('')}</div></div>
+        <div><h3 class="rd-h">${L('Traits mindestens', 'Traits at least')}</h3><div class="trc-step"><button type="button" data-trcn="-1" aria-label="${L('Weniger Traits', 'Fewer traits')}">−</button><b id="trcN"></b><button type="button" data-trcn="1" aria-label="${L('Mehr Traits', 'More traits')}">+</button></div></div></section>
+      <section><h3 class="rd-h">${L('Welche Units?', 'Which units?')}</h3>
+        <div class="trc-costs">${[1, 2, 3, 4, 5].map(c=>`<button type="button" class="c${c}" data-trcc="${c}">${c}-Cost</button>`).join('')}<button type="button" class="unl" data-trcunl><u class="ch-lock"></u>Unlocks</button></div></section>
+      <button type="button" class="trc-go" id="trcGo">${L('Kombinationen suchen', 'Find combinations')}</button>
+      ${tioSec('', L('Deine Units', 'Your units'), L('Hast du schon, muss rein oder nicht verwenden', 'Already have, must include or don’t use'), `
+        <div class="trc-ubar"><div class="tio-seg" role="group" aria-label="${L('Markieren als', 'Mark as')}"><button type="button" data-trcm="own">${L('Habe ich', 'I have')}</button><button type="button" data-trcm="must">${L('Muss rein', 'Must have')}</button><button type="button" data-trcm="no">${L('Ohne', 'Without')}</button></div>
+        <input class="input" type="search" id="trcQ" placeholder="${L('Champion oder Trait', 'Champion or trait')}" aria-label="${L('Champion oder Trait suchen', 'Search champion or trait')}"></div>
+        <div class="trc-pool">${[1, 2, 3, 4, 5].map(c=>cb(c)).join('')}</div>`, true, 'trc-units')}
+      ${TRC_EMB.length ? tioSec('', L('Embleme', 'Emblems'), L('Zählen als +1 für ihren Trait', 'Count as +1 for their trait'), `<div class="trc-emb">${TRC_EMB.map(it=>`<button type="button" data-trce="${esc(emblemTrait(it))}" title="${esc(it.en)}"><img src="${it.img}" alt="${esc(it.en)}" width="38" height="38" loading="lazy"><em></em></button>`).join('')}</div><p class="rd-hint">${L('Klick: +1, bis zu 3. Danach wieder 0.', 'Click: +1, up to 3. Then back to 0.')}</p>`, false, 'trc-embs') : ''}
+    </section>
+    <section class="card trc-res tio-out" id="trcRes" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true, `<div class="tio-seg" role="group" aria-label="${L('Sortierung', 'Sorting')}"><button type="button" data-trcs="cheap">${L('Günstig', 'Cheap')}</button><button type="button" data-trcs="high">${L('Teuer', 'High cost')}</button><button type="button" data-trcs="traits">${L('Meiste Traits', 'Most traits')}</button></div>`)}<div id="trcList" aria-live="polite"></div></section>
+  </div>`;
+  app.addEventListener('click', e=>{
+    const q = s=>e.target.closest(s); let b;
+    if(b = q('[data-trclv]')){ trc.lv = +b.dataset.trclv; return trcChanged(); }
+    if(b = q('[data-trcn]')){ trc.n = Math.max(3, Math.min(13, trc.n + +b.dataset.trcn)); return trcChanged(); }
+    if(b = q('[data-trcc]')){ const c = +b.dataset.trcc, on = trc.cost.includes(c); if(on && trc.cost.length === 1) return; trc.cost = on ? trc.cost.filter(x=>x !== c) : [...trc.cost, c].sort(); return trcChanged(); }
+    if(q('[data-trcunl]')){ trc.unl = !trc.unl; return trcChanged(); }
+    if(b = q('[data-trcm]')){ trc.mode = b.dataset.trcm; return trcForm(); }
+    if(b = q('[data-trcu]')){ const n = b.dataset.trcu; if(trc.mark[n] === trc.mode) delete trc.mark[n]; else trc.mark[n] = trc.mode; return trcChanged(); }
+    if(b = q('[data-trce]')){ const n = b.dataset.trce, k = ((trc.emb[n] || 0) + 1) % 4; if(k) trc.emb[n] = k; else delete trc.emb[n]; return trcChanged(); }
+    if(b = q('[data-trcs]')){ trc.sort = b.dataset.trcs; return trcChanged(); }
+    if(q('#trcGo')){ trc.on = true; trcForm(); trcRun(); if(innerWidth < 900) $('#trcRes').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    if(q('#trcMore')){ trcMore += TRC_SHOW; return trcShow(); }
+    if(q('#trcReset')){ Object.assign(trc, TRC_DEF()); trcJob++; if(trcWorker){ trcWorker.terminate(); trcWorker = null; } trcRes = null; $('#trcQ').value = ''; trcFilter(); trcSave(); trcForm(); trcShow(); }
+  });
+  $('#trcQ').addEventListener('input', trcFilter);
+  trcForm(); trcShow();
+  if(art) setTimeout(()=>{ art.innerHTML = gdTok(trcArticle()); enHrefs(art); artToc(art); }, 0);
+}
+function trcFilter(){ const q = $('#trcQ').value.trim().toLowerCase(); document.querySelectorAll('#trcApp .trc-p').forEach(b=>{ b.hidden = !!q && !b.dataset.q.includes(q); }); }
+function trcForm(){
+  const on = (s, f)=>document.querySelectorAll('#trcApp ' + s).forEach(b=>{ const v = f(b); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
+  on('[data-trclv]', b=>+b.dataset.trclv === trc.lv); on('[data-trcc]', b=>trc.cost.includes(+b.dataset.trcc)); on('[data-trcunl]', ()=>trc.unl);
+  on('[data-trcm]', b=>b.dataset.trcm === trc.mode); on('[data-trcs]', b=>b.dataset.trcs === trc.sort);
+  $('#trcN').textContent = trc.n;
+  document.querySelectorAll('#trcApp [data-trcu]').forEach(b=>{ const n = b.dataset.trcu, c = champBy[n]; b.dataset.m = trc.mark[n] || ''; b.classList.toggle('off', !trc.mark[n] && (!trc.cost.includes(c.c) || (!trc.unl && trcUnl(n)))); });
+  document.querySelectorAll('#trcApp [data-trce]').forEach(b=>{ const k = trc.emb[b.dataset.trce] || 0; b.classList.toggle('on', !!k); b.querySelector('em').textContent = k || ''; });
+  const u = Object.keys(trc.mark).length, e = Object.values(trc.emb).reduce((a, b)=>a + b, 0), sub = (s, t)=>{ const el = document.querySelector('#trcApp ' + s + ' summary small'); if(el) el.textContent = t; };
+  sub('.trc-units', u ? L(`${u} markiert`, `${u} marked`) : L('Hast du schon, muss rein oder nicht verwenden', 'Already have, must include or don’t use'));
+  sub('.trc-embs', e ? L(`${e} gewählt`, `${e} chosen`) : L('Zählen als +1 für ihren Trait', 'Count as +1 for their trait'));
+  const go = $('#trcGo'); go.classList.toggle('call', !trc.on); go.hidden = trc.on;
+}
+// Team-Builder-Link: Nahkämpfer vorne, Fernkämpfer hinten; Embleme auf eine Unit ohne diesen Trait
+function trcBuilder(us){
+  const mid = [3, 2, 4, 1, 5, 0, 6], board = {}, melee = [], far = [];
+  us.forEach(n=>(((CH_DATA[n] || {}).st || {}).range > 2 ? far : melee).push(n));
+  const put = (list, rows)=>list.forEach(n=>{ for(const r of rows) for(const x of mid) if(!board[r * 7 + x]){ board[r * 7 + x] = {u:n, s:1, i:[]}; return; } });
+  put(melee, [0, 1, 2]); put(far, [3, 2, 1]);
+  Object.entries(trc.emb).forEach(([t, k])=>{ const it = TRC_EMB.find(x=>emblemTrait(x) === t);
+    for(let j = 0; j < k; j++){ const b = Object.values(board).find(x=>!champBy[x.u].t.includes(t) && !x.i.includes(it.id) && x.i.length < 3); if(b) b.i.push(it.id); } });
+  return '/tft-team-builder/' + TFT_DATA.set + '/' + encBoard(board);
+}
+// Aktive Traits eines Boards (gleiche Zählung wie die Suche), höchste Stufe zuerst
+function trcTraits(us, emb = trc.emb){
+  const cnt = {}; us.forEach(n=>champBy[n].t.forEach(t=>{ cnt[t] = (cnt[t] || 0) + unitTraitAdd(n, t); })); Object.entries(emb).forEach(([t, k])=>{ cnt[t] = (cnt[t] || 0) + k; });
+  return Object.entries(cnt).filter(([n, k])=>TRC_I[n] !== undefined && k >= TRC_BP[TRC_I[n]]).map(([n, k])=>{ const t = traitBy[n], bp = t.bp.map(Number), lvl = bp.filter(x=>x <= k).length, st = t.bs ? t.bs[lvl - 1] : 0;
+    return {n, k, lvl, uniq:false, cls:(st && st !== 4 && TRAIT_STYLE[st]) || (lvl === bp.length && lvl > 1 ? 3 : lvl > 1 ? 2 : 1)}; }).sort((a, b)=>b.cls - a.cls || b.k - a.k || a.n.localeCompare(b.n));
+}
+const trcU = (n, sm)=>`<span class="trc-u c${costOf(n)}${trc.mark[n] === 'own' || trc.mark[n] === 'must' ? ' own' : ''}${sm ? ' sm' : ''}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}${sm ? '' : `<small>${esc(n)}</small>`}</span>`;
+function trcCard(us, o = {}){
+  const tr = trcTraits(us, o.emb), list = us.slice().sort((a, b)=>costOf(a) - costOf(b) || a.localeCompare(b)), gold = us.reduce((s, n)=>s + costOf(n), 0);
+  return `<article class="trc-b"><div class="trc-bh"><b>${tr.length} Traits</b><span>${gold} Gold</span>${o.miss !== undefined ? `<span class="${o.miss ? '' : 'ok'}">${o.miss ? L(`${o.miss} fehl${o.miss === 1 ? 't' : 'en'} dir`, `${o.miss} missing`) : L('Hast du komplett', 'You have all')}</span>` : ''}${o.link !== false ? `<a href="${trcBuilder(us)}">Team Builder →</a>` : ''}</div>
+    <div class="trc-us">${list.map(n=>trcU(n)).join('')}</div>
+    <div class="trc-tr">${tr.map(t=>`<span class="trc-t" data-ttt="${esc(t.n)}" data-tk="${t.k}">${traitHex(t.n, traitCls(t), 24)}<b>${t.k}</b><em>${esc(t.n)}</em></span>`).join('')}</div>${o.sim && o.sim.length ? `
+    <details class="trc-sim"><summary>${L(`${o.sim.length} Variante${o.sim.length === 1 ? '' : 'n'} mit einer anderen Unit`, `${o.sim.length} variant${o.sim.length === 1 ? '' : 's'} with one different unit`)}</summary><div>${o.sim.map(s=>`<span>${trcU(s.out, true)}<i aria-hidden="true">→</i>${trcU(s.in, true)}<small>${esc(s.out)} → ${esc(s.in)}${s.act !== tr.length ? ` · ${s.act} Traits` : ''}</small></span>`).join('')}</div></details>` : ''}</article>`;
+}
+// Fast gleiche Boards (nur eine Unit anders) unter dem ersten als Varianten sammeln
+function trcGroup(list){
+  const out = [];
+  list.forEach(b=>{ const us = b.u.map(i=>TRC_CH[i].n), set = new Set(us);
+    const base = out.find(x=>x.miss === b.miss && x.us.filter(n=>!set.has(n)).length === 1);
+    if(base) base.sim.push({out:base.us.find(n=>!set.has(n)), in:us.find(n=>!base.set.has(n)), act:b.act}); else out.push({us, set, miss:b.miss, act:b.act, sim:[]}); });
+  return out;
+}
+function trcShow(){
+  const el = $('#trcList'); if(!el) return; $('#trcRes').classList.remove('busy');
+  const T = (TFT_CUSTOM_SET.traitCalc || {}), goal = T.champ && champBy[T.champ] ? T : null;
+  if(!trcRes){ const ring = TRC_T.slice(0, 9);
+    el.innerHTML = `<div class="trc-idle"><div class="trc-ring" aria-hidden="true">${ring.map((t, i)=>`<span style="--a:${i * 40}deg;--d:${i * .18}s">${traitHex(t.n, 'gold', 40)}</span>`).join('')}<b>${trc.n}<small>Traits</small></b></div>
+      <span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L('Welches Board hat so viele Traits?', 'Which board has that many traits?')}</b><span>${L('Stell links Level und Traits ein – ich zeige dir alle Units, die zusammenpassen.', 'Set level and traits on the left – I’ll show you every set of units that fits.')}</span></div>`; return; }
+  const r = trcRes, g = trcGroup(r.list), hasOwn = Object.values(trc.mark).some(m=>m !== 'no');
+  if(r.err === 'full' || !r.list.length){ el.innerHTML = `<p class="trc-none"><b>${L('Kein passendes Board.', 'No matching board.')}</b> ${r.err === 'full' ? L(`Du hast mehr Units auf „Muss rein“ als Plätze auf Level ${trc.lv}.`, `You set more units to “Must have” than there are slots on level ${trc.lv}.`) : L('Schalte mehr Kosten frei oder senke die Anzahl der Traits.', 'Allow more costs or lower the number of traits.')}</p>`; return; }
+  const less = r.goal < trc.n;
+  const unlock = goal && trc.lv >= goal.lv && r.goal >= goal.n;
+  el.innerHTML = `${less ? `<p class="trc-none"><b>${r.stop ? L(`${trc.n} Traits habe ich nicht gefunden.`, `I found no board with ${trc.n} traits.`) : L(`${trc.n} Traits gehen mit diesen Angaben nicht.`, `${trc.n} traits are not possible with these settings.`)}</b> ${L(`Am nächsten dran: ${r.goal} Traits.`, `Closest: ${r.goal} traits.`)}</p>` : ''}
+    ${unlock ? `<p class="trc-goal">${trcU(goal.champ, true)}<span>${L(`Jedes dieser Boards schaltet <b>${esc(goal.champ)}</b> frei.`, `Each of these boards unlocks <b>${esc(goal.champ)}</b>.`)}</span></p>` : ''}
+    <div class="trc-cards">${g.slice(0, trcMore).map(b=>trcCard(b.us, {miss:hasOwn ? b.miss : undefined, sim:b.sim})).join('')}</div>
+    ${g.length > trcMore ? `<button type="button" class="trc-more" id="trcMore">${L('Mehr Boards zeigen', 'Show more boards')}</button>` : ''}
+    <p class="sk-note">${r.full || r.stop ? L('Gezeigt werden die besten Treffer nach deiner Sortierung – es gibt noch mehr.', 'These are the best hits for your sorting – there are more.') : L(`Das sind alle ${r.list.length} Boards.`, `These are all ${r.list.length} boards.`)} ${L('Einzigartige Traits zählen nicht. Gold = 1-Sterne-Units.', 'Unique traits don’t count. Gold = 1-star units.')}${(T.stars || []).map(n=>' ' + L(`${n} zählt Sterne statt Units – gerechnet wird mit 1-Stern-Units.`, `${n} counts stars instead of units – calculated with 1-star units.`)).join('')}${TRC_I.Collab !== undefined ? ' ' + L('Collab zählt mit der Standardgruppe – in deiner Partie können es andere Champions sein.', 'Collab uses the default group – your game may have other champions.') : ''}</p>`;
+}
+// Artikel unter dem Rechner (für Suchmaschinen schon im HTML, siehe data-pre)
+function trcArticle(){
+  const S = TFT_DATA.set, T = TFT_CUSTOM_SET.traitCalc || {}, goal = T.champ && champBy[T.champ] ? T : null, uniq = TFT_DATA.traits.length - TRC_T.length;
+  const ex = (lv, n, unl = true) => { const o = {...TRC_DEF(), lv, n, unl}, r = trSearch(trcOpts(o, 1, 1500)); return r.list[0] && r.goal === n ? trcCard(r.list[0].u.map(i=>TRC_CH[i].n), {emb:{}, link:true}) : ''; };
+  const one = TRC_T.filter(t=>+t.bp[0] === 1), two = TRC_T.filter(t=>+t.bp[0] === 2), nm = l=>l.map(t=>esc(t.n)).join(', ');
+  const rows = TRC_T.slice().sort((a, b)=>a.bp[0] - b.bp[0] || a.n.localeCompare(b.n)).map(t=>`<tr><td><span class="art-enc"><img class="art-tric" src="${traitImg(t.n)}" alt="" width="26" height="26" loading="lazy"><b>${esc(t.n)}</b></span></td><td><b>${t.bp[0]}</b></td><td>${champions.filter(c=>c.c <= 5 && c.t.includes(t.n)).length}</td></tr>`);
+  const wide = TRC_CH.filter(c=>c.t.filter(t=>TRC_I[t] !== undefined).length >= 3).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n));
+  const body = `<p>${L(`Viele Traits auf einmal bekommst du mit Champions, die zwei oder drei nicht-einzigartige Traits haben, und mit Traits, die schon bei 1 oder 2 Units aktiv sind. Der Trait-Rechner geht alle Champions von Set ${S} durch und zeigt dir die Boards, die genau zu deinem Level passen.`, `You get many traits at once with champions that have two or three non-unique traits, and with traits that are active at 1 or 2 units. The trait calculator goes through every Set ${S} champion and shows the boards that fit your level.`)}</p>
+    ${goal ? `<h3 id="art-unlock">${L(`Wie schaltest du ${esc(goal.champ)} in TFT Set ${S} frei?`, `How do you unlock ${esc(goal.champ)} in TFT Set ${S}?`)}</h3>
+    <p>${L(`${esc(goal.champ)} schaltest du ab Level ${goal.lv} frei, sobald ${goal.n} nicht-einzigartige Traits gleichzeitig aktiv sind. So sieht das günstigste Board dafür aus:`, `You unlock ${esc(goal.champ)} from level ${goal.lv} once ${goal.n} non-unique traits are active at the same time. This is the cheapest board for it:`)}</p>${ex(goal.lv, goal.n)}
+    <p>${L('Ohne freischaltbare Champions geht es so:', 'Without unlockable champions it works like this:')}</p>${ex(goal.lv, goal.n, false)}` : ''}
+    <h3 id="art-boards">${L('Günstige Boards mit vielen TFT Traits pro Level', 'Cheap boards with many TFT traits per level')}</h3>
+    <p>${L('So viele Traits wie Level ist eine gute Faustregel: Auf Level 8 sind 8 Traits ohne teure Units machbar.', 'As many traits as your level is a good rule of thumb: on level 8, 8 traits are possible without expensive units.')}</p>${ex(8, 8)}
+    <h3 id="art-flex">${L('Welche TFT Champions bringen die meisten Traits?', 'Which TFT champions bring the most traits?')}</h3>
+    <p>${L(`Diese ${wide.length} Champions haben drei nicht-einzigartige Traits und sind damit der Kern fast jedes Boards mit vielen Traits.`, `These ${wide.length} champions have three non-unique traits, which makes them the core of almost every board with many traits.`)}</p>
+    <div class="trc-us">${wide.map(c=>trcU(c.n)).join('')}</div>
+    <h3 id="art-stufen">${L('Ab wie vielen Units sind die TFT Traits aktiv?', 'How many units does each TFT trait need?')}</h3>
+    <p>${L(`${one.length ? `Schon mit 1 Unit aktiv: ${nm(one)}. ` : ''}${two.length} Traits brauchen nur 2 Units. Die ${uniq} einzigartigen Traits stehen nicht in der Tabelle.`, `${one.length ? `Active with 1 unit: ${nm(one)}. ` : ''}${two.length} traits need only 2 units. The ${uniq} unique traits are not in the table.`)}</p>
+    ${artTw([L('Trait', 'Trait'), L('Aktiv ab', 'Active at'), 'Champions'], rows)}
+    <p>${L(`Das fertige Board kannst du direkt im ${artA('/tft-team-builder', 'Team Builder')} öffnen. Alle Freischalt-Bedingungen stehen im Cheatsheet ${artA(csHref('unlocks'), 'TFT Unlocks')}.`, `You can open the finished board directly in the ${artA('/tft-team-builder', 'team builder')}. Every unlock condition is in the cheatsheet ${artA(csHref('unlocks'), 'TFT unlocks')}.`)}</p>`;
+  const faq = [[L('Welche Traits zählt der Trait-Rechner?', 'Which traits does the trait calculator count?'), L('Alle nicht-einzigartigen Traits, die mindestens ihre erste Stufe erreichen. Einzigartige Traits einzelner Champions zählen nicht.', 'All non-unique traits that reach at least their first breakpoint. Unique traits of single champions don’t count.')],
+    [L('Zählen Embleme für die Anzahl der Traits?', 'Do emblems count for the number of traits?'), L('Ja. Ein Emblem zählt als eine Unit mehr für seinen Trait, wenn der Träger den Trait noch nicht hat.', 'Yes. An emblem counts as one more unit of its trait if the holder doesn’t have the trait yet.')],
+    [L('Was heißt „Habe ich“ im Trait-Rechner?', 'What does “I have” mean in the trait calculator?'), L('Markierte Units stehen in den Boards ganz oben: Zuerst kommen die Boards, für die dir am wenigsten fehlt. „Muss rein“ ist dagegen Pflicht in jedem Board.', 'Marked units come first: boards that need the fewest missing units are at the top. “Must have” units are in every board.')]];
+  const sec = {...(goal ? {unlock:L(`${goal.champ} freischalten`, `Unlock ${goal.champ}`)} : {}), boards:L('Günstige Boards', 'Cheap boards'), flex:L('Meiste Traits', 'Most traits'), stufen:L('Trait-Stufen', 'Breakpoints')};
+  return artFrame({id:'ts-traitcalc', h2:L('TFT Trait-Rechner: Boards mit den meisten Traits', 'TFT trait calculator: boards with the most traits'), og:L('tft-trait-rechner', 'tft-trait-calculator'),
+    alt:L('TFT Trait-Rechner: Welche Units passen zusammen? – kostenloses Tool von TFTClimb', 'TFT trait calculator: which units fit together? – free tool by TFTClimb'), body, sec, faq, tools:['builder', 'rolldown', 'simulator', 'dps']});
+}
 function renderTools(sub, a, b){
-  const key = ['rolldown','tierlist','drops','dps','augments','streak'].includes(sub) ? sub : '';
+  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc'].includes(sub) ? sub : '';
   if(key==='streak') skMount();
+  if(key==='traitcalc') trcMount();
   const views = [...document.querySelectorAll('#page-tools .tool-view')];
   if(!key || !(views.find(v=>!v.hidden) || {}).dataset.tool) slideDir = 0;   // Übersicht ↔ Tool ohne Wischen
   const to = views.find(v=>v.dataset.tool===key);
@@ -8049,6 +8292,8 @@ function pageMeta(page, sub){
         `TFT rolldown calculator ${S}: shop odds per level, pool sizes and reroll odds – how much gold do you need to hit your units?`)];
       if(sub==='streak') return [L('TFT Streak-Rechner – Zinsen & Streak-Gold', 'TFT Streak Calculator – Interest & Streak Gold'), L('TFT Streak-Rechner: Wie viel Gold bringen Win und Lose Streak bis zu deinem Rolldown – und was kostet es, wenn die Serie bricht?',
         'TFT streak calculator: how much gold do win and lose streaks bring until your rolldown – and what does it cost when the streak breaks?')];
+      if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – Boards mit vielen Traits`, `TFT Trait Calculator ${S} – Most Traits per Board`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
+        `TFT trait calculator for ${S}: enter your level and number of traits and see every board that fits – with your units and emblems.`)];
       if(sub==='drops') return [L(`TFT Item-Drop-Chance ${S} – nächste Komponente`, `TFT Item Drop Odds ${S} – Next Component`), L(`TFT Item-Drop-Chance für ${S}: Trag deine Drops aus den Creep-Runden ein und sieh, welche Komponente als Nächstes kommt.`,
         `TFT item drop odds for ${S}: enter your drops from the creep rounds and see which component comes next.`)];
       if(sub==='dps') return [L(`TFT DPS-Rechner ${S} – Builds vergleichen`, `TFT DPS Calculator ${S} – Compare Builds`), L(`TFT DPS-Rechner für ${S}: Vergleich bis zu vier Item-Builds eines Champions und sieh, welcher am meisten Schaden macht.`,
@@ -8094,7 +8339,7 @@ function setMeta(page, sub){
   if(FILE_MODE) return;
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
-  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
+  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
   const path = SET_TL && page==='tierlist' ? (EN ? `/tft-set-${TFT_DATA.set}/tier-list` : `/tft-set-${TFT_DATA.set}/tierlist`) : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
@@ -8111,7 +8356,7 @@ function setMeta(page, sub){
   const chImg = chN && (champImg(chN) || champFallback(chN));
   // Tools mit eigenem Vorschaubild (tools/og-bilder.js, 1200 × 630 PNG) – große Vorschau-Karte bei Google Discover, Discord, X
   const OG_TOOL = Object.fromEntries(Object.entries({augments:['tft-augment-chancen', 'tft-augment-odds'], rolldown:['tft-rolldown-rechner', 'tft-rolldown-calculator'], builder:['tft-team-builder', 'tft-team-builder-en'],
-    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], tierlist:['tft-tierlist-maker', 'tft-tier-list-maker'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
+    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], tierlist:['tft-tierlist-maker', 'tft-tier-list-maker'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
   // Cheatsheets: eigenes Bild je Seite und Sprache (tools/og-bilder.js → assets/og/cs/<adresse>.jpg, englisch en-<adresse>.jpg)
   const csOg = page==='cheatsheet' && (!sub || csList().some(s=>s[0]===sub)) ? csOgImg(sub) : '';
   const nsOg = page==='nextset' ? `assets/og/tft-set-${sub}.jpg` : '';   // tools/og-bilder.js
@@ -8271,7 +8516,7 @@ function route(){
   const pageEl = $('#page-' + pageId); if(pageEl && pageId !== 'tools') toolArtLoad(pageEl);   // Tools: nur das geöffnete Tool (renderTools)
   tnUpdate(isSim ? 'simulator' : page === 'tools' ? sub : '');
   // Seitenbreite: Übersichtsseiten breit wie das Dashboard, Unterseiten (einzelnes Tool, Cheatsheet, Champion, Patch, Rang, Profil, Rechtliches) schmaler
-  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
+  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
   document.body.dataset.lvl = ['champion','comp','builder','apply','impressum','datenschutz','bedingungen','countdown','setnews'].includes(page) || (subOk && subOk.includes(sub)) ? 'sub' : 'top';
   toolHit(page==='builder' ? 'builder' : page==='tools' && subOk.includes(sub) ? sub : '');
   if(page==='tools' && !sub) tcHits();

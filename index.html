@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=2e539c6231"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=426803591f"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=43a05c9202" as="script">
-<link rel="preload" href="assets/js/app.js?v=b416a981ad" as="script">
+<link rel="preload" href="assets/js/app.js?v=7068acedd4" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=c2a9cef0ec">
+<link rel="stylesheet" href="assets/css/site.css?v=8b944d0836">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -628,6 +628,13 @@
           <div class="tc-cap"><span>TFT Streak-Rechner</span><span class="tc-st" data-hits="streak">Neu</span></div>
         </div>
         <div class="tc-item">
+          <a class="tc" href="/tools/tft-trait-rechner">
+            <div class="tc-text"><span class="tc-tag">Board</span><h3>Trait-Rechner</h3><p>Level und Traits eingeben – alle passenden Boards sehen.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l4 2.3v4.6l-4 2.3-4-2.3V4.8z"/><path d="M7 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/><path d="M17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Trait-Rechner</span><span class="tc-st" data-hits="traitcalc">Neu</span></div>
+        </div>
+        <div class="tc-item">
           <a class="tc" href="/tools/tft-kampf-simulator">
             <div class="tc-text"><span class="tc-tag">Simulator</span><h3>Kampf-Simulator</h3><p>Zwei Teams, ein Kampf. Wer läuft wohin – und wer gewinnt?</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/simulator.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l9 9M4 4h4M4 4v4"/><path d="M20 4l-9 9M20 4h-4M20 4v4"/><path d="M9 15l-4 4M15 15l4 4M7.5 13.5l3 3M16.5 13.5l-3 3"/></svg></span></div>
@@ -650,6 +657,7 @@
           <ul class="ts-list">
             <li><a href="/tools/tft-rolldown-rechner">Rolldown-Rechner</a><span>Rollen oder leveln? Die Chancen, deine Units zu finden – mit Shop-Odds pro Level und Pool-Größen.</span></li>
             <li><a href="/tools/tft-streak-rechner">Streak-Rechner</a><span>Wie viel Gold bringen Zinsen, Win Streak und Lose Streak bis 4-2 – und was kostet dich ein Streak-Bruch?</span></li>
+            <li><a href="/tools/tft-trait-rechner">Trait-Rechner</a><span>Welche Units bringen dir auf deinem Level möglichst viele Traits? Alle passenden Boards auf einen Blick.</span></li>
             <li><a href="/tools/tft-dps-rechner">DPS-Rechner</a><span>Vergleich bis zu vier Item-Builds eines Champions und sieh im Graph, welcher am meisten Schaden macht.</span></li>
             <li><a href="/tools/tft-item-drop-chance">Item-Drop-Chance</a><span>Welche Komponente kommt als Nächstes aus dem Item-Pool? Trag deine Drops ein und plan deine Items.</span></li>
             <li><a href="/tools/tft-tierlist-maker">Tierlist-Maker</a><span>Deine eigene Tierlist für Champions, Items, Artefakte, Embleme und Augments – per Link teilbar.</span></li>
@@ -726,6 +734,18 @@
       <div id="skApp"></div>
       <div class="tio-trust-wrap" data-pre="streak-trust" data-noi18n></div>
       <section class="tool-seo ag-art" aria-labelledby="ts-streak" data-pre="streak" data-noi18n></section>
+    </div>
+
+    <!-- Trait-Rechner (app.js: trcMount, trcArticle) -->
+    <div class="tool-view" data-tool="traitcalc" hidden>
+      <div class="page-head" data-tool-art="traitcalc" data-art-buddy="builder">
+        <div class="crumb"><a href="/tools">Tools</a> / Trait-Rechner</div>
+        <h1 class="tool-h1"><span class="th-key">TFT Trait-Rechner:</span> Boards mit vielen Traits</h1>
+        <p>Welche Units passen zusammen, damit möglichst viele Traits aktiv sind? Gib dein Level und die Anzahl der Traits ein und sieh alle passenden Boards.</p>
+      </div>
+      <div id="trcApp"></div>
+      <div class="tio-trust-wrap" data-pre="traitcalc-trust" data-noi18n></div>
+      <section class="tool-seo ag-art" aria-labelledby="ts-traitcalc" data-pre="traitcalc" data-noi18n></section>
     </div>
 
     <!-- Augment-Chancen (Aufbau „Deine Angaben“ → „Dein Ergebnis“, Vorlage für die anderen Tools) -->
@@ -1410,6 +1430,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=43a05c9202"></script>
-<script src="assets/js/app.js?v=b416a981ad"></script>
+<script src="assets/js/app.js?v=7068acedd4"></script>
 </body>
 </html>

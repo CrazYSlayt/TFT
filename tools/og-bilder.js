@@ -261,6 +261,8 @@ function toolPages(){
       en: {file: 'tft-item-drop-odds', a: 'TFT Item ', b: 'Drop Odds', sub: 'Which component is next?', chips: ['Item pool', 'Orbs', 'Stage 1–4']}},
     {img: 'streak', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-streak-rechner', a: 'TFT Streak-', b: 'Rechner', sub: 'Was kostet der Bruch?', chips: ['Zinsen', 'Streak-Gold', 'Bis 4-2']},
       en: {file: 'tft-streak-calculator', a: 'TFT Streak ', b: 'Calculator', sub: 'What does a break cost?', chips: ['Interest', 'Streak gold', 'Until 4-2']}},
+    {img: 'traitcalc', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-trait-rechner', a: 'TFT Trait-', b: 'Rechner', sub: 'Welche Units passen zusammen?', chips: ['Level', 'Traits', 'Units', 'Embleme']},
+      en: {file: 'tft-trait-calculator', a: 'TFT Trait ', b: 'Calculator', sub: 'Which units fit together?', chips: ['Level', 'Traits', 'Units', 'Emblems']}},
     {img: 'tierlist', de: {file: 'tft-tierlist-maker', a: 'TFT Tierlist ', b: 'erstellen', sub: 'Deine eigene Tierlist', chips: ['Champions', 'Items', 'Augments', 'Link teilen']},
       en: {file: 'tft-tier-list-maker', a: 'TFT Tier List ', b: 'Maker', sub: 'Your own tier list', chips: ['Champions', 'Items', 'Augments', 'Share link']}},
     {img: 'simulator', de: {file: 'tft-kampf-simulator', a: 'TFT Kampf-', b: 'Simulator', sub: 'Welches Board gewinnt?', chips: ['Schritt für Schritt', 'Siegchance', 'Items & Sterne']},

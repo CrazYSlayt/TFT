@@ -90,7 +90,8 @@ window.TFT_CUSTOM = {
     {id:"scuttle-party", n:"Scuttle Party", cat:"other", w:1, de:"Die PvE-Runden werden durch Krabben ersetzt, die zusätzliche Beute fallen lassen.", en:"PvE rounds are replaced with crabs that drop bonus loot."},
     {id:"beat-drop", n:"Beat Drop", ch:"Braum", cat:"other", w:1, de:"Bei 40 HP bekommst du einen Orb mit sehr starker Beute.", en:"At 40 player health you get an orb with powerful loot."}
   ],
-  unlocks: ['Baron Nashor', 'Rakan', 'Smeech', 'Sona', 'Akali', 'Aphelios', 'Janna', 'Lee Sin', 'Mordekaiser', 'Pyke', 'Taliyah', 'Teemo', 'Vladimir', 'Alistar', 'Alune', 'Jinx', 'Kayle', 'Thresh', 'Vayne', 'Wukong', 'Yasuo', 'Zac', 'Evelynn', 'Galio', 'Syndra', 'Tibbers', 'Ashe', 'Lulu', 'Nasus', 'Renata Glasc', 'Samira', 'Seraphine', 'Tristana', 'Kobuko'],
+  unlocks: ['Baron Nashor', 'Rakan', 'Smeech', 'Sona', 'Gwen', 'Akali', 'Aphelios', 'Janna', 'Lee Sin', 'Mordekaiser', 'Pyke', 'Taliyah', 'Teemo', 'Vladimir', 'Alistar', 'Alune', 'Jinx', 'Kayle', 'Thresh', 'Vayne', 'Wukong', 'Yasuo', 'Zac', 'Evelynn', 'Tibbers', 'Ashe', 'Lulu', 'Samira', 'Seraphine', 'Tristana', 'Kobuko'],
+  traitCalc: {champ:'Smeech', lv:9, n:9, not:[['Akali (K/DA)', 'Akali (True Damage)']], stars:['K/DA']},   // Trait-Rechner: Freischalt-Ziel (nicht-einzigartige Traits), not = nie zusammen im Board, stars = zählt Sterne statt Units
   sevenCost: ['Baron Nashor', 'Rakan', 'Smeech', 'Sona'],
   // Shop für den Rolldown-Rechner – Odds unverändert in Set 19 (bestätigt von CrazYSlayt 30.11.2026), Pool und XP Stand Set 18 bzw. Rundown. Level 11 gibt es in Set 19 über Gu Feng
   // Rolle jedes Champions (tank / ad / ap) – für das Schwarzdorn-Opfer und die Rollen-Anzeige. Abgeleitet aus Riots Rollen im Client (data/rollen-19.js)
