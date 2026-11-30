@@ -6508,7 +6508,7 @@ function csTraitBody(t){
     const pic = (x, s) => x[0] ? `<img src="assets/img/set19/instrumente/${x[0]}.webp" alt="${csTL(x[1])}" title="${csTL(x[1])}" width="${s}" height="${s}" loading="lazy">` : `<span class="ctr-inq" title="${csTL(x[1])}" style="width:${s}px;height:${s}px">?</span>`;
     const [a, b] = t.sets;
     return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div>
-      <div class="ctr-ins">${t.sets.map(s=>`<div class="csx-card"><div class="csx-head"><b>${csTL(s.h)}</b><small>${csTL(s.d)}</small></div><div class="ctr-in3">${s.list.map(x=>`<div class="ctr-in">${pic(x, 84)}<b>${csTL(x[1])}</b></div>`).join('')}</div></div>`).join('')}</div>
+      <div class="ctr-ins">${t.sets.map(s=>`<div class="csx-card"><div class="csx-head"><b>${csTL(s.h)}</b><small>${csTL(s.d)}</small></div><div class="ctr-in3">${s.list.map(x=>`<div class="ctr-in">${pic(x, 72)}<div><b>${csTL(x[1])}</b>${x[2] ? `<p>${csTL(x[2])}</p>` : ''}</div></div>`).join('')}</div></div>`).join('')}</div>
       <h3 class="ctr-h3">${L('Diese 9 Paare gibt es', 'The 9 possible pairs')}</h3>
       <div class="ctr-inp">${a.list.flatMap(x=>b.list.map(y=>`<div class="ctr-pair"><span>${pic(x, 48)}<i>+</i>${pic(y, 48)}</span><b>${csTL(x[1])} + ${csTL(y[1])}</b></div>`)).join('')}</div>
       <ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>${t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
