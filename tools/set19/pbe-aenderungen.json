@@ -289,69 +289,7 @@
      "AP": 60
     }
    },
-   "werte": {
-    "Locke": {
-     "v_125_185_2500": [
-      135,
-      205,
-      2500
-     ]
-    },
-    "Yuumi": {
-     "v_195_295_1500": [
-      185,
-      280,
-      1500
-     ]
-    }
-   },
-   "traits": {
-    "Hyperpop": {
-     "de": [
-      [
-       "scaleHealth% 150,",
-       "scaleHealth% 175,"
-      ],
-      [
-       "scaleHealth% 200,",
-       "scaleHealth% 250,"
-      ],
-      [
-       "scaleHealth% 350,",
-       "scaleHealth% 400,"
-      ]
-     ],
-     "en": [
-      [
-       "scaleHealth% 150,",
-       "scaleHealth% 175,"
-      ],
-      [
-       "scaleHealth% 200,",
-       "scaleHealth% 250,"
-      ],
-      [
-       "scaleHealth% 350,",
-       "scaleHealth% 400,"
-      ]
-     ]
-    },
-    "Ionic Spark": {
-     "de": [
-      [
-       "scaleHealth% 400;",
-       "scaleHealth% 450;"
-      ]
-     ],
-     "en": [
-      [
-       "scaleHealth% 400;",
-       "scaleHealth% 450;"
-      ]
-     ]
-    }
-   },
-   "_hinweis_abgleich": "28.11.: Locke, Yuumi, Hyperpop- und Ionic-Spark-Leben standen in den Basisdaten anders als in Truexys Patchnotes (Update 2/3) – Patchnotes gelten"
+   "_hinweis_abgleich": "30.11.: Der Abgleich vom 28.11. (Locke, Yuumi, Hyperpop- und Ionic-Spark-Leben) war falsch: Er nahm Werte aus Update 2/3, die Update 3/4 (20./23.11.) schon geändert hatten. Die Basisdaten stimmen mit den letzten Patchnotes und Riots Datei vom 28.11. überein."
   },
   {
    "tag": "2026-11-23 (Wochenend-Patch) + 2026-11-24 + 2026-11-25 (Holiday-Patch)",

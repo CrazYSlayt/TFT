@@ -14,7 +14,7 @@ const curPath = () => { const p = rawPath(); return fromEn(EN ? (p.replace(/^\/e
 const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner'};
 const CS_SLUG = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
-  crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests'};   // sonst „tft-“ + Schlüssel
+  crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests', 'beach-pop':'tft-beach-pop-instrumente'};   // sonst „tft-“ + Schlüssel
 const GUIDE_SLUG = {encounters:'tft-encounters', anfaenger:'tft-anfaenger-guide', ...Object.fromEntries((window.TFT_GUIDES || []).map(g=>[g.key, g.slug]))};   // dazu die Guides aus data/guides.js
 const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.slug]));   // TFT erklärt: Artikel-Adressen (data/articles.js), englisch gleich
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
@@ -23,7 +23,7 @@ const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PL
 const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tier-list-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator'};
 const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
-  crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests'};
+  crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
 const PAGE_EN = {'tft-erklaert':'tft-explained', tierlist:'tier-list', bibliothek:'library', impressum:'legal-notice', datenschutz:'privacy-policy', bedingungen:'terms', 'tft-patch-countdown':'tft-next-patch-countdown'};
 function langPath(p, en){   // en = true: deutsch → englisch, false: englisch → deutsch
   const i = p.search(/[?#]/), rest = i < 0 ? '' : p.slice(i), s = (i < 0 ? p : p.slice(0, i)).split('/');
@@ -135,7 +135,8 @@ function auraHexes(list){
     [[r, c - 1], [r, c + 1], [r - 1, c + k], [r - 1, c + k + 1], [r + 1, c + k], [r + 1, c + k + 1]].forEach(([y, x])=>{ if(y >= 0 && y < 4 && x >= 0 && x < 7) out.add(y * 7 + x); }); });
   return out;
 }
-const plantTitle = n => { const at = (PLANT_INFO.from || {})[n]; return `${n} (${L(PLANT_INFO.de, PLANT_INFO.en)}${at ? L(` ab ${at} ${PLANT_INFO.trait}`, ` from ${at} ${PLANT_INFO.trait}`) : ''}${PLANT_INFO.aura ? L(', stärkt angrenzende Felder', ', empowers adjacent hexes') : ''})`; };
+const plantName = n => L((PLANT_INFO.names || {})[n] || n, n);
+const plantTitle = n => { const at = (PLANT_INFO.from || {})[n]; return `${plantName(n)} (${L(PLANT_INFO.de, PLANT_INFO.en)}${at ? L(` ab ${at} ${PLANT_INFO.trait}`, ` from ${at} ${PLANT_INFO.trait}`) : ''}${PLANT_INFO.aura ? L(', stärkt angrenzende Felder', ', empowers adjacent hexes') : ''})`; };
 // Sonderregeln für Units (data/custom-<Set>.js → unitRules): Teamplätze (slots) und Zählwert pro Trait (traits), z. B. Elder Dragon = 2 Plätze, +2 Riftbeast
 const UNIT_RULES = TFT_CUSTOM_SET.unitRules || {};
 const unitSlots = u => (UNIT_RULES[u] || {}).slots || 1;
@@ -321,7 +322,7 @@ function boardHTML(c){
       if(!b){ cells += `<div class="hex${au}"><div class="hex-bg"></div></div>`; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
       const its = (b.i||[]).map(itemMini).join('');
-      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${plant ? '' : au}" title="${esc(plant ? plantTitle(b.u) : b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(b.u)}</span></div>`;
+      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${plant ? '' : au}" title="${esc(plant ? plantTitle(b.u) : b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(plant ? plantName(b.u) : b.u)}</span></div>`;
     }
     rows += `<div class="board-row${r%2?' odd':''}">${cells}</div>`;
   }
@@ -1281,7 +1282,7 @@ function bUnitBtn(n){
 }
 function renderPool(){
   const q = bQuery.toLowerCase().trim();
-  const hit = n => { const ch = champBy[n]; if(bTraitF && !(ch ? ch.t.includes(bTraitF) : PLANT_INFO.trait === bTraitF)) return false; return !q || n.toLowerCase().includes(q) || (ch ? ch.t.some(t=>t.toLowerCase().includes(q)) : `${PLANT_INFO.de} ${PLANT_INFO.en}`.toLowerCase().includes(q)); };
+  const hit = n => { const ch = champBy[n]; if(bTraitF && !(ch ? ch.t.includes(bTraitF) : PLANT_INFO.trait === bTraitF)) return false; return !q || n.toLowerCase().includes(q) || (ch ? ch.t.some(t=>t.toLowerCase().includes(q)) : `${plantName(n)} ${PLANT_INFO.de} ${PLANT_INFO.en}`.toLowerCase().includes(q)); };
   let names = B_UNITS.filter(hit);
   let html;
   if(bSort==='origin' || bSort==='class'){
@@ -3083,6 +3084,7 @@ function fmtDesc(desc, fx){
   const VAR = '\u0001';
   const fxl = {}; Object.keys(fx||{}).forEach(k=>{ fxl[k.toLowerCase()] = fx[k]; });
   let s = desc
+    .replace(/\\n/g,'<br>')
     .replace(/<TFTTrackerLabel>[\s\S]*?<\/TFTHighlight>/gi,'')
     .replace(/<tftitemrules>[^<]*@TFTUnitProperty[^<]*<\/tftitemrules>/gi,'')
     .replace(/@TFTUnitProperty\.:[^@]*@/g,'')
@@ -6451,6 +6453,8 @@ const csTL = a => esc(L(a[0], a[1]));
 const csTraitHead = (n, text) => { const t = traitBy[n];
   return `<div class="cax-info">${csTrIc(n, 56)}<div><b>${esc(n)}${t && t.bp && t.bp.length > 1 ? ` <span class="cax-st">${t.bp.join(' / ')}</span>` : ''}</b>${text ? `<p>${csTL(text)}</p>` : ''}</div></div>`; };
 const csChTile = (n, size=44, cls='') => champBy[n] ? `<a class="cax-av ${cls}" href="${champHref(n)}" title="${esc(n)} · ${champBy[n].c} Gold">${avatar(n, size)}</a>` : '';
+const csInfoCards = rows => `<div class="ctr-info">${rows.map(([ic, n, fx])=>`<div class="ctr-ic">${/^emblem:/.test(ic) ? csEmbImg(ic.slice(7), 56) : /^assets\//.test(ic) ? `<img src="${ic}" alt="" width="56" height="56" loading="lazy">` : traitHex(ic, 'base', 46)}<div><b>${csTL(n)}</b><p>${csTL(fx)}</p></div></div>`).join('')}</div>`;
+const csTableHTML = T => `<div class="cs-wrap"><table class="cs-table"><thead><tr>${T.head.map(h=>`<th>${csTL(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map(c=>`<td>${Array.isArray(c) ? csTL(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function csTraitBody(t){
   // Collab: alle möglichen Gruppen (Champions nach Kosten) und oben die häufigsten Champions
   if(t.type==='collab'){
@@ -6460,7 +6464,8 @@ function csTraitBody(t){
       <div class="ctr-col">${t.sets.map((g, i)=>`<div class="ctr-cg"><b>${i + 1}</b><span>${g.filter(n=>champBy[n]).sort((a, b)=>champBy[a].c - champBy[b].c || a.localeCompare(b)).map(n=>csChTile(n, 34)).join('')}</span></div>`).join('')}</div>`;
   }
   // Stufen direkt aus den Trait-Daten (bleibt nach Patches von selbst aktuell), dazu eigene Hinweise
-  if(t.type==='tiers') return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div>${t.notes ? `<ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>` : ''}`;
+  // dazu je nach Trait Karten (info), eine Wertetabelle (table) und Belohnungen (groups)
+  if(t.type==='tiers') return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div>${t.notes ? `<ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>` : ''}${t.info ? csInfoCards(t.info) : ''}${t.table ? csTableHTML(t.table) : ''}${t.groups ? csAugBody(t) : t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
   if(t.groups) return csAugBody(t);   // Belohnungsstufen (Hyperpop, 8-Bit …) wie die Augment-Tabellen
   // Bonus je Mitglied (Heartsteel): Champion oder Emblem, Wert-Symbol und Wert
   if(t.type==='bonus') return `<div class="ctr-bon">${t.rows.map(([n, st, v, de, en])=>{ const em = /^emblem:/.test(n);
@@ -6498,7 +6503,17 @@ function csTraitBody(t){
     return `<div class="ctr-fgrid"><div><h3 class="ctr-h3">${L('Pixie-Effekte', 'Pixie effects')}</h3>${pix}</div><div><h3 class="ctr-h3">${L('Goldene Pixies', 'Golden Pixies')}</h3>${gold}</div></div>
       <div class="ctr-aug">${csEmbImg('Fae', 46)}<div><b>${esc(a ? a.de : t.aug[0])} <span class="cax-st">Stage ${t.aug[2]}</span></b><p>${csTL(t.aug[1])}</p></div></div>`;
   }
-  if(t.type==='info') return `<div class="ctr-info">${t.rows.map(([ic, n, fx])=>`<div class="ctr-ic">${/^emblem:/.test(ic) ? csEmbImg(ic.slice(7), 56) : traitHex(ic, 'base', 46)}<div><b>${csTL(n)}</b><p>${csTL(fx)}</p></div></div>`).join('')}</div>`;
+  // Beach-Pop-Instrumente: je Stufe die möglichen Instrumente (Bild fehlt → „?“), darunter alle Paare einer Partie
+  if(t.type==='instruments'){
+    const pic = (x, s) => x[0] ? `<img src="assets/img/set19/instrumente/${x[0]}.webp" alt="${csTL(x[1])}" title="${csTL(x[1])}" width="${s}" height="${s}" loading="lazy">` : `<span class="ctr-inq" title="${csTL(x[1])}" style="width:${s}px;height:${s}px">?</span>`;
+    const [a, b] = t.sets;
+    return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div>
+      <div class="ctr-ins">${t.sets.map(s=>`<div class="csx-card"><div class="csx-head"><b>${csTL(s.h)}</b><small>${csTL(s.d)}</small></div><div class="ctr-in3">${s.list.map(x=>`<div class="ctr-in">${pic(x, 84)}<b>${csTL(x[1])}</b></div>`).join('')}</div></div>`).join('')}</div>
+      <h3 class="ctr-h3">${L('Diese 9 Paare gibt es', 'The 9 possible pairs')}</h3>
+      <div class="ctr-inp">${a.list.flatMap(x=>b.list.map(y=>`<div class="ctr-pair"><span>${pic(x, 48)}<i>+</i>${pic(y, 48)}</span><b>${csTL(x[1])} + ${csTL(y[1])}</b></div>`)).join('')}</div>
+      <ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>${t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
+  }
+  if(t.type==='info') return csInfoCards(t.rows);
   if(t.type==='lux') return `<div class="ctr-lux">${csChTile('Lux', 56)}<div><b>Lux · ${L('Grundeffekt', 'Base')}</b>${t.base.map(x=>`<p>${csTL(x)}</p>`).join('')}</div></div>
     <div class="ctr-lt">${t.rows.filter(([n])=>traitBy[n]).map(([n, fx])=>`<div class="ctr-ltr">${csTrIc(n, 44)}<div><b>${esc(n)}</b><p>${csTL(fx)}</p></div></div>`).join('')}</div>`;
   if(t.type==='sprykin'){
@@ -6567,17 +6582,17 @@ if(CS.setTables){ const S = CS.setTables, aimg = id => { const a = AUGS.find(x=>
     d:['Emblem, Item und Champion je Krone und Reif', 'emblem, item and champion per crown and circlet'], img:aimg((S.crowns.rows.find(r=>r[2]) || [])[2]?.[0])};
   if(S.heroes) CS_META['hero-augments'] = {s:['Hero-Augments', 'Hero augments'], h1:['TFT Hero-Augments: alle Champions und Effekte', 'TFT Hero Augments: Every Champion and Effect'], h:['Welcher Champion welches Hero-Augment hat.', 'Which champion has which hero augment.'],
     d:['Alle Hero-Augments mit Champion und Effekt', 'every hero augment with champion and effect'], img:aimg((S.heroes.augs[0] || [])[0])}; }
-(CS.traitTables ? CS.traitTables.list : []).forEach(t=>{ CS_META[t.id] = {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait}; });
+(CS.traitTables ? CS.traitTables.list : []).forEach(t=>{ CS_META[t.id] = {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:t.d || ['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait}; });
 // Avatar (Lux): Lux-Porträt als Symbol statt Trait-Icon
 if(CS_META['avatar-lux'] && champBy.Lux){ const im = champImg('Lux') || champFallback('Lux'); if(im){ delete CS_META['avatar-lux'].trait; CS_META['avatar-lux'].img = im; } }
 CS_META['patch-schedule'] = {s:['Patch-Plan', 'Patch schedule'], h:['Wann welcher Patch kommt.', 'When each patch lands.'], d:['Termine aller Patches des Sets', 'dates of every patch this set'], img:TI('tft-logo-game'), rio:1, ic:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
 // Gruppen: [Kurzname DE/EN (Seitenleiste), Überschrift DE/EN und Unterzeile DE/EN (Übersicht)], Tabellen – Reihenfolge wie bei Little Buddy Bot
 const CS_GROUPS = [
   [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', 'shop', 'unlocks', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription']],
+  [['Items', 'Items', 'Item-Tabellen', 'Item tables', 'Welche Items deine Carrys und Tanks bekommen und wie du Embleme baust.', 'Which items your carries and tanks get and how to build emblems.'], ['emblems', 'item-builds-1', 'item-builds-2', 'item-builds-3', 'item-builds-4', 'item-builds-5', ...(/vorschau/.test(location.search) ? ['item-holder'] : [])]],
   [['Augments', 'Augments', 'Augment-Tabellen', 'Augment tables', 'Was einzelne Augments wirklich geben – mit allen Chancen.', 'What single augments really give – with every chance.'], [...(CS.setTables ? ['crowns', 'hero-augments'] : []), ...(CS.augTables ? CS.augTables.list.map(t=>t.id) : [])]],
   [['Attribute', 'Traits', 'Attribut-Tabellen', 'Trait tables', 'Was Attribute wirklich geben – Beute, Shop-Chancen und Boni.', 'What traits really give – loot, shop odds and bonuses.'], CS.traitTables ? CS.traitTables.list.map(t=>t.id) : []],
-  [['Sonstiges', 'Other', 'Sonstiges', 'Other', 'Patch-Plan und Stage 1 allein schaffen.', 'Patch schedule and winning Stage 1 solo.'], ['patch-schedule', 'solo']],
-  [['Items', 'Items', 'Item-Tabellen', 'Item tables', 'Welche Items deine Carrys und Tanks bekommen und wie du Embleme baust.', 'Which items your carries and tanks get and how to build emblems.'], ['emblems', 'item-builds-1', 'item-builds-2', 'item-builds-3', 'item-builds-4', 'item-builds-5', ...(/vorschau/.test(location.search) ? ['item-holder'] : [])]]
+  [['Sonstiges', 'Other', 'Sonstiges', 'Other', 'Patch-Plan und Stage 1 allein schaffen.', 'Patch schedule and winning Stage 1 solo.'], ['patch-schedule', 'solo']]
 ];
 CS_META.unlocks = {s:['Unlocks', 'Unlocks'], h1:['TFT Unlocks: alle Champions freischalten', 'TFT Unlocks: How to Unlock Every Champion'], h:['Wie du jeden freischaltbaren Champion bekommst.', 'How to get every unlockable champion.'],
   d:['Alle freischaltbaren Champions mit Bedingung', 'Every unlockable champion and its condition'], img:'assets/img/set19/schloss.svg',
@@ -7643,7 +7658,7 @@ const csName = id => { const m = CS_META[id]; return m ? L(m.s[0], m.s[1]) : id;
 // Pro Reiter zuerst 9 Karten (bei 2 Spalten 8, damit keine einzelne Karte in der letzten Reihe steht), der Rest über „Alle … ansehen“
 const CS_PRIO = [['TFTClimb Priority', 'TFTClimb Priority'], ['power', 'augments', 'damage', 'coven', 'call-to-chaos', 'solo']];
 const CS_IC_TRAIT = '<path d="M12 3c2.5 3 6 4 8 4-1 6-3.5 10.5-8 14-4.5-3.5-7-8-8-14 2 0 5.5-1 8-4z"/><path d="M12 9v6M9 12h6"/>';   // Attribut-Wappen
-const CS_TAB_IC = ['<path d="M13 2.5L5 13.5h6.2L10 21.5l9-11.5h-6.4z"/>', '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/>', CS_IC_TRAIT, '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'];
+const CS_TAB_IC = ['<path d="M13 2.5L5 13.5h6.2L10 21.5l9-11.5h-6.4z"/>', '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', '<path d="M14.5 3.5l6 6-9 9-3-3z"/><path d="M8.5 15.5L4 20M6 13l5 5"/>', '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/>', CS_IC_TRAIT, '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'];
 function csCard(id, k=0){   // k = Position im Reiter: ab der 10. Karte ausgeblendet, die 9. nur bei 3 Spalten
   const m = CS_META[id] || {};
   return `<a class="cs-card${k >= 9 ? ' xtra' : k === 8 ? ' n9' : ''}" href="${csHref(id)}"><span class="cs-card-ic">${csIco(id)}</span><span class="cs-card-tx"><b>${esc(csName(id))}</b>${m.st ? `<small><i class="cs-card-st">Stage ${esc(m.st)}</i></small>` : m.h ? `<small>${L(m.h[0], m.h[1])}</small>` : ''}</span>${csSvg('<path d="M9 6l6 6-6 6"/>', 2.4)}</a>`;
@@ -7787,7 +7802,7 @@ function renderCheats(sub){
   if(!box.dataset.done){
     const flat = CS_GROUPS.flatMap(g=>g[1]).filter(id=>secs.some(s=>s[0]===id));
     // Gruppen: Symbol, Name, Anzahl der Tabellen, Pfeil zum Aufklappen
-    const GIC = ['<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 4v16"/>', '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 8.2l1.1 2.4 2.6.3-1.9 1.8.5 2.6L12 14l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z"/>', CS_IC_TRAIT, '<circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/>', '<path d="M14.5 3.5l6 6-9 9-3-3z"/><path d="M8.5 15.5L4 20M6 13l5 5"/>', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'];
+    const GIC = ['<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 4v16"/>', '<path d="M14.5 3.5l6 6-9 9-3-3z"/><path d="M8.5 15.5L4 20M6 13l5 5"/>', '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 8.2l1.1 2.4 2.6.3-1.9 1.8.5 2.6L12 14l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z"/>', CS_IC_TRAIT, '<circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/>'];
     const side = CS_GROUPS.map(([g, ids], gi)=>{
       ids = ids.filter(id=>secs.some(s=>s[0]===id));
       const links = ids.map(id=>`<a class="cs-tile" href="${csHref(id)}" data-cs="${id}"><span class="cs-ti">${csIco(id)}</span><span>${csName(id)}</span></a>`).join('');
