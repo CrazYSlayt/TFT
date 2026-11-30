@@ -215,9 +215,10 @@ const trendTxt = {rising:'▲ Steigend',falling:'▼ Fallend',new:'✦ Neu',stab
 /* ================= RENDER: COMPS (Kachel-Tierlist, Aufstellungen nach TFTAcademy) ================= */
 const STYLE_DE = {'1-Cost Reroll':'1-Kosten-Reroll','2-Cost Reroll':'2-Kosten-Reroll','3-Cost Reroll':'3-Kosten-Reroll','4-Cost Fast 8':'Fast 8','Fast 9':'Fast 9','Lose Streak':'Lose Streak'};
 const DIFF_DE = {EASY:'Leicht',MEDIUM:'Mittel',HARD:'Schwer',CONDITIONAL:'Situativ'};
-const AUGTYPE_DE = {ITEMS:'Items',ECON:'Econ',COMBAT:'Kampf',TRAIT:'Trait',TRAITS:'Traits',EMBLEM:'Emblem'};
+const AUGTYPE_DE = {ITEMS:'Items',ECON:'Econ',COMBAT:'Combat',TRAIT:'Trait',TRAITS:'Traits',EMBLEM:'Emblem'};
 const DIFF_EN = {EASY:'Easy',MEDIUM:'Medium',HARD:'Hard',CONDITIONAL:'Situational'};
 const compStyleName = c => L(STYLE_DE[c.style] || c.style, c.style), compDiffName = c => L(DIFF_DE[c.diff] || c.diff || '', DIFF_EN[c.diff] || c.diff || '');
+const AUG_STAGES = ['2-1', '3-2', '4-2'];   // Augment-Prio: eine Art je Augment-Runde, Wiederholungen erlaubt
 const augTypeName = t => L(AUGTYPE_DE[t] || t, t === 'COMBAT' ? 'Combat' : AUGTYPE_DE[t] || t.charAt(0) + t.slice(1).toLowerCase());
 const PLAN_EN = {
   '1-Cost Reroll':'Reroll comp for 1-costs: play your best pairs early, build interest and usually roll down at 3-1 to 3-2 on level 5–6 until your carries are 3★. Then level steadily and add strong 4-costs to the board.',
@@ -498,9 +499,12 @@ const STAGE_PLAN = {
   'Lose Streak':[['Bewusst verlieren', 'Lose on purpose', ['Lose Streak starten', 'Gold und Komponenten sammeln'], ['Start a lose streak', 'Collect gold and components']],
     ['Streak halten', 'Keep the streak', ['Bis etwa 4-1 weiter verlieren', 'Items vorbereiten'], ['Keep losing until about 4-1', 'Prepare your items']],
     ['Großer Rolldown', 'Big rolldown', ['Auf 4-1 alles rollen', 'Board stabilisieren'], ['Roll everything at 4-1', 'Stabilise the board']]]};
-// Units je Stage: Stage 2 die Early-Units; bei Reroll Stage 3 die Reroll-Ziele, Stage 4 der Rest des Boards;
-// sonst Stage 4 die vier teuersten Units, Stage 3 die nächsten vier
+// Units je Stage automatisch nach Kosten (Early-Units und Aufstellung): Stage 2 die 1-/2-Koster, Stage 3 die nächsten 2-/3-Koster, Stage 4 die 4-Koster und teurer.
+// Die Redaktion kann die Liste je Stage selbst festlegen (c.units2/3/4 = Namen in Reihenfolge); fehlt das Feld, gilt die Automatik
 function cp2StageUnits(c){
+  return cp2AutoUnits(c).map((auto, i)=>{ const own = c['units' + (i + 2)]; return Array.isArray(own) ? own.filter(u=>champBy[u]).map(u=>({u})) : auto; });
+}
+function cp2AutoUnits(c){
   const units = [...new Map([...(c.early || []), ...c.board].filter(b=>!PLANTS[b.u] && champBy[b.u]).map(b=>[b.u, b])).values()];
   const by = k => units.filter(b=>costOf(b.u) === k), cheap = [...by(1), ...by(2)].slice(0, 5);
   const mid = [...by(2), ...by(3)].filter(b=>!cheap.includes(b)).slice(0, 2);
@@ -561,7 +565,7 @@ function panel2HTML(c){
       <aside class="cp2-side">
         <!-- eine schmale Spalte, drei Kästen: Items (Priorität + alternative Builds), Augments (Priorität + Empfehlungen), Team (Core-Wabe + Flex-Packs) -->
         ${box(L('Item-Priorität', 'Item priority'), prioItems.length ? `<div class="cp2-items prio">${prioItems.map(it=>itemImg(it)).join('<i class="cp2-arr">›</i>')}</div>` : '', 'cpb-items')}
-        ${box(L('Augment-Priorität', 'Augment priority'), c.augTypes.length ? `<ol class="cp2-prio">${c.augTypes.map((a, i)=>`<li class="p${i + 1}"><b>${i + 1}</b><span>${esc(augTypeName(a))}</span></li>`).join('')}</ol>` : '', 'cpb-augp')}
+        ${box(L('Augment-Priorität', 'Augment priority'), c.augTypes.length ? `<ol class="cp2-prio">${c.augTypes.map((a, i)=>`<li class="p${i + 1}"><b>${AUG_STAGES[i] || ''}</b><span>${esc(augTypeName(a))}</span></li>`).join('')}</ol>` : '', 'cpb-augp')}
         ${box(L('Augment-Vorschläge', 'Suggested augments'), augs.length ? `<div class="cp2-augs">${augs.map(a=>`<button class="cp-aug" data-aug="${a.id}" title="${esc(L(a.de || a.en, a.en))}"><img src="${augImg(a)}" alt="${esc(a.en)}" loading="lazy"><span></span></button>`).join('')}</div>` : '', 'cpb-augs')}
         ${box(L('Core-Units', 'Core units'), `<div class="cp2-comb" style="--k:${combRows[0].length}">${combRows.map((r, i)=>`<div class="cp2-crow${i ? ' odd' : ''}">${r.map(b=>`<span class="cp2-ch${b.u === c.carry ? ' carry' : ''}"${champBy[b.u] ? ` data-champ="${esc(b.u)}"` : ''} title="${esc(b.u)}">${hexHTML(b.u)}</span>`).join('')}</div>`).join('')}</div>`, 'cpb-core')}
         ${box(L('Flexible Units', 'Flex units'), swaps.length || lvls.length ? `<div class="cp2-packs">${swaps.map(([o, ins])=>`<div class="cp2-pack">${ins.map(b=>cp2Unit(b)).join('')}<i>⇄</i>${cp2Unit(o, 'out')}</div>`).join('')
@@ -653,7 +657,7 @@ function renderCompPage(key){
   const tierTxt = c.tier === 'X' ? L(`Situativ (${c.sub || '–'})`, `Situational (${c.sub || '–'})`) : `${c.tier}-Tier`;
   const others = comps.filter(x=>x !== c && x.main && x.tier === c.tier).slice(0, 8);
   const units = c.board.filter(b=>!PLANTS[b.u]).map(b=>b.u);
-  const augTxt = c.augTypes.map(augTypeName).join(', ');
+  const augTxt = [...new Set(c.augTypes)].map(augTypeName).join(', ');
   box.innerHTML = `
     <div class="crumb"><a href="/">Home</a> / <a href="/tierlist">Tierlist</a> / ${esc(c.name)}</div>
     <section class="chp-hero comp-hero" style="--tc:${TIER_COL[c.tier]}${splash ? `;--splash:url('${splash}')` : ''}">
@@ -1539,11 +1543,11 @@ const admOpt = (v, cur, label) => `<option value="${esc(v)}"${String(v)===String
 let admArea = 'items', admPickQ = '', admPickTab = '', admFlex = null;
 const ADM_AREAS = {
   board:['⬡', 'Aufstellung & Carry', 'Units, Items auf den Units, Sterne und Early-Units stellst du im Team Builder ein. Den Carry (Bild oben links) wählst du hier.'],
-  st2:['2', 'Stage 2', 'Eine Zeile = ein Stichpunkt. Leer lassen = Standardtext für den Spielstil. Die Champions darunter kommen automatisch aus der Aufstellung.'],
-  st3:['3', 'Stage 3', 'Eine Zeile = ein Stichpunkt. Leer lassen = Standardtext für den Spielstil. Die Champions darunter kommen automatisch aus der Aufstellung.'],
-  st4:['4', 'Stage 4', 'Eine Zeile = ein Stichpunkt. Leer lassen = Standardtext für den Spielstil. Die Champions darunter kommen automatisch aus der Aufstellung.'],
+  st2:['2', 'Stage 2', 'Eine Zeile = ein Stichpunkt. Leer lassen = Standardtext für den Spielstil. Die Champions darunter kommen automatisch aus der Aufstellung, du kannst sie hier aber selbst festlegen.'],
+  st3:['3', 'Stage 3', 'Eine Zeile = ein Stichpunkt. Leer lassen = Standardtext für den Spielstil. Die Champions darunter kommen automatisch aus der Aufstellung, du kannst sie hier aber selbst festlegen.'],
+  st4:['4', 'Stage 4', 'Eine Zeile = ein Stichpunkt. Leer lassen = Standardtext für den Spielstil. Die Champions darunter kommen automatisch aus der Aufstellung, du kannst sie hier aber selbst festlegen.'],
   items:['⚔', 'Item-Priorität', 'Antippen fügt ein Item hinzu. Reihenfolge mit ‹ › ändern, ✕ entfernt es.'],
-  augp:['★', 'Augment-Priorität', 'Tippe die Arten in der Reihenfolge an, in der man sie nehmen soll (höchstens 3).'],
+  augp:['★', 'Augment-Priorität', 'Wähle für jede Stage die Art – die gleiche Art geht auch mehrfach (z. B. Item, Combat, Combat). Nochmal antippen entfernt die letzte Auswahl.'],
   augs:['◆', 'Augment-Vorschläge', 'Antippen fügt ein Augment hinzu. Auf der Seite erscheinen die ersten 6.'],
   core:['◎', 'Core-Units', 'Automatisch: Carry, Units mit Items und 3★-Units der Aufstellung (höchstens 6). Ändern über Items und Sterne im Team Builder.'],
   flex:['⇄', 'Flexible Units', 'Tausch: Unit auf dem Board wählen, dann den Ersatz antippen. Level: Level wählen, dann die Units antippen, die dazukommen.'],
@@ -1599,9 +1603,10 @@ function admPickHTML(kind, c){
     const LV = [['1', 'Silber'], ['2', 'Gold'], ['3', 'Prismatisch']], tab = LV.some(([k])=>k === admPickTab) ? admPickTab : '2'; tabs = LV.map(([k, l])=>[k, l, k === tab]);
     cells = AUGS.filter(a=>(q || String(a.lv) === tab) && hit(a.de, a.en)).sort((a, b)=>admAugName(a).localeCompare(admAugName(b))).map(a=>`<button type="button" class="adm2-pk aug l${a.lv}${c.augs.includes(a.id) ? ' has' : ''}" data-a2-aug="${a.id}" title="${esc(admAugName(a))}"><img src="${augImg(a)}" alt="" loading="lazy"><small>${esc(admAugName(a))}</small></button>`).join('');
   } else {
+    const inBox = /^st\d$/.test(admArea) ? admStageUnits(c, +admArea[2]) : [];
     const CO = [...new Set(TFT_DATA.champions.map(x=>x.c))].sort((a, b)=>a - b), tab = CO.map(String).includes(admPickTab) ? admPickTab : 'alle';
     tabs = [['alle', 'Alle', tab === 'alle'], ...CO.map(k=>[String(k), k + ' Gold', String(k) === tab])];
-    cells = TFT_DATA.champions.filter(x=>(tab === 'alle' || String(x.c) === tab) && hit(x.n)).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n)).map(x=>admHexBtn(x.n, `data-a2-champ="${esc(x.n)}"`)).join('');
+    cells = TFT_DATA.champions.filter(x=>(tab === 'alle' || String(x.c) === tab) && hit(x.n)).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n)).map(x=>admHexBtn(x.n, `data-a2-champ="${esc(x.n)}"`, inBox.includes(x.n) ? '<i class="adm2-tick">✓</i>' : '')).join('');
   }
   return `<div class="adm2-pick"><div class="adm2-ptabs">${tabs.map(([k, l, on])=>`<button type="button" data-a2-tab="${k}" class="${on ? 'on' : ''}">${l}</button>`).join('')}</div>
     <input class="input adm2-q" type="search" placeholder="Suchen …" value="${esc(admPickQ)}" data-a2-q="${kind}">
@@ -1609,6 +1614,8 @@ function admPickHTML(kind, c){
 }
 // Liste mit Reihenfolge (‹ ›) und Entfernen (✕)
 const admList = (arr, kind, cell, max) => arr.length ? `<ol class="adm2-list">${arr.map((v, i)=>`<li class="${max && i >= max ? 'off' : ''}"${max && i >= max ? ' title="Wird auf der Seite nicht angezeigt (nur die ersten ' + max + ')"' : ''}>${cell(v)}<span class="adm2-mv"><button type="button" data-a2-mv="${kind}:${i}:-1" aria-label="Nach vorn"${i ? '' : ' disabled'}>‹</button><button type="button" data-a2-mv="${kind}:${i}:1" aria-label="Nach hinten"${i < arr.length - 1 ? '' : ' disabled'}>›</button><button type="button" data-a2-del="${kind}:${i}" aria-label="Entfernen">✕</button></span></li>`).join('')}</ol>` : '<p class="adm2-none">Noch nichts eingetragen.</p>';
+// Champions einer Stage-Box in der Redaktion: eigene Liste oder (noch) die Automatik
+const admStageUnits = (c, n) => cp2StageUnits(c)[n - 2].map(b=>b.u);
 function admAreaHTML(c){
   const [ic, title, help] = ADM_AREAS[admArea] || ADM_AREAS.items;
   const head = `<div class="adm2-edh"><i>${ic}</i><b>${title}</b></div><p class="adm2-help">${help}</p>`;
@@ -1618,11 +1625,15 @@ function admAreaHTML(c){
   if(/^st\d$/.test(admArea)){
     const n = +admArea[2], def = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8'])[n - 2];
     return head + `<h5>${esc(def[0])} <small>(Titel kommt vom Spielstil)</small></h5><textarea class="input adm2-ta" rows="5" data-a2-plan="${n}" placeholder="${esc(def[2].join('\n'))}">${esc(c['plan' + n] || '')}</textarea>
-      <button class="btn btn-ghost b-btn" type="button" data-a2-plan-reset="${n}"${c['plan' + n] ? '' : ' disabled'}>Standardtext verwenden<span></span></button>`;
+      <button class="btn btn-ghost b-btn" type="button" data-a2-plan-reset="${n}"${c['plan' + n] ? '' : ' disabled'}>Standardtext verwenden<span></span></button>
+      <h5>Champions in der Box <small>(${Array.isArray(c['units' + n]) ? 'selbst gewählt' : 'automatisch'})</small></h5>`
+      + admList(admStageUnits(c, n), 'units' + n, u=>`${hexHTML(u)}<span>${esc(u)}</span>`)
+      + `<button class="btn btn-ghost b-btn" type="button" data-a2-units-reset="${n}"${Array.isArray(c['units' + n]) ? '' : ' disabled'}>Wieder automatisch<span></span></button><h5>Champions antippen <small>(hinzufügen oder entfernen)</small></h5>`
+      + admPickHTML('champ', c);
   }
   if(admArea === 'items') return head + admList(c.carousel, 'carousel', id=>{ const it = findItem(id); return `<img src="${it ? it.img : ''}" alt=""><span>${esc(it ? admItemName(it) : id)}</span>`; }) + admPickHTML('item', c);
-  if(admArea === 'augp') return head + admList(c.augTypes, 'augTypes', t=>`<b class="adm2-aty t${ADM_AUGTYPES.indexOf(t)}">${esc(augTypeName(t))}</b>`)
-    + `<h5>Art hinzufügen</h5><div class="adm2-atys">${ADM_AUGTYPES.map((t, i)=>`<button type="button" class="adm2-aty t${i}${c.augTypes.includes(t) ? ' has' : ''}" data-a2-aty="${t}"${c.augTypes.length >= 3 && !c.augTypes.includes(t) ? ' disabled' : ''}>${esc(augTypeName(t))}</button>`).join('')}</div>`;
+  if(admArea === 'augp') return head + AUG_STAGES.map((st, n)=>{ const cur = c.augTypes[n], list = cur && !ADM_AUGTYPES.includes(cur) ? [...ADM_AUGTYPES, cur] : ADM_AUGTYPES;
+    return `<h5>Stage ${st}</h5><div class="adm2-atys slot">${list.map((t, i)=>`<button type="button" class="adm2-aty t${i}${t === cur ? ' on' : ''}" data-a2-aty="${n}:${t}" aria-pressed="${t === cur}"${n > c.augTypes.length ? ' disabled title="Erst die Stage davor wählen"' : ''}>${esc(augTypeName(t))}</button>`).join('')}</div>`; }).join('');
   if(admArea === 'augs') return head + admList(c.augs, 'augs', id=>{ const a = augById[id]; return `<img src="${a ? augImg(a) : ''}" alt=""><span>${esc(a ? admAugName(a) : id)}</span>`; }, 6) + admPickHTML('aug', c);
   if(admArea === 'core'){ const {core} = cp2Packs(c), imp = core.filter(b=>b.u === c.carry || (b.i || []).length || b.s === 3);
     return head + `<div class="adm2-hexes">${imp.map(b=>admHexBtn(b.u, 'disabled')).join('') || '<p class="adm2-none">Noch keine Units mit Items.</p>'}</div><button class="btn btn-ghost b-btn adm2-big" type="button" data-adm-builder>⬡ Im Team Builder ändern<span></span></button>`; }
@@ -1658,7 +1669,11 @@ document.addEventListener('click', e=>{
   if((v = d('a2-carry')) != null){ c.carry = v; done('Carry: ' + v); renderAdminRows(); return; }
   if((v = d('a2-item')) != null){ const i = c.carousel.indexOf(v); if(i >= 0) c.carousel.splice(i, 1); else c.carousel.push(v); done(); return; }
   if((v = d('a2-aug')) != null){ const i = c.augs.indexOf(v); if(i >= 0) c.augs.splice(i, 1); else c.augs.push(v); done(); return; }
-  if((v = d('a2-aty')) != null){ const i = c.augTypes.indexOf(v); if(i >= 0) c.augTypes.splice(i, 1); else if(c.augTypes.length < 3) c.augTypes.push(v); done(); return; }
+  if((v = d('a2-aty')) != null){ const [n, ty] = v.split(':'), i = +n; if(i > c.augTypes.length) return; if(c.augTypes[i] !== ty) c.augTypes[i] = ty; else if(i === c.augTypes.length - 1) c.augTypes.pop(); else return; done(); return; }
+  // Stage-Box: erst beim Ändern wird aus der Automatik eine eigene Liste
+  if((v = d('a2-mv') || d('a2-del')) && /^units\d:/.test(v)){ const k = v.split(':')[0]; if(!Array.isArray(c[k])) c[k] = admStageUnits(c, +k[5]); }
+  if((v = d('a2-units-reset')) != null){ delete c['units' + v]; done(); return; }
+  if((v = d('a2-champ')) != null && /^st\d$/.test(admArea)){ const n = +admArea[2], l = admStageUnits(c, n), i = l.indexOf(v); if(i >= 0) l.splice(i, 1); else l.push(v); c['units' + n] = l; done(); return; }
   if((v = d('a2-mv')) != null){ const [k, i, dir] = v.split(':'), a = c[k], j = +i + +dir; if(j < 0 || j >= a.length) return; [a[+i], a[j]] = [a[j], a[+i]]; done(); return; }
   if((v = d('a2-del')) != null){ const [k, i] = v.split(':'); c[k].splice(+i, 1); done(); return; }
   if((v = d('a2-plan-reset')) != null){ delete c['plan' + v]; done(); return; }
@@ -7196,7 +7211,7 @@ const SEO_ART = {
       ln:['items', 'dps', 'emblems', 'drops']}; }
     if(tab === 'augments') return {h:L(`TFT Augment-Tierlist für Patch ${PT}`, `TFT augment tier list for patch ${PT}`),
       i:L(`Die Augment-Tierlist bewertet alle Augments von Set ${S} – getrennt nach Silber, Gold und Prismatisch und nach der Phase, in der du das Augment wählst. So siehst du auf 2-1, 3-2 und 4-2 auf einen Blick, welche Wahl am stärksten ist.`, `The augment tier list rates every augment of Set ${S} – split into silver, gold and prismatic and by the stage you pick it on. So on 2-1, 3-2 and 4-2 you see at a glance which pick is strongest.`),
-      s:[['phase', L('Warum die Phase zählt', 'Why the stage matters'), csPs(L('Viele Augments sind früh stärker als spät – oder umgekehrt. Ein Wirtschafts-Augment bringt auf 2-1 viel mehr als auf 4-2, ein Kampf-Augment wird mit einem fertigen Board stärker. Deshalb kannst du die Tierlist nach 2-1, 3-2 und 4-2 filtern.', 'Many augments are stronger early than late – or the other way round. An economy augment gives much more on 2-1 than on 4-2, a combat augment gets stronger with a finished board. That is why you can filter the tier list by 2-1, 3-2 and 4-2.'))],
+      s:[['phase', L('Warum die Phase zählt', 'Why the stage matters'), csPs(L('Viele Augments sind früh stärker als spät – oder umgekehrt. Ein Wirtschafts-Augment bringt auf 2-1 viel mehr als auf 4-2, ein Combat-Augment wird mit einem fertigen Board stärker. Deshalb kannst du die Tierlist nach 2-1, 3-2 und 4-2 filtern.', 'Many augments are stronger early than late – or the other way round. An economy augment gives much more on 2-1 than on 4-2, a combat augment gets stronger with a finished board. That is why you can filter the tier list by 2-1, 3-2 and 4-2.'))],
         ['stufen', L('Silber, Gold oder Prismatisch?', 'Silver, gold or prismatic?'), csPs(L(`Welche Stufe in deiner Partie kommt, legt das Spiel zu Beginn fest. Wie wahrscheinlich jede Abfolge ist, zeigen die ${lnk(ART_TOOLS().augments[0], 'Augment-Chancen', 'augment odds')} und das Cheatsheet ${lnk(csHref('augments'), csName('augments'), csName('augments'))}.`, `Which tier comes in your game is set at the start. How likely each sequence is, is shown by the ${lnk(ART_TOOLS().augments[0], 'Augment-Chancen', 'augment odds')} and the ${lnk(csHref('augments'), csName('augments'), csName('augments'))} cheatsheet.`))]],
       q:[[L('Welches Augment soll ich nehmen?', 'Which augment should I take?'), L('Das am höchsten bewertete Augment, das zu deinem Board und deiner Phase passt. Im Zweifel ist ein starkes Augment für die Wirtschaft früh die sicherere Wahl.', 'The highest rated augment that fits your board and stage. When in doubt, a strong economy augment early is the safer pick.')],
         [L('Wie oft kommt ein prismatisches Augment?', 'How often is there a prismatic augment?'), L('Das zeigen die Augment-Chancen: Mindestens ein prismatisches Augment gibt es in knapp der Hälfte der Partien.', 'The augment odds show it: almost half of all games have at least one prismatic augment.')]],
