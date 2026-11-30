@@ -1433,7 +1433,7 @@ body.nd-mini .nds-gap{height:30px}
   background:#0d0a1c url(../img/arena-board.webp) 46.4% 100%/124.6% auto no-repeat}
 .cp2-field{position:absolute;inset:0}
 .cp2-arena .board{--hx:6.9cqw;position:absolute;left:52%;top:33.5%;padding:0;transform:translate(-50%,-50%)}
-.cp2-arena .hex:not(.filled) .hex-bg{background:rgba(185,175,255,.2)}
+.cp2-arena .hex:not(.filled) .hex-bg{background:rgba(185,175,255,.2)}.cp2-arena .hex.aura:not(.filled) .hex-bg{background:rgba(46,230,214,.38)}
 .cp2-arena .hex.filled{filter:drop-shadow(0 .5cqw .7cqw rgba(0,0,0,.6))}
 /* Etwas mehr Abstand zwischen den Feldern, damit Champions mit Items sich nicht überschneiden; vordere Reihen liegen über den hinteren */
 .cp2-arena .board-row{position:relative;gap:.7cqw;margin-bottom:calc(var(--hy) * -.25 + 1cqw)}
@@ -2294,6 +2294,11 @@ body.nd-mini .nds-fly .nds-soon{display:inline-block}
 /* ---------- Redaktion: Comp-Editor mit Live-Vorschau (Wunsch 18.11.) ---------- */
 .adm-wrap{display:block}
 #admRows{margin-bottom:18px}
+/* Editor klappt in der Tierlist direkt unter der gewählten Comp auf; beim Ziehen einer Karte zu, damit die Tiers nah beieinander bleiben */
+#admRows .adm-row{grid-template-columns:92px minmax(0,1fr)}
+#admRows .adm2{flex:0 0 100%;min-width:0;padding:12px 0;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:4px 0;cursor:default}
+#admRows.dragging .adm2{display:none}
+@media (max-width:900px){#admRows .adm-row{grid-template-columns:56px minmax(0,1fr)}#admRows>.adm2{margin:0 0 12px}}
 .adm2-empty{padding:22px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);text-align:center}
 .adm2-empty b{display:block;font:900 italic 1.3rem var(--ff-head);text-transform:uppercase;color:#fff;margin-bottom:6px}
 .adm2-empty p{margin:0 auto;max-width:620px;font-size:.88rem;line-height:1.5}

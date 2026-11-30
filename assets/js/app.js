@@ -125,6 +125,17 @@ const PBE_SET = ((window.TFT_SETS || []).find(s=>s.status === 'pbe') || {}).set;
 const pbeTlBox = () => PBE_SET ? `<a class="pbe-tl" href="${EN ? `/en/tft-set-${PBE_SET}/tier-list` : `/tft-set-${PBE_SET}/tierlist`}"><span><b>${L(`TFT Set ${PBE_SET} Tierlist (PBE)`, `TFT Set ${PBE_SET} Tier List (PBE)`)}</b><small>${L('Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.', 'The strongest comps on the PBE – updated until release.')}</small></span><em>${L('Zur Tierlist', 'Open tier list')} →</em></a>` : '';
 const setStatus = () => (window.TFT_SET && TFT_SET.status) || TFT_DATA.channel || 'live';
 const PLANT_IMG = TFT_CUSTOM_SET.plants || {};
+// Was die platzierbaren Zusatz-Units sind (Set 18 Elderwood-Pflanzen, Set 19 Beach-Pop-Instrumente)
+const PLANT_INFO = TFT_CUSTOM_SET.plantInfo || {de:'Elderwood-Pflanze', en:'Elderwood plant', noItems:'Pflanzen können keine Items tragen.'};
+if(PLANT_INFO.bg) document.documentElement.style.setProperty('--plant-bg', PLANT_INFO.bg);
+// Felder neben Instrumenten (nur Sets mit plantInfo.aura): Brettindex 0–27, ungerade Reihen sind um ein halbes Feld nach rechts versetzt
+function auraHexes(list){
+  const out = new Set(); if(!PLANT_INFO.aura) return out;
+  list.forEach(([h, u])=>{ if(!PLANT_IMG[u]) return; const r = Math.floor(h / 7), c = h % 7, k = r % 2 ? 0 : -1;
+    [[r, c - 1], [r, c + 1], [r - 1, c + k], [r - 1, c + k + 1], [r + 1, c + k], [r + 1, c + k + 1]].forEach(([y, x])=>{ if(y >= 0 && y < 4 && x >= 0 && x < 7) out.add(y * 7 + x); }); });
+  return out;
+}
+const plantTitle = n => { const at = (PLANT_INFO.from || {})[n]; return `${n} (${L(PLANT_INFO.de, PLANT_INFO.en)}${at ? L(` ab ${at} ${PLANT_INFO.trait}`, ` from ${at} ${PLANT_INFO.trait}`) : ''}${PLANT_INFO.aura ? L(', stärkt angrenzende Felder', ', empowers adjacent hexes') : ''})`; };
 // Sonderregeln für Units (data/custom-<Set>.js → unitRules): Teamplätze (slots) und Zählwert pro Trait (traits), z. B. Elder Dragon = 2 Plätze, +2 Riftbeast
 const UNIT_RULES = TFT_CUSTOM_SET.unitRules || {};
 const unitSlots = u => (UNIT_RULES[u] || {}).slots || 1;
@@ -301,15 +312,16 @@ function unitHex(b, o={}){
 }
 function boardHTML(c){
   const at = {}; c.board.forEach(b=>{ if(b.h!=null) at[b.h]=b; });
+  const aura = auraHexes(c.board.filter(b=>b.h != null).map(b=>[b.h, b.u]));
   let rows = '';
   for(let r=0;r<4;r++){
     let cells = '';
     for(let col=0;col<7;col++){
-      const b = at[r*7+col];
-      if(!b){ cells += '<div class="hex"><div class="hex-bg"></div></div>'; continue; }
+      const b = at[r*7+col], au = aura.has(r*7+col) ? ' aura' : '';
+      if(!b){ cells += `<div class="hex${au}"><div class="hex-bg"></div></div>`; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
       const its = (b.i||[]).map(itemMini).join('');
-      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}" title="${esc(b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(b.u)}</span></div>`;
+      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${plant ? '' : au}" title="${esc(plant ? plantTitle(b.u) : b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(b.u)}</span></div>`;
     }
     rows += `<div class="board-row${r%2?' odd':''}">${cells}</div>`;
   }
@@ -1206,13 +1218,14 @@ function boardRows(board, side){
   const flip = side==='e';
   // Schwarzdorn aktiv: Opferfeld markieren (Feld aus data/custom-<Set>.js)
   const bt = TFT_CUSTOM_SET.blackthorn, btHex = bt && compTraits(bTeamOf(board)).some(t=>t.n==='Blackthorn') ? bt.hex : -1;
+  const aura = auraHexes(Object.entries(board).map(([h, b])=>[+h, b.u]));
   let rows = '';
   for(let k=0;k<4;k++){
     const r = flip ? 3-k : k;
     let cells = '';
     for(let j=0;j<7;j++){
       const h = r*7 + (flip ? 6-j : j), b = board[h], key = `${side}:${h}`;
-      const sel = (bSel && bSel.type==='hex' && bSel.side===side && +bSel.id===h ? ' sel' : '') + (h===btHex ? ' bthex' : '');
+      const sel = (bSel && bSel.type==='hex' && bSel.side===side && +bSel.id===h ? ' sel' : '') + (h===btHex ? ' bthex' : '') + (aura.has(h) && !(b && PLANTS[b.u]) ? ' aura' : '');
       const btTag = h===btHex ? `<span class="bt-tag" title="Schwarzdorn-Opferfeld: Die Unit hier wird vor dem Kampf geopfert und stärkt dein Team">Opfer</span>` : '';
       if(!b){ cells += `<div class="hex${sel}" data-hex="${h}" data-side="${side}"><div class="hex-bg"></div>${btTag}</div>`; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
@@ -1261,13 +1274,13 @@ function renderBuilder(){
 }
 function bUnitBtn(n){
   const ch = champBy[n];
-  const title = ch ? `${n} · ${ch.c} Gold · ${ch.t.join(', ')}` : `${n} (Elderwood-Pflanze)`;
+  const title = ch ? `${n} · ${ch.c} Gold · ${ch.t.join(', ')}` : plantTitle(n);
   const av = PLANTS[n] ? `<div class="av av-52 c1"><img src="${PLANT_IMG[n]}" alt=""></div>` : avatar(n,52);
   return `<button class="bp-u" type="button" draggable="true" data-bunit="${esc(n)}"${ch ? ` data-ttc="${esc(n)}"` : ''} title="${esc(title)}">${av}<span></span></button>`;
 }
 function renderPool(){
   const q = bQuery.toLowerCase().trim();
-  const hit = n => { const ch = champBy[n]; if(bTraitF && !(ch && ch.t.includes(bTraitF))) return false; return !q || n.toLowerCase().includes(q) || (ch ? ch.t.some(t=>t.toLowerCase().includes(q)) : 'elderwood pflanze'.includes(q)); };
+  const hit = n => { const ch = champBy[n]; if(bTraitF && !(ch ? ch.t.includes(bTraitF) : PLANT_INFO.trait === bTraitF)) return false; return !q || n.toLowerCase().includes(q) || (ch ? ch.t.some(t=>t.toLowerCase().includes(q)) : `${PLANT_INFO.de} ${PLANT_INFO.en}`.toLowerCase().includes(q)); };
   let names = B_UNITS.filter(hit);
   let html;
   if(bSort==='origin' || bSort==='class'){
@@ -1341,7 +1354,7 @@ function bMove(sa, a, sb, b){
 function bEquip(side, h, id){
   const b = sideBoard(side)[h];
   if(!b){ bHint('Zieh das Item auf eine Unit.'); return false; }
-  if(PLANTS[b.u]){ bHint('Pflanzen können keine Items tragen.'); return false; }
+  if(PLANTS[b.u]){ bHint(PLANT_INFO.noItems); return false; }
   if(b.i.length>=3){ bHint('Maximal 3 Items pro Unit.'); return false; }
   b.i.push(id); return true;
 }
@@ -1533,10 +1546,35 @@ function admCardHTML(c){
   return `<div class="adm-card${c.slug===admSel?' sel':''}" draggable="true" data-adm="${esc(c.slug)}" title="Ziehen zum Verschieben · Klick zum Bearbeiten"><span class="adm-hx">${hexHTML(c.carry||'')}</span><span class="adm-txt"><b>${esc(c.name)}</b><small>${esc(STYLE_DE[c.style]||c.style||'–')} · ${DIFF_DE[c.diff]||'–'}</small></span>${st?`<i class="adm-st ${st[0]}" title="${st[2]}">${st[1]}</i>`:''}${c.sub&&c.tier==='X'?`<i class="adm-sub" style="background:${TIER_COL[c.sub]}">${c.sub}</i>`:''}</div>`;
 }
 function renderAdminRows(){
-  $('#admRows').innerHTML = ADM_ROWS.map(([k,l])=>{
+  const ed = $('#admEdit'), rows = $('#admRows'), sc = ['#adm2Ed', '#adm2Grid'].map(q=>($(q) || {}).scrollTop || 0);
+  $('#admCompsView').append(ed);   // Editor vor dem Neuaufbau aus den Zeilen nehmen
+  rows.classList.remove('dragging');
+  rows.innerHTML = ADM_ROWS.map(([k,l])=>{
     const list = adm.comps.filter(c=>admRowOf(c)===k);
     return `<div class="adm-row${k.length>1?' adm-meta':''}" style="--tc:${TIER_COL[k]||'#4a4d63'}"><div class="adm-lbl"><b>${k.length===1?k:(k==='var'?'⇄':'⌀')}</b><small>${l}</small><em>${list.length}</em></div><div class="adm-drop" data-row="${k}" title="${ADM_ROW_HELP[k]||''}">${list.map(admCardHTML).join('') || '<span class="adm-empty">Hierher ziehen</span>'}</div></div>`;
   }).join('');
+  admPlaceEdit();
+  ['#adm2Ed', '#adm2Grid'].forEach((q, i)=>{ const el = $(q); if(el) el.scrollTop = sc[i]; });
+}
+// Editor klappt direkt unter der Zeile der gewählten Comp auf (Wunsch 30.11.); auf schmalen Bildschirmen unter dem ganzen Tier
+function admPlaceEdit(){
+  const ed = $('#admEdit'), card = admSel && document.querySelector('#admRows .adm-card.sel');
+  ed.classList.toggle('open', !!card);
+  if(!card){ if(ed.parentNode !== $('#admCompsView')) $('#admCompsView').append(ed); return; }
+  if(window.innerWidth < 900){ card.closest('.adm-row').after(ed); return; }
+  if(ed.parentNode === card.parentNode) ed.remove();   // beim Messen nicht mitzählen
+  let last = card; for(let n = card.nextElementSibling; n && Math.abs(n.offsetTop - card.offsetTop) < 10; n = n.nextElementSibling) last = n;
+  last.after(ed);
+}
+// Nach einer Änderung bleibt das Element (q) an derselben Stelle im Fenster
+function admKeepView(q, fn){
+  const a = document.querySelector(q), y = a && a.getBoundingClientRect().top; fn();
+  const b = document.querySelector(q); if(a && b) window.scrollBy({top:b.getBoundingClientRect().top - y, behavior:'instant'});
+}
+// Gewählte Comp nach oben holen, wenn der Editor sonst nicht ganz zu sehen ist
+function admReveal(){
+  const card = document.querySelector('#admRows .adm-card.sel'), ed = $('#admEdit'); if(!card || !ed) return;
+  if(ed.getBoundingClientRect().bottom > window.innerHeight || card.getBoundingClientRect().top < 80) window.scrollBy({top:card.getBoundingClientRect().top - 84, behavior:'smooth'});
 }
 const admOpt = (v, cur, label) => `<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(label)}</option>`;
 /* --- Comp-Editor (Wunsch 18.11.): Live-Vorschau des echten Comp-Fensters; Klick auf einen Bereich öffnet rechts sein Bearbeitungsfeld mit Symbolen --- */
@@ -1555,11 +1593,13 @@ const ADM_AREAS = {
 const ADM_AREA_SEL = [['board', '.cp2-carry'], ['board', '.cp2-field'], ['board', '.cp2-trs'], ['st2', '.cp2-stage.s2'], ['st3', '.cp2-stage.s3'], ['st4', '.cp2-stage.s4'],
   ['items', '.cpb-items'], ['augp', '.cpb-augp'], ['augs', '.cpb-augs'], ['core', '.cpb-core'], ['flex', '.cpb-flex'], ['unl', '.cpb-unl']];
 const ADM_AUGTYPES = ['ITEMS', 'ECON', 'COMBAT', 'TRAIT'];
+// Standard-Augment-Prio je Spielstil für 2-1, 3-2, 4-2 (CrazYSlayt 30.11.)
+const ADM_AUGPRIO = {'1-Cost Reroll':['ITEMS', 'COMBAT', 'COMBAT'], '2-Cost Reroll':['ECON', 'ITEMS', 'COMBAT'], '3-Cost Reroll':['ECON', 'ITEMS', 'ECON'], '4-Cost Fast 8':['ITEMS', 'ECON', 'COMBAT'], 'Fast 9':['ITEMS', 'ECON', 'ECON']};
 const admItemName = it => it.de || it.en, admAugName = a => a.de || a.en;
 const admHexBtn = (u, attrs, extra='') => `<button type="button" class="adm2-u c${costOf(u)}" ${attrs} title="${esc(u)}">${hexHTML(u)}<small>${esc(u.replace(/\s*\(.*\)$/, ''))}</small>${extra}</button>`;
 function renderAdminEdit(){
   const box = $('#admEdit'), c = admSel && admBySlug(admSel);
-  if(!c){ box.innerHTML = '<div class="adm2-empty"><b>Comp bearbeiten</b><p>Klick oben auf eine Comp – dann siehst du hier ihr Fenster genau wie auf der Tierlist und stellst jeden Bereich mit einem Klick ein. Ziehen verschiebt Comps zwischen den Tiers, „+ Neue Comp“ legt eine eigene an.</p></div>'; return; }
+  if(!c){ box.innerHTML = '<div class="adm2-empty"><b>Comp bearbeiten</b><p>Klick oben auf eine Comp – direkt darunter klappt ihr Fenster genau wie auf der Tierlist auf und du stellst jeden Bereich mit einem Klick ein. Ziehen verschiebt Comps zwischen den Tiers, „+ Neue Comp“ legt eine eigene an.</p></div>'; return; }
   ['early', 'alt', 'cap', 'carousel', 'augs', 'augTypes', 'board'].forEach(k=>{ if(!Array.isArray(c[k])) c[k] = []; });
   const seg = (f, cur, list) => `<div class="adm2-seg">${list.map(([v, l, col, tt])=>`<button type="button" data-a2-set="${f}" data-v="${esc(v)}" class="${String(v) === String(cur) ? 'on' : ''}"${col ? ` style="--sc:${col}"` : ''}${tt ? ` title="${esc(tt)}"` : ''}>${l}</button>`).join('')}</div>`;
   box.innerHTML = `
@@ -1570,13 +1610,13 @@ function renderAdminEdit(){
       <div class="adm2-fld"><small>Trend</small>${seg('sticker', c.sticker || 0, [[0, '–', '', 'Kein Trend'], [2, '▲', '#9be32d', 'Steigt'], [3, '▼', '#ff4655', 'Fällt'], [1, '+', '#ffd23f', 'Neu in der Tierlist']])}</div>
       <div class="adm2-fld"><small>Spielstil</small>${seg('style', c.style, Object.entries(STYLE_DE))}</div>
       <div class="adm2-fld"><small>Schwierigkeit</small>${seg('diff', c.diff, Object.entries(DIFF_DE))}</div>
-      <div class="adm2-acts"><button class="btn btn-ghost b-btn" type="button" data-adm-dup>Duplizieren<span></span></button><button class="btn btn-ghost b-btn adm-danger" type="button" data-adm-delete>Löschen<span></span></button></div>
+      <div class="adm2-acts"><button class="btn btn-ghost b-btn" type="button" data-adm-close>Zuklappen<span></span></button><button class="btn btn-ghost b-btn" type="button" data-adm-dup>Duplizieren<span></span></button><button class="btn btn-ghost b-btn adm-danger" type="button" data-adm-delete>Löschen<span></span></button></div>
     </div>
     <div class="adm2-main">
       <div class="adm2-prevwrap"><p class="adm2-hint">So sieht die Comp auf der Tierlist aus – <b>klick auf einen Bereich</b>, um ihn zu bearbeiten.</p><div class="adm2-prev" id="adm2Prev"><div class="adm2-stage">${panel2HTML(c)}</div></div></div>
       <aside class="adm2-ed" id="adm2Ed">${admAreaHTML(c)}</aside>
     </div>`;
-  admMarkAreas(); admZoom();
+  admPlaceEdit(); admMarkAreas(); admZoom();
 }
 // Bereiche in der Vorschau markieren (Klickziel, aktiver Bereich leuchtet)
 function admMarkAreas(){
@@ -1585,7 +1625,7 @@ function admMarkAreas(){
 }
 // Vorschau in Originalbreite (1120 px) bauen und auf die verfügbare Breite verkleinern – sieht so aus wie auf der Tierlist
 function admZoom(){ const p = $('#adm2Prev'), s = p && p.firstElementChild; if(s) s.style.zoom = Math.min(1, p.clientWidth / 1120).toFixed(4); }
-window.addEventListener('resize', ()=>{ if($('#adm2Prev')) admZoom(); });
+window.addEventListener('resize', ()=>{ if($('#adm2Prev')){ if($('#admEdit').offsetParent) admPlaceEdit(); admZoom(); } });
 function admRefresh(keepEd){
   const c = admBySlug(admSel); if(!c) return;
   const p = $('#adm2Prev'); if(p){ p.firstElementChild.innerHTML = panel2HTML(c); admMarkAreas(); }
@@ -1662,9 +1702,11 @@ document.addEventListener('click', e=>{
   const t = e.target, d = k => { const el = t.closest(`[data-${k}]`); return el && el.getAttribute('data-' + k); };
   let v;
   const done = (msg, keepEd) => { admSave(msg); admRefresh(keepEd); };
-  if((v = d('a2-set')) != null){ const f = v, val = t.closest('[data-a2-set]').dataset.v; c[f] = f === 'sticker' ? +val : val;
+  if((v = d('a2-set')) != null){ const f = v, val = t.closest('[data-a2-set]').dataset.v;
+    if(f === 'style' && ADM_AUGPRIO[val] && (!c.augTypes.length || String(c.augTypes) === String(ADM_AUGPRIO[c.style]))) c.augTypes = [...ADM_AUGPRIO[val]];   // Standard-Prio geht mit dem Spielstil mit, eigene bleibt
+    c[f] = f === 'sticker' ? +val : val;
     if(f === 'tier'){ if(c.tier !== 'X') c.sub = ''; else if(!c.sub) c.sub = 'B'; }
-    admSave(); renderAdminRows(); renderAdminEdit(); return; }
+    admSave(); admKeepView('#admEdit', ()=>{ renderAdminRows(); renderAdminEdit(); }); return; }
   if((v = d('a2-tab')) != null){ admPickTab = v; const ed2 = $('#adm2Ed'); ed2.innerHTML = admAreaHTML(c); return; }
   if((v = d('a2-carry')) != null){ c.carry = v; done('Carry: ' + v); renderAdminRows(); return; }
   if((v = d('a2-item')) != null){ const i = c.carousel.indexOf(v); if(i >= 0) c.carousel.splice(i, 1); else c.carousel.push(v); done(); return; }
@@ -1730,7 +1772,7 @@ function bApplyToComp(){
   c.augs = [...bAugs];
   c.alt = bAlt.filter(Boolean).map(u=>(c.alt||[]).find(a=>a.u===u) || {u});
   if(!c.board.some(b=>b.u===c.carry)){ const best = c.board.filter(b=>!PLANTS[b.u]).sort((a,b)=>(b.i||[]).length-(a.i||[]).length)[0]; c.carry = best ? best.u : ''; }
-  admSel = c.slug; bCtx = null; admSave('Aufstellung übernommen'); go('/admin');
+  admSel = c.slug; bCtx = null; admSave('Aufstellung übernommen'); go('/admin'); setTimeout(admReveal, 300);
 }
 // Felder
 document.addEventListener('input', e=>{
@@ -1740,7 +1782,8 @@ document.addEventListener('input', e=>{
   if(f==='tier'){ if(c.tier!=='X') c.sub = ''; else if(!c.sub) c.sub = 'B'; }
   admSave();
   if(f==='name'){ const h = $('#admEdTitle'); if(h) h.textContent = c.name; }
-  if(e.target.tagName==='SELECT' || f==='name') renderAdminRows();
+  if(f==='name'){ const b = document.querySelector('#admRows .adm-card.sel .adm-txt b'); if(b) b.textContent = c.name; }   // nur die Karte, damit der Cursor im Feld bleibt
+  if(e.target.tagName==='SELECT') renderAdminRows();
   if(['tier','carry','style'].includes(f)) renderAdminEdit();
 });
 document.addEventListener('change', e=>{
@@ -1814,7 +1857,8 @@ async function admPublish(force){
 document.addEventListener('click', e=>{
   if(!e.target.closest || !e.target.closest('#page-admin')) return;
   const t = e.target;
-  const card = t.closest('[data-adm]'); if(card){ admSel = card.dataset.adm; renderAdminRows(); renderAdminEdit(); return; }
+  const card = t.closest('[data-adm]'); if(card){ const s = card.dataset.adm; admSel = admSel === s ? null : s; admKeepView(`#admRows [data-adm="${s}"]`, ()=>{ renderAdminRows(); renderAdminEdit(); }); admReveal(); return; }
+  if(t.closest('[data-adm-close]')){ const s = admSel; admSel = null; renderAdminRows(); renderAdminEdit(); const el = document.querySelector(`#admRows [data-adm="${s}"]`); if(el && el.getBoundingClientRect().top < 80) el.scrollIntoView({block:'center', behavior:'instant'}); return; }
   const addBtn = t.closest('[data-add-btn]'); if(addBtn){ admAdd(addBtn.dataset.addBtn); return; }
   const del = t.closest('[data-adm-del]');
   if(del){ const c = admBySlug(admSel), [kind,i] = del.dataset.admDel.split(':'); (kind==='aug' ? c.augs : c.carousel).splice(+i,1); admSave(); renderAdminEdit(); return; }
@@ -1822,7 +1866,7 @@ document.addEventListener('click', e=>{
   if(t.closest('[data-adm-dup]')){
     const c = admBySlug(admSel); if(!c) return;
     const copy = JSON.parse(JSON.stringify(c)); copy.slug = 'tftf-' + Date.now().toString(36); copy.name = c.name + ' (Kopie)';
-    adm.comps.splice(adm.comps.indexOf(c)+1, 0, copy); admSel = copy.slug; admSave('Comp dupliziert'); renderAdminRows(); renderAdminEdit(); return;
+    adm.comps.splice(adm.comps.indexOf(c)+1, 0, copy); admSel = copy.slug; admSave('Comp dupliziert'); renderAdminRows(); renderAdminEdit(); admReveal(); return;
   }
   if(t.closest('[data-adm-delete]')){
     const c = admBySlug(admSel); if(!c || !confirm(`„${c.name}“ wirklich löschen?`)) return;
@@ -1830,8 +1874,8 @@ document.addEventListener('click', e=>{
   }
   if(t.id==='admNew'){
     admEnsure();
-    const c = {slug:'tftf-' + Date.now().toString(36), name:'Neue Comp', tier:'C', sub:'', main:1, sticker:1, style:'4-Cost Fast 8', diff:'MEDIUM', carry:'', board:[], early:[], alt:[], cap:[], carousel:[], augs:[], augTypes:[], plan:'', tips:''};
-    adm.comps.push(c); admSel = c.slug; admSave('Neue Comp angelegt'); renderAdminRows(); renderAdminEdit(); return;
+    const c = {slug:'tftf-' + Date.now().toString(36), name:'Neue Comp', tier:'C', sub:'', main:1, sticker:1, style:'4-Cost Fast 8', diff:'MEDIUM', carry:'', board:[], early:[], alt:[], cap:[], carousel:[], augs:[], augTypes:[...ADM_AUGPRIO['4-Cost Fast 8']], plan:'', tips:''};
+    adm.comps.push(c); admSel = c.slug; admSave('Neue Comp angelegt'); renderAdminRows(); renderAdminEdit(); admReveal(); return;
   }
   if(t.id==='admPublish'){ admPublish(); return; }
   if(t.id==='admLoginGo'){ admLogin(); return; }
@@ -1853,7 +1897,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('dragstart', e=>{
   const c = e.target.closest && e.target.closest('.adm-card'); if(!c) return;
   admDragSlug = c.dataset.adm; e.dataTransfer.setData('text/plain', 'adm:' + admDragSlug); e.dataTransfer.effectAllowed = 'move';
-  setTimeout(()=>c.classList.add('dragging'), 0);
+  setTimeout(()=>{ c.classList.add('dragging'); if(c.closest('#admRows')) $('#admRows').classList.add('dragging'); }, 0);
 });
 function admClearMarks(){ document.querySelectorAll('.adm-ins').forEach(x=>x.classList.remove('adm-ins')); document.querySelectorAll('.adm-ins-end').forEach(x=>x.classList.remove('adm-ins-end')); }
 document.addEventListener('dragover', e=>{
@@ -1870,7 +1914,7 @@ document.addEventListener('drop', e=>{
   const b = admInsertBefore(zone, e.clientX, e.clientY), slug = admDragSlug;
   admDragSlug = null; admClearMarks(); admMove(slug, zone.dataset.row, b ? b.dataset.adm : null);
 });
-document.addEventListener('dragend', ()=>{ admDragSlug = null; admClearMarks(); document.querySelectorAll('.adm-card.dragging').forEach(x=>x.classList.remove('dragging')); });
+document.addEventListener('dragend', ()=>{ admDragSlug = null; admClearMarks(); if($('#admRows')) $('#admRows').classList.remove('dragging'); document.querySelectorAll('.adm-card.dragging').forEach(x=>x.classList.remove('dragging')); });
 updateTlNote();
 
 /* --- Redaktion: Items, Augments und Holds bewerten (Drag & Drop oder antippen → Reihe antippen) --- */
@@ -5744,6 +5788,9 @@ const TODAY_ISO = new Date().toISOString().slice(0,10);
 const CURRENT_PATCH = PATCHES.find(p=>p.date <= TODAY_ISO && !p.pbe);
 const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'}) : '';
 const patchCount = p => (p.notes || []).reduce((n,s)=>n + (s.ch||[]).length, 0);
+// Lichtversionen heißen in Patchnotes auch „Speer von Shojin (Lichtversion)“ bzw. „Spear of Shojin (radiant)“
+const radiantNames = (i, all) => { const b = all.find(x=>x.id === i.base || x.id === i.id.replace(/_?Radiant$/, '')) || {};
+  return [...new Set([b.de, b.en, String(i.de || '').replace(/^Lichtversion von /, ''), String(i.en || '').replace(/^Radiant /, '')])].filter(Boolean).flatMap(n=>[n + ' (Lichtversion)', n + ' (radiant)']); };
 // Namen aus den (deutschen) Patchnotes den Einträgen der Seite zuordnen
 const NAME_IDX = {};
 const nameKey = s => String(s||'').toLowerCase().replace(/[’‘`´]/g, "'");   // Riot schreibt „Kha’Zix“, die Spieldaten „Kha'Zix“
@@ -5751,7 +5798,7 @@ const nameKey = s => String(s||'').toLowerCase().replace(/[’‘`´]/g, "'");  
   const add = (name, v) => { if(name) NAME_IDX[nameKey(name)] = NAME_IDX[nameKey(name)] || v; };
   TFT_DATA.champions.forEach(c=>{ add(c.n, {ty:'c', k:c.n}); add(c.de, {ty:'c', k:c.n}); });
   TFT_DATA.traits.forEach(t=>{ add(t.n, {ty:'t', k:t.n}); add(t.de, {ty:'t', k:t.n}); });
-  ITEMS.forEach(i=>{ add(i.en, {ty:'i', k:i.id}); add(i.de, {ty:'i', k:i.id}); });
+  ITEMS.forEach(i=>{ add(i.en, {ty:'i', k:i.id}); add(i.de, {ty:'i', k:i.id}); if(i.cat === 'radiant') radiantNames(i, ITEMS).forEach(n=>add(n, {ty:'i', k:i.id})); });
   AUGS.forEach(a=>{ add(a.en, {ty:'a', k:a.id}); add(a.de, {ty:'a', k:a.id}); });
 })();
 // Englische Patchnotes schreiben „Camille Ability Damage: …“ ohne Trennstrich – den Namen vorne abtrennen
@@ -5765,7 +5812,7 @@ function patchIdx(D){
   const idx = {}, cdn = D.cdn || '', add = (name, v) => { if(name && !idx[nameKey(name)]) idx[nameKey(name)] = v; };
   (D.champions || []).forEach(c=>{ const v = {ty:'c', c:c.c, img:cdn + (c.tile || c.sq)}; add(c.n, v); add(c.de, v); });
   [...(D.traits || []), ...(D.xtraits || [])].forEach(t=>{ const v = {ty:'t', img:cdn + t.icon}; add(t.n, v); add(t.de, v); });
-  (D.items || []).forEach(i=>{ const v = {ty:'i', img:/^https?:/.test(i.icon) ? i.icon : cdn + i.icon}; add(i.en, v); add(i.de, v); });
+  (D.items || []).forEach(i=>{ const v = {ty:'i', img:/^https?:/.test(i.icon) ? i.icon : cdn + i.icon}; add(i.en, v); add(i.de, v); if(i.cat === 'radiant') radiantNames(i, D.items).forEach(n=>add(n, v)); });
   (D.augments || []).forEach(a=>{ const v = {ty:'a', img:cdn + a.icon}; add(a.en, v); add(a.de, v); });
   return PATCH_IDX[D.set] = idx;
 }
