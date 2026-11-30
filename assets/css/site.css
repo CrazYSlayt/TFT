@@ -4192,3 +4192,8 @@ figure.nw-hero.er-hero img{display:block;width:100%;height:auto;border-radius:16
 @media (max-width:980px){.trc{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.trc-two{grid-template-columns:minmax(0,1fr)}.trc-b{padding:12px 10px}.trc-bh a{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.trc-go.call,.trc-ring>span{animation:none}}
+.trc-tu{display:inline-flex;align-items:center;gap:8px}.trc-tu .trc-u.sm{width:34px}
+.trc-bar{position:relative;display:flex;align-items:center;gap:10px;min-width:120px}
+.trc-bar>i{display:block;max-width:calc(100% - 52px);height:12px;border-radius:6px;background:linear-gradient(90deg,#2ee6d6,#7ff7ec)}
+.trc-tr.art{gap:8px 16px;margin:0 0 18px}.trc-tr.art .trc-t{font-size:.92rem}
+@media (max-width:600px){.trc-bar{min-width:0}.trc-bar>i{display:none}.trc-tu{gap:4px}.ag-art .art-table .trc-tu .trc-u.sm{width:32px}.trc .tio-hd .tio-seg button{padding:5px 8px;font-size:.76rem}}
