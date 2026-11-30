@@ -1515,7 +1515,7 @@ body.nd-mini .nds-gap{height:30px}
 /* Augment-Priorität wie im Spiel: nummerierte Leisten (Gold, Türkis, Pink) */
 .cp2-prio{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .cp2-prio li{--p:#f2c14e;display:flex;align-items:center;min-width:0;height:26px;border-radius:99px;border:2px solid var(--p);background:linear-gradient(90deg,color-mix(in srgb,var(--p) 22%,#08141c),#08141c 70%);box-shadow:0 0 10px color-mix(in srgb,var(--p) 22%,transparent)}
-.cp2-prio li.p2{--p:#2ee6d6}.cp2-prio li.p3{--p:#ff5c8a}
+.cp2-prio li.a-econ{--p:#2ee6d6}.cp2-prio li.a-combat{--p:#ff5c8a}.cp2-prio li.a-trait,.cp2-prio li.a-emblem{--p:#a78bfa}   /* Farbe je Augment-Art (Items gelb), wie in der Redaktion */
 .cp2-prio b{flex:none;height:20px;padding:0 4px;margin-left:1px;border-radius:99px;white-space:nowrap;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 30%,#08141c);border:0;font:900 .66rem/1 var(--ff-head);color:#fff}
 .cp2-prio span{flex:1;min-width:0;text-align:center;padding:0 4px 0 2px;overflow:hidden;text-overflow:ellipsis;font:900 italic .72rem var(--ff-head);text-transform:uppercase;letter-spacing:.03em;color:#fff}
 .cp2-augs{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
