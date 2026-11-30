@@ -97,7 +97,7 @@
   },
   "Manager": {
    "rows": {
-    "4": "UND sie lassen 1 Gold fallen! (Gesamt: ?)"
+    "4": "UND sie lassen 1 Gold fallen!"
    }
   },
   "Pentakill": {
@@ -165,7 +165,7 @@
   "%i:scaleHealth% 550; Every 2 player combats, gain gold and a consumable!": "%i:scaleHealth% 550; alle 2 Spielerkämpfe erhältst du Gold und ein Verbrauchsitem!",
   "Classical champions Captivate enemies in unique ways. They gain Damage Amp, increased by 1% every 6 seconds an enemy is Captivated.": "Klassik-Champions fesseln Gegner auf ihre eigene Art. Sie erhalten Schadenssteigerung, die alle 6 Sekunden, die ein Gegner gefesselt ist, um 1 % steigt.",
   "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\\nEvery 7 inspirations during player combat, gain copies of Collab champions. (?/7)\\nEach game a different set of champions gain the Collab trait!": "Kollab-Champions werden inspiriert, nachdem sie 8-mal Schaden erlitten oder verursacht haben, und erhalten Angriffsschaden und Fähigkeitsstärke.\\nAlle 7 Inspirationen in Spielerkämpfen erhältst du Kopien von Kollab-Champions. (?/7)\\nIn jeder Partie erhalten andere Champions den Kollab-Trait!",
-  "AND they drop 1 Gold! (Total: ?)": "UND sie lassen 1 Gold fallen! (Gesamt: ?)",
+  "AND they drop 1 Gold!": "UND sie lassen 1 Gold fallen!",
   "Juggernauts gain Durability, increasing based on their missing Health.": "Molochs erhalten Haltbarkeit, die mit ihrem fehlenden Leben steigt.",
   "He heals for 10% of damage dealt by Rock champions.": "Er heilt sich um 10 % des Schadens, den Rock-Champions verursachen.",
   "On cast, he fires a massive blast through the most enemies!": "Bei Aktivierung feuert er einen gewaltigen Stoß durch die meisten Gegner!",

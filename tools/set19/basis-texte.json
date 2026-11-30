@@ -5351,7 +5351,7 @@
   "de": {
    "8-Bit": {
     "name": "8-Bit",
-    "d": "",
+    "d": "Zähle den Schaden, den dein Team verursacht, wobei der Beitrag von Miss Fortune dreifach zählt. Wenn du eine Höchstpunktzahl schlägst, erhältst du eine Belohnung.\\nHöchstpunktzahlen: 50.000, 80.000, 125.000, 175.000, 275.000, 500.000, 700.000 und 1.000.000.",
     "rows": [],
     "v": {}
    },
@@ -5407,13 +5407,13 @@
    },
    "Beat Master": {
     "name": "Beat-Meister",
-    "d": "",
+    "d": "Bei 50% Leben sitzt Rell auf und heilt sich über 1,5 Sekunden vollständig.\\nWährend sie auf ihrem Reittier sitzt, ist ihr maximales Mana um 45 verringert und jeder 3. Angriff fügt in einer Linie magischen Schaden in Höhe von 70/105/500% ihrer gesamten Rüstung und Magieresistenz zu.",
     "rows": [],
     "v": {}
    },
    "Boy Band": {
     "name": "Boy-Band",
-    "d": "",
+    "d": "Rakan wird von 2 platzierbaren Klonen begleitet, die über 50% seines maximalen Lebens verfügen, 30% Schaden verursachen und seine vollständigen Gegenstände, Lichtgegenstände und Embleme kopieren.",
     "rows": [],
     "v": {}
    },
@@ -5446,37 +5446,37 @@
    },
    "Country": {
     "name": "Country",
-    "d": "",
+    "d": "Kampfbeginn: Wenn dein stärkster Alistar über 450 zusätzliches Leben verfügt, erhält er 15% Durchhaltevermögen.",
     "rows": [],
     "v": {}
    },
    "Disco": {
     "name": "Disco",
-    "d": "",
+    "d": "Dein Team heilt sich jede Sekunde um 0,8% des max. Lebens.\\nNach 6 Aktivierungen löst du „Disco-Fieber“ aus, das deinem Team 125% Angriffstempo gewährt.",
     "rows": [],
     "v": {}
    },
    "EDM": {
     "name": "EDM",
-    "d": "",
+    "d": "EDM-Fähigkeiten werden härter, besser, schneller und stärker.",
     "rows": [],
     "v": {}
    },
    "One Monster Band": {
     "name": "Eine Monster-Band",
-    "d": "",
+    "d": "Baron Nashor belegt 2 Teamplätze und ist unaufhaltsam.\\nNach der ersten Aktivierung durch Baron Nashor hüllt er das Spielfeld in Gesang und stiehlt allen Gegnern 5% Angriffsschaden, Fähigkeitsstärke, Angriffstempo und Chance auf kritische Treffer.",
     "rows": [],
     "v": {}
    },
    "Emo": {
     "name": "Emo",
-    "d": "",
+    "d": "Amumu erhält 25/40/55 Rüstung und Magieresistenz, wenn er den Kampf ohne angrenzende Verbündete beginnt.",
     "rows": [],
     "v": {}
    },
    "Freestyle": {
     "name": "Freestyle",
-    "d": "",
+    "d": "Akali erhält auf jeder Seite der Platte von True Damage ein anderes Passiv. A-Seite druckt Gold. Die B-Seite stellt Taktikerleben wieder her.",
     "rows": [],
     "v": {}
    },
@@ -5504,7 +5504,7 @@
    },
    "Goth": {
     "name": "Goth",
-    "d": "",
+    "d": "Wenn deine stärkste Zeri in einem Kampf zum ersten Mal einem Gegner Schaden zufügt, stehlen Vampirfledermäuse ihm 8% Angriffsschaden und bringen ihn zu ihr zurück.",
     "rows": [],
     "v": {}
    },
@@ -5581,7 +5581,7 @@
    },
    "Hype Man": {
     "name": "Hyper",
-    "d": "",
+    "d": "Wenn ein Hyperpop-Champion 2.500 Schaden verursacht oder 2.500 Schaden erleidet, wird ein zusätzlicher Hyperpop-Hype gespeichert.",
     "rows": [],
     "v": {}
    },
@@ -5642,7 +5642,7 @@
    },
    "Indie": {
     "name": "Indie",
-    "d": "",
+    "d": "Nach einem Kampf zieht Seraphine neue Anhänger an und gewährt dir einen zufälligen Champion.\\nWenn du einen Champion auf 3 Sterne aufwertest, wird sie zu einem aufsteigenden Stern, wodurch ihre Fähigkeit verbessert wird und du eine besondere Abonnentenbelohnung erhältst.\\nNach 4 3-Sterne-Champions wird sie zum Superstar!",
     "rows": [],
     "v": {}
    },
@@ -5761,7 +5761,7 @@
    },
    "Collab": {
     "name": "Kollab",
-    "d": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\\nEvery 7 inspirations during player combat, gain copies of Collab champions. (?/7)\\nIn jedem Match erhält eine andere Auswahl von Champions das Kollab-Attribut!",
+    "d": "Kollab-Champions werden inspiriert, nachdem sie 8-mal Schaden erlitten oder verursacht haben, und erhalten dann Angriffsschaden und Fähigkeitsstärke.\\nFür jeweils 7 Inspirationen während einer PvP-Runde erhältst du Kopien von Kollab-Champions.\\nIn jedem Match erhält eine andere Auswahl von Champions das Kollab-Attribut!",
     "rows": [
      {
       "n": 3,
@@ -5778,7 +5778,7 @@
    },
    "Composer": {
     "name": "Komponist",
-    "d": "",
+    "d": "Mystische Instrumente können bei deinem Händler erscheinen. Es gibt eines von jeder Seltenheit.\\nFür jedes, das du besitzt, erhält dein Team 3% Fähigkeitsstärke. Malzahar erhält das Doppelte.\\nWenn er 60.000 Schaden verursacht hat und du alle 5 Instrumente besitzt, schreibt Malzahar sein Meisterwerk und schaltet Baron Nashor frei.",
     "rows": [],
     "v": {}
    },
@@ -5821,20 +5821,20 @@
      {
       "n": 4,
       "s": "gold",
-      "t": "AND they drop 1 Gold! (Total: ?)"
+      "t": "AND they drop 1 Gold!"
      }
     ],
     "v": {}
    },
    "Mariachi": {
     "name": "Mariachi",
-    "d": "",
+    "d": "Wenn Nidalee ihre Fähigkeit aktiviert, während sie über mehr als 75% Leben verfügt, verwandelt sie sich in ihre Feline Gestalt und aktiviert „Sprungparty“. Anderenfalls aktiviert sie „Tanz des Lebens“.\\nWann immer ihr Leben unter 50% fällt, springt sie weg und verwandelt sich zurück in ihre menschliche Form.",
     "rows": [],
     "v": {}
    },
    "Melodic Heart": {
     "name": "Melodisches Herz",
-    "d": "",
+    "d": "In den ersten 12 Sekunden des Kampfes ist deine stärkste Gwen von Nebel umgeben und kann nicht durch Angriffe anvisiert werden. Verbündete erhalten 10% Durchhaltevermögen, solange sie sich im Nebel befinden.",
     "rows": [],
     "v": {}
    },
@@ -5895,13 +5895,13 @@
    },
    "Record Mogul": {
     "name": "Plattenmogul",
-    "d": "",
+    "d": "Du erhältst jetzt und alle 4 Runden einen Plattenvertrag. Champions mit Vertrag erhalten 5% Schadenssteigerung und ihre Kills gewähren Dr. Mundo permanent 25 Leben.\\nDer Plattenvertrag wird zurückgegeben, wenn der Künstler verkauft oder auf die Bank gesetzt wird.",
     "rows": [],
     "v": {}
    },
    "Producer": {
     "name": "Produzent",
-    "d": "",
+    "d": "Wenn Sona aufgestellt wird, wähle eine Band, um ihr Attribut zu erhalten.\\nSona wandelt sämtlichen zusätzlichen Angriffsschaden und sämtliches zusätzliches Angriffstempo in Fähigkeitsstärke um.",
     "rows": [],
     "v": {}
    },
@@ -6033,13 +6033,13 @@
    },
    "Synthwave": {
     "name": "Synthwave",
-    "d": "",
+    "d": "Bei 35% Leben erhältst du für 6 Sekunden einen Schild in Höhe von 50% der Heilung und Schilde, die du in diesem Kampf erhalten hast.",
     "rows": [],
     "v": {}
    },
    "Tango": {
     "name": "Tango",
-    "d": "",
+    "d": "Twisted Fate markiert den nächstbefindlichen Verbündeten als seinen Tangopartner. Sie entzünden sich mit Leidenschaft und erhalten 15% Angriffstempo. Ihr Schaden löst bei Gegnern 3 Sekunden lang Verbrennung in Höhe von 1% und Verwundung in Höhe von 33% aus.",
     "rows": [],
     "v": {}
    },
@@ -6104,7 +6104,7 @@
    },
    "Windblessed": {
     "name": "Windgesegnet",
-    "d": "",
+    "d": "Bei Kampfbeginn: Deine stärkste Janna entfesselt einen Tornado, der nach vorne fliegt und Gegner in seinem Weg für 1,25/1,75/99 Sekunden hochschleudert.",
     "rows": [],
     "v": {}
    },
@@ -6156,7 +6156,7 @@
   "en": {
    "8-Bit": {
     "name": "8-Bit",
-    "d": "",
+    "d": "Keep score of your team's damage dealt, with Miss Fortune's damage contributing triple. When you beat a high score, get a prize.\\nHigh Scores: 50,000, 80,000, 125,000, 175,000, 275,000, 500,000, 700,000 and 1,000,000.",
     "rows": [],
     "v": {}
    },
@@ -6206,7 +6206,7 @@
    },
    "Beat Master": {
     "name": "Beat Master",
-    "d": "",
+    "d": "At 50% Health, Rell mounts up and fully heals over 1.5 seconds.\\nWhile mounted, her max Mana is reduced by 45 and every 3rd attack deals 70/105/500% of her total Armor and Magic Resist as magic damage in a line.",
     "rows": [],
     "v": {}
    },
@@ -6234,7 +6234,7 @@
    },
    "Boy Band": {
     "name": "Boy Band",
-    "d": "",
+    "d": "Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items.",
     "rows": [],
     "v": {}
    },
@@ -6289,7 +6289,7 @@
    },
    "Collab": {
     "name": "Collab",
-    "d": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\\nEvery 7 inspirations during player combat, gain copies of Collab champions. (?/7)\\nEach game a different set of champions gain the Collab trait!",
+    "d": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\\nEvery 7 inspirations during player combat, gain copies of Collab champions.\\nEach game a different set of champions gain the Collab trait!",
     "rows": [
      {
       "n": 3,
@@ -6306,31 +6306,31 @@
    },
    "Composer": {
     "name": "Composer",
-    "d": "",
+    "d": "Mystical Instruments can appear in your Shop. There is one of each rarity.\\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\\nIf he has dealt 60,000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor.",
     "rows": [],
     "v": {}
    },
    "Country": {
     "name": "Country",
-    "d": "",
+    "d": "Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.",
     "rows": [],
     "v": {}
    },
    "Disco": {
     "name": "Disco",
-    "d": "",
+    "d": "Your team heals for 0.8% max Health per second.\\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed.",
     "rows": [],
     "v": {}
    },
    "EDM": {
     "name": "EDM",
-    "d": "",
+    "d": "EDM Abilities become harder, better, faster, and stronger.",
     "rows": [],
     "v": {}
    },
    "Emo": {
     "name": "Emo",
-    "d": "",
+    "d": "Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies.",
     "rows": [],
     "v": {}
    },
@@ -6353,7 +6353,7 @@
    },
    "Freestyle": {
     "name": "Freestyle",
-    "d": "",
+    "d": "Akali gains a different passive on each side of the True Damage record. A-Side prints gold. B-Side restores player health.",
     "rows": [],
     "v": {}
    },
@@ -6381,7 +6381,7 @@
    },
    "Goth": {
     "name": "Goth",
-    "d": "",
+    "d": "The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her.",
     "rows": [],
     "v": {}
    },
@@ -6458,7 +6458,7 @@
    },
    "Hype Man": {
     "name": "Hype Man",
-    "d": "",
+    "d": "Whenever a Hyperpop champion deals 2,500 damage or takes 2,500 damage, store an extra Hyperpop Hype.",
     "rows": [],
     "v": {}
    },
@@ -6519,7 +6519,7 @@
    },
    "Indie": {
     "name": "Indie",
-    "d": "",
+    "d": "After combat, Seraphine attracts new followers, granting you a random champion.\\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\\nAfter 3-starring 4 champions, she becomes a Superstar!",
     "rows": [],
     "v": {}
    },
@@ -6653,20 +6653,20 @@
      {
       "n": 4,
       "s": "gold",
-      "t": "AND they drop 1 Gold! (Total: ?)"
+      "t": "AND they drop 1 Gold!"
      }
     ],
     "v": {}
    },
    "Mariachi": {
     "name": "Mariachi",
-    "d": "",
+    "d": "When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form.",
     "rows": [],
     "v": {}
    },
    "Melodic Heart": {
     "name": "Melodic Heart",
-    "d": "",
+    "d": "For the first 12 seconds of combat, your strongest Gwen is surrounded by Mist and cannot be targeted by attacks. Allies gain 10% Durability while within the Mist.",
     "rows": [],
     "v": {}
    },
@@ -6678,7 +6678,7 @@
    },
    "One Monster Band": {
     "name": "One Monster Band",
-    "d": "",
+    "d": "Baron Nashor takes up 2 team slots and is unstoppable.\\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.",
     "rows": [],
     "v": {}
    },
@@ -6738,7 +6738,7 @@
    },
    "Producer": {
     "name": "Producer",
-    "d": "",
+    "d": "When Sona is fielded, choose a band to feature, gaining their trait.\\nSona converts all bonus Attack Damage and Attack Speed into Ability Power.",
     "rows": [],
     "v": {}
    },
@@ -6761,7 +6761,7 @@
    },
    "Record Mogul": {
     "name": "Record Mogul",
-    "d": "",
+    "d": "Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\\nThe Record Contract is returned when the Recording Artist is sold or benched.",
     "rows": [],
     "v": {}
    },
@@ -6882,13 +6882,13 @@
    },
    "Synthwave": {
     "name": "Synthwave",
-    "d": "",
+    "d": "At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat.",
     "rows": [],
     "v": {}
    },
    "Tango": {
     "name": "Tango",
-    "d": "",
+    "d": "Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.",
     "rows": [],
     "v": {}
    },
@@ -6953,7 +6953,7 @@
    },
    "Windblessed": {
     "name": "Windblessed",
-    "d": "",
+    "d": "Combat Start: Your strongest Janna releases a tornado that travels forward, knocking up enemies in its path for 1.25/1.75/99 seconds.",
     "rows": [],
     "v": {}
    }
@@ -7879,7 +7879,7 @@
     "rounds": [
      "2-1"
     ],
-    "d": "Gain a random Prismatic Augment and ? gold.",
+    "d": "Gain a random Prismatic Augment and 2 gold.",
     "v": {}
    },
    "DA_PrismaticDestinyPlus": {
@@ -9546,7 +9546,7 @@
     "rounds": [
      "2-1"
     ],
-    "d": "Gain a random item component. Every 2200 Mana spent by your champions, grants an additional component (max: ?/3).",
+    "d": "Gain a random item component. Every 2200 Mana spent by your champions, grants an additional component (max: 3).",
     "v": {}
    },
    "DA_ZZRotAugment": {
@@ -9609,7 +9609,7 @@
     "name": "Pyramid Scheme, Level 7",
     "lv": 1,
     "rounds": [],
-    "d": "Combat start: If your opponent isn't already in the Pyramid Scheme, steal ? gold from them and give them a weaker copy of this augment.",
+    "d": "Combat start: If your opponent isn't already in the Pyramid Scheme, steal 1 gold from them and give them a weaker copy of this augment.",
     "v": {}
    },
    "DA_19_PyramidScheme_Level8": {
@@ -11119,7 +11119,7 @@
     "rounds": [
      "2-1"
     ],
-    "d": "Du erhältst eine Klinge des Todes. Klingen des Todes erhalten dauerhaft ? Angriffsschaden, wenn ihr Träger einen Kill/Unterstützung erzielt.",
+    "d": "Du erhältst eine Klinge des Todes. Klingen des Todes erhalten dauerhaft 1% Angriffsschaden, wenn ihr Träger einen Kill/Unterstützung erzielt.",
     "v": {}
    },
    "DA_DeadlierCaps": {
@@ -11440,7 +11440,7 @@
     "rounds": [
      "2-1"
     ],
-    "d": "Du erhältst eine zufällige prismatische Augmentierung und ? Gold.",
+    "d": "Du erhältst eine zufällige prismatische Augmentierung und 2 Gold.",
     "v": {}
    },
    "DA_PrismaticDestinyPlus": {
@@ -13107,7 +13107,7 @@
     "rounds": [
      "2-1"
     ],
-    "d": "Du erhältst eine zufällige Gegenstandskomponente. Jedes 2200 Mana, das deine Champions ausgeben, gewährt eine zusätzliche Komponente (max.: ?/3).",
+    "d": "Du erhältst eine zufällige Gegenstandskomponente. Jedes 2200 Mana, das deine Champions ausgeben, gewährt eine zusätzliche Komponente (max.: 3).",
     "v": {}
    },
    "DA_ZZRotAugment": {
@@ -13170,7 +13170,7 @@
     "name": "Pyramidensystem, Stufe 7",
     "lv": 1,
     "rounds": [],
-    "d": "Bei Kampfbeginn: Wenn dein Gegner nicht bereits Teil des Pyramidensystems ist, stiehl ihm ? Gold und gib ihm eine schwächere Kopie dieser Augmentierung.",
+    "d": "Bei Kampfbeginn: Wenn dein Gegner nicht bereits Teil des Pyramidensystems ist, stiehl ihm 1 Gold und gib ihm eine schwächere Kopie dieser Augmentierung.",
     "v": {}
    },
    "DA_19_PyramidScheme_Level8": {
