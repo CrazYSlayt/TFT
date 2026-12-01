@@ -733,9 +733,10 @@ const AUG_LV = {1:'Silber',2:'Gold',3:'Prismatisch'};
 const tierRow = (t, inner, label) => `<div class="tl-tier" style="--tc:${TIER_COL[t] || '#6b7280'}"><div class="tl-row"><div class="tl-letter"><b>${t}</b><small>${label || t + ' TIER'}</small></div><div class="tl-tiles">${inner}</div></div></div>`;
 const icoTile = (attr, name, img) => `<button class="tl-ico" ${attr} data-name="${esc(name)}" aria-label="${esc(name)}"><img src="${img}" alt="" loading="lazy"><span></span></button>`;
 
+const tlRated = o => Array.isArray(o) ? o.length > 0 : !!o && typeof o === 'object' && Object.values(o).some(tlRated);   // steht irgendwo schon eine Bewertung?
 let itlCat = 'craftables';
 function renderItemTL(){
-  if(!Object.keys(ITEM_TL).length){ $('#itemTiers').innerHTML = ornnSays(`Für Set ${TFT_DATA.set} gibt es noch keine Item-Tierlist. Erst testen, dann bewerten. Hmph.`); return; }
+  if(!tlRated(ITEM_TL)){ $('#itemTiers').innerHTML = ornnSays(L(`Die Item-Tierlist für Set ${TFT_DATA.set} kommt in Kürze. Erst testen, dann bewerten. Hmph.`, `The Set ${TFT_DATA.set} item tier list is coming soon. Test first, then rate. Hmph.`)); return; }
   const tl = ITEM_TL[itlCat] || {}, q = $('#itlSearch').value.toLowerCase().trim();
   const html = ['S','A','B','C'].map(t=>{
     const list = (tl[t]||[]).map(findItem).filter(it=>it && (!q || it.en.toLowerCase().includes(q) || (it.de || '').toLowerCase().includes(q)));
@@ -753,7 +754,7 @@ $('#itemTlFilters').addEventListener('click', e=>{
 let augLv = '1', augStage = 'All';
 const augCard = a => icoTile(`data-aug="${a.id}"`, a.en, augImg(a));
 function renderAugTL(){
-  if(!Object.keys(AUG_TL).length){ $('#augTiers').innerHTML = ornnSays(`Für Set ${TFT_DATA.set} gibt es noch keine Augment-Tierlist. Kommt, sobald genug gespielt wurde.`); return; }
+  if(!tlRated(AUG_TL)){ $('#augTiers').innerHTML = ornnSays(L(`Die Augment-Tierlist für Set ${TFT_DATA.set} kommt in Kürze. Erst testen, dann bewerten. Hmph.`, `The Set ${TFT_DATA.set} augment tier list is coming soon. Test first, then rate. Hmph.`)); return; }
   const q = $('#augSearch').value.toLowerCase().trim();
   const tl = (AUG_TL[augStage]||{})[augLv] || {};
   const html = ['S','A','B','C'].map(t=>{
@@ -6223,7 +6224,7 @@ function stPatchDates(){
   const at = s => { const m = String(s).match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/); return m ? berlinTime(+m[1], +m[2], +m[3], +(m[4]||4), +(m[5]||30)) : null; };
   const ps = (TFT_CUSTOM_SET.cheats || {}).patchSchedule, out = {};
   ((ps && ps.rows) || []).forEach(r=>{ const d = at(r[1]); if(d) out[r[0]] = {id:r[0], d, ev:[r[2] || [], r[3] || []]}; });
-  Object.entries(window.TFT_PATCH_SCHEDULE || {}).forEach(([id, s])=>{ const d = at(s); if(d) out[id] = {ev:[[], []], ...out[id], id, d}; });
+  Object.entries(window.TFT_PATCH_SCHEDULE || {}).forEach(([id, s])=>{ const d = at(s); if(d) out[id] = {ev:[[], []], ...out[id], id, d, till:(String(s).match(/-(\d\d:\d\d)$/) || [])[1] || ''}; });   // till = Ende des Zeitfensters
   return Object.values(out).sort((a,b)=>a.d - b.d);
 }
 function stNextPatch(){
@@ -6297,6 +6298,7 @@ function renderCountdown(){
   const notes = id => patchBySlug[patchSlug(id)] ? '/patches/' + patchSlug(id) : '';
   const id = n && n.id, long = n ? cdDay(n.d, {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : '';
   const time = n ? n.d.toLocaleTimeString(LOC, {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Berlin'}) : '';
+  const span = n && n.till ? L(`zwischen ${time} und ${n.till}`, `between ${time} and ${n.till}`) : n ? L(`ca. ${time}`, `around ${time}`) : '';
   const tz = n ? (new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Berlin', timeZoneName:'short'}).formatToParts(n.d).find(p=>p.type==='timeZoneName') || {}).value || 'CET' : '';
   // Uhrzeit beim Besucher, wenn sie von der deutschen abweicht
   const fmtL = o => n.d.toLocaleString(LOC, {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', ...o});
@@ -6316,7 +6318,7 @@ function renderCountdown(){
       <div class="cd-top"><span class="cd-badge">${id ? `<small>Patch</small><b>${esc(id)}</b>` : '<b>TFT</b>'}</span>
         <span class="cd-tt"><b>${id ? L(`Patch ${id} kommt in`, `Patch ${id} drops in`) : L('Der nächste Patch kommt in', 'The next patch drops in')}</b><small>${n.fixed ? L(`Termin laut Patch-Plan von Set ${S}`, `Date from the Set ${S} patch schedule`) : L('Termin geschätzt: Mittwoch, zwei Wochen nach dem letzten Patch', 'Estimated date: Wednesday, two weeks after the last patch')}</small></span></div>
       <div class="cd-clock" role="timer">${[['d', 'Tage', 'Days'], ['h', 'Stunden', 'Hours'], ['m', 'Minuten', 'Minutes'], ['s', 'Sekunden', 'Seconds']].map(([k, de, en])=>`<div class="cd-u"><b data-cd="${k}">00</b><small>${L(de, en)}</small></div>`).join('')}</div>
-      <p class="cd-when"><b>${esc(long)}</b><span>${L(`ca. ${time} Uhr deutscher Zeit`, `around ${time} ${tz}`)}</span>${local ? `<span>${L('Bei dir', 'Your time')}: ${esc(local)}</span>` : ''}</p>
+      <p class="cd-when"><b>${esc(long)}</b><span>${L(`${span} Uhr deutscher Zeit`, `${span} ${tz}`)}</span>${local ? `<span>${L('Bei dir', 'Your time')}: ${esc(local)}</span>` : ''}</p>
       ${ev.length ? `<ul class="cd-ev">${ev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${prev ? `<div class="cd-prog"><div class="cd-pl"><span>${prev.id ? L(`Patch ${esc(prev.id)} läuft`, `Patch ${esc(prev.id)} has been live`) : L('Aktueller Patch', 'Current patch')} <i data-cd="ago"></i></span><b data-cd="pct"></b></div><div class="cd-bar"><i data-cd="bar"></i></div></div>` : ''}
     </section>` : viSays(L('Für den nächsten Patch gibt es noch keinen Termin. Schau bald wieder vorbei!', 'There is no date for the next patch yet. Check back soon!'))}
@@ -6338,8 +6340,8 @@ function renderCountdown(){
       </div>
       <aside class="ts-side">
         <h3>${L('Häufige Fragen', 'FAQ')}</h3>
-        ${n ? `<details><summary>${L('Wann kommt der nächste TFT Patch?', 'When is the next TFT patch?')}</summary><p>${id ? L(`Patch ${esc(id)} kommt ${n.fixed ? '' : 'voraussichtlich '}am ${esc(long)}. Auf den europäischen Servern geht ein Patch meist früh am Morgen live, der Countdown zählt bis ca. ${time} Uhr deutscher Zeit.`,
-          `Patch ${esc(id)} ${n.fixed ? 'drops' : 'is expected to drop'} on ${esc(long)}. On the European servers a patch usually goes live early in the morning; the countdown runs to around ${time} ${tz}.`)
+        ${n ? `<details><summary>${L('Wann kommt der nächste TFT Patch?', 'When is the next TFT patch?')}</summary><p>${id ? L(`Patch ${esc(id)} kommt ${n.fixed ? '' : 'voraussichtlich '}am ${esc(long)}. ${n.till ? `Auf den europäischen Servern geht er ${span} Uhr deutscher Zeit live.` : `Auf den europäischen Servern geht ein Patch meist früh am Morgen live, der Countdown zählt bis ca. ${time} Uhr deutscher Zeit.`}`,
+          `Patch ${esc(id)} ${n.fixed ? 'drops' : 'is expected to drop'} on ${esc(long)}. ${n.till ? `On the European servers it goes live ${span} ${tz}.` : `On the European servers a patch usually goes live early in the morning; the countdown runs to around ${time} ${tz}.`}`)
           : L(`Voraussichtlich am ${esc(long)}, etwa um ${time} Uhr deutscher Zeit.`, `Probably on ${esc(long)}, around ${time} ${tz}.`)}</p></details>` : ''}
         <details><summary>${L('Wie oft kommt ein neuer TFT Patch?', 'How often is there a new TFT patch?')}</summary><p>${L('Etwa alle zwei Wochen. Dazwischen gibt es manchmal kleine B- oder C-Patches, die einzelne Champions, Traits oder Augments schnell anpassen.', 'About every two weeks. In between there are sometimes small B- or C-patches that quickly adjust single champions, traits or augments.')}</p></details>
         <details><summary>${L('Wann kommen die TFT Patchnotes?', 'When do the TFT patch notes come out?')}</summary><p>${L('Riot veröffentlicht die Patchnotes meist einen Tag vor dem Patch. Sobald sie da sind, stehen alle Änderungen bei uns unter Patches.', 'Riot usually publishes the patch notes one day before the patch. As soon as they are out, you\'ll find every change on our patches page.')}</p></details>

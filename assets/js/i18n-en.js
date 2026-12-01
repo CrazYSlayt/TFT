@@ -1288,6 +1288,8 @@ window.I18N_EN = {
   "Bei Prismatic Party ist alles Prismatisch – das gibt es nur in etwa jedem {0}. Spiel.": "With Prismatic Party everything is prismatic – that only happens in about 1 in {0} games.",
   "Comps, Items und Augments für Patch {0}, bewertet von S bis C, dazu situative Comps (X). Klick auf eine Comp für {1}, Items und Augments.": "Comps, items and augments for patch {0}, rated from S to C, plus situational comps (X). Click a comp for {1}, items and augments.",
   "Stand: Patch {0} · Bewertungen und Aufstellungen nach": "As of patch {0} · ratings and boards based on",
+  "-Items. Bewertung von TFTClimb. Klick auf ein Item für Werte und Rezept.": " items. Ratings by TFTClimb. Click an item for stats and recipe.",
+  "-Augments mit deutschen Spieltexten. Bewertung von TFTClimb, je nach Phase, in der du das Augment wählst.": " augments with official game texts. Ratings by TFTClimb, depending on the stage in which you pick the augment.",
   "-Items. Bewertung von TFTClimb (Patch {0}). Klick auf ein Item für Werte und Rezept.": " items. Ratings by TFTClimb (patch {0}). Click an item for stats and recipe.",
   "-Augments mit deutschen Spieltexten (CommunityDragon). Bewertung von TFTClimb (Patch {0}), je nach Phase, in der du das Augment wählst.": " augments with official game texts (CommunityDragon). Ratings by TFTClimb (patch {0}), depending on the stage in which you pick the augment.",
   "Aktuelle TFT Tierlist für Set {0} (Patch {1}): die besten Comps mit Items, Augments und {2} – dazu Coaching von {3}-Spielern.": "Current TFT tier list for Set {0} (patch {1}): the best comps with items, augments and {2} – plus coaching from {3} players.",

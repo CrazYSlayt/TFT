@@ -118,7 +118,7 @@ function newsPages(){
 // Ohne Eintrag 885 = ganz rechts, wo meist CrazYSlayt steht. Neues Titelbild: kurz ansehen und den Punkt aufs Wichtigste setzen (Gesicht, Motiv)
 const FOKUS = {
   'news/tft-set-19-prismatic-tour': 780, 'news/tft-set-19-prismatic-tour-dev-drop': 870, 'news/tft-set-19-prismatic-tour-cinematic': 860,
-  'news/tft-set-19-prismatic-tour-champions': 860, 'news/tft-set-19-true-damage-client': 860, 'news/tft-set-19-unlocks': 950,
+  'news/tft-set-19-prismatic-tour-champions': 860, 'news/tft-set-19-true-damage-client': 860, 'news/tft-set-19-unlocks': 950, 'news/tft-set-19-prismatic-tour-trailer': 800,
   'guides/tft-anfaenger-guide': 900, 'guides/tft-fortgeschrittene-guide': 690, 'guides/tft-items-guide': 760, 'guides/tft-augments-guide': 900, 'guides/tft-positionierung-guide': 450, 'guides/tft-fast-8-guide': 1080, 'guides/tft-reroll-guide': 1100, 'guides/tft-lose-streak-guide': 1000,'erklaert/tft-ranked-reset': 770
 };
 

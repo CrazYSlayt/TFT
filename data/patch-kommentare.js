@@ -7,8 +7,9 @@ window.TFT_PATCH_NOTES = {
 
 // Feste Patch-Termine, wenn Riot sie bekannt gibt (deutsche Zeit). Ohne Eintrag schätzt die Seite:
 // Mittwoch, 4:30 Uhr, zwei Wochen nach dem letzten Patch. Vergangene Termine werden ignoriert.
-// Beispiel:  '18.5': '2026-10-21 04:30',
+// Beispiel:  '18.5': '2026-10-21 04:30',  oder mit Zeitfenster  '19.1': '2026-12-02 07:00-09:00'  (der Countdown läuft bis zum Anfang)
 window.TFT_PATCH_SCHEDULE = {
+  '19.1': '2026-12-02 07:00-09:00',   // Ansage 1.12.: Set 19 geht zwischen 7 und 9 Uhr live
 };
 
 // Bildausschnitt im Patch-Banner: Wo sitzt das Wichtigste (meist das Gesicht)? 'links% oben%' im Originalbild.

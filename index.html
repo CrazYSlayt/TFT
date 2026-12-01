@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=426803591f"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=e7364fe3ad"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=43a05c9202" as="script">
-<link rel="preload" href="assets/js/app.js?v=75fe88a465" as="script">
+<link rel="preload" href="assets/js/app.js?v=9941ee6784" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -272,7 +272,7 @@
         <input class="input" id="itlSearch" placeholder="Item suchen…">
       </div>
       <div id="itemTiers"></div>
-      <p class="note">Offizielle Set-<span data-setno>18</span>-Items. Bewertung von TFTClimb (Patch 18.5). Klick auf ein Item für Werte und Rezept.</p>
+      <p class="note">Offizielle Set-<span data-setno>18</span>-Items. Bewertung von TFTClimb. Klick auf ein Item für Werte und Rezept.</p>
     </div>
     <div id="tl-augments" hidden>
       <div class="toolbar">
@@ -290,7 +290,7 @@
         <input class="input" id="augSearch" placeholder="Augment suchen…">
       </div>
       <div id="augTiers"></div>
-      <p class="note">Offizielle Set-<span data-setno>18</span>-Augments mit deutschen Spieltexten (CommunityDragon). Bewertung von TFTClimb (Patch 18.5), je nach Phase, in der du das Augment wählst.</p>
+      <p class="note">Offizielle Set-<span data-setno>18</span>-Augments mit deutschen Spieltexten. Bewertung von TFTClimb, je nach Phase, in der du das Augment wählst.</p>
       <p class="note">Wie wahrscheinlich Silber, Gold oder Prismatisch als Nächstes kommt, zeigen dir unsere <a class="art-a" href="/tools/tft-augment-chancen">Augment-Chancen</a>.</p>
     </div>
     <div id="tl-holds" hidden>
@@ -1430,6 +1430,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=43a05c9202"></script>
-<script src="assets/js/app.js?v=75fe88a465"></script>
+<script src="assets/js/app.js?v=9941ee6784"></script>
 </body>
 </html>
