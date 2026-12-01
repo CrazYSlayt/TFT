@@ -82,7 +82,7 @@ window.TFT_NEWS = [
       {k: "img",src: "assets/img/news/set19/trailer/datum-en.webp",w: 1200,h: 675,pos: "right",alt: "Date in the TFT Set 19 trailer: live December 2",cap: "Live December 2. Image: Riot Games"},
       {k: "p",h: "TFT Set 19 starts on <b>Wednesday, December 2, 2026</b> with patch 19.1. In Central Europe it goes live <b>between 7 and 9 am</b> (CET)."},
       {k: "h",id: "prepare",t: "How to prepare for TFT Set 19"},
-      {k: "ul",l: ["<b>Comps:</b> the <a class=\"art-a\" href=\"/tierlist\">tier list</a> is ready, including boards, items and augments.","<b>Unlocks:</b> you find every condition at a glance in the <a class=\"art-a\" href=\"/cheatsheet/tft-unlocks\">unlock cheatsheet</a>.","<b>Traits:</b> the <a class=\"art-a\" href=\"/tools/tft-trait-rechner\">trait calculator</a> shows you how to fit as many traits as possible on your board – handy for Smeech.","<b>Your own boards:</b> all Set 19 champions are already in the <a class=\"art-a\" href=\"/tft-team-builder\">team builder</a>."]},
+      {k: "ul",l: ["<b>Comps:</b> the <a class=\"art-a\" href=\"/tierlist\">tierlist</a> is ready, including boards, items and augments.","<b>Unlocks:</b> you find every condition at a glance in the <a class=\"art-a\" href=\"/cheatsheet/tft-unlocks\">unlock cheatsheet</a>.","<b>Traits:</b> the <a class=\"art-a\" href=\"/tools/tft-trait-rechner\">trait calculator</a> shows you how to fit as many traits as possible on your board – handy for Smeech.","<b>Your own boards:</b> all Set 19 champions are already in the <a class=\"art-a\" href=\"/tft-team-builder\">team builder</a>."]},
       {k: "say",who: "CrazYSlayt",img: "assets/img/coach/tft-koenig.webp",t: "See you in the lobbies. Enjoy your first climb 👑"}
     ]
   }

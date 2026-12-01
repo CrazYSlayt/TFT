@@ -20,7 +20,7 @@ const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
 // Englische Seite: eigene englische Adressen mit englischem Keyword (/en/tools/tft-rolldown-calculator, /en/library …).
 // toEn() macht aus einem internen (deutschen) Pfad den englischen, fromEn() umgekehrt
-const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tier-list-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator'};
+const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator'};
 const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
@@ -122,7 +122,7 @@ const tlPatchVar = () => { const pt = (window.TFT_PATCHES || []).find(x=>String(
 const SET_TL = /^\/(en\/)?tft-set-\d+\/(tierlist|tier-list)\/?$/.test(location.pathname);
 // Solange ein Set auf dem PBE ist: Hinweis-Karte auf seine Tierlist (/tft-set-<N>/tierlist) – in den News zum Set, auf der PBE-Patch-Seite und auf der Tierlist des Live-Sets
 const PBE_SET = ((window.TFT_SETS || []).find(s=>s.status === 'pbe') || {}).set;
-const pbeTlBox = () => PBE_SET ? `<a class="pbe-tl" href="${EN ? `/en/tft-set-${PBE_SET}/tierlist` : `/tft-set-${PBE_SET}/tierlist`}"><span><b>${L(`TFT Set ${PBE_SET} Tierlist (PBE)`, `TFT Set ${PBE_SET} Tier List (PBE)`)}</b><small>${L('Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.', 'The strongest comps on the PBE – updated until release.')}</small></span><em>${L('Zur Tierlist', 'Open tier list')} →</em></a>` : '';
+const pbeTlBox = () => PBE_SET ? `<a class="pbe-tl" href="${EN ? `/en/tft-set-${PBE_SET}/tierlist` : `/tft-set-${PBE_SET}/tierlist`}"><span><b>${L(`TFT Set ${PBE_SET} Tierlist (PBE)`, `TFT Set ${PBE_SET} Tierlist (PBE)`)}</b><small>${L('Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.', 'The strongest comps on the PBE – updated until release.')}</small></span><em>${L('Zur Tierlist', 'Open tierlist')} →</em></a>` : '';
 const setStatus = () => (window.TFT_SET && TFT_SET.status) || TFT_DATA.channel || 'live';
 // Beschworene Units (data/custom-<Set>.js → summons), z. B. Infernal Idol bei 3 Rock: zählen wie Pflanzen nicht als Champion und kommen von selbst aufs Brett
 const SUMMONS = TFT_CUSTOM_SET.summons || {};
@@ -691,7 +691,7 @@ function openComp(slug){   // Comp-Links (Suche, Champion-Seiten, Fenster) öffn
 const compItemsOf = (c, u) => ((c.board.find(b=>b.u===u) || {}).i || []).map(findItem).filter(Boolean);
 function renderCompPage(key){
   const box = $('#compPage'), c = compByKey[key];
-  if(!c){ box.innerHTML = ornnSays(L('Diese Comp gibt es in der aktuellen Tierlist nicht (mehr).', 'This comp is not (or no longer) in the current tier list.')); return; }
+  if(!c){ box.innerHTML = ornnSays(L('Diese Comp gibt es in der aktuellen Tierlist nicht (mehr).', 'This comp is not (or no longer) in the current tierlist.')); return; }
   const S = TFT_DATA.set, tr = compTraits(c), carryItems = compItemsOf(c, c.carry), splash = champImg(c.carry) || champFallback(c.carry);
   const tierTxt = c.tier === 'X' ? L(`Situativ (${c.sub || '–'})`, `Situational (${c.sub || '–'})`) : `${c.tier}-Tier`;
   const others = comps.filter(x=>x !== c && x.main && x.tier === c.tier).slice(0, 8);
@@ -706,7 +706,7 @@ function renderCompPage(key){
           <h1 class="chp-h1"><span class="th-key">${esc(c.name)}</span> ${L('TFT Comp Guide', 'TFT comp guide')} · Set ${S}</h1>
           <div class="chp-tags"><span class="chp-tr">${tierTxt}</span><span class="chp-tr">${esc(compStyleName(c))}</span>${c.diff ? `<span class="chp-tr">${esc(compDiffName(c))}</span>` : ''}<a class="chp-tr" href="${champHref(c.carry)}">Carry: ${esc(c.carry)}</a></div>
           <div class="trait-row">${tr.map(t=>tBadge(t, true)).join('')}</div>
-          <div class="chp-acts"><button class="btn btn-primary" type="button" data-builder="${c.slug}">⬡ ${L('Im Team Builder öffnen', 'Open in Team Builder')}</button><a class="btn btn-ghost" href="/tierlist">${L('Zur Tierlist', 'To the tier list')}</a></div>
+          <div class="chp-acts"><button class="btn btn-primary" type="button" data-builder="${c.slug}">⬡ ${L('Im Team Builder öffnen', 'Open in Team Builder')}</button><a class="btn btn-ghost" href="/tierlist">${L('Zur Tierlist', 'To the tierlist')}</a></div>
         </div>
       </div>
     </section>
@@ -716,14 +716,14 @@ function renderCompPage(key){
     <section class="tool-seo" aria-labelledby="ts-comp">
       <div class="ts-main">
         <h2 id="ts-comp">${L(`${esc(c.name)} in TFT Set ${S}: So spielst du die Comp`, `${esc(c.name)} in TFT Set ${S}: how to play the comp`)}</h2>
-        <p>${L(`${esc(c.name)} ist eine ${esc(compStyleName(c))}-Comp mit ${esc(c.carry)} als Carry. In unserer Tierlist steht sie auf ${tierTxt}.`, `${esc(c.name)} is a ${esc(compStyleName(c))} comp with ${esc(c.carry)} as the carry. In our tier list it is rated ${tierTxt}.`)}</p>
+        <p>${L(`${esc(c.name)} ist eine ${esc(compStyleName(c))}-Comp mit ${esc(c.carry)} als Carry. In unserer Tierlist steht sie auf ${tierTxt}.`, `${esc(c.name)} is a ${esc(compStyleName(c))} comp with ${esc(c.carry)} as the carry. In our tierlist it is rated ${tierTxt}.`)}</p>
         <p>${L(`Das fertige Board: ${units.map(esc).join(', ')}.`, `The final board: ${units.map(esc).join(', ')}.`)}${tr.length ? ' ' + L(`Aktive Traits: ${tr.map(t=>`${t.k} ${esc(t.n)}`).join(', ')}.`, `Active traits: ${tr.map(t=>`${t.k} ${esc(t.n)}`).join(', ')}.`) : ''}</p>
       </div>
       <aside class="ts-side">
         <h3>${L('Häufige Fragen', 'FAQ')}</h3>
         ${carryItems.length ? `<details><summary>${L(`Welche Items braucht ${esc(c.carry)}?`, `Which items does ${esc(c.carry)} need?`)}</summary><p>${L(`In ${esc(c.name)} bekommt ${esc(c.carry)} ${carryItems.map(it=>esc(it.en)).join(', ')}.`, `In ${esc(c.name)}, ${esc(c.carry)} gets ${carryItems.map(it=>esc(it.en)).join(', ')}.`)}</p></details>` : ''}
         ${augTxt ? `<details><summary>${L('Welche Augments passen?', 'Which augments fit?')}</summary><p>${L(`Am besten passen Augments der Art ${esc(augTxt)}.`, `Augments of these types fit best: ${esc(augTxt)}.`)}</p></details>` : ''}
-        <details><summary>${L(`Wie stark ist ${esc(c.name)}?`, `How strong is ${esc(c.name)}?`)}</summary><p>${L(`In unserer TFT Tierlist für Set ${S} steht ${esc(c.name)} auf ${tierTxt}.`, `In our TFT tier list for Set ${S}, ${esc(c.name)} is rated ${tierTxt}.`)}${TL_PATCH ? ' ' + L(`Stand: Patch ${TL_PATCH}.`, `As of patch ${TL_PATCH}.`) : ''}</p></details>
+        <details><summary>${L(`Wie stark ist ${esc(c.name)}?`, `How strong is ${esc(c.name)}?`)}</summary><p>${L(`In unserer TFT Tierlist für Set ${S} steht ${esc(c.name)} auf ${tierTxt}.`, `In our TFT tierlist for Set ${S}, ${esc(c.name)} is rated ${tierTxt}.`)}${TL_PATCH ? ' ' + L(`Stand: Patch ${TL_PATCH}.`, `As of patch ${TL_PATCH}.`) : ''}</p></details>
         <h3>${L('Weiterlesen', 'Read more')}</h3>
         <ul class="ts-links"><li><a href="/tierlist">TFT Tierlist</a></li><li><a href="${champHref(c.carry)}">${esc(c.carry)}</a></li><li><a href="/tools/tft-dps-rechner">${L('DPS-Rechner', 'DPS Calculator')}</a></li><li><a href="/tools/tft-rolldown-rechner">${L('Rolldown-Rechner', 'Rolldown calculator')}</a></li></ul>
       </aside>
@@ -760,7 +760,7 @@ const icoTile = (attr, name, img) => `<button class="tl-ico" ${attr} data-name="
 const tlRated = o => Array.isArray(o) ? o.length > 0 : !!o && typeof o === 'object' && Object.values(o).some(tlRated);   // steht irgendwo schon eine Bewertung?
 let itlCat = 'craftables';
 function renderItemTL(){
-  if(!tlRated(ITEM_TL)){ $('#itemTiers').innerHTML = ornnSays(L(`Die Item-Tierlist für Set ${TFT_DATA.set} kommt in Kürze. Erst testen, dann bewerten. Hmph.`, `The Set ${TFT_DATA.set} item tier list is coming soon. Test first, then rate. Hmph.`)); return; }
+  if(!tlRated(ITEM_TL)){ $('#itemTiers').innerHTML = ornnSays(L(`Die Item-Tierlist für Set ${TFT_DATA.set} kommt in Kürze. Erst testen, dann bewerten. Hmph.`, `The Set ${TFT_DATA.set} item tierlist is coming soon. Test first, then rate. Hmph.`)); return; }
   const tl = ITEM_TL[itlCat] || {}, q = $('#itlSearch').value.toLowerCase().trim();
   const html = ['S','A','B','C'].map(t=>{
     const list = (tl[t]||[]).map(findItem).filter(it=>it && (!q || it.en.toLowerCase().includes(q) || (it.de || '').toLowerCase().includes(q)));
@@ -778,7 +778,7 @@ $('#itemTlFilters').addEventListener('click', e=>{
 let augLv = '1', augStage = 'All';
 const augCard = a => icoTile(`data-aug="${a.id}"`, a.en, augImg(a));
 function renderAugTL(){
-  if(!tlRated(AUG_TL)){ $('#augTiers').innerHTML = ornnSays(L(`Die Augment-Tierlist für Set ${TFT_DATA.set} kommt in Kürze. Erst testen, dann bewerten. Hmph.`, `The Set ${TFT_DATA.set} augment tier list is coming soon. Test first, then rate. Hmph.`)); return; }
+  if(!tlRated(AUG_TL)){ $('#augTiers').innerHTML = ornnSays(L(`Die Augment-Tierlist für Set ${TFT_DATA.set} kommt in Kürze. Erst testen, dann bewerten. Hmph.`, `The Set ${TFT_DATA.set} augment tierlist is coming soon. Test first, then rate. Hmph.`)); return; }
   const q = $('#augSearch').value.toLowerCase().trim();
   const tl = (AUG_TL[augStage]||{})[augLv] || {};
   const html = ['S','A','B','C'].map(t=>{
@@ -851,7 +851,7 @@ function tl2CloseMenus(){ document.querySelectorAll('.tl2-ddm:not([hidden])').fo
 
 // Encounters: Liste aus data/custom-<Set>.js (Chance = Gewicht / Summe), Einschätzung (passende Comps, egal, Tipp) aus encTL in tierlist-data-<Set>.js
 const ENCS = TFT_CUSTOM_SET.encounters || [];
-const encCh = (id, d) => (ENCS.find(e=>e.id === id) || {}).ch || d;   // Champion eines Encounters (je Set verschieden)
+const encCh = (id, d) => (ENCS.find(e=>e.id === id) || {}).ch || (TFT_CUSTOM_SET.encChamps || {})[id] || d;   // Champion eines Encounters (je Set verschieden)
 const ENC_W = ENCS.reduce((s, e)=>s + (e.w||0), 0) || 1;
 const ENC_CAT = {items:'Items', augments:'Augments', units:'Start-Units', econ:'Gold & Shop', other:'Sonstiges'};
 const encPct = list => list.reduce((s, e)=>s + (e.w||0), 0) / ENC_W * 100;
@@ -902,7 +902,7 @@ document.addEventListener('click', e=>{
 
 /* tierlist tabs */
 // eigene H1 je Reiter, weil jeder Reiter eine eigene Adresse für Google ist (/tierlist/items …)
-const TL_H1 = {comps:['TFT Tierlist', 'TFT Tier List'], items:['TFT Item-Tierlist', 'TFT Item Tier List'], augments:['TFT Augment-Tierlist', 'TFT Augment Tier List'], holds:['TFT Holds-Tierlist', 'TFT Holds Tier List']};
+const TL_H1 = {comps:['TFT Tierlist', 'TFT Tierlist'], items:['TFT Item-Tierlist', 'TFT Item Tierlist'], augments:['TFT Augment-Tierlist', 'TFT Augment Tierlist'], holds:['TFT Holds-Tierlist', 'TFT Holds Tierlist']};
 function setTab(tab){
   ['comps','items','augments','holds'].forEach(t=>{ $('#tl-'+t).hidden = t!==tab; });
   const h1 = $('#page-tierlist .page-head :is(h1, [data-h1])'); if(h1) h1.innerHTML = `${L(...TL_H1[tab])} <em class="serif">Set <span data-setno>${TFT_DATA.set}</span></em>`;
@@ -2148,7 +2148,7 @@ const BUDDY_LINES = {
     if(tlTab==='augments'){
       return ['Silber, Gold oder Prismatisch? Wähl oben die Stufe aus.', 'Die Phase zählt: Auf 2-1 sind andere Augments stark als auf 4-2.', 'Klick ein Augment an – ich zeig dir, in welchen Comps es glänzt.', 'Ein starkes Augment kann eine ganze Comp tragen. Wähl mit Plan!'];
     }
-    if(!mainComps.length) return [L(`Die Tierlist für Set ${TFT_DATA.set} wird gerade neu aufgebaut – schau bald wieder vorbei!`, `The Set ${TFT_DATA.set} tier list is being rebuilt right now – check back soon!`), L('Schau dir solange die neuen Champions und Items in der Bibliothek an!', 'Meanwhile, check out the champions and items in the library!'), L('Im Team Builder kannst du schon erste Ideen basteln.', 'You can already try out first ideas in the team builder.')];
+    if(!mainComps.length) return [L(`Die Tierlist für Set ${TFT_DATA.set} wird gerade neu aufgebaut – schau bald wieder vorbei!`, `The Set ${TFT_DATA.set} tierlist is being rebuilt right now – check back soon!`), L('Schau dir solange die neuen Champions und Items in der Bibliothek an!', 'Meanwhile, check out the champions and items in the library!'), L('Im Team Builder kannst du schon erste Ideen basteln.', 'You can already try out first ideas in the team builder.')];
     const s = mainComps.filter(c=>c.tier==='S'), up = mainComps.filter(c=>c.sticker===2 && c.tier!=='S'), down = mainComps.filter(c=>c.sticker===3);
     return [
       s.length > 1 ? `${s.length} Comps sind gerade S-Tier. Mein Favorit? ${s[0].name}!` : s.length ? L(`Nur eine Comp ist gerade S-Tier: ${s[0].name}!`, `Only one comp is S-tier right now: ${s[0].name}!`) : null,
@@ -2786,9 +2786,9 @@ function chp2HTML(c, x){
         </div>
       </div>
       <div class="chp2-right">
-        ${box('build', `${L('Empfohlener Build', 'Recommended build')}${build.length ? ` <small>${tpl.length ? L('Beste Items', 'Best items') : tl.length ? L('Tierlist', 'Tier list') : L('Riot-Empfehlung', 'Riot recommendation')}</small>` : ''}`, build.length ? `<div class="chp2-build">${build.map(it=>`<button data-item="${it.id}"><img src="${it.img}" alt="" loading="lazy"><span>${iname(it)}</span></button>`).join('')}</div>` : `<p class="note">${L('Für diesen Champion gibt es noch keine Empfehlung.', 'No recommendation for this champion yet.')}</p>`)}
+        ${box('build', `${L('Empfohlener Build', 'Recommended build')}${build.length ? ` <small>${tpl.length ? L('Beste Items', 'Best items') : tl.length ? L('Tierlist', 'Tierlist') : L('Riot-Empfehlung', 'Riot recommendation')}</small>` : ''}`, build.length ? `<div class="chp2-build">${build.map(it=>`<button data-item="${it.id}"><img src="${it.img}" alt="" loading="lazy"><span>${iname(it)}</span></button>`).join('')}</div>` : `<p class="note">${L('Für diesen Champion gibt es noch keine Empfehlung.', 'No recommendation for this champion yet.')}</p>`)}
         <section class="chp2-traits" aria-label="Traits">${traitsHTML}</section>
-        ${box('comps', 'Comps', x.cs.length ? x.cs.slice(0, 2).map(comp).join('') : `<p class="note">${L(`${esc(n)} ist gerade in keiner Comp unserer Tierlist.`, `${esc(n)} is not in any comp of our tier list right now.`)}</p>`)}
+        ${box('comps', 'Comps', x.cs.length ? x.cs.slice(0, 2).map(comp).join('') : `<p class="note">${L(`${esc(n)} ist gerade in keiner Comp unserer Tierlist.`, `${esc(n)} is not in any comp of our tierlist right now.`)}</p>`)}
       </div>
       <div class="chp2-strip-w">${(()=>{ const list = champions.slice().sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n));
         // dreimal hintereinander für endloses Scrollen (chp2Strip springt unbemerkt in die mittlere Runde zurück); nur die mittlere ist für Screenreader/Tab sichtbar.
@@ -2830,8 +2830,8 @@ function chp2TipHTML(n){
   return `<span class="chp2-stt-img" style="background-image:${img}${fo ? `;background-position:${fo[0]}% ${fo[1]}%` : ''}"><span class="chp2-stt-c"><span class="coin"></span>${c.c}</span><b>${esc(n)}</b></span>
     <span class="chp2-stt-bd"><span class="chp2-stt-tr">${c.t.map(t=>`<span>${traitHex(t, 'base', 18)}${esc(t)}</span>`).join('')}</span>
       ${ro.name || ro.line ? `<small class="chp2-stt-ro">${ro.icon ? `<img src="${ro.icon}" alt="" width="14" height="14">` : ''}${[ro.name, ro.line].filter(Boolean).map(esc).join(' · ')}</small>` : ''}
-      <span class="chp2-stt-ft">${best ? `<b class="chp2-stt-tier" style="--tc:${TIER_COL[best]}">${best}</b><span>${L(`in ${cs.length} Tierlist-${cs.length === 1 ? 'Comp' : 'Comps'}`, `in ${cs.length} tier list ${cs.length === 1 ? 'comp' : 'comps'}`)}${carry ? ' · Carry' : ''}</span>`
-        : `<span>${L('In keiner Tierlist-Comp', 'Not in any tier list comp')}</span>`}</span></span>`;
+      <span class="chp2-stt-ft">${best ? `<b class="chp2-stt-tier" style="--tc:${TIER_COL[best]}">${best}</b><span>${L(`in ${cs.length} Tierlist-${cs.length === 1 ? 'Comp' : 'Comps'}`, `in ${cs.length} tierlist ${cs.length === 1 ? 'comp' : 'comps'}`)}${carry ? ' · Carry' : ''}</span>`
+        : `<span>${L('In keiner Tierlist-Comp', 'Not in any tierlist comp')}</span>`}</span></span>`;
 }
 function chp2Strip(nav){
   if(!nav) return;
@@ -3677,7 +3677,7 @@ function gdBeginnerHTMLEn(){
   const coins = n => n ? Array.from({length:n}, ()=>`<img src="assets/icons/tft/gold.png" alt="" width="18" height="18" loading="lazy">`).join('') : '<span>–</span>';
   const words = [['Carry', 'The champion that deals the most damage and gets the items'], ['Tank', 'A champion with lots of health who stands in front'], ['Econ', 'Your economy – how well you save gold and collect interest'],
     ['Roll / reroll', 'Pay 2 gold for a new shop'], ['Rolldown', 'Spend a lot of gold at once to find the champions you need'], ['Fast 8 / Fast 9', 'Level quickly to 8 or 9 to find expensive champions'],
-    ['Contested', 'Several players collect the same champions'], ['Pivot', 'Switch to a different comp in the middle of a game'], ['Streak', 'Several wins or losses in a row'], ['Comp', 'A team composition, for example from the tier list'], ['Top 4', 'Places 1 to 4 – that gains you LP in ranked']];
+    ['Contested', 'Several players collect the same champions'], ['Pivot', 'Switch to a different comp in the middle of a game'], ['Streak', 'Several wins or losses in a row'], ['Comp', 'A team composition, for example from the tierlist'], ['Top 4', 'Places 1 to 4 – that gains you LP in ranked']];
   const faq = [['What is the most interest you can get in TFT?', '5 gold per round, from 50 gold in the bank. More gold brings no extra interest.'], ['How many copies do you need for 3-star?', 'Nine: three for 2-star, and three 2-star champions for 3-star.'],
     ['How much does a level cost in TFT?', '4 gold for 4 experience points. On top of that you get 2 XP automatically every round.'], ['Is it worth saving gold in TFT?', 'Yes, especially early: if you save up to 50 gold, you get 5 gold interest every round. With low health, surviving comes before saving.'],
     ['What does top 4 mean in TFT?', 'Places 1 to 4 of a game. In ranked you gain LP with it, places 5 to 8 lose you LP.']];
@@ -3745,7 +3745,7 @@ function gdBeginnerHTMLEn(){
     <p>The big question of every game: <b>put gold into levels or into rolling?</b> There are roughly two play styles for that:</p>
     <div class="gd-two"><div><b>${ic('shop-xp')}Leveling (Fast 8 / Fast 9)</b><p>You save, level quickly and look for strong 4- and 5-costs on a high level.</p></div>
       <div><b>${ic('shop-reroll')}Rerolling</b><p>You stay on a lower level and roll until your cheap carries are 3-star.</p></div></div>
-    <p>Which comps use which play style right now is in our ${artA('/tierlist', 'tier list')}.</p>
+    <p>Which comps use which play style right now is in our ${artA('/tierlist', 'tierlist')}.</p>
     ${tip('How do you know whether to level now – or to roll?', 'selbstbewusst',
       'It depends on the comp: a 1-cost reroll rolls on 3-1 at level 4, a 2-cost reroll on 3-2 at level 6, a 3-cost reroll on 3-5 at level 7 – and Fast 8 between 4-1 and 4-2 at level 8. If you\'re short on gold, with enough tempo you can also roll on 4-5 at level 8.',
       'And: I don\'t spend gold on leveling if I\'m going to lose the next rounds anyway.')}
@@ -3996,7 +3996,7 @@ ABOUT_COACHES.forEach(([k], i)=>{
 // Tools: ein festes Kreis-Paar pro Seite (Tools und Simulator), außerhalb der wischenden Tool-Ansicht – beim Wechsel bewegt sich nur das Tool,
 // die Kreise bekommen nur neues Ziel und Bild. Desktop: im Seitenrand auf halber Fensterhöhe (bleibt beim Scrollen stehen), Handy: obere Ecken.
 // Reihenfolge wie in der Tool-Übersicht
-const TOOL_NAV = [['rolldown', L('Rolldown-Rechner', 'Rolldown calculator')], ['drops', L('Item-Drop-Chance', 'Item Drop Odds')], ['tierlist', L('Tierlist-Maker', 'Tier list maker')],
+const TOOL_NAV = [['rolldown', L('Rolldown-Rechner', 'Rolldown calculator')], ['drops', L('Item-Drop-Chance', 'Item Drop Odds')], ['tierlist', L('Tierlist-Maker', 'Tierlist maker')],
   ['simulator', L('Kampf-Simulator', 'Battle simulator')], ['dps', L('DPS-Rechner', 'DPS Calculator')], ['augments', L('Augment-Chancen', 'Augment odds')]];
 ['#page-tools', '#page-builder'].forEach(sel=>{ const w = document.querySelector(sel + ' > .wrap'); if(!w) return;
   w.insertAdjacentHTML('afterbegin', `<div class="tn-nav" hidden><div class="tn-rail l">${pnArrow(-1, '/tools', '', '', L('Vorheriges Tool', 'Previous tool'), ' pn-tool')}</div><div class="tn-rail r">${pnArrow(1, '/tools', '', '', L('Nächstes Tool', 'Next tool'), ' pn-tool')}</div></div>`); });
@@ -4271,7 +4271,7 @@ function dpsTraits(){
 }
 const dpsItemImg = id => { const it = findItem(id); return it ? `<img src="${it.img}" alt="" title="${esc(it.en)}">` : ''; };
 function dpsBuilds(){
-  if(!dps.champ){ $('#dpsBuilds').innerHTML = `<p class="rd-hint" style="margin:0">${L('Wähl zuerst einen Champion – dann schlage ich dir Builds aus unserer Tierlist vor.', 'Pick a champion first – then I’ll suggest builds from our tier list.')}</p>`; dpsPicker(); return; }
+  if(!dps.champ){ $('#dpsBuilds').innerHTML = `<p class="rd-hint" style="margin:0">${L('Wähl zuerst einen Champion – dann schlage ich dir Builds aus unserer Tierlist vor.', 'Pick a champion first – then I’ll suggest builds from our tierlist.')}</p>`; dpsPicker(); return; }
   $('#dpsBuilds').innerHTML = dps.builds.map((b, i)=>`<div class="dps-build" style="--bc:${DPS_COL[i]}"><b class="dps-bn">${String.fromCharCode(65 + i)}</b>
     <div class="dps-slots">${[0,1,2].map(s=>{ const id = b[s], open = dps.pick && dps.pick.b===i && dps.pick.s===s;
       return `<div class="dps-slot${open?' on':''}${id?'':' empty'}"><button type="button" data-dslot="${i}:${s}" aria-label="${id ? esc((findItem(id)||{}).en || '') : 'Item wählen'}">${id ? dpsItemImg(id) : '+'}<span></span></button>${id?`<button type="button" class="dps-x" data-dclr="${i}:${s}" aria-label="Entfernen">✕<span></span></button>`:''}</div>`; }).join('')}</div>
@@ -4951,7 +4951,7 @@ const ART_TOOLS = () => ({
   dps:['/tools/tft-dps-rechner', 'dps', L('DPS-Rechner', 'DPS calculator'), L('Welcher Item-Build gewinnt?', 'Which item build wins?')],
   drops:['/tools/tft-item-drop-chance', 'drops', L('Item-Drop-Chance', 'Item drop odds'), L('Welche Komponente kommt als Nächstes?', 'Which component comes next?')],
   builder:['/tft-team-builder', 'teambuilder', 'Team Builder', L('Board planen und teilen', 'Plan and share your board')],
-  tierlist:['/tools/tft-tierlist-maker', 'tierlist', L('Tierlist-Maker', 'Tier list maker'), L('Deine eigene Tierlist erstellen', 'Create your own tier list')],
+  tierlist:['/tools/tft-tierlist-maker', 'tierlist', L('Tierlist-Maker', 'Tierlist maker'), L('Deine eigene Tierlist erstellen', 'Create your own tierlist')],
   simulator:['/tools/tft-kampf-simulator', 'simulator', L('Kampf-Simulator', 'Battle simulator'), L('Welches Board gewinnt?', 'Which board wins?')]});
 const artTools = keys => `<div class="art-links">${keys.map(k=>{ const t = ART_TOOLS()[k]; return t ? artCard(t[0], `<img src="${toolArtSrc(t[1], true)}" alt="" width="40" height="40">`, t[2], t[3]) : ''; }).join('')}</div>`;
 // Kopf des Profi-Tipps: kleines Foto, „Profi-Tipp“ und Claudio „CrazYSlayt“
@@ -5059,7 +5059,7 @@ function agArticle(){
     ${artAuthor()}
     <h3>${L('Weitere Tools', 'More tools')}</h3>
     <div class="art-links">
-      ${card('/tierlist/augments', `<span class="art-lic">${csSvg('<path d="M4 6h16M4 12h10M4 18h6"/>', 2)}</span>`, L('Augment-Tierlist', 'Augment tier list'), L('Welche Augments sind am stärksten?', 'Which augments are the strongest?'))}
+      ${card('/tierlist/augments', `<span class="art-lic">${csSvg('<path d="M4 6h16M4 12h10M4 18h6"/>', 2)}</span>`, L('Augment-Tierlist', 'Augment tierlist'), L('Welche Augments sind am stärksten?', 'Which augments are the strongest?'))}
       ${card('/tools/tft-rolldown-rechner', `<img src="${toolArtSrc('rolldown', true)}" alt="" width="40" height="40">`, L('Rolldown-Rechner', 'Rolldown calculator'), L('Triffst du deine Units?', 'Will you hit your units?'))}
       ${card('/tools/tft-dps-rechner', `<img src="${toolArtSrc('dps', true)}" alt="" width="40" height="40">`, L('DPS-Rechner', 'DPS calculator'), L('Welcher Item-Build gewinnt?', 'Which item build wins?'))}
       ${card('/tft-team-builder', `<img src="${toolArtSrc('teambuilder', true)}" alt="" width="40" height="40">`, 'Team Builder', L('Board planen und teilen', 'Plan and share your board'))}
@@ -5255,7 +5255,7 @@ function bdArticle(){
     [L('Wie teile ich mein Team?', 'How do I share my team?'), L('Über die Symbole oben rechts: Link kopieren oder Team-Code kopieren. Mit „Importieren“ lädst du einen Code oder Link wieder.', 'With the icons at the top right: copy link or copy team code. Use “Import” to load a code or link again.')],
     [L('Kann ich Teams aus früheren Sets bauen?', 'Can I build teams from earlier sets?'), L('Ja. Über die Set-Auswahl wechselst du zu älteren Sets oder zur PBE-Vorschau, wenn sie verfügbar ist.', 'Yes. Use the set selector to switch to older sets or to the PBE preview when it is available.')]];
   const body = `<p>${L(`Mit dem TFT Team Builder planst du dein Board, bevor du es spielst: Units aufs Brett stellen, Items verteilen, Sterne setzen und sofort sehen, welche Traits aktiv sind. In Set ${S} gibt es <b>${champions.length} Champions</b> und <b>${T.length} Traits</b> – hier findest du alle Trait-Stufen als Tabelle und Beispiel-Teams aus unserer Tierlist, die du mit einem Klick im Builder öffnest.`,
-      `With the TFT team builder you plan your board before you play it: place units, hand out items, set stars and instantly see which traits are active. Set ${S} has <b>${champions.length} champions</b> and <b>${T.length} traits</b> – here you find every trait breakpoint as a table and example teams from our tier list that you can open in the builder with one click.`)}</p>
+      `With the TFT team builder you plan your board before you play it: place units, hand out items, set stars and instantly see which traits are active. Set ${S} has <b>${champions.length} champions</b> and <b>${T.length} traits</b> – here you find every trait breakpoint as a table and example teams from our tierlist that you can open in the builder with one click.`)}</p>
     <div class="art-stats">
       <div class="g"><b>${champions.length}</b><span>${L(`Champions in Set ${S}`, `champions in Set ${S}`)}</span></div>
       <div class="p"><b>${T.length}</b><span>${L('Traits mit eigenen Stufen', 'traits with their own breakpoints')}</span></div>
@@ -5270,11 +5270,11 @@ function bdArticle(){
     ${solo.length ? `<h4>${L('Traits mit nur einem Champion', 'Traits with a single champion')}</h4>
     <div class="art-row art-wrap">${solo.map(t=>`<span class="art-solo">${artTrait(t.n)}${avatar(units(t.n)[0].n, 34)}</span>`).join('')}</div>` : ''}
     <p class="art-note">${L('Embleme geben einer Unit einen zusätzlichen Trait – so erreichst du höhere Stufen. Welche Komponenten du dafür brauchst, steht im', 'Emblems give a unit an extra trait – that is how you reach higher breakpoints. Which components you need is listed in the')} ${artA(csHref('emblems'), L('Emblem-Cheatsheet', 'emblem cheatsheet'))}.</p>
-    ${ex.length ? `<h3 id="art-teams">${L('Beispiel-Teams aus unserer Tierlist', 'Example teams from our tier list')}</h3>
-    <p>${L('Diese Comps stehen gerade weit oben in unserer Tierlist. Öffne eine im Team Builder und pass sie an deine Partie an.', 'These comps currently rank high in our tier list. Open one in the team builder and adapt it to your game.')}</p>
+    ${ex.length ? `<h3 id="art-teams">${L('Beispiel-Teams aus unserer Tierlist', 'Example teams from our tierlist')}</h3>
+    <p>${L('Diese Comps stehen gerade weit oben in unserer Tierlist. Öffne eine im Team Builder und pass sie an deine Partie an.', 'These comps currently rank high in our tierlist. Open one in the team builder and adapt it to your game.')}</p>
     <div class="art-comps">${ex.map(c=>`<div class="art-comp"><span class="art-ct t${c.tier}">${c.tier}</span>${avatar(c.carry, 46)}<span><b>${esc(c.name)}</b><small>${esc(compStyleName(c))}</small></span>
       <span class="art-cacts"><a class="art-a" href="${compHref(c)}">${L('Comp ansehen', 'View comp')}</a><button type="button" class="art-btn" data-builder="${esc(c.slug)}">${L('Im Team Builder öffnen', 'Open in team builder')}</button></span></div>`).join('')}</div>
-    <p>${L(`Alle Comps mit Items, Augments und Spielplan findest du in der ${artA('/tierlist', 'TFT Tierlist')}.`, `Every comp with items, augments and game plan is in the ${artA('/tierlist', 'TFT tier list')}.`)}</p>` : ''}
+    <p>${L(`Alle Comps mit Items, Augments und Spielplan findest du in der ${artA('/tierlist', 'TFT Tierlist')}.`, `Every comp with items, augments and game plan is in the ${artA('/tierlist', 'TFT tierlist')}.`)}</p>` : ''}
     <div class="art-box tip" id="art-tipp">${artTipHead()}
       <ul class="art-list art-tips">
         <li>${L('<b>Plan zwei Boards, nicht eins.</b> Bau dein Zwischen-Board für Level 6 bis 7 und dein Ziel-Board für Level 8 – und speicher beide als Link. Dann weißt du im Spiel, welche Units du früh kaufen und später ersetzen kannst.', '<b>Plan two boards, not one.</b> Build your transition board for level 6 to 7 and your goal board for level 8 – and save both as a link. In game you then know which units to buy early and replace later.')}</li>
@@ -5335,7 +5335,7 @@ function dpsArticle(){
     <h3 id="art-items">${L(`Die wichtigsten Schadens-Items in Set ${S}`, `The key damage items in Set ${S}`)}</h3>
     ${artTw([L('Item', 'Item'), 'AD', 'AP', L('Angriffstempo', 'Attack speed'), 'Krit', L('Schadensbonus', 'Damage amp'), L('Wächst im Kampf', 'Ramps up')],
       its.map(it=>{ const f = it.fx; return `<tr><td>${artItem(it)}</td><td>${v(f.AD, 100, ' %')}</td><td>${v(f.AP)}</td><td>${v(f.AS, 1, ' %')}</td><td>${v(f.CritChance, 1, ' %')}</td><td>${v(f.BonusDamage || f.DamageAmp, 100, ' %')}</td><td>${ramp(it) ? '✓' : ''}</td></tr>`; }))}
-    <p class="art-note">${L('Werte aus den Spieldaten des Sets. „Wächst im Kampf“: Das Item baut sich mit Angriffen oder über die Zeit auf – solche Items gewinnen eher lange Kämpfe.', 'Values from the set’s game data. “Ramps up”: the item grows with attacks or over time – such items tend to win long fights.')} ${L('Welche Items unsere Carrys tragen, zeigt die', 'Which items our carries use is shown in the')} ${artA('/tierlist/items', L('Item-Tierlist', 'item tier list'))}.</p>
+    <p class="art-note">${L('Werte aus den Spieldaten des Sets. „Wächst im Kampf“: Das Item baut sich mit Angriffen oder über die Zeit auf – solche Items gewinnen eher lange Kämpfe.', 'Values from the set’s game data. “Ramps up”: the item grows with attacks or over time – such items tend to win long fights.')} ${L('Welche Items unsere Carrys tragen, zeigt die', 'Which items our carries use is shown in the')} ${artA('/tierlist/items', L('Item-Tierlist', 'item tierlist'))}.</p>
     <h3 id="art-ruestung">${L('Rüstung, Magieresistenz, Shred und Sunder', 'Armor, magic resist, shred and sunder')}</h3>
     <p>${L(`Rüstung senkt physischen Schaden, Magieresistenz (MR) magischen. Der Gegner bekommt 100 / (100 + Rüstung) des Schadens ab. Sunder (Rüstungspenetration) senkt die Rüstung um ${sund} %, Shred (Magiepenetration) die MR um ${shred} % – das hilft umso mehr, je zäher das Ziel ist.`,
       `Armor reduces physical damage, magic resist (MR) reduces magic damage. The enemy takes 100 / (100 + armor) of the damage. Sunder lowers armor by ${sund}%, shred lowers MR by ${shred}% – the tankier the target, the more it helps.`)}</p>
@@ -5354,7 +5354,7 @@ function dpsArticle(){
     <h3 id="art-anleitung">${L('So benutzt du den DPS-Rechner', 'How to use the DPS calculator')}</h3>
     <ol class="ts-steps">
       <li>${L('Wähl einen Champion und seine Sterne. Tanks fehlen bewusst – sie werden nicht auf Schaden gebaut.', 'Pick a champion and its stars. Tanks are left out on purpose – they are not built for damage.')}</li>
-      <li>${L('Stell bis zu vier Item-Builds zusammen, auch mit Emblemen. Die Builds aus unserer Tierlist sind schon vorausgefüllt.', 'Put together up to four item builds, emblems included. The builds from our tier list are pre-filled.')}</li>
+      <li>${L('Stell bis zu vier Item-Builds zusammen, auch mit Emblemen. Die Builds aus unserer Tierlist sind schon vorausgefüllt.', 'Put together up to four item builds, emblems included. The builds from our tierlist are pre-filled.')}</li>
       <li>${L('Wirkt eine andere Unit auf deinem Board schon Shred oder Sunder, schalte es ein.', 'If another unit on your board already applies shred or sunder, switch it on.')}</li>
       <li>${L('Unter „Detailliert“ stellst du Trait-Stufen und die Gegner ein – Backline, Frontline oder Tank und wie viele nebeneinanderstehen.', 'Under “Detailed” you set trait tiers and the enemies – backline, frontline or tank and how many stand next to each other.')}</li>
       <li>${L('Stell unten die Sekunde ein, bis zu der du vergleichen willst, und lies den Schaden in der Tabelle ab.', 'Set the second you want to compare up to and read the damage in the table.')}</li>
@@ -5423,42 +5423,42 @@ function tmArticle(){
     [L('Items', 'Items'), cnt('craft').length, pick(cnt('craft'), 6).map(it=>itImg(it, 34)).join('')],
     [L('Artefakte', 'Artifacts'), cnt('artifact').length, pick(cnt('artifact'), 6).map(it=>itImg(it, 34)).join('')],
     [L('Embleme', 'Emblems'), cnt('emblem').length, pick(cnt('emblem'), 6).map(it=>itImg(it, 34)).join('')]];
-  const sec = {was:L('Was du ranken kannst', 'What you can rank'), ideen:L('Ideen für deine Tierlist', 'Tier list ideas'), tipp:L('Profi-Tipp', 'Pro tip'), anleitung:L('So erstellst du sie', 'How to make one')};
+  const sec = {was:L('Was du ranken kannst', 'What you can rank'), ideen:L('Ideen für deine Tierlist', 'Tierlist ideas'), tipp:L('Profi-Tipp', 'Pro tip'), anleitung:L('So erstellst du sie', 'How to make one')};
   const faq = [
-    [L('Ist der Tierlist-Maker kostenlos?', 'Is the tier list maker free?'), L('Ja, komplett kostenlos und ohne Anmeldung.', 'Yes, completely free and without sign-up.')],
-    [L('Wird meine Tierlist gespeichert?', 'Is my tier list saved?'), L('Ja, dein Entwurf bleibt automatisch in deinem Browser. Zum Teilen erstellst du einen Link – wer ihn öffnet, sieht genau deine Tierlist.', 'Yes, your draft stays in your browser automatically. To share it you create a link – whoever opens it sees exactly your tier list.')],
+    [L('Ist der Tierlist-Maker kostenlos?', 'Is the tierlist maker free?'), L('Ja, komplett kostenlos und ohne Anmeldung.', 'Yes, completely free and without sign-up.')],
+    [L('Wird meine Tierlist gespeichert?', 'Is my tierlist saved?'), L('Ja, dein Entwurf bleibt automatisch in deinem Browser. Zum Teilen erstellst du einen Link – wer ihn öffnet, sieht genau deine Tierlist.', 'Yes, your draft stays in your browser automatically. To share it you create a link – whoever opens it sees exactly your tierlist.')],
     [L('Kann ich die Reihen ändern?', 'Can I change the rows?'), L('Ja. Du kannst Reihen umbenennen, ihre Farbe und Reihenfolge ändern und bis zu 12 Reihen anlegen. Standard sind S, A, B, C und X.', 'Yes. You can rename rows, change their color and order and use up to 12 rows. The default is S, A, B, C and X.')],
     [L('Woher kommen die Bilder und Namen?', 'Where do the images and names come from?'), L('Aus den offiziellen Spieldaten des aktuellen Sets. Nach einem Patch sind neue Champions, Items und Augments automatisch dabei.', 'From the official game data of the current set. After a patch, new champions, items and augments are included automatically.')]];
   const body = `<p>${L(`Du hast deine eigene Meinung zur Meta? Mit dem TFT Tierlist-Maker erstellst du deine eigene Tierlist für Set ${S}: Champions, Items, Artefakte, Embleme und Augments per Drag & Drop in Reihen sortieren und das Ergebnis mit einem Link teilen – zum Beispiel im Discord oder mit deinem Duo.`,
-      `Got your own take on the meta? With the TFT tier list maker you create your own tier list for Set ${S}: sort champions, items, artifacts, emblems and augments into rows by drag & drop and share the result with a link – in Discord or with your duo, for example.`)}</p>
+      `Got your own take on the meta? With the TFT tierlist maker you create your own tierlist for Set ${S}: sort champions, items, artifacts, emblems and augments into rows by drag & drop and share the result with a link – in Discord or with your duo, for example.`)}</p>
     <h3 id="art-was">${L(`Was du in Set ${S} ranken kannst`, `What you can rank in Set ${S}`)}</h3>
     ${artTw([L('Bereich', 'Category'), L('Anzahl', 'Count'), L('Beispiele', 'Examples')], [...rows.map(([n, c, ex])=>`<tr><td><b>${n}</b></td><td>${c}</td><td><span class="art-row art-avs">${ex}</span></td></tr>`),
       `<tr><td><b>Augments</b></td><td>${L('alle des Sets', 'all of the set')}</td><td>${L('nach Stufe sortierbar: Silber, Gold, Prismatisch', 'sortable by tier: silver, gold, prismatic')}</td></tr>`])}
-    <h3 id="art-ideen">${L('Ideen für deine Tierlist', 'Ideas for your tier list')}</h3>
+    <h3 id="art-ideen">${L('Ideen für deine Tierlist', 'Ideas for your tierlist')}</h3>
     <ul class="art-list">
       <li>${L('Augments für 2-1 anders bewerten als für 4-2 – früh zählt Tempo, spät zählt Stärke.', 'Rate augments for 2-1 differently from 4-2 – early on tempo counts, late game strength counts.')}</li>
       <li>${L('Die besten Carrys eines Traits ranken – etwa für deine Lieblings-Comp.', 'Rank the best carries of one trait – for your favourite comp, for example.')}</li>
-      <li>${L('Eine Tierlist nur aus Artefakten oder Emblemen bauen.', 'Build a tier list made only of artifacts or emblems.')}</li>
-      <li>${L('Holds für Stage 1: je eine Tierlist für 1-, 2- und 3-Koster – welche Units lohnt es sich früh zu halten?', 'Stage 1 holds: one tier list each for 1-, 2- and 3-costs – which units are worth holding early?')}</li>
+      <li>${L('Eine Tierlist nur aus Artefakten oder Emblemen bauen.', 'Build a tierlist made only of artifacts or emblems.')}</li>
+      <li>${L('Holds für Stage 1: je eine Tierlist für 1-, 2- und 3-Koster – welche Units lohnt es sich früh zu halten?', 'Stage 1 holds: one tierlist each for 1-, 2- and 3-costs – which units are worth holding early?')}</li>
       <li>${L('Mit deinem Duo dieselbe Kategorie ranken und die Links vergleichen.', 'Rank the same category as your duo and compare links.')}</li>
     </ul>
-    <p>${L(`Wie wir die Meta sehen, steht in unserer ${artA('/tierlist', 'TFT Tierlist')} mit Comps, Items, Augments und Holds.`, `How we see the meta is in our ${artA('/tierlist', 'TFT tier list')} with comps, items, augments and holds.`)}</p>
+    <p>${L(`Wie wir die Meta sehen, steht in unserer ${artA('/tierlist', 'TFT Tierlist')} mit Comps, Items, Augments und Holds.`, `How we see the meta is in our ${artA('/tierlist', 'TFT tierlist')} with comps, items, augments and holds.`)}</p>
     <div class="art-box tip" id="art-tipp">${artTipHead()}
       <ul class="art-list art-tips">
         <li>${L(`<b>Holds für Stage 1 ranken.</b> Ich baue damit auch unsere ${artA('/tierlist/holds', 'Holds-Tierlist')} für Stage 1: Filter oben nach Kosten und ranke 1-, 2- und 3-Koster jeweils für sich – so siehst du auf einen Blick, welche Units es sich lohnt, früh zu halten.`,
-          `<b>Rank stage 1 holds.</b> I also use it for our ${artA('/tierlist/holds', 'holds tier list')} for stage 1: filter by cost at the top and rank 1-, 2- and 3-costs separately – so you see at a glance which units are worth holding early.`)}</li>
+          `<b>Rank stage 1 holds.</b> I also use it for our ${artA('/tierlist/holds', 'holds tierlist')} for stage 1: filter by cost at the top and rank 1-, 2- and 3-costs separately – so you see at a glance which units are worth holding early.`)}</li>
         <li>${L('<b>Bewerte für eine Situation.</b> „Bestes Item“ gibt es nicht – ein Item ist auf dem Carry stark und auf dem Tank nutzlos. Schreib in den Titel, wofür die Liste gilt, zum Beispiel „Items für AD-Carrys“.', '<b>Rate for one situation.</b> There is no “best item” – an item can be strong on the carry and useless on the tank. Put what the list is for in the title, e.g. “Items for AD carries”.')}</li>
         <li>${L('<b>Nutz die X-Reihe.</b> Pack dort alles hin, was nur in bestimmten Comps funktioniert. So bleibt S bis C sauber.', '<b>Use the X row.</b> Put everything that only works in certain comps there. That keeps S to C clean.')}</li>
       </ul></div>
-    <h3 id="art-anleitung">${L('So erstellst du deine Tierlist', 'How to make your tier list')}</h3>
+    <h3 id="art-anleitung">${L('So erstellst du deine Tierlist', 'How to make your tierlist')}</h3>
     <ol class="ts-steps">
       <li>${L('Wähl oben den Bereich: Champions, Items, Artefakte, Embleme oder Augments.', 'Pick the category at the top: champions, items, artifacts, emblems or augments.')}</li>
       <li>${L('Zieh die Kacheln in die Reihen – oder tipp erst eine Kachel und dann eine Reihe an.', 'Drag the tiles into the rows – or tap a tile first and then a row.')}</li>
       <li>${L('Benenn die Reihen um und änder Farben und Reihenfolge. Bis zu 12 Reihen sind möglich.', 'Rename the rows and change colors and order. Up to 12 rows are possible.')}</li>
-      <li>${L('Mit „Teilen“ bekommst du einen Link, der genau deine Tierlist zeigt.', 'With “Share” you get a link that shows exactly your tier list.')}</li>
+      <li>${L('Mit „Teilen“ bekommst du einen Link, der genau deine Tierlist zeigt.', 'With “Share” you get a link that shows exactly your tierlist.')}</li>
     </ol>`;
-  return artFrame({id:'ts-tierlist', h2:L(`TFT Tierlist erstellen: dein eigener Tierlist-Maker für Set ${S}`, `TFT tier list maker: create your own tier list for Set ${S}`), og:L('tft-tierlist-maker', 'tft-tier-list-maker'),
-    alt:L('TFT Tierlist-Maker: eigene Tierlist erstellen – kostenloses Tool von TFTClimb', 'TFT tier list maker: create your own tier list – free tool by TFTClimb'), body, sec, faq, tools:['builder', 'augments', 'dps', 'drops']});
+  return artFrame({id:'ts-tierlist', h2:L(`TFT Tierlist erstellen: dein eigener Tierlist-Maker für Set ${S}`, `TFT tierlist maker: create your own tierlist for Set ${S}`), og:L('tft-tierlist-maker', 'tft-tierlist-maker-en'),
+    alt:L('TFT Tierlist-Maker: eigene Tierlist erstellen – kostenloses Tool von TFTClimb', 'TFT tierlist maker: create your own tierlist – free tool by TFTClimb'), body, sec, faq, tools:['builder', 'augments', 'dps', 'drops']});
 }
 
 // Kampf-Simulator: Regeln der Engine (sim.js), Sterne-Werte, Grenzen, Unterschied zum DPS-Rechner
@@ -5468,7 +5468,7 @@ function simArticle(){
   const faq = [
     [L('Wie genau ist der Kampf-Simulator?', 'How accurate is the battle simulator?'), L('Er folgt den bekannten Kampfregeln von TFT: Zielwahl, Laufwege, Mana und Verlängerung. Die Stärke mancher Fähigkeiten ist geschätzt, deshalb sind die Ergebnisse Richtwerte – gut, um Aufstellungen und Item-Verteilungen zu vergleichen.', 'It follows the known combat rules of TFT: targeting, movement, mana and overtime. Some ability strengths are estimated, so results are guidelines – good for comparing positioning and item spreads.')],
     [L('Wie berechnet er die Siegchance?', 'How does it calculate the win chance?'), L('Mit „Siegchance“ rechnet der Simulator denselben Kampf 100-mal mit unterschiedlichem Zufall, etwa bei Krits, und zählt, wie oft jedes Team gewinnt.', 'With “Win chance” the simulator runs the same fight 100 times with different randomness, e.g. crits, and counts how often each team wins.')],
-    [L('Kann ich Comps aus der Tierlist laden?', 'Can I load comps from the tier list?'), L('Ja. Comps aus unserer Tierlist lädst du direkt in den Simulator und passt sie dort an.', 'Yes. You load comps from our tier list straight into the simulator and adjust them there.')],
+    [L('Kann ich Comps aus der Tierlist laden?', 'Can I load comps from the tierlist?'), L('Ja. Comps aus unserer Tierlist lädst du direkt in den Simulator und passt sie dort an.', 'Yes. You load comps from our tierlist straight into the simulator and adjust them there.')],
     [L('Wie lange dauert ein Kampf?', 'How long does a fight last?'), L(`Ab ${SIM_OT} Sekunden beginnt die Verlängerung. Steht nach ${SIM_END} Sekunden noch kein Sieger fest, endet der Kampf unentschieden.`, `Overtime starts at ${SIM_OT} seconds. If there is no winner after ${SIM_END} seconds, the fight ends in a draw.`)]];
   const stars = [1, 2, 3].map(s=>`<tr><td><b>${'★'.repeat(s)}</b></td><td>× ${f(SIM_STAR_HP[s - 1])}</td><td>× ${f(SIM_STAR_AD[s - 1])}</td></tr>`);
   // Rollen-Tabelle aus denselben Werten wie der Simulator (SIM_ROLE_MANA, SIM_AGGRO) und den Rollen der Set-Daten
@@ -5515,7 +5515,7 @@ function simArticle(){
     <p>${L(`Der Simulator lässt zwei ganze Teams gegeneinander kämpfen – mit Laufwegen, Zielwahl und Gegenwehr. Willst du nur wissen, welcher Item-Build auf einem Carry am meisten Schaden macht, ist der ${artA('/tools/tft-dps-rechner', 'DPS-Rechner')} schneller: Er vergleicht bis zu vier Builds desselben Champions.`, `The simulator lets two whole teams fight – with movement, targeting and enemies hitting back. If you only want to know which item build deals the most damage on one carry, the ${artA('/tools/tft-dps-rechner', 'DPS calculator')} is quicker: it compares up to four builds of the same champion.`)}</p>
     <h3 id="art-anleitung">${L('So benutzt du den Kampf-Simulator', 'How to use the battle simulator')}</h3>
     <ol class="ts-steps">
-      <li>${L('Stell dein Team und das Gegner-Team auf – oder lade Comps direkt aus der Tierlist.', 'Set up your team and the enemy team – or load comps straight from the tier list.')}</li>
+      <li>${L('Stell dein Team und das Gegner-Team auf – oder lade Comps direkt aus der Tierlist.', 'Set up your team and the enemy team – or load comps straight from the tierlist.')}</li>
       <li>${L('Starte den Kampf und spul vor oder zurück.', 'Start the fight and skip forward or back.')}</li>
       <li>${L('Klick eine Unit an, um Ziel, Laufweg, Werte und ihre nächste Aktion zu sehen.', 'Click a unit to see its target, path, stats and next action.')}</li>
       <li>${L('Rechne den Kampf 100-mal, um die Siegchance beider Teams zu sehen.', 'Run the fight 100 times to see both teams’ win chance.')}</li>
@@ -6346,7 +6346,7 @@ function renderCountdown(){
   const cur = CURRENT_PATCH, links = [
     cur && [notes(cur.id), L(`Patchnotes ${cur.id}`, `Patch notes ${cur.id}`), L('Alle Änderungen des aktuellen Patches', 'Every change of the current patch')],
     [csHref('patch-schedule'), L('Patch-Plan', 'Patch schedule'), L('Alle Termine als Tabelle im Cheatsheet', 'Every date as a table in the cheatsheet')],
-    ['/tierlist', L('TFT Tierlist', 'TFT Tier List'), L('Die besten Comps bis zum Patch', 'The best comps until the patch')],
+    ['/tierlist', L('TFT Tierlist', 'TFT Tierlist'), L('Die besten Comps bis zum Patch', 'The best comps until the patch')],
     ['/patches', L('Alle Patches', 'All patches'), L(`Jede Änderung seit Set ${S - 1}`, `Every change since Set ${S - 1}`)]].filter(x=>x && x[0]);
   app.innerHTML = `<div class="page-head"><div class="crumb"><a href="/">Home</a> / <a href="/patches">Patches</a> / Countdown</div>
       <h1>${L('TFT Patch <em class="serif">Countdown</em>', 'TFT Next Patch <em class="serif">Countdown</em>')}</h1></div>
@@ -6372,7 +6372,7 @@ function renderCountdown(){
         <p>${L(`Riot bringt etwa alle zwei Wochen einen neuen Patch für Teamfight Tactics. Der Countdown zählt bis zum nächsten Termin aus dem Patch-Plan von Set ${S} herunter – auf die Sekunde genau. Lebst du nicht in Deutschland, siehst du die Uhrzeit zusätzlich in deiner eigenen Zeitzone.`,
           `Riot releases a new Teamfight Tactics patch about every two weeks. The countdown runs to the next date from the Set ${S} patch schedule – down to the second. If you don't live in Central Europe, you also see the time in your own time zone.`)}</p>
         <p>${L('Ein Patch verschiebt oft die ganze Tierlist. Nutz die Zeit bis dahin, um mit den aktuellen Comps noch LP mitzunehmen. Sobald die Patchnotes da sind, findest du alle Änderungen bei uns übersichtlich aufbereitet.',
-          'A patch often shifts the whole tier list. Use the time until then to climb with the current comps. As soon as the patch notes are out, you\'ll find every change neatly prepared on our site.')}</p>
+          'A patch often shifts the whole tierlist. Use the time until then to climb with the current comps. As soon as the patch notes are out, you\'ll find every change neatly prepared on our site.')}</p>
       </div>
       <aside class="ts-side">
         <h3>${L('Häufige Fragen', 'FAQ')}</h3>
@@ -6507,7 +6507,7 @@ function csSections(){
   }
   if(ENCS.length){
     const rows = [...ENCS].sort((a,b)=>b.w - a.w).map(e=>{ const src = e.ch ? csChampPic(e.ch) : TI('stage-encounter');
-      return `<div class="cse"><b class="cse-p">${pctI(e.w / ENC_W * 100)}</b><span class="cse-img"${e.ch ? ` title="${esc(e.ch)}"` : ''}>${src ? `<img src="${src}" alt="" width="44" height="44" loading="lazy" onerror="this.remove()">` : ''}</span><span class="cse-t"><b>${esc(e.n)}</b><small>${esc(EN ? e.en : e.de)}</small></span></div>`; }).join('');
+      return `<div class="cse"><b class="cse-p">${encPctTxt(e.w / ENC_W * 100)}</b><span class="cse-img"${e.ch ? ` title="${esc(e.ch)}"` : ''}>${src ? `<img src="${src}" alt="" width="44" height="44" loading="lazy" onerror="this.remove()">` : ''}</span><span class="cse-t"><b>${esc(e.n)}</b><small>${esc(EN ? e.en : e.de)}</small></span></div>`; }).join('');
     out.push(['encounters', L('Encounter-Chancen', 'Encounter odds'), `<div class="cse-grid">${rows}</div>`]);
   }
   if(CS.carousel && CS_SHOW_CAROUSEL){   // vorerst aus: Little Buddy Bot hat keine Karussell-Tabelle
@@ -6938,9 +6938,9 @@ const csAugN = en => { const a = csAugFind(en); return a ? esc(L(a.de, a.en)) : 
 const csCost = n => champBy[n] ? champBy[n].c : 0;
 const csChL = list => csJoin(list.filter(n=>champBy[n]).map(n=>`${esc(n)} (${csCost(n)} Gold)`));
 // Linkziele unten im Artikel: Tools (mit Bild), Seiten und andere Cheatsheets
-const CS_LN = {augtl:['/tierlist/augments', ['Augment-Tierlist', 'Augment tier list'], ['Welche Augments sind am stärksten?', 'Which augments are the strongest?']],
-  itemtl:['/tierlist/items', ['Item-Tierlist', 'Item tier list'], ['Die besten Items im Patch', 'The best items this patch']], items:['/bibliothek/items', ['Item-Bibliothek', 'Item library'], ['Alle Rezepte und Werte', 'Every recipe and stat']],
-  traits:['/bibliothek/traits', ['Traits in der Bibliothek', 'Traits in the library'], ['Alle Attribute mit ihren Stufen', 'Every trait with its breakpoints']], tierlist:['/tierlist', ['TFT Tierlist', 'TFT tier list'], ['Die stärksten Comps im Patch', 'The strongest comps this patch']],
+const CS_LN = {augtl:['/tierlist/augments', ['Augment-Tierlist', 'Augment tierlist'], ['Welche Augments sind am stärksten?', 'Which augments are the strongest?']],
+  itemtl:['/tierlist/items', ['Item-Tierlist', 'Item tierlist'], ['Die besten Items im Patch', 'The best items this patch']], items:['/bibliothek/items', ['Item-Bibliothek', 'Item library'], ['Alle Rezepte und Werte', 'Every recipe and stat']],
+  traits:['/bibliothek/traits', ['Traits in der Bibliothek', 'Traits in the library'], ['Alle Attribute mit ihren Stufen', 'Every trait with its breakpoints']], tierlist:['/tierlist', ['TFT Tierlist', 'TFT tierlist'], ['Die stärksten Comps im Patch', 'The strongest comps this patch']],
   patches:['/patches', ['Patch Notes', 'Patch notes'], ['Alle Änderungen im Überblick', 'Every change at a glance']], all:['/cheatsheet', ['Alle Cheatsheets', 'All cheatsheets'], ['Jede Tabelle des Sets', 'Every table of the set']],
   countdown:[COUNTDOWN_PATH, ['Patch-Countdown', 'Patch countdown'], ['Wann kommt der nächste Patch?', 'When is the next patch?']],
   ranks:['/ranks', ['Alle TFT-Ränge', 'All TFT ranks'], ['LP-System und Verteilung', 'LP system and distribution']], coaching:['/coaching', ['Coaching', 'Coaching'], ['Schneller aufsteigen mit einem Challenger', 'Climb faster with a Challenger']],
@@ -6997,7 +6997,7 @@ const CS_ART = {
         + csUl([L('<b>Traits:</b> Bricht der neue Champion eine aktive Trait-Stufe, verlierst du oft mehr, als du gewinnst.', '<b>Traits:</b> if the new champion breaks an active trait breakpoint, you often lose more than you gain.'),
           L('<b>Rolle:</b> Tausche Frontline gegen Frontline und Carry gegen Carry. Ein stärkerer Champion in der falschen Rolle hilft deinem Board wenig.', '<b>Role:</b> swap frontline for frontline and carry for carry. A stronger champion in the wrong role does little for your board.'),
           L('<b>Items:</b> Verkaufst du einen Champion, wandern seine Items zurück auf die Bank. Prüfe, ob sie zum neuen Champion passen.', '<b>Items:</b> when you sell a champion, its items go back to your bench. Check whether they fit the new champion.')])],
-      ['grenzen', L('Wo die Faustregel nicht passt', 'Where the rule of thumb does not fit'), csPs(L('Die Hierarchy of Power ist eine Faustregel von CrazYSlayt, keine exakte Rechnung. Reroll-Carries sind darauf gebaut, auf 3 Sternen deutlich stärker zu werden, als ihre Kosten vermuten lassen. Manche 5-Koster haben Fähigkeiten, die einen Kampf schon auf einem Stern drehen. Und jeder Patch verschiebt einzelne Champions nach oben oder unten – im Zweifel zeigt die Tierlist, wer gerade stark ist.', 'The hierarchy of power is a rule of thumb by CrazYSlayt, not an exact calculation. Reroll carries are built to get much stronger at 3 stars than their cost suggests. Some 5-costs have abilities that swing a fight even at one star. And every patch moves single champions up or down – when in doubt, the tier list shows who is strong right now.'))]],
+      ['grenzen', L('Wo die Faustregel nicht passt', 'Where the rule of thumb does not fit'), csPs(L('Die Hierarchy of Power ist eine Faustregel von CrazYSlayt, keine exakte Rechnung. Reroll-Carries sind darauf gebaut, auf 3 Sternen deutlich stärker zu werden, als ihre Kosten vermuten lassen. Manche 5-Koster haben Fähigkeiten, die einen Kampf schon auf einem Stern drehen. Und jeder Patch verschiebt einzelne Champions nach oben oder unten – im Zweifel zeigt die Tierlist, wer gerade stark ist.', 'The hierarchy of power is a rule of thumb by CrazYSlayt, not an exact calculation. Reroll carries are built to get much stronger at 3 stars than their cost suggests. Some 5-costs have abilities that swing a fight even at one star. And every patch moves single champions up or down – when in doubt, the tierlist shows who is strong right now.'))]],
     tip:[L('Nicht zu früh verkaufen', 'Don\'t sell too early'), csPs(L(`Findest du einen passenden 5-Koster nur auf 1 Stern, ist er etwa so stark wie dein ${nm(2, 3)}. Behalte dann den Champion, der deine Traits aktiviert, und tausche erst, wenn du den 5-Koster auf 2 Sterne bringen kannst – dann liegt er klar vorne.`, `If you only find a fitting 5-cost at 1 star, it is about as strong as your ${nm(2, 3)}. Keep the champion that activates your traits and only swap once you can bring the 5-cost to 2 stars – then it is clearly ahead.`))],
     q:[[L('Ist ein 3-Sterne-3-Koster stärker als ein 2-Sterne-5-Koster?', 'Is a 3-star 3-cost stronger than a 2-star 5-cost?'), L('Beide sind etwa gleich stark. Den Ausschlag geben Items und die Traits, die der Champion in deinem Team aktiviert.', 'They are about equally strong. Items and the traits the champion activates in your team decide which one is better.')],
       [L('Ist ein 1-Stern-4-Koster stärker als ein 2-Sterne-2-Koster?', 'Is a 1-star 4-cost stronger than a 2-star 2-cost?'), L('Ja, laut der Hierarchy of Power liegt der 1-Stern-4-Koster knapp vorne.', 'Yes, according to the hierarchy of power the 1-star 4-cost is slightly ahead.')],
@@ -7031,16 +7031,16 @@ const CS_ART = {
       other:['Sonstige', 'Other', 'Alles, was in keine andere Gruppe passt.', 'Everything that fits no other group.']};
     const cats = Object.keys(CAT).map(k=>[k, real.filter(e=>e.cat === k)]).filter(([, l])=>l.length);
     return {h:L(`Encounters in TFT Set ${S}: alle Chancen und Effekte`, `Encounters in TFT Set ${S}: every chance and effect`),
-    i:L(`Encounters verändern die Partie schon vor der ersten Runde: Mal startest du mit Ambossen, mal mit mehr Gold, prismatischen Augments oder besonderen Champions. In Set ${S} gibt es ${real.length} verschiedene Encounters${none ? `, dazu Partien ganz ohne Encounter (${pct([none])})` : ''}. Pro Partie gibt es genau einen. Hier findest du alle Encounters nach Art sortiert, mit Chance und Wirkung.`,
-      `Encounters change the game before the first round: sometimes you start with anvils, sometimes with extra gold, prismatic augments or special champions. Set ${S} has ${real.length} different encounters${none ? `, plus games without any encounter (${pct([none])})` : ''}. There is exactly one per game. Here you find every encounter sorted by type, with its odds and effect.`),
+    i:L(`Encounters verändern die Partie schon vor der ersten Runde: Mal startest du mit Ambossen, mal mit mehr Gold, prismatischen Augments oder besonderen Champions. In Set ${S} gibt es ${real.length} verschiedene Encounters${none ? `, dazu Partien ganz ohne Encounter (${pct([none])})` : ''}. ${none ? 'Pro Partie gibt es genau einen.' : 'Pro Partie gibt es höchstens einen, die Chancen gelten für Partien mit Encounter.'} Hier findest du alle Encounters nach Art sortiert, mit Chance und Wirkung.`,
+      `Encounters change the game before the first round: sometimes you start with anvils, sometimes with extra gold, prismatic augments or special champions. Set ${S} has ${real.length} different encounters${none ? `, plus games without any encounter (${pct([none])})` : ''}. ${none ? 'There is exactly one per game.' : 'There is at most one per game, the odds apply to games that have one.'} Here you find every encounter sorted by type, with its odds and effect.`),
     st:[[real.length, L('verschiedene Encounters', 'different encounters')], [pct([top[0]]), eq ? L('Chance pro Encounter', 'chance per encounter') : L('für die häufigsten', 'for the most common ones')], ...(none ? [[pct([none]), L('Partien ohne Encounter', 'games without an encounter'), 'g']] : [])],
     s:[['arten', L('Die Encounter-Arten', 'Types of encounters'), csTw([L('Art', 'Type'), L('Anzahl', 'Count'), L('Chance zusammen', 'Combined odds')], cats.map(([k, l])=>[`<b>${L(CAT[k][0], CAT[k][1])}</b>`, l.length, pct(l)]))
-        + csPs(eq ? L('Die Chance gilt pro Partie, jeder Encounter ist gleich häufig.', 'The odds apply per game, every encounter is equally likely.') : L('Die Chance gilt pro Partie. Innerhalb einer Art sind die Encounters unterschiedlich häufig – die genauen Werte stehen in den Abschnitten darunter.', 'The odds apply per game. Within a type the encounters differ in frequency – the exact values are in the sections below.'))],
+        + csPs(eq ? L('Die Chance gilt pro Partie, jeder Encounter ist gleich häufig.', 'The odds apply per game, every encounter is equally likely.') : L((none ? 'Die Chance gilt pro Partie.' : 'Die Chance gilt für Partien mit Encounter.') + ' Innerhalb einer Art sind die Encounters unterschiedlich häufig – die genauen Werte stehen in den Abschnitten darunter.', (none ? 'The odds apply per game.' : 'The odds apply to games that have an encounter.') + ' Within a type the encounters differ in frequency – the exact values are in the sections below.'))],
       ...cats.map(([k, l])=>[k, L(CAT[k][0], CAT[k][1]), csPs(L(CAT[k][2], CAT[k][3])) + csUl([...l].sort((a, b)=>b.w - a.w).map(e=>`<b>${esc(e.n)}</b> (${pct([e])}): ${esc(L(e.de, e.en))}`))])],
     tip:[L('Encounter sofort einplanen', 'Plan around the encounter right away'), csPs(L('Der Encounter steht schon vor der ersten Runde fest. Gibt er dir Items oder einen starken Start-Champion, spiel früh auf eine Siegesserie. Wirtschafts-Encounter wie Gold Subscription belohnen dagegen saubere Zinsen und einen geplanten Rolldown. Und legt ein Encounter die Augment-Stufe fest, weißt du schon vor 2-1, womit du rechnen kannst.', 'The encounter is set before the first round. If it gives you items or a strong starting champion, play for an early win streak. Economy encounters like Gold Subscription reward clean interest and a planned rolldown. And if an encounter locks the augment tier, you know before 2-1 what to expect.'))],
     q:[[L('Welcher Encounter kommt am häufigsten?', 'Which encounter is the most common?'), eq ? L(`Keiner: Alle ${real.length} Encounter sind mit je ${pct([top[0]])} gleich häufig.`, `None: all ${real.length} encounters are equally likely at ${pct([top[0]])} each.`) : L(`Am häufigsten sind ${csJoin(top.map(e=>e.n))} mit je ${pct([top[0]])}.`, `The most common ones are ${csJoin(top.map(e=>e.n))} with ${pct([top[0]])} each.`)],
       ...(none ? [[L('Wie oft gibt es keinen Encounter?', 'How often is there no encounter?'), L(`In ${pct([none])} der Partien gibt es keinen Encounter.`, `${pct([none])} of games have no encounter.`)]] : []),
-      [L('Wie viele Encounter gibt es pro Partie?', 'How many encounters are there per game?'), L('Genau einen. Er wird zu Beginn der Partie ausgelost und gilt bis zum Ende.', 'Exactly one. It is rolled at the start of the game and lasts until the end.')]],
+      [L('Wie viele Encounter gibt es pro Partie?', 'How many encounters are there per game?'), L((none ? 'Genau einen.' : 'Höchstens einen.') + ' Er wird zu Beginn der Partie ausgelost und gilt bis zum Ende.', (none ? 'Exactly one.' : 'At most one.') + ' It is rolled at the start of the game and lasts until the end.')]],
     ln:['gold-subscription', 'reroll-subscription', 'augments', 'all']}; },
   orbs: S=>{ const O = TFT_CUSTOM_SET.loot.orbs, all = Object.values(O), on = o => L(CS_ORB[o.orb][0], CS_ORB[o.orb][1]), it = n => esc(String(tr(n))), nt = o => o.note ? esc(String(tr(o.note))).replace(/^ab /, L('ab ', 'from ')) : '';
     const best = o => [...o.items].sort((a, b)=>b[1] - a[1]), num = o => (String(o.wert || '').match(/\d+/) || [''])[0], g4 = O.gold4 || O.gold;
@@ -7169,7 +7169,7 @@ const CS_ART = {
       ...(up.length ? [['termine', L('Die nächsten Termine', 'Upcoming dates'), csUl(up.map(r=>`<b>${L('Patch', 'Patch')} ${esc(r[0])}</b> – ${fmt(r[1])}${(EN ? r[3] : r[2]).length ? ': ' + esc((EN ? r[3] : r[2]).join(', ')) : ''}`))]] : []),
       ...(nxtSet ? [['set', L(`Wann Set ${nxtSet[0].split('.')[0]} startet`, `When Set ${nxtSet[0].split('.')[0]} launches`), csPs(L(`Set ${nxtSet[0].split('.')[0]} startet mit Patch ${nxtSet[0]} am ${fmt(nxtSet[1])}.${pbe ? ` Schon ab Patch ${pbe[0]} (${fmt(pbe[1])}) kannst du es auf dem PBE ausprobieren.` : ''} Bis dahin bleibt Set ${S} aktiv. Termine, PBE und alle neuen Champions: ${artA(nsHref(), `TFT Set ${nxtSet[0].split('.')[0]}`)}.`, `Set ${nxtSet[0].split('.')[0]} launches with patch ${nxtSet[0]} on ${fmt(nxtSet[1])}.${pbe ? ` From patch ${pbe[0]} (${fmt(pbe[1])}) you can already try it on the PBE.` : ''} Until then Set ${S} stays live. Dates, PBE and every new champion: ${artA(nsHref(), `TFT Set ${nxtSet[0].split('.')[0]}`)}.`))]] : []),
       ['events', L('Events in diesem Set', 'Events this set'), csPs(csJoin(ev.map(esc)) + '.')]],
-    tip:[L('Nach jedem Patch neu bewerten', 'Re-evaluate after every patch'), csPs(L('Nach einem Patch können Comps, die vorher stark waren, deutlich schwächer sein – und umgekehrt. Lies die Patch Notes und schau in die Tierlist, bevor du deine Lieblings-Comp einfach weiterspielst.', 'After a patch, comps that were strong before can be much weaker – and the other way round. Read the patch notes and check the tier list before you keep playing your favourite comp.'))],
+    tip:[L('Nach jedem Patch neu bewerten', 'Re-evaluate after every patch'), csPs(L('Nach einem Patch können Comps, die vorher stark waren, deutlich schwächer sein – und umgekehrt. Lies die Patch Notes und schau in die Tierlist, bevor du deine Lieblings-Comp einfach weiterspielst.', 'After a patch, comps that were strong before can be much weaker – and the other way round. Read the patch notes and check the tierlist before you keep playing your favourite comp.'))],
     q:[...(next ? [[L('Wann kommt der nächste TFT-Patch?', 'When is the next TFT patch?'), L(`Patch ${next[0]} ist für den ${fmt(next[1])} geplant.`, `Patch ${next[0]} is planned for ${fmt(next[1])}.`)]] : []),
       ...(nxtSet ? [[L(`Wann startet Set ${nxtSet[0].split('.')[0]}?`, `When does Set ${nxtSet[0].split('.')[0]} launch?`), L(`Mit Patch ${nxtSet[0]} am ${fmt(nxtSet[1])}.`, `With patch ${nxtSet[0]} on ${fmt(nxtSet[1])}.`)]] : []),
       [L('Was ist ein B-Patch?', 'What is a B-patch?'), L('Ein kleiner Zwischen-Patch nach einem großen Patch, mit dem Riot schnell Fehler behebt oder zu starke Dinge abschwächt.', 'A small follow-up patch after a main patch that Riot uses to quickly fix bugs or tone down things that are too strong.')]],
@@ -7461,7 +7461,7 @@ const seoComps = t => mainComps.filter(c=>c.tier === t);
 /* Rang-Artikel: LP-Tabelle (Standard ohne Sonderfälle), Tipps je Rang, Comps zum Klettern */
 const RK_LP = [40, 30, 20, 10, -10, -20, -30, -40];
 const RK_TIPS = {
-  iron:[['Ein Plan statt alles kaufen', 'One plan instead of buying everything', 'Such dir eine einfache Comp aus der Tierlist und spiel sie jede Partie. Wer die Grundlagen einer Comp kennt, landet viel öfter in den Top 4.', 'Pick one easy comp from the tier list and play it every game. Knowing one comp well puts you in the top 4 far more often.'],
+  iron:[['Ein Plan statt alles kaufen', 'One plan instead of buying everything', 'Such dir eine einfache Comp aus der Tierlist und spiel sie jede Partie. Wer die Grundlagen einer Comp kennt, landet viel öfter in den Top 4.', 'Pick one easy comp from the tierlist and play it every game. Knowing one comp well puts you in the top 4 far more often.'],
     ['Gold sparen', 'Save gold', 'Gib Gold nicht sofort aus. Schon 20 bis 30 Gold auf dem Konto bringen dir jede Runde Zinsen.', 'Don\'t spend gold right away. Even 20 to 30 gold in the bank earns you interest every round.'],
     ['Carry nach hinten', 'Carry in the back', 'Dein Champion mit den Items gehört in die hinterste Reihe, die Tanks nach vorne.', 'Your item carry belongs in the back row, tanks in the front.']],
   bronze:[['Zinsen mitnehmen', 'Take the interest', 'Bleib über einer Zehnerstufe, wenn du Gold ausgibst. Bis 50 Gold zahlt sich jedes Sparen aus.', 'Stay above a multiple of ten when you spend. Saving pays off all the way to 50 gold.'],
@@ -7541,12 +7541,12 @@ const SEO_ART = {
 
   home: ()=>{ const S = TFT_DATA.set, PT = seoPT(), sc = seoComps('S').map(c=>esc(c.name)), T = ART_TOOLS(), n = csList().length;
     const tools = ['rolldown', 'augments', 'dps', 'drops', 'builder', 'simulator', 'tierlist'].map(k=>T[k]).filter(Boolean);
-    return {h:L(`TFTClimb: TFT Tierlist, Tools und Cheatsheets für Set ${S}`, `TFTClimb: TFT tier list, tools and cheatsheets for Set ${S}`),
+    return {h:L(`TFTClimb: TFT Tierlist, Tools und Cheatsheets für Set ${S}`, `TFTClimb: TFT tierlist, tools and cheatsheets for Set ${S}`),
     i:L(`TFTClimb ist die TFT-Seite von Challenger-Spieler Claudio „CrazYSlayt“. Hier findest du alles für deinen Climb in Teamfight Tactics: eine Tierlist mit den stärksten Comps von Patch ${PT}, kostenlose Rechner, Cheatsheets mit allen Zahlen des Sets, eine Bibliothek mit allen Champions, Items und Traits – und Coaching, wenn du schneller aufsteigen willst.`,
-      `TFTClimb is the TFT site of Challenger player Claudio “CrazYSlayt”. Here you find everything for your climb in Teamfight Tactics: a tier list with the strongest comps of patch ${PT}, free calculators, cheatsheets with every number of the set, a library with every champion, item and trait – and coaching if you want to climb faster.`),
-    st:[[mainComps.length, L(`Comps in der Tierlist für Patch ${PT}`, `comps in the tier list for patch ${PT}`)], [tools.length, L('kostenlose TFT-Tools', 'free TFT tools')], [n, L('Cheatsheets mit allen Zahlen des Sets', 'cheatsheets with every number of the set'), 'g']],
-    s:[['tierlist', L(`Die TFT Tierlist für Patch ${PT}`, `The TFT tier list for patch ${PT}`), csPs(L(`Die ${artA('/tierlist', 'Tierlist')} bewertet ${mainComps.length} Comps von S bis C, dazu situative Comps für besondere Lagen. Jede Comp zeigt Aufstellung, Items, Augments und den Spielplan.${sc.length ? ` Aktuell im S-Tier: ${csJoin(sc)}.` : ''} Eigene Tierlists gibt es außerdem für Items, Augments und die Champions, die du in Stage 1 halten solltest.`,
-        `The ${artA('/tierlist', 'tier list')} rates ${mainComps.length} comps from S to C, plus situational comps for special spots. Every comp shows its board, items, augments and game plan.${sc.length ? ` Currently in S tier: ${csJoin(sc)}.` : ''} There are also tier lists for items, augments and the champions worth holding in stage 1.`))],
+      `TFTClimb is the TFT site of Challenger player Claudio “CrazYSlayt”. Here you find everything for your climb in Teamfight Tactics: a tierlist with the strongest comps of patch ${PT}, free calculators, cheatsheets with every number of the set, a library with every champion, item and trait – and coaching if you want to climb faster.`),
+    st:[[mainComps.length, L(`Comps in der Tierlist für Patch ${PT}`, `comps in the tierlist for patch ${PT}`)], [tools.length, L('kostenlose TFT-Tools', 'free TFT tools')], [n, L('Cheatsheets mit allen Zahlen des Sets', 'cheatsheets with every number of the set'), 'g']],
+    s:[['tierlist', L(`Die TFT Tierlist für Patch ${PT}`, `The TFT tierlist for patch ${PT}`), csPs(L(`Die ${artA('/tierlist', 'Tierlist')} bewertet ${mainComps.length} Comps von S bis C, dazu situative Comps für besondere Lagen. Jede Comp zeigt Aufstellung, Items, Augments und den Spielplan.${sc.length ? ` Aktuell im S-Tier: ${csJoin(sc)}.` : ''} Eigene Tierlists gibt es außerdem für Items, Augments und die Champions, die du in Stage 1 halten solltest.`,
+        `The ${artA('/tierlist', 'tierlist')} rates ${mainComps.length} comps from S to C, plus situational comps for special spots. Every comp shows its board, items, augments and game plan.${sc.length ? ` Currently in S tier: ${csJoin(sc)}.` : ''} There are also tierlists for items, augments and the champions worth holding in stage 1.`))],
       ['tools', L('Kostenlose TFT-Tools', 'Free TFT tools'), csPs(L('Alle Tools laufen im Browser, ohne Anmeldung und mit den Daten des aktuellen Patches:', 'Every tool runs in your browser, without sign-up and with the data of the current patch:'))
         + csUl(tools.map(t=>`${artA(t[0], t[2])} – ${t[3]}`))],
       ['cheatsheets', L('TFT Cheatsheets: alle Zahlen des Sets', 'TFT cheatsheets: every number of the set'), csPs(L(`${n} ${artA('/cheatsheet', 'Cheatsheets')} zum schnellen Nachschlagen neben dem Spiel: Shop Odds und XP, Augment-Stufen, Encounter, Loot-Orbs, Spielerschaden, Embleme sowie Tabellen zu einzelnen Augments und Traits. Jede Tabelle kannst du als Bild ausschneiden und teilen.`,
@@ -7560,55 +7560,55 @@ const SEO_ART = {
       ['nextset', L(`TFT Set ${nsNext()}: das nächste Set`, `TFT Set ${nsNext()}: the next set`), csPs(L(`Wann der PBE startet, wann Set ${nsNext()} live geht und ab dem PBE alle neuen Champions, Traits und Augments: ${artA(nsHref(), `TFT Set ${nsNext()}`)}.`, `When the PBE starts, when Set ${nsNext()} goes live and, from the PBE on, every new champion, trait and augment: ${artA(nsHref(), `TFT Set ${nsNext()}`)}.`))],
       ['coaching', L('TFT Coaching von TFTClimb', 'TFT coaching by TFTClimb'), csPs(L(`Du willst gezielt besser werden? Im ${artA('/coaching', 'Coaching')} schauen wir uns deine Partien an und arbeiten an den Entscheidungen, die dich LP kosten – von der Econ über den Rolldown bis zur Positionierung.`,
         `Want to improve with purpose? In ${artA('/coaching', 'coaching')} we look at your games and work on the decisions that cost you LP – from econ and rolldowns to positioning.`))]],
-    q:[[L('Ist TFTClimb kostenlos?', 'Is TFTClimb free?'), L('Ja. Tierlist, Tools, Cheatsheets, Bibliothek und Patch Notes sind kostenlos und ohne Anmeldung nutzbar. Coaching ist ein eigenes Angebot.', 'Yes. Tier list, tools, cheatsheets, library and patch notes are free and need no sign-up. Coaching is a separate offer.')],
-      [L('Wie oft wird die Tierlist aktualisiert?', 'How often is the tier list updated?'), L('Mit jedem Patch, also etwa alle zwei Wochen. Neue, steigende und fallende Comps sind in der Tierlist markiert.', 'With every patch, so about every two weeks. New, rising and falling comps are marked in the tier list.')],
+    q:[[L('Ist TFTClimb kostenlos?', 'Is TFTClimb free?'), L('Ja. Tierlist, Tools, Cheatsheets, Bibliothek und Patch Notes sind kostenlos und ohne Anmeldung nutzbar. Coaching ist ein eigenes Angebot.', 'Yes. Tierlist, tools, cheatsheets, library and patch notes are free and need no sign-up. Coaching is a separate offer.')],
+      [L('Wie oft wird die Tierlist aktualisiert?', 'How often is the tierlist updated?'), L('Mit jedem Patch, also etwa alle zwei Wochen. Neue, steigende und fallende Comps sind in der Tierlist markiert.', 'With every patch, so about every two weeks. New, rising and falling comps are marked in the tierlist.')],
       [L('Gibt es TFTClimb auch auf Englisch?', 'Is TFTClimb available in German?'), L('Ja, alle Seiten gibt es auch auf Englisch. Die Sprache stellst du in den Einstellungen oben rechts um.', 'Yes, every page is also available in German. You can switch the language in the settings at the top right.')]],
     ln:['tierlist', 'rolldown', 'all', 'patches']}; },
   tl: tab=>{ const S = TFT_DATA.set, PT = seoPT(), cnt = t => seoComps(t).length, cpl = (t, en) => cnt(t) + (en ? (cnt(t) === 1 ? ' comp' : ' comps') : cnt(t) === 1 ? ' Comp' : ' Comps'), sc = seoComps('S').map(c=>esc(c.name));
     const lnk = (u, de, en) => artA(u, L(de, en));
     if(tab === 'items') { const n = k => ITEMS.filter(i=>i.cat === k).length;
-      return {h:L(`TFT Item-Tierlist für Patch ${PT}`, `TFT item tier list for patch ${PT}`),
-      i:L(`Die Item-Tierlist zeigt, welche Items in Set ${S} gerade am stärksten sind – von den normalen kombinierten Items über Lichtversionen und Artefakte bis zu den Emblemen. Klick auf ein Item für Werte und Rezept.`, `The item tier list shows which items are strongest in Set ${S} right now – from regular combined items to radiant versions, artifacts and emblems. Click an item for its stats and recipe.`),
+      return {h:L(`TFT Item-Tierlist für Patch ${PT}`, `TFT item tierlist for patch ${PT}`),
+      i:L(`Die Item-Tierlist zeigt, welche Items in Set ${S} gerade am stärksten sind – von den normalen kombinierten Items über Lichtversionen und Artefakte bis zu den Emblemen. Klick auf ein Item für Werte und Rezept.`, `The item tierlist shows which items are strongest in Set ${S} right now – from regular combined items to radiant versions, artifacts and emblems. Click an item for its stats and recipe.`),
       s:[['kategorien', L('Die vier Item-Arten', 'The four item types'), csUl([L('<b>Kombiniert:</b> Items aus zwei Komponenten – die baust du in fast jeder Partie.', '<b>Combined:</b> items from two components – you build these almost every game.'),
           L('<b>Lichtversionen:</b> verstärkte Fassungen der normalen Items, zum Beispiel aus Augments oder Encountern.', '<b>Radiant:</b> upgraded versions of regular items, for example from augments or encounters.'),
           L('<b>Artefakte:</b> besondere Items aus Artefakt-Ambossen mit eigenen Effekten.', '<b>Artifacts:</b> special items from artifact anvils with unique effects.'),
           L(`<b>Embleme:</b> ${n('emblem')} Embleme, die einem Champion ein weiteres Attribut geben.`, `<b>Emblems:</b> ${n('emblem')} emblems that give a champion another trait.`)])],
-        ['nutzen', L('So nutzt du die Item-Tierlist', 'How to use the item tier list'), csPs(L(`Die Bewertung zeigt die allgemeine Stärke eines Items. Welches Item am besten auf deinen Carry passt, hängt von seiner Fähigkeit ab – das vergleichst du direkt im ${lnk(ART_TOOLS().dps[0], 'DPS-Rechner', 'DPS calculator')}. Welche Komponenten du gerade zu erwarten hast, zeigt die ${lnk(ART_TOOLS().drops[0], 'Item-Drop-Chance', 'item drop odds')}.`, `The rating shows an item's overall strength. Which item fits your carry best depends on its ability – compare that directly in the ${lnk(ART_TOOLS().dps[0], 'DPS-Rechner', 'DPS calculator')}. Which components you can expect right now is shown by the ${lnk(ART_TOOLS().drops[0], 'Item-Drop-Chance', 'item drop odds')}.`))]],
-      q:[[L('Welche Items sind in TFT am stärksten?', 'Which items are the strongest in TFT?'), L('Die Items ganz oben in der Tierlist. Für deinen Carry zählt aber vor allem, ob das Item zu seiner Fähigkeit passt.', 'The items at the top of the tier list. For your carry, what matters most is whether the item fits its ability.')],
+        ['nutzen', L('So nutzt du die Item-Tierlist', 'How to use the item tierlist'), csPs(L(`Die Bewertung zeigt die allgemeine Stärke eines Items. Welches Item am besten auf deinen Carry passt, hängt von seiner Fähigkeit ab – das vergleichst du direkt im ${lnk(ART_TOOLS().dps[0], 'DPS-Rechner', 'DPS calculator')}. Welche Komponenten du gerade zu erwarten hast, zeigt die ${lnk(ART_TOOLS().drops[0], 'Item-Drop-Chance', 'item drop odds')}.`, `The rating shows an item's overall strength. Which item fits your carry best depends on its ability – compare that directly in the ${lnk(ART_TOOLS().dps[0], 'DPS-Rechner', 'DPS calculator')}. Which components you can expect right now is shown by the ${lnk(ART_TOOLS().drops[0], 'Item-Drop-Chance', 'item drop odds')}.`))]],
+      q:[[L('Welche Items sind in TFT am stärksten?', 'Which items are the strongest in TFT?'), L('Die Items ganz oben in der Tierlist. Für deinen Carry zählt aber vor allem, ob das Item zu seiner Fähigkeit passt.', 'The items at the top of the tierlist. For your carry, what matters most is whether the item fits its ability.')],
         [L('Wie baue ich ein Emblem?', 'How do I build an emblem?'), L('Aus einem Pfannenwender oder einer Bratpfanne und einer Komponente. Alle Rezepte stehen im Cheatsheet Emblem-Rezepte.', 'From a spatula or a frying pan plus a component. Every recipe is in the emblem recipes cheatsheet.')]],
       ln:['items', 'dps', 'emblems', 'drops']}; }
-    if(tab === 'augments') return {h:L(`TFT Augment-Tierlist für Patch ${PT}`, `TFT augment tier list for patch ${PT}`),
-      i:L(`Die Augment-Tierlist bewertet alle Augments von Set ${S} – getrennt nach Silber, Gold und Prismatisch und nach der Phase, in der du das Augment wählst. So siehst du auf 2-1, 3-2 und 4-2 auf einen Blick, welche Wahl am stärksten ist.`, `The augment tier list rates every augment of Set ${S} – split into silver, gold and prismatic and by the stage you pick it on. So on 2-1, 3-2 and 4-2 you see at a glance which pick is strongest.`),
-      s:[['phase', L('Warum die Phase zählt', 'Why the stage matters'), csPs(L('Viele Augments sind früh stärker als spät – oder umgekehrt. Ein Wirtschafts-Augment bringt auf 2-1 viel mehr als auf 4-2, ein Combat-Augment wird mit einem fertigen Board stärker. Deshalb kannst du die Tierlist nach 2-1, 3-2 und 4-2 filtern.', 'Many augments are stronger early than late – or the other way round. An economy augment gives much more on 2-1 than on 4-2, a combat augment gets stronger with a finished board. That is why you can filter the tier list by 2-1, 3-2 and 4-2.'))],
+    if(tab === 'augments') return {h:L(`TFT Augment-Tierlist für Patch ${PT}`, `TFT augment tierlist for patch ${PT}`),
+      i:L(`Die Augment-Tierlist bewertet alle Augments von Set ${S} – getrennt nach Silber, Gold und Prismatisch und nach der Phase, in der du das Augment wählst. So siehst du auf 2-1, 3-2 und 4-2 auf einen Blick, welche Wahl am stärksten ist.`, `The augment tierlist rates every augment of Set ${S} – split into silver, gold and prismatic and by the stage you pick it on. So on 2-1, 3-2 and 4-2 you see at a glance which pick is strongest.`),
+      s:[['phase', L('Warum die Phase zählt', 'Why the stage matters'), csPs(L('Viele Augments sind früh stärker als spät – oder umgekehrt. Ein Wirtschafts-Augment bringt auf 2-1 viel mehr als auf 4-2, ein Combat-Augment wird mit einem fertigen Board stärker. Deshalb kannst du die Tierlist nach 2-1, 3-2 und 4-2 filtern.', 'Many augments are stronger early than late – or the other way round. An economy augment gives much more on 2-1 than on 4-2, a combat augment gets stronger with a finished board. That is why you can filter the tierlist by 2-1, 3-2 and 4-2.'))],
         ['stufen', L('Silber, Gold oder Prismatisch?', 'Silver, gold or prismatic?'), csPs(L(`Welche Stufe in deiner Partie kommt, legt das Spiel zu Beginn fest. Wie wahrscheinlich jede Abfolge ist, zeigen die ${lnk(ART_TOOLS().augments[0], 'Augment-Chancen', 'augment odds')} und das Cheatsheet ${lnk(csHref('augments'), csName('augments'), csName('augments'))}.`, `Which tier comes in your game is set at the start. How likely each sequence is, is shown by the ${lnk(ART_TOOLS().augments[0], 'Augment-Chancen', 'augment odds')} and the ${lnk(csHref('augments'), csName('augments'), csName('augments'))} cheatsheet.`))]],
       q:[[L('Welches Augment soll ich nehmen?', 'Which augment should I take?'), L('Das am höchsten bewertete Augment, das zu deinem Board und deiner Phase passt. Im Zweifel ist ein starkes Augment für die Wirtschaft früh die sicherere Wahl.', 'The highest rated augment that fits your board and stage. When in doubt, a strong economy augment early is the safer pick.')],
         [L('Wie oft kommt ein prismatisches Augment?', 'How often is there a prismatic augment?'), L('Das zeigen die Augment-Chancen: Mindestens ein prismatisches Augment gibt es in knapp der Hälfte der Partien.', 'The augment odds show it: almost half of all games have at least one prismatic augment.')]],
       ln:['augodds', 'augments', 'call-to-chaos', 'all']};
     if(tab === 'holds') return {h:L('TFT Holds: welche Champions du in Stage 1 behältst', 'TFT holds: which champions to keep in stage 1'),
-      i:L('In Stage 1 entscheidest du, welche Champions du hältst – Paare für frühe 2-Sterne-Units oder Champions, die in die stärksten Comps passen. Die Holds-Tierlist bewertet die 1-, 2- und 3-Koster danach, wie gut sie sich von 1-1 bis 1-3 lohnen.', 'In stage 1 you decide which champions to hold – pairs for early 2-star units or champions that fit the strongest comps. The holds tier list rates 1-, 2- and 3-costs by how worthwhile they are from 1-1 to 1-3.'),
+      i:L('In Stage 1 entscheidest du, welche Champions du hältst – Paare für frühe 2-Sterne-Units oder Champions, die in die stärksten Comps passen. Die Holds-Tierlist bewertet die 1-, 2- und 3-Koster danach, wie gut sie sich von 1-1 bis 1-3 lohnen.', 'In stage 1 you decide which champions to hold – pairs for early 2-star units or champions that fit the strongest comps. The holds tierlist rates 1-, 2- and 3-costs by how worthwhile they are from 1-1 to 1-3.'),
       s:[['warum', L('Warum gute Holds zählen', 'Why good holds matter'), csPs(L(`Wer früh die richtigen Champions hält, hat in Stage 2 ein stärkeres Board und verliert weniger Leben. Manche 1-Koster schaffen die PvE-Runden sogar allein – welche das sind, steht im Cheatsheet ${lnk(csHref('solo'), csName('solo'), csName('solo'))}.`, `Holding the right champions early gives you a stronger board in stage 2 and costs less health. Some 1-costs even win the PvE rounds on their own – which ones is in the ${lnk(csHref('solo'), csName('solo'), csName('solo'))} cheatsheet.`))]],
       q:[[L('Was bedeutet „Hold“ in TFT?', 'What does “hold” mean in TFT?'), L('Einen Champion auf der Bank behalten, statt ihn zu verkaufen – meist für ein Paar oder weil er in deine geplante Comp passt.', 'Keeping a champion on your bench instead of selling it – usually for a pair or because it fits your planned comp.')]],
       ln:['solo', 'power', 'tierlist', 'all']};
-    return {h:L(`TFT Tierlist Patch ${PT}: die besten Comps in Set ${S}`, `TFT tier list patch ${PT}: the best comps in Set ${S}`),
+    return {h:L(`TFT Tierlist Patch ${PT}: die besten Comps in Set ${S}`, `TFT tierlist patch ${PT}: the best comps in Set ${S}`),
     i:L(`Unsere Tierlist bewertet ${mainComps.length} Comps nach ihrer Stärke in Patch ${PT}, von S bis C, dazu situative Comps, die nur in bestimmten Lagen funktionieren. Jede Karte zeigt Carry, Traits und Items; ein Klick öffnet Aufstellung, Augments und Spielplan.${sc.length ? ` Aktuell am stärksten: ${csJoin(sc)}.` : ''}`,
-      `Our tier list rates ${mainComps.length} comps by their strength in patch ${PT}, from S to C, plus situational comps that only work in certain spots. Every card shows carry, traits and items; a click opens board, augments and game plan.${sc.length ? ` Strongest right now: ${csJoin(sc)}.` : ''}`),
+      `Our tierlist rates ${mainComps.length} comps by their strength in patch ${PT}, from S to C, plus situational comps that only work in certain spots. Every card shows carry, traits and items; a click opens board, augments and game plan.${sc.length ? ` Strongest right now: ${csJoin(sc)}.` : ''}`),
     st:[[cnt('S'), cnt('S') === 1 ? L('Comp im S-Tier', 'comp in S tier') : L('Comps im S-Tier', 'comps in S tier')], [mainComps.length, L(`Comps in Patch ${PT}`, `comps in patch ${PT}`)], [cnt('X'), L('situative Comps', 'situational comps'), 'g']],
-    s:[['raenge', L('So liest du die Tierlist', 'How to read the tier list'), csUl([
+    s:[['raenge', L('So liest du die Tierlist', 'How to read the tierlist'), csUl([
         L(`<b>S (${TL2_NAME.S}):</b> die stärksten Comps des Patches – ${cpl('S')}.`, `<b>S (${TL2_NAME.S}):</b> the strongest comps of the patch – ${cpl('S', 1)}.`),
         L(`<b>A (${TL2_NAME.A}):</b> sehr stark und oft genauso gut, wenn du die Units findest – ${cpl('A')}.`, `<b>A (${TL2_NAME.A}):</b> very strong and often just as good if you find the units – ${cpl('A', 1)}.`),
         L(`<b>B (${TL2_NAME.B}):</b> spielbar, aber mit klaren Schwächen – ${cpl('B')}.`, `<b>B (${TL2_NAME.B}):</b> playable, but with clear weaknesses – ${cpl('B', 1)}.`),
         L(`<b>C (${TL2_NAME.C}):</b> nur, wenn alles passt – ${cpl('C')}.`, `<b>C (${TL2_NAME.C}):</b> only when everything lines up – ${cpl('C', 1)}.`),
         L(`<b>Situativ (${TL2_NAME.X}):</b> stark mit dem richtigen Augment, Encounter oder Item – ${cpl('X')}.`, `<b>Situational (${TL2_NAME.X}):</b> strong with the right augment, encounter or item – ${cpl('X', 1)}.`)])],
-      ['arten', L('Die Comp-Arten', 'The comp types'), csPs(L('Über „Comp-Art“ filterst du die Tierlist nach Spielweise:', 'Use “comp type” to filter the tier list by play style:')) + csUl([
+      ['arten', L('Die Comp-Arten', 'The comp types'), csPs(L('Über „Comp-Art“ filterst du die Tierlist nach Spielweise:', 'Use “comp type” to filter the tierlist by play style:')) + csUl([
         L('<b>Reroll (1, 2 oder 3 Kosten):</b> Du rollst auf niedrigem Level, bis deine günstigen Carrys 3 Sterne haben.', '<b>Reroll (1, 2 or 3 cost):</b> you roll on a low level until your cheap carries are 3 stars.'),
         L('<b>Fast 8:</b> Du sparst Leben und Gold und suchst auf Level 8 deine 4-Kosten-Carrys.', '<b>Fast 8:</b> you save health and gold and look for your 4-cost carries on level 8.'),
         L('<b>Fast 9:</b> maximale Econ für die 5-Koster auf Level 9.', '<b>Fast 9:</b> maximum econ for the 5-costs on level 9.'),
         L('<b>Lose Streak:</b> früh bewusst verlieren, Gold und Komponenten sammeln, später stabilisieren.', '<b>Lose streak:</b> lose on purpose early, collect gold and components, stabilise later.')])
         + csPs(L(`Wie viel Gold ein Rolldown für deine Comp braucht, rechnet der ${lnk(ART_TOOLS().rolldown[0], 'Rolldown-Rechner', 'rolldown calculator')} aus.`, `How much gold a rolldown for your comp needs is worked out by the ${lnk(ART_TOOLS().rolldown[0], 'Rolldown-Rechner', 'rolldown calculator')}.`))],
-      ['patch', L('Wann sich die Tierlist ändert', 'When the tier list changes'), csPs(L(`Nach jedem Patch prüfen wir die Bewertungen neu. Neue Comps und Comps, die steigen oder fallen, sind markiert. Was sich im Patch geändert hat, steht in den ${lnk('/patches', 'Patch Notes', 'patch notes')}.`, `After every patch we re-check the ratings. New comps and comps that rise or fall are marked. What changed in the patch is in the ${lnk('/patches', 'Patch Notes', 'patch notes')}.`))]],
-    q:[[L('Welche Comp ist aktuell die beste?', 'Which comp is the best right now?'), sc.length ? L(`Im S-Tier stehen gerade ${csJoin(seoComps('S').map(c=>c.name))}.`, `S tier currently holds ${csJoin(seoComps('S').map(c=>c.name))}.`) : L('Die Comps ganz oben in der Tierlist.', 'The comps at the top of the tier list.')],
-      [L('Was bedeutet „situativ“ in der Tierlist?', 'What does “situational” mean in the tier list?'), L('Diese Comps sind nur mit dem passenden Augment, Encounter oder Item stark. Spiel sie, wenn deine Partie sie dir anbietet.', 'These comps are only strong with the right augment, encounter or item. Play them when your game offers them.')],
-      [L('Wie oft wird die Tierlist aktualisiert?', 'How often is the tier list updated?'), L('Mit jedem Patch, also etwa alle zwei Wochen.', 'With every patch, so about every two weeks.')]],
+      ['patch', L('Wann sich die Tierlist ändert', 'When the tierlist changes'), csPs(L(`Nach jedem Patch prüfen wir die Bewertungen neu. Neue Comps und Comps, die steigen oder fallen, sind markiert. Was sich im Patch geändert hat, steht in den ${lnk('/patches', 'Patch Notes', 'patch notes')}.`, `After every patch we re-check the ratings. New comps and comps that rise or fall are marked. What changed in the patch is in the ${lnk('/patches', 'Patch Notes', 'patch notes')}.`))]],
+    q:[[L('Welche Comp ist aktuell die beste?', 'Which comp is the best right now?'), sc.length ? L(`Im S-Tier stehen gerade ${csJoin(seoComps('S').map(c=>c.name))}.`, `S tier currently holds ${csJoin(seoComps('S').map(c=>c.name))}.`) : L('Die Comps ganz oben in der Tierlist.', 'The comps at the top of the tierlist.')],
+      [L('Was bedeutet „situativ“ in der Tierlist?', 'What does “situational” mean in the tierlist?'), L('Diese Comps sind nur mit dem passenden Augment, Encounter oder Item stark. Spiel sie, wenn deine Partie sie dir anbietet.', 'These comps are only strong with the right augment, encounter or item. Play them when your game offers them.')],
+      [L('Wie oft wird die Tierlist aktualisiert?', 'How often is the tierlist updated?'), L('Mit jedem Patch, also etwa alle zwei Wochen.', 'With every patch, so about every two weeks.')]],
     ln:['rolldown', 'builder', 'shop', 'patches']}; },
   pt: ()=>{ const S = TFT_DATA.set, n = stNextPatch(), sets = [...new Set(PATCHES.map(x=>x.set))], ns = PATCHES.filter(x=>PATCH_NOTES[x.id]).length, cur = CURRENT_PATCH;
     return {h:L(`TFT Patch Notes: alle Änderungen von Set ${S}`, `TFT patch notes: every change of Set ${S}`),
@@ -7619,11 +7619,11 @@ const SEO_ART = {
       ['aufbereitet', L('So bereiten wir die Patch Notes auf', 'How we prepare the patch notes'), csUl([
         L('Alle Änderungen nach Champions, Traits, Items und Augments sortiert – mit Symbolen statt langer Textblöcke.', 'Every change sorted by champions, traits, items and augments – with icons instead of long text blocks.'),
         L('Eine Suche über alle Änderungen eines Patches, zum Beispiel nach deinem Lieblings-Champion.', 'A search across all changes of a patch, for example for your favourite champion.'),
-        ns ? L(`Bei ${ns} Patches gibt es dazu eine Einschätzung von TFTClimb, was die Änderungen für die Tierlist bedeuten.`, `For ${ns} patches there is also an assessment by TFTClimb of what the changes mean for the tier list.`) : '',
+        ns ? L(`Bei ${ns} Patches gibt es dazu eine Einschätzung von TFTClimb, was die Änderungen für die Tierlist bedeuten.`, `For ${ns} patches there is also an assessment by TFTClimb of what the changes mean for the tierlist.`) : '',
         L('Erscheint Riots deutsche Fassung später, siehst du bis dahin die englische – sie wird automatisch ersetzt.', 'If Riot publishes the German version later, you see the English one until then – it gets replaced automatically.')])],
       ['nextset', L(`Set ${nsNext()}: PBE und Release`, `Set ${nsNext()}: PBE and release`), csPs(L(`Alle Termine bis zum Start von Set ${nsNext()} und ab dem PBE alle neuen Champions, Traits und Augments findest du unter ${artA(nsHref(), `TFT Set ${nsNext()}`)}.`, `Every date until Set ${nsNext()} launches and, from the PBE on, every new champion, trait and augment is on ${artA(nsHref(), `TFT Set ${nsNext()}`)}.`))],
       ['archiv', L('Alle Patches im Archiv', 'Every patch in the archive'), csPs(L(`Im Archiv stehen ${PATCHES.length} Patches aus ${sets.length === 1 ? `Set ${sets[0]}` : `den Sets ${csJoin(sets.map(String))}`}. So kannst du nachlesen, wann ein Champion oder Item stärker oder schwächer wurde – praktisch, wenn sich eine Comp in der ${artA('/tierlist', 'Tierlist')} plötzlich verschiebt.`,
-        `The archive holds ${PATCHES.length} patches from ${sets.length === 1 ? `Set ${sets[0]}` : `Sets ${csJoin(sets.map(String))}`}. So you can look up when a champion or item got stronger or weaker – handy when a comp suddenly moves in the ${artA('/tierlist', 'tier list')}.`))]],
+        `The archive holds ${PATCHES.length} patches from ${sets.length === 1 ? `Set ${sets[0]}` : `Sets ${csJoin(sets.map(String))}`}. So you can look up when a champion or item got stronger or weaker – handy when a comp suddenly moves in the ${artA('/tierlist', 'tierlist')}.`))]],
     q:[...(n && n.id ? [[L('Wann kommt der nächste TFT-Patch?', 'When is the next TFT patch?'), L(`Als Nächstes kommt Patch ${n.id}. Den genauen Zeitpunkt zeigt der Patch-Countdown.`, `Next up is patch ${n.id}. The patch countdown shows the exact time.`)]] : []),
       [L('Was ist ein B-Patch?', 'What is a B-patch?'), L('Ein kleiner Zwischen-Patch nach einem großen Patch, mit dem Riot schnell Fehler behebt oder zu starke Dinge abschwächt.', 'A small follow-up patch after a main patch that Riot uses to quickly fix bugs or tone down things that are too strong.')],
       [L('Woher kommen die Patch Notes?', 'Where do the patch notes come from?'), L('Aus den offiziellen Patch Notes von Riot Games. Wir sortieren sie und bereiten sie übersichtlich auf – im Zweifel gilt das Original bei Riot.', 'From the official patch notes by Riot Games. We sort and prepare them – if in doubt, the original at Riot applies.')]],
@@ -7699,8 +7699,8 @@ SEO_ART.ns = (n, D, o)=>{ const S = TFT_DATA.set, {pbe, live, phase} = o, dd = d
       pbe ? (pbe.est ? L(`<b>PBE-Start:</b> voraussichtlich ${esc(dd(pbe))} – Riot hat den Termin noch nicht bestätigt.`, `<b>PBE start:</b> expected on ${esc(dd(pbe))} – Riot has not confirmed the date yet.`)
         : L(`<b>PBE-Start:</b> ${esc(dd(pbe))} – mit Patch ${esc(pbe.id)}${evs.length ? ` (${esc(evs.join(', '))})` : ''}.`, `<b>PBE start:</b> ${esc(dd(pbe))} – with patch ${esc(pbe.id)}${evs.length ? ` (${esc(evs.join(', '))})` : ''}.`)) : '',
       live ? L(`<b>Release:</b> ${esc(dd(live))} mit Patch ${esc(live.id)}.`, `<b>Release:</b> ${esc(dd(live))} with patch ${esc(live.id)}.`) : '',
-      phase === 'live' ? L(`<b>Jetzt:</b> Set ${n} ist das Live-Set – die ${artA('/tierlist', 'Tierlist')}, die Cheatsheets und alle Tools zeigen Set ${n}.`, `<b>Now:</b> Set ${n} is the live set – the ${artA('/tierlist', 'tier list')}, the cheatsheets and every tool show Set ${n}.`)
-        : L(`<b>Bis dahin:</b> Set ${S} bleibt das Live-Set – die ${artA('/tierlist', 'Tierlist')} und alle Tools zeigen weiter Set ${S}.`, `<b>Until then:</b> Set ${S} stays the live set – the ${artA('/tierlist', 'tier list')} and every tool keep showing Set ${S}.`)])
+      phase === 'live' ? L(`<b>Jetzt:</b> Set ${n} ist das Live-Set – die ${artA('/tierlist', 'Tierlist')}, die Cheatsheets und alle Tools zeigen Set ${n}.`, `<b>Now:</b> Set ${n} is the live set – the ${artA('/tierlist', 'tierlist')}, the cheatsheets and every tool show Set ${n}.`)
+        : L(`<b>Bis dahin:</b> Set ${S} bleibt das Live-Set – die ${artA('/tierlist', 'Tierlist')} und alle Tools zeigen weiter Set ${S}.`, `<b>Until then:</b> Set ${S} stays the live set – the ${artA('/tierlist', 'tierlist')} and every tool keep showing Set ${S}.`)])
       + csPs(L(`Alle Termine bis zum Release stehen im ${artA(csHref('patch-schedule'), 'Patch-Plan')}, den genauen Countdown zum nächsten Patch zeigt der ${artA(COUNTDOWN_PATH, 'Patch-Countdown')}.`, `Every date until release is in the ${artA(csHref('patch-schedule'), 'patch schedule')}, the exact countdown to the next patch is in the ${artA(COUNTDOWN_PATH, 'patch countdown')}.`))],
     ['pbe', L('Was ist der PBE?', 'What is the PBE?'), csPs(L(`Der PBE (Public Beta Environment) ist Riots Testserver. Neue Sets laufen dort einige Wochen vor dem Release, damit Riot Werte und Fehler noch anpassen kann. Gespielt wird er mit einem eigenen PBE-Konto. Was du auf dem PBE siehst, ist deshalb eine Vorschau: Champions, Werte und Traits können sich bis zum Release noch ändern.`,
       `The PBE (Public Beta Environment) is Riot's test server. New sets run there a few weeks before release so Riot can still adjust values and fix bugs. You play it with a separate PBE account. What you see on the PBE is a preview: champions, stats and traits can still change until release.`))],
@@ -7710,8 +7710,8 @@ SEO_ART.ns = (n, D, o)=>{ const S = TFT_DATA.set, {pbe, live, phase} = o, dd = d
       L(`<b>Spielsystem:</b> Shop Odds, XP, Loot und Spielerschaden können sich ändern – die ${artA('/cheatsheet', 'Cheatsheets')} aktualisieren wir zum Release.`, `<b>Game system:</b> shop odds, XP, loot and player damage can change – we update the ${artA('/cheatsheet', 'cheatsheets')} for release.`),
       L('<b>Ranked:</b> Mit dem neuen Set beginnt eine neue Ranked-Saison.', '<b>Ranked:</b> a new ranked season starts with the new set.')])],
     ['tftclimb', L(`Set ${n} bei TFTClimb`, `Set ${n} on TFTClimb`), phase === 'live' ? csPs(L(`Für Set ${n} findest du bei uns die ${artA('/tierlist', 'Tierlist')} mit den besten Comps, Build-Seiten zu jedem Champion in der ${artA('/bibliothek', 'Bibliothek')}, die ${artA('/cheatsheet', 'Cheatsheets')} und den ${artA(BUILDER_PATH, 'Team Builder')}.`,
-      `For Set ${n} you find our ${artA('/tierlist', 'tier list')} with the best comps, a build page for every champion in the ${artA('/bibliothek', 'library')}, the ${artA('/cheatsheet', 'cheatsheets')} and the ${artA(BUILDER_PATH, 'team builder')}.`)) : csPs(L(`Ab dem PBE findest du alle Champions, Traits und Augments von Set ${n} auf dieser Seite. Über die Set-Auswahl oben rechts schaltest du die ganze Seite auf Set ${n} um – Bibliothek, Team Builder und Tools nutzen dann die PBE-Daten. Zum Release folgen Tierlist, Cheatsheets und Comp-Guides für Set ${n}.`,
-      `From the PBE on you find every champion, trait and augment of Set ${n} on this page. With the set selector at the top right you switch the whole site to Set ${n} – library, team builder and tools then use the PBE data. Tier list, cheatsheets and comp guides for Set ${n} follow at release.`))]],
+      `For Set ${n} you find our ${artA('/tierlist', 'tierlist')} with the best comps, a build page for every champion in the ${artA('/bibliothek', 'library')}, the ${artA('/cheatsheet', 'cheatsheets')} and the ${artA(BUILDER_PATH, 'team builder')}.`)) : csPs(L(`Ab dem PBE findest du alle Champions, Traits und Augments von Set ${n} auf dieser Seite. Über die Set-Auswahl oben rechts schaltest du die ganze Seite auf Set ${n} um – Bibliothek, Team Builder und Tools nutzen dann die PBE-Daten. Zum Release folgen Tierlist, Cheatsheets und Comp-Guides für Set ${n}.`,
+      `From the PBE on you find every champion, trait and augment of Set ${n} on this page. With the set selector at the top right you switch the whole site to Set ${n} – library, team builder and tools then use the PBE data. Tierlist, cheatsheets and comp guides for Set ${n} follow at release.`))]],
   q:[[L(`Wann kommt TFT Set ${n}?`, `When does TFT Set ${n} come out?`), live ? L(`Set ${n} startet am ${dd(live)} mit Patch ${live.id}${pbe ? `, auf dem PBE ${vo}schon ab dem ${dd(pbe)}` : ''}.`, `Set ${n} launches on ${dd(live)} with patch ${live.id}${pbe ? `, on the PBE ${vo}from ${dd(pbe)}` : ''}.`) : L(`Den genauen Termin nennt Riot im Patch-Plan – sobald er feststeht, steht er hier.`, `Riot announces the exact date in the patch schedule – as soon as it is set, it is listed here.`)],
     [L(`Kann ich Set ${n} schon spielen?`, `Can I play Set ${n} already?`), phase === 'live' ? L(`Ja. Set ${n} läuft ${live ? `seit dem ${dd(live)} ` : ''}auf den normalen Servern – in Normal und Ranked.`, `Yes. Set ${n} has been on the regular servers ${live ? `since ${dd(live)} ` : ''}– in normal and ranked.`) : L(`${phase === 'soon' ? `Ab dem PBE-Start${pbe ? ` ${vo}am ${dd(pbe)}` : ''}` : 'Ja'}: auf dem PBE, Riots Testserver, mit einem eigenen PBE-Konto. Auf den normalen Servern erst ab dem Release.`, `${phase === 'soon' ? `From the PBE start${pbe ? ` ${vo}on ${dd(pbe)}` : ''}` : 'Yes'}: on the PBE, Riot's test server, with a separate PBE account. On the regular servers only from release.`)],
     [L('Wird mein Rang zurückgesetzt?', 'Will my rank be reset?'), L('Mit jedem neuen Set beginnt eine neue Ranked-Saison – du startest dann neu in die Platzierung.', 'Every new set starts a new ranked season – you begin your climb anew.')]],
@@ -7727,7 +7727,7 @@ function nsTierHTML(n, D){
   const cs = (T.comps || []).filter(c=>c.main && !c.hidden && 'SA'.includes(c.tier)); if(!cs.length) return '';
   const img = u => { const c = (D.champions || []).find(x=>x.n === u); return c ? (D.cdn || '') + (c.sq || c.tile) : ''; };
   const href = `${EN ? '/en' : ''}/tft-set-${n}/tierlist`;
-  return `<section class="ns-box ns-tl"><div class="ns-hd"><h2>${L(`TFT Set ${n} Tierlist (PBE)`, `TFT Set ${n} Tier List (PBE)`)}</h2><a class="btn btn-primary" href="${href}">${L('Zur ganzen Tierlist', 'Full tier list')} →</a></div>
+  return `<section class="ns-box ns-tl"><div class="ns-hd"><h2>${L(`TFT Set ${n} Tierlist (PBE)`, `TFT Set ${n} Tierlist (PBE)`)}</h2><a class="btn btn-primary" href="${href}">${L('Zur ganzen Tierlist', 'Full tierlist')} →</a></div>
     <p class="ns-note">${L(`Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.`, `The strongest comps on the PBE – updated until release.`)}</p>
     <div class="ns-tlg">${cs.map(c=>`<a class="ns-tlc" href="${href}" style="--tc:${TIER_COL[c.tier]}"><b>${c.tier}</b>${img(c.carry) ? `<img src="${img(c.carry)}" alt="" width="44" height="44" loading="lazy">` : ''}<span>${esc(c.name)}<small>${esc(L(STYLE_DE[c.style] || c.style, c.style))}</small></span></a>`).join('')}</div></section>`;
 }
@@ -7999,7 +7999,7 @@ function csPreview(id){
   if(id==='gold-subscription' && CS.goldSub){ const r = [...CS.goldSub.rows].sort((a,b)=>b[0]-a[0])[0]; return r[1].slice(1, 7).map((g, i)=>pill('Stage ' + (i + 2), g)).join('') + `<span class="csp-note">${L('häufigste Zeile', 'most common row')} (${csPct(r[0])})</span>`; }
   if(id==='reroll-subscription' && CS.rerollSub) return CS.rerollSub.rows.map(([s, r])=>pill('Stage ' + s, r)).join('');
   if(id==='shop' && SHOP) return SHOP.odds[7].map((o, c)=>pill(`<i class="cdot c${c+1}"></i>${c+1}`, o + L(' %', '%'))).join('');
-  if(id==='encounters' && ENCS.length) return [...ENCS].sort((a,b)=>b.w - a.w).slice(0, 3).map(e=>pill(esc(e.n), Math.round(e.w / ENC_W * 100) + L(' %', '%'))).join('');
+  if(id==='encounters' && ENCS.length) return [...ENCS].sort((a,b)=>b.w - a.w).slice(0, 3).map(e=>pill(esc(e.n), encPctTxt(e.w / ENC_W * 100))).join('');
   if(id==='solo' && CS.solo) return CS.solo.rounds[0][1].map(n=>`<img class="csp-ch" src="${champImg(n) || champFallback(n)}" alt="${esc(n)}" title="${esc(n)}" width="34" height="34" loading="lazy">`).join('');
   return '';
 }
@@ -8220,19 +8220,19 @@ const kwNorm = s => String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-
 function pageMeta(page, sub){
   const S = `Set ${TFT_DATA.set}`, P = TL_PATCH ? ` (Patch ${TL_PATCH})` : '', PS = TL_PATCH ? `Patch ${TL_PATCH}` : S, rk = rankBy[sub];
   switch(page){
-    case 'home': return [L('TFTClimb – TFT Tierlist, Comps & Coaching', 'TFTClimb – TFT Tier List, Comps & Coaching'), L(`TFT Tierlist für ${S} von Challenger-Spielern: die besten Comps mit Items, Augments und Aufstellung – dazu Tools und Coaching.`,
-      `TFT tier list for ${S} by Challenger players: the best comps with items, augments and positioning – plus tools and coaching.`)];
+    case 'home': return [L('TFTClimb – TFT Tierlist, Comps & Coaching', 'TFTClimb – TFT Tierlist, Comps & Coaching'), L(`TFT Tierlist für ${S} von Challenger-Spielern: die besten Comps mit Items, Augments und Aufstellung – dazu Tools und Coaching.`,
+      `TFT tierlist for ${S} by Challenger players: the best comps with items, augments and positioning – plus tools and coaching.`)];
     case 'tierlist':
-      if(SET_TL) return [L(`TFT Set ${TFT_DATA.set} Tierlist (PBE) – die besten Comps`, `TFT Set ${TFT_DATA.set} Tier List (PBE) – Best Comps`), L(`TFT Set ${TFT_DATA.set} Tierlist vom Challenger: die stärksten Comps auf dem PBE mit Aufstellung, Items und Spielplan – laufend aktualisiert.`,
-        `TFT Set ${TFT_DATA.set} tier list by a Challenger: the strongest comps on the PBE with positioning, items and game plan – updated constantly.`)];
-      if(sub==='items') return [L(`TFT Item-Tierlist ${PS}`, `TFT Item Tier List ${PS}`), L(`TFT Item-Tierlist ${S}: die stärksten kombinierten Items, Lichtversionen, Artefakte und Embleme.`,
-        `TFT item tier list ${S}: the strongest combined items, radiant items, artifacts and emblems.`)];
-      if(sub==='augments') return [L(`TFT Augment-Tierlist ${PS}`, `TFT Augment Tier List ${PS}`), L(`TFT Augment-Tierlist ${S}: die besten Augments in Silber, Gold und Prismatisch für 2-1, 3-2 und 4-2.`,
-        `TFT augment tier list ${S}: the best silver, gold and prismatic augments for 2-1, 3-2 and 4-2.`)];
-      if(sub==='holds') return [L(`TFT Holds-Tierlist ${PS}`, `TFT Holds Tier List ${PS}`), L(`TFT Holds-Tierlist ${S}: welche 1-, 2- und 3-Kosten-Champions du von 1-1 bis 1-3 halten solltest.`,
-        `TFT holds tier list ${S}: which 1, 2 and 3 cost champions to hold from 1-1 to 1-3.`)];
-      return [L(`TFT Tierlist ${PS} – die besten Comps`, `TFT Tier List ${PS} – the Best Comps`), L(`TFT Tierlist ${S}${P}: die besten Comps mit Aufstellung, Items, Augments und Spielplan.`,
-        `TFT tier list ${S}${P}: the best comps with positioning, items, augments and game plan.`)];
+      if(SET_TL) return [L(`TFT Set ${TFT_DATA.set} Tierlist (PBE) – die besten Comps`, `TFT Set ${TFT_DATA.set} Tierlist (PBE) – Best Comps`), L(`TFT Set ${TFT_DATA.set} Tierlist vom Challenger: die stärksten Comps auf dem PBE mit Aufstellung, Items und Spielplan – laufend aktualisiert.`,
+        `TFT Set ${TFT_DATA.set} tierlist by a Challenger: the strongest comps on the PBE with positioning, items and game plan – updated constantly.`)];
+      if(sub==='items') return [L(`TFT Item-Tierlist ${PS}`, `TFT Item Tierlist ${PS}`), L(`TFT Item-Tierlist ${S}: die stärksten kombinierten Items, Lichtversionen, Artefakte und Embleme.`,
+        `TFT item tierlist ${S}: the strongest combined items, radiant items, artifacts and emblems.`)];
+      if(sub==='augments') return [L(`TFT Augment-Tierlist ${PS}`, `TFT Augment Tierlist ${PS}`), L(`TFT Augment-Tierlist ${S}: die besten Augments in Silber, Gold und Prismatisch für 2-1, 3-2 und 4-2.`,
+        `TFT augment tierlist ${S}: the best silver, gold and prismatic augments for 2-1, 3-2 and 4-2.`)];
+      if(sub==='holds') return [L(`TFT Holds-Tierlist ${PS}`, `TFT Holds Tierlist ${PS}`), L(`TFT Holds-Tierlist ${S}: welche 1-, 2- und 3-Kosten-Champions du von 1-1 bis 1-3 halten solltest.`,
+        `TFT holds tierlist ${S}: which 1, 2 and 3 cost champions to hold from 1-1 to 1-3.`)];
+      return [L(`TFT Tierlist ${PS} – die besten Comps`, `TFT Tierlist ${PS} – the Best Comps`), L(`TFT Tierlist ${S}${P}: die besten Comps mit Aufstellung, Items, Augments und Spielplan.`,
+        `TFT tierlist ${S}${P}: the best comps with positioning, items, augments and game plan.`)];
     case 'bibliothek':
       if(sub==='items') return [L(`TFT Items ${S} – Rezepte & Werte`, `TFT Items ${S} – Recipes & Stats`), L(`Alle TFT Items in ${S}: Rezepte, Komponenten, Lichtversionen, Artefakte und Embleme mit ihren Werten auf einen Blick.`,
         `All TFT items in ${S}: recipes, components, radiant items, artifacts and emblems with their stats at a glance.`)];
@@ -8241,7 +8241,7 @@ function pageMeta(page, sub){
       if(sub==='traits') return [L(`TFT Traits ${S} – Stufen & Units`, `TFT Traits ${S} – Tiers & Units`), L(`Alle TFT Traits in ${S}: Ursprünge und Klassen mit Stufen, Effekten und den passenden Champions auf einen Blick.`,
         `All TFT traits in ${S}: origins and classes with tiers, effects and the matching champions at a glance.`)];
       return [L(`TFT Champions ${S} – Kosten & Traits`, `TFT Champions ${S} – Cost & Traits`), L(`Alle ${champions.length} TFT Champions in ${S}: Kosten, Traits und Fähigkeiten – mit den besten Items und Builds aus unserer Tierlist.`,
-        `All ${champions.length} TFT champions in ${S}: cost, traits and abilities – with the best items and builds from our tier list.`)];
+        `All ${champions.length} TFT champions in ${S}: cost, traits and abilities – with the best items and builds from our tierlist.`)];
     case 'ranks': {
       if(rk){ const apex = ['master', 'grandmaster', 'challenger'].includes(sub), en = tr(rk.n);
         return [L(fitT(`TFT Rang ${rk.n}: Verteilung, LP & Tipps`), fitT(`TFT Rank ${en}: Distribution, LP & Tips`)),
@@ -8259,11 +8259,11 @@ function pageMeta(page, sub){
       const u = (CH_DATA[c.n] || {}).unlock;
       if(u) return [L(fitT(`${c.n} freischalten: TFT ${S} Unlock & Build`, `${c.n} freischalten – TFT ${S}`), fitT(`How to Unlock ${c.n} in TFT ${S} & Build`, `How to Unlock ${c.n} in TFT ${S}`)),
         L(fit(`${c.n} in TFT ${S} freischalten: ${u.de}. Dazu die besten Items, Comps und Werte.`, `${c.n} in TFT ${S} freischalten: ${u.de}.`, `${c.n} in TFT ${S} freischalten: Bedingung, beste Items, Comps und Werte aus unserer Tierlist.`),
-          fit(`How to unlock ${c.n} in TFT ${S}: ${u.en}. Plus the best items, comps and stats.`, `How to unlock ${c.n} in TFT ${S}: ${u.en}.`, `How to unlock ${c.n} in TFT ${S}: condition, best items, comps and stats from our tier list.`))];
+          fit(`How to unlock ${c.n} in TFT ${S}: ${u.en}. Plus the best items, comps and stats.`, `How to unlock ${c.n} in TFT ${S}: ${u.en}.`, `How to unlock ${c.n} in TFT ${S}: condition, best items, comps and stats from our tierlist.`))];
       return [`${c.n} TFT Build ${S} – Items & Comps`, L(fit(`${c.n} TFT Build für ${S}: die besten Items, Comps und Traits, dazu Fähigkeit und Werte – mit Builds aus unserer Challenger-Tierlist.`,
         `${c.n} TFT Build für ${S}: die besten Items, Comps und Traits, dazu Fähigkeit und Werte – aus unserer Tierlist.`),
-        fit(`${c.n} TFT build for ${S}: the best items, comps and traits, plus ability and stats – with builds from our Challenger tier list.`,
-        `${c.n} TFT build for ${S}: the best items, comps and traits, plus ability and stats – from our tier list.`))];
+        fit(`${c.n} TFT build for ${S}: the best items, comps and traits, plus ability and stats – with builds from our Challenger tierlist.`,
+        `${c.n} TFT build for ${S}: the best items, comps and traits, plus ability and stats – from our tierlist.`))];
     }
     case 'comp': {
       const c = compByKey[sub];
@@ -8271,7 +8271,7 @@ function pageMeta(page, sub){
       const tDe = c.tier === 'X' ? 'situativ' : c.tier + '-Tier', tEn = c.tier === 'X' ? 'situational' : c.tier + '-tier';
       return [L(`${c.name} – TFT Comp Guide ${S}`, `${c.name} – TFT Comp Guide ${S}`), L(fit(`${c.name} TFT Comp Guide (${S}): Aufstellung, Items für ${c.carry}, Augments und Spielplan – ${tDe} in unserer Tierlist.`,
         `${c.name} TFT Comp Guide (${S}): Aufstellung, Items für ${c.carry}, Augments und Spielplan – ${tDe}.`, `${c.name} TFT Comp Guide: Aufstellung, Items, Augments und Spielplan – ${tDe}.`),
-        fit(`${c.name} TFT comp guide (${S}): positioning, items for ${c.carry}, augments and game plan – ${tEn} in our tier list.`,
+        fit(`${c.name} TFT comp guide (${S}): positioning, items for ${c.carry}, augments and game plan – ${tEn} in our tierlist.`,
         `${c.name} TFT comp guide (${S}): positioning, items for ${c.carry}, augments and game plan – ${tEn}.`, `${c.name} TFT comp guide: positioning, items, augments and game plan – ${tEn}.`))];
     }
     case 'setnews': { const p = nwBy(sub); return [nwL(p.seo), nwL(p.meta)]; }
@@ -8348,9 +8348,9 @@ function pageMeta(page, sub){
       // Keyword: „Augment-Chancen“ / „augment odds“ – so wird gesucht (nicht „Vorhersage“)
       if(sub==='augments') return [L(`TFT Augment-Chancen ${S} – Prismatisch-Rechner`, `TFT Augment Odds ${S} – Prismatic Calculator`), L(`TFT Augment-Chancen ${S}: alle Augment-Wahrscheinlichkeiten für 2-1, 3-2 und 4-2 – wie oft kommt ein prismatisches Augment?`,
         `TFT augment odds for ${S}: your prismatic augment chance and the tier odds for 2-1, 3-2 and 4-2 – calculated live after every pick.`)];
-      // Keyword DE: „Tierlist erstellen“ (so wird gesucht), EN: „tier list maker“
-      if(sub==='tierlist') return [L(`TFT Tierlist erstellen ${S} – Tierlist-Maker`, `TFT Tier List Maker ${S} – Your Own List`), L(`TFT Tierlist erstellen für ${S}: Champions, Items und Augments per Drag & Drop ranken und deine Tierlist als Link teilen.`,
-        `Free TFT tier list maker for ${S}: rank champions, items and augments by drag & drop and share your tier list as a link.`)];
+      // Keyword DE: „Tierlist erstellen“ (so wird gesucht), EN: „tierlist maker“
+      if(sub==='tierlist') return [L(`TFT Tierlist erstellen ${S} – Tierlist-Maker`, `TFT Tierlist Maker ${S} – Your Own List`), L(`TFT Tierlist erstellen für ${S}: Champions, Items und Augments per Drag & Drop ranken und deine Tierlist als Link teilen.`,
+        `Free TFT tierlist maker for ${S}: rank champions, items and augments by drag & drop and share your tierlist as a link.`)];
       // Keyword: Rolldown-Rechner, dazu „Odds“ / „Shop Odds“ / „Reroll-Chancen“ (so wird auch gesucht)
       if(sub==='rolldown') return [L(`TFT Rolldown-Rechner ${S} – Shop Odds pro Level`, `TFT Rolldown Calculator ${S} – Shop Odds`), L(`TFT Rolldown-Rechner ${S}: Shop Odds pro Level, Pool-Größen und Reroll-Chancen – wie viel Gold brauchst du für deine Units?`,
         `TFT rolldown calculator ${S}: shop odds per level, pool sizes and reroll odds – how much gold do you need to hit your units?`)];
@@ -8364,8 +8364,8 @@ function pageMeta(page, sub){
         `TFT DPS calculator for ${S}: compare up to four item builds of a champion and see which one deals the most damage.`)];
       if(sub==='simulator') return [L(`TFT Kampf-Simulator ${S} – Teams testen`, `TFT Battle Simulator ${S} – Test Teams`), L(`TFT Kampf-Simulator für ${S}: Lass zwei Teams gegeneinander kämpfen und sieh Laufwege, Ziele und Fähigkeiten Schritt für Schritt.`,
         `TFT battle simulator for ${S}: let two teams fight each other and see paths, targets and abilities step by step.`)];
-      return [L(`TFT Tools ${S} – Rolldown, DPS & Tierlist`, `TFT Tools ${S} – Rolldown, DPS & Tier List`), L(`Kostenlose TFT Tools für ${S}: Rolldown-Rechner, DPS-Rechner, Item-Drop-Chance, Augment-Chancen und Tierlist-Maker.`,
-        `Free TFT tools for ${S}: rolldown calculator, DPS calculator, item drop odds, augment odds and tier list maker.`)];
+      return [L(`TFT Tools ${S} – Rolldown, DPS & Tierlist`, `TFT Tools ${S} – Rolldown, DPS & Tierlist`), L(`Kostenlose TFT Tools für ${S}: Rolldown-Rechner, DPS-Rechner, Item-Drop-Chance, Augment-Chancen und Tierlist-Maker.`,
+        `Free TFT tools for ${S}: rolldown calculator, DPS calculator, item drop odds, augment odds and tierlist maker.`)];
     case 'news': return ['TFT News', '', true];
     case 'admin': return ['Redaktion', '', true];
     default: return [L('Seite nicht gefunden', 'Page not found'), '', true];
@@ -8420,7 +8420,7 @@ function setMeta(page, sub){
   const chImg = chN && (champImg(chN) || champFallback(chN));
   // Tools mit eigenem Vorschaubild (tools/og-bilder.js, 1200 × 630 PNG) – große Vorschau-Karte bei Google Discover, Discord, X
   const OG_TOOL = Object.fromEntries(Object.entries({augments:['tft-augment-chancen', 'tft-augment-odds'], rolldown:['tft-rolldown-rechner', 'tft-rolldown-calculator'], builder:['tft-team-builder', 'tft-team-builder-en'],
-    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], tierlist:['tft-tierlist-maker', 'tft-tier-list-maker'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
+    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
   // Cheatsheets: eigenes Bild je Seite und Sprache (tools/og-bilder.js → assets/og/cs/<adresse>.jpg, englisch en-<adresse>.jpg)
   const csOg = page==='cheatsheet' && (!sub || csList().some(s=>s[0]===sub)) ? csOgImg(sub) : '';
   const nsOg = page==='nextset' ? `assets/og/tft-set-${sub}.jpg` : '';   // tools/og-bilder.js
@@ -8877,7 +8877,7 @@ function dshPatchHTML(P){
 }
 function dshMoreHTML(){
   const trust = `<div class="dsh-trust dsh-rv">${tioTrust(L('Bei TFTClimb kommt alles von Challenger-Spielern: Tierlist, Guides und Zahlen prüfen wir nach jedem Patch selbst – damit ihr euch aufs Climben konzentrieren könnt.',
-    'Everything on TFTClimb comes from Challenger players: we check the tier list, guides and numbers ourselves after every patch – so you can focus on climbing.'), 'claudio')}</div>`;
+    'Everything on TFTClimb comes from Challenger players: we check the tierlist, guides and numbers ourselves after every patch – so you can focus on climbing.'), 'claudio')}</div>`;
   // Guides in der Reihenfolge des Plans (Anfänger zuerst): erschienene mit ihrem Titelbild, die nächsten mit dem fertigen Vorschaubild und Datum
   const info = p => { const g = GD_DATA[p.key]; return EN ? p.te || p.t || p.key : p.t || (g && g.h1.join(' ')) || p.key; };
   // zwei Reihen (8) sichtbar, alle weiteren aufklappbar (Wunsch 19.11.)
@@ -8937,10 +8937,10 @@ function renderDash(){
   const MORE = dshMoreHTML();
   const lpStat = (key, v, tier, label) => `<a class="dsh-lp" href="/ranks/${tier.k}"><img src="${rankImg(tier)}" alt=""><span><b data-dlp="${v || 0}" data-key="${key}">${v ? fmt(v) + ' LP' : '–'}</b><small>${live}${label}</small></span></a>`;
   box.innerHTML = `
-    <div class="dsh-title"><h1>${L('TFT Tierlist, Comps', 'TFT Tier List, Comps')} <em>&amp; Coaching</em></h1></div>
+    <div class="dsh-title"><h1>${L('TFT Tierlist, Comps', 'TFT Tierlist, Comps')} <em>&amp; Coaching</em></h1></div>
     <div class="dsh-row2">
-      <section class="dsh-card dsh-mtl"><div class="dsh-h"><h2>Tierlist</h2><a href="/tierlist">${L('Ganze Tierlist', 'Full tier list')} →</a></div>
-        ${mtl || `<p class="dsh-empty">${L('Die Tierlist wird gerade neu aufgebaut.', 'The tier list is being rebuilt.')}</p>`}
+      <section class="dsh-card dsh-mtl"><div class="dsh-h"><h2>Tierlist</h2><a href="/tierlist">${L('Ganze Tierlist', 'Full tierlist')} →</a></div>
+        ${mtl || `<p class="dsh-empty">${L('Die Tierlist wird gerade neu aufgebaut.', 'The tierlist is being rebuilt.')}</p>`}
       </section>
       <section class="dsh-card dsh-coach">
         <p>${L('Fundamentals und VOD-Review mit uns – auf Deutsch oder Englisch.', 'Fundamentals and VOD reviews with us – in German or English.')}</p>
@@ -8962,7 +8962,7 @@ function renderDash(){
           ['/tools/tft-dps-rechner', 'dps', L('DPS-Rechner', 'DPS Calculator'), L('Item-Builds vergleichen', 'Compare item builds')],
           ['/tools/tft-item-drop-chance', 'drops', L('Item-Drop-Chance', 'Item Drop Odds'), L('Was droppt als Nächstes?', 'What drops next?')],
           ['/tools/tft-augment-chancen', 'augments', L('Augment-Chancen', 'Augment Odds'), L('Wie oft kommt Prismatisch?', 'How often is prismatic?')],
-          ['/tools/tft-tierlist-maker', 'tierlist', 'Tierlist-Maker', L('Eigene Tierlist bauen', 'Build your own tier list')],
+          ['/tools/tft-tierlist-maker', 'tierlist', 'Tierlist-Maker', L('Eigene Tierlist bauen', 'Build your own tierlist')],
           ['/tft-team-builder', 'teambuilder', 'Team Builder', L('Board planen & teilen', 'Plan & share boards')]
         ].map(([h, img, t, d])=>`<a href="${h}"><img src="${toolArtSrc(img, true)}" alt="" width="34" height="34" loading="lazy"><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></section>
     </div>

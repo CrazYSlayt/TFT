@@ -10,7 +10,7 @@ const CS_SLUG = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augment
   crowns: 'tft-kronen-und-reife', 'prismatic-quests': 'tft-prismatische-quests', 'beach-pop': 'tft-beach-pop-instrumente'};
 const csPath = id => '/cheatsheet/' + (CS_SLUG[id] || 'tft-' + id);
 // Englische Adressen – gleiche Tabellen wie in app.js (TOOL_SLUG_EN, CS_SLUG_EN, PAGE_EN, langPath)
-const TOOL_SLUG_EN = {rolldown: 'tft-rolldown-calculator', drops: 'tft-item-drop-odds', tierlist: 'tft-tier-list-maker', simulator: 'tft-battle-simulator', dps: 'tft-dps-calculator', augments: 'tft-augment-odds', streak: 'tft-streak-calculator', traitcalc: 'tft-trait-calculator'};
+const TOOL_SLUG_EN = {rolldown: 'tft-rolldown-calculator', drops: 'tft-item-drop-odds', tierlist: 'tft-tierlist-maker', simulator: 'tft-battle-simulator', dps: 'tft-dps-calculator', augments: 'tft-augment-odds', streak: 'tft-streak-calculator', traitcalc: 'tft-trait-calculator'};
 const CS_SLUG_EN = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augments: 'tft-augment-tiers', orbs: 'tft-loot-orbs', loot: 'tft-loot-distribution', damage: 'tft-player-damage', emblems: 'tft-emblems', solo: 'tft-solo-stage-1', 'patch-schedule': 'tft-patch-schedule', carousel: 'tft-carousel', ...BIS,
   crowns: 'tft-crowns-and-circlets', 'prismatic-quests': 'tft-prismatic-quests', 'beach-pop': 'tft-beach-pop-instruments'};
 const PAGE_EN = {'tft-erklaert': 'tft-explained', bibliothek: 'library', impressum: 'legal-notice', datenschutz: 'privacy-policy', bedingungen: 'terms', 'tft-patch-countdown': 'tft-next-patch-countdown'};

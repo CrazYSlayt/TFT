@@ -264,7 +264,7 @@ function toolPages(){
     {img: 'traitcalc', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-trait-rechner', a: 'TFT Trait-', b: 'Rechner', sub: 'Welche Units passen zusammen?', chips: ['Level', 'Traits', 'Units', 'Embleme']},
       en: {file: 'tft-trait-calculator', a: 'TFT Trait ', b: 'Calculator', sub: 'Which units fit together?', chips: ['Level', 'Traits', 'Units', 'Emblems']}},
     {img: 'tierlist', de: {file: 'tft-tierlist-maker', a: 'TFT Tierlist ', b: 'erstellen', sub: 'Deine eigene Tierlist', chips: ['Champions', 'Items', 'Augments', 'Link teilen']},
-      en: {file: 'tft-tier-list-maker', a: 'TFT Tier List ', b: 'Maker', sub: 'Your own tier list', chips: ['Champions', 'Items', 'Augments', 'Share link']}},
+      en: {file: 'tft-tierlist-maker-en', a: 'TFT Tierlist ', b: 'Maker', sub: 'Your own tierlist', chips: ['Champions', 'Items', 'Augments', 'Share link']}},
     {img: 'simulator', de: {file: 'tft-kampf-simulator', a: 'TFT Kampf-', b: 'Simulator', sub: 'Welches Board gewinnt?', chips: ['Schritt für Schritt', 'Siegchance', 'Items & Sterne']},
       en: {file: 'tft-battle-simulator', a: 'TFT Battle ', b: 'Simulator', sub: 'Which board wins?', chips: ['Step by step', 'Win chance', 'Items & stars']}}];
   return T.flatMap(t => ['de', 'en'].map(l => { const x = t[l]; return {file: x.file, html: page(`
@@ -282,7 +282,7 @@ function toolPages(){
 // Deutsch → assets/og/tftclimb.jpg, Englisch → assets/og/tftclimb-en.jpg (app.js: Standardbild in pageMeta, app.html: og:image). Keine Zahlen, die sich pro Patch ändern
 function homePages(){
   const X = {de: {file: 'tftclimb', kick: 'Von Challenger-Spielern', a: 'TFT Tierlist, ', b: 'Tools & Coaching', sub: 'Alles für deinen Climb', chips: ['Tierlist', 'Guides', 'Tools', 'Cheatsheets']},
-    en: {file: 'tftclimb-en', kick: 'By Challenger players', a: 'TFT tier list, ', b: 'tools & coaching', sub: 'Everything for your climb', chips: ['Tier list', 'Guides', 'Tools', 'Cheatsheets']}};
+    en: {file: 'tftclimb-en', kick: 'By Challenger players', a: 'TFT tierlist, ', b: 'tools & coaching', sub: 'Everything for your climb', chips: ['Tierlist', 'Guides', 'Tools', 'Cheatsheets']}};
   return Object.values(X).map(x => ({file: x.file, jpg: true, html: page(`
     <div class="l">
       <img class="logo" src="/assets/brand/logo-tftclimb.webp" alt="">
