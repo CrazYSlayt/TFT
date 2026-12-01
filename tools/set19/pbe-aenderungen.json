@@ -437,6 +437,473 @@
      "en": "The holder’s first attack after each Ability cast deals 200/200/300/400/500/600 bonus magic damage.<br><br><Rules>Damage increases based on Stage.</Rules>"
     }
    }
+  },
+  {
+   "tag": "2026-11-30 (letzter Patch vor dem Release)",
+   "quelle": "https://x.com/TheTruexy/status/2127534160592138660",
+   "werte": {
+    "Yunara": {
+     "v_16_25_37": [
+      17,
+      26,
+      40
+     ]
+    },
+    "Ziggs": {
+     "v_40_60_90": [
+      37,
+      56,
+      84
+     ]
+    },
+    "Ezreal": {
+     "v_220_330_510": [
+      230,
+      345,
+      530
+     ],
+     "v_72p6_108p9_168p3": [
+      75.9,
+      113.85,
+      174.9
+     ]
+    },
+    "Tristana": {
+     "v_140_210_315": [
+      150,
+      225,
+      340
+     ],
+     "v_280_420_630": [
+      300,
+      450,
+      680
+     ]
+    },
+    "Bard": {
+     "v_265_400_650": [
+      265,
+      400,
+      690
+     ]
+    },
+    "Galio": {
+     "v_435_510_660": [
+      410,
+      460,
+      660
+     ]
+    },
+    "Malzahar": {
+     "v_260_390_625": [
+      275,
+      415,
+      660
+     ]
+    },
+    "Alune": {
+     "v_30_45_72": [
+      35,
+      52,
+      72
+     ]
+    },
+    "Garen": {
+     "v_506_556_2556": [
+      531,
+      591,
+      2556
+     ]
+    },
+    "Leona": {
+     "v_600_750_2000": [
+      625,
+      775,
+      2000
+     ]
+    },
+    "Kayle": {
+     "v_40_60_500": [
+      45,
+      67,
+      500
+     ]
+    },
+    "Thresh": {
+     "v_80_100_1000": [
+      50,
+      75,
+      1000
+     ],
+     "v_300_400_2000": [
+      320,
+      440,
+      2000
+     ]
+    },
+    "Xayah": {
+     "v_25_38_166": [
+      26,
+      40,
+      166
+     ]
+    },
+    "Yorick": {
+     "v_544_629_2104": [
+      579,
+      669,
+      2104
+     ]
+    },
+    "Aphelios": {
+     "v_7_10_200": [
+      8,
+      12,
+      200
+     ]
+    },
+    "Nidalee": {
+     "v_140_210_2000": [
+      150,
+      225,
+      2000
+     ],
+     "v_325_500_2000": [
+      350,
+      525,
+      2000
+     ]
+    },
+    "Pyke": {
+     "v_320_515_4000": [
+      300,
+      470,
+      4000
+     ],
+     "v_100_150_800": [
+      90,
+      135,
+      800
+     ]
+    },
+    "Rakan": {
+     "v_115_190_2400": [
+      125,
+      210,
+      2400
+     ]
+    },
+    "Smeech": {
+     "v_250_375_40000": [
+      200,
+      300,
+      40000
+     ],
+     "v_12_18_350": [
+      10,
+      15,
+      350
+     ]
+    },
+    "Sona": {
+     "v_1650_2600_9999999": [
+      1750,
+      2750,
+      9999999
+     ],
+     "v_250_500_99999": [
+      300,
+      650,
+      99999
+     ]
+    },
+    "Vladimir": {
+     "v_120_180_999": [
+      110,
+      165,
+      999
+     ]
+    }
+   },
+   "stats": {
+    "Locke": {
+     "as": 0.85
+    },
+    "Miss Fortune": {
+     "ad": 85,
+     "as": 0.85
+    }
+   },
+   "texte": {
+    "Bard": {
+     "de": [
+      [
+       "(Minimum: 30%)",
+       "(Minimum: 25%)"
+      ]
+     ],
+     "en": [
+      [
+       "(minimum 30%)",
+       "(minimum 25%)"
+      ]
+     ]
+    },
+    "Alune": {
+     "de": [
+      [
+       "%i:scaleAP% @v_30_45_72@ %i:scaleAP% @v_30_45_72@",
+       "%i:scaleAP% @v_30_45_72@"
+      ]
+     ],
+     "en": [
+      [
+       "%i:scaleAP% @v_30_45_72@ %i:scaleAP% @v_30_45_72@",
+       "%i:scaleAP% @v_30_45_72@"
+      ]
+     ]
+    },
+    "Rakan": {
+     "de": [
+      [
+       "und schleudert sie kurz hoch.",
+       "und schleudert sie 0,75 Sekunden lang hoch."
+      ]
+     ],
+     "en": [
+      [
+       "and briefly knocks up them up.",
+       "and knocks them up for 0.75 seconds."
+      ]
+     ]
+    }
+   },
+   "unlocks": {
+    "Thresh": {
+     "de": "Gegner sind insgesamt 275 Sekunden lang von Klassik gefesselt",
+     "en": "Enemies spend 275 seconds Captivated by Classical"
+    }
+   },
+   "traits": {
+    "Choreographer": {
+     "de": [
+      [
+       "(3) 225 Schild; %i:scaleDA% 10%",
+       "(3) 225 Schild; %i:scaleDA% 9%"
+      ],
+      [
+       "(4) 375 Schild; %i:scaleDA% 15%",
+       "(4) 375 Schild; %i:scaleDA% 13%"
+      ],
+      [
+       "(5) 550 Schild; %i:scaleDA% 20%",
+       "(5) 550 Schild; %i:scaleDA% 18%"
+      ]
+     ],
+     "en": [
+      [
+       "(3) 225 Shield; %i:scaleDA% 10%",
+       "(3) 225 Shield; %i:scaleDA% 9%"
+      ],
+      [
+       "(4) 375 Shield; %i:scaleDA% 15%",
+       "(4) 375 Shield; %i:scaleDA% 13%"
+      ],
+      [
+       "(5) 550 Shield; %i:scaleDA% 20%",
+       "(5) 550 Shield; %i:scaleDA% 18%"
+      ]
+     ]
+    },
+    "Jazz": {
+     "de": [
+      [
+       "(2) 1.5% %i:scaleHealth%",
+       "(2) 1% %i:scaleHealth%"
+      ],
+      [
+       "(3) 2.5% %i:scaleHealth%",
+       "(3) 1.5% %i:scaleHealth%"
+      ],
+      [
+       "(4) 3% %i:scaleHealth% , 2% %i:scaleDA%",
+       "(4) 2% %i:scaleHealth% , 1.75% %i:scaleDA%"
+      ]
+     ],
+     "en": [
+      [
+       "(2) 1.5% %i:scaleHealth%",
+       "(2) 1% %i:scaleHealth%"
+      ],
+      [
+       "(3) 2.5% %i:scaleHealth%",
+       "(3) 1.5% %i:scaleHealth%"
+      ],
+      [
+       "(4) 3% %i:scaleHealth% , 2% %i:scaleDA%",
+       "(4) 2% %i:scaleHealth% , 1.75% %i:scaleDA%"
+      ]
+     ]
+    },
+    "K/DA": {
+     "de": [
+      [
+       "in Höhe von 10% ihres max. Lebens",
+       "in Höhe von 8% ihres max. Lebens"
+      ]
+     ],
+     "en": [
+      [
+       "take 10% max Health",
+       "take 8% max Health"
+      ]
+     ]
+    },
+    "Trickshot": {
+     "de": [
+      [
+       "(3) 1 Querschläger; 33%",
+       "(3) 1 Querschläger; 30%"
+      ],
+      [
+       "(4) 2 Querschläger; 33%",
+       "(4) 2 Querschläger; 30%"
+      ]
+     ],
+     "en": [
+      [
+       "(3) 1 richochet; 33%",
+       "(3) 1 richochet; 30%"
+      ],
+      [
+       "(4) 2 richochets; 33%",
+       "(4) 2 richochets; 30%"
+      ]
+     ]
+    }
+   },
+   "augments": {
+    "DA_Augment19_Manager_ManagementTrack": {
+     "de": [
+      [
+       "Chance von 40%",
+       "Chance von 50%"
+      ]
+     ],
+     "en": [
+      [
+       "a 40% chance",
+       "a 50% chance"
+      ]
+     ]
+    },
+    "DA_Augment19_Manager_ManagementTrackPlus": {
+     "de": [
+      [
+       "Chance von 40%",
+       "Chance von 50%"
+      ],
+      [
+       "Nachdem du 20 Gold",
+       "Nachdem du 25 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "a 40% chance",
+       "a 50% chance"
+      ],
+      [
+       "After collecting 20 gold",
+       "After collecting 25 gold"
+      ]
+     ]
+    },
+    "DA_BulkShipping_I": {
+     "de": [
+      [
+       "100 Leben und 15%",
+       "125 Leben und 18%"
+      ]
+     ],
+     "en": [
+      [
+       "100 health and 15%",
+       "125 health and 18%"
+      ]
+     ]
+    },
+    "DA_BulkShipping_II": {
+     "de": [
+      [
+       "200 Leben und 20%",
+       "250 Leben und 22%"
+      ]
+     ],
+     "en": [
+      [
+       "200 health and 20%",
+       "250 health and 22%"
+      ]
+     ]
+    },
+    "DA_BulkShipping_III": {
+     "de": [
+      [
+       "500 Leben und 30%",
+       "550 Leben und 35%"
+      ]
+     ],
+     "en": [
+      [
+       "500 health and 30%",
+       "550 health and 35%"
+      ]
+     ]
+    },
+    "DA_ExperiencedShopper": {
+     "de": [
+      [
+       "Du erhältst 4 Gold",
+       "Du erhältst 6 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "Gain 4 gold",
+       "Gain 6 gold"
+      ]
+     ]
+    },
+    "DA_FastCannon_II": {
+     "de": [
+      [
+       "Du erhältst 4 Gold",
+       "Du erhältst 7 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "Gain 4 Gold",
+       "Gain 7 Gold"
+      ]
+     ]
+    },
+    "DA_PartnersUnited_II": {
+     "de": [
+      [
+       "erhalten 2 Rüstung",
+       "erhalten 1,5 Rüstung"
+      ]
+     ],
+     "en": [
+      [
+       "gain 2 Armor",
+       "gain 1.5 Armor"
+      ]
+     ]
+    }
+   }
   }
  ]
 }

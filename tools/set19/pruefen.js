@@ -17,7 +17,7 @@ for (const g of P.notes) { if (!/Champions/.test(g.sec)) continue; for (const [n
   const c = D.champions.find(x => x.n === n); if (!c) { console.log('? ' + n); continue; }
   const N = nums(nw).slice(0, 3); if (!N.length) continue;
   const txt = (c.ab && c.ab.d || '') + ' ' + JSON.stringify(c.unlock || '') + ' ' + JSON.stringify(c.st || {});
-  const V = [...txt.matchAll(/@v_([\d_.]+)@/g)].map(m => m[1].split('_').map(Number)), A = Object.values(c.abv || {}).map(a => a.slice(0, 3));
+  const AV = (c.ab && c.ab.v) || {}, V = [...txt.matchAll(/@(v_\w+)@/g)].map(m => AV[m[1]] || m[1].slice(2).split('_').map(x => +x.replace('p', '.'))), A = Object.values(c.abv || {}).map(a => a.slice(0, 3));
   const eq = x => x.length >= N.length && N.every((v, i) => Math.abs(x[i] - v) < 0.6);
   const ok = V.some(eq) || V.some(v => A.some(a => eq(v.map((x, i) => x - a[i])))) || N.every(v => new RegExp('(^|[^0-9])' + String(v).replace('.', '[.,]') + '([^0-9]|$)').test(txt));
   if (!ok) console.log(`${g.grp.split('·')[0].trim()} | ${n} – ${f}: ${o} → ${nw}   Text: ${V.map(v => v.join('/')).join(' · ')}`);
