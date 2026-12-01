@@ -8255,7 +8255,8 @@ function pageMeta(page, sub){
         `${c.name} TFT comp guide (${S}): positioning, items for ${c.carry}, augments and game plan – ${tEn}.`, `${c.name} TFT comp guide: positioning, items, augments and game plan – ${tEn}.`))];
     }
     case 'setnews': { const p = nwBy(sub); return [nwL(p.seo), nwL(p.meta)]; }
-    case 'nextset': return [L(`TFT Set ${sub}: Release, PBE & alle Champions`, `TFT Set ${sub}: Release Date, PBE & All Champions`), L(`TFT Set ${sub}: wann PBE und Release kommen, dazu alle neuen Champions, Traits und Augments – laufend aktualisiert.`,
+    case 'nextset': if((window.TFT_SETS || []).some(x=>x.set === +sub && x.status === 'live')) return [L(`TFT Set ${sub}: alle Champions, Traits & Augments`, `TFT Set ${sub}: All Champions, Traits & Augments`), L(`TFT Set ${sub} ist da: alle Champions, Traits und Augments auf einen Blick, dazu News, Termine und die besten Comps.`, `TFT Set ${sub} is here: every champion, trait and augment at a glance, plus news, dates and the best comps.`)];
+      return [L(`TFT Set ${sub}: Release, PBE & alle Champions`, `TFT Set ${sub}: Release Date, PBE & All Champions`), L(`TFT Set ${sub}: wann PBE und Release kommen, dazu alle neuen Champions, Traits und Augments – laufend aktualisiert.`,
       `TFT Set ${sub}: when the PBE and release arrive, plus every new champion, trait and augment – updated continuously.`)];
     case 'builder': return [L(`TFT Team Builder ${S} – Board planen & teilen`, `TFT Team Builder ${S} – Plan & Share Boards`), L(`Kostenloser TFT Team Builder für ${S}: Units platzieren, Items verteilen, aktive Traits sehen und dein Board als Link teilen.`,
       `Free TFT Team Builder for ${S}: place units, add items, see active traits and share your board as a link.`)];
