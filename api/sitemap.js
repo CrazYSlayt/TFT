@@ -13,7 +13,7 @@ const csPath = id => '/cheatsheet/' + (CS_SLUG[id] || 'tft-' + id);
 const TOOL_SLUG_EN = {rolldown: 'tft-rolldown-calculator', drops: 'tft-item-drop-odds', tierlist: 'tft-tier-list-maker', simulator: 'tft-battle-simulator', dps: 'tft-dps-calculator', augments: 'tft-augment-odds', streak: 'tft-streak-calculator', traitcalc: 'tft-trait-calculator'};
 const CS_SLUG_EN = {shop: 'tft-shop-odds', power: 'tft-hierarchy-of-power', augments: 'tft-augment-tiers', orbs: 'tft-loot-orbs', loot: 'tft-loot-distribution', damage: 'tft-player-damage', emblems: 'tft-emblems', solo: 'tft-solo-stage-1', 'patch-schedule': 'tft-patch-schedule', carousel: 'tft-carousel', ...BIS,
   crowns: 'tft-crowns-and-circlets', 'prismatic-quests': 'tft-prismatic-quests', 'beach-pop': 'tft-beach-pop-instruments'};
-const PAGE_EN = {'tft-erklaert': 'tft-explained', tierlist: 'tier-list', bibliothek: 'library', impressum: 'legal-notice', datenschutz: 'privacy-policy', bedingungen: 'terms', 'tft-patch-countdown': 'tft-next-patch-countdown'};
+const PAGE_EN = {'tft-erklaert': 'tft-explained', bibliothek: 'library', impressum: 'legal-notice', datenschutz: 'privacy-policy', bedingungen: 'terms', 'tft-patch-countdown': 'tft-next-patch-countdown'};
 const keyOf = (map, slug) => (Object.entries(map).find(([, v]) => v === slug) || [slug])[0];
 function enPath(p) {
   if (p === '/') return '/en/';
@@ -21,8 +21,7 @@ function enPath(p) {
   if (s[1] === 'tools' && s[2]) { const k = keyOf(TOOL_SLUG, s[2]); if (TOOL_SLUG_EN[k]) s[2] = TOOL_SLUG_EN[k]; }
   if (s[1] === 'cheatsheet' && s[2]) { const k = keyOf(CS_SLUG, s[2]); s[2] = CS_SLUG_EN[k] || (k !== s[2] ? 'tft-' + k : s[2]); }
   if (PAGE_EN[s[1]]) s[1] = PAGE_EN[s[1]];
-  if (/^tft-set-\d+$/.test(s[1]) && s[2] === 'tierlist') s[2] = 'tier-list';
-  else if (/^tft-set-\d+$/.test(s[1]) && s[2]) { const n = newsList().find(x => x.slug.de === s[2]); if (n) s[2] = n.slug.en; }
+  if (/^tft-set-\d+$/.test(s[1]) && s[2]) { const n = newsList().find(x => x.slug.de === s[2]); if (n) s[2] = n.slug.en; }
   if (s[1] === 'guides' && s[2]) { const g = guideList().find(x => x.de === s[2]); if (g) s[2] = g.en; }
   return '/en' + s.join('/');
 }

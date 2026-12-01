@@ -2120,6 +2120,7 @@ body.nd-mini .nds-fly .nds-soon{display:inline-block}
 .dsh-xc.pic .dsh-xa.emb{left:50%;right:auto;top:7%;bottom:auto;height:50%;max-width:none;transform:translateX(-50%)}
 .dsh-row4{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .dsh-row4 .dsh-clist{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px}
+.dsh-row4.full{grid-template-columns:minmax(0,1fr)}
 .dsh-patch{display:flex;flex-direction:column}
 .dsh-ptop{position:relative;display:block;flex:1;min-height:150px;border-radius:12px;overflow:hidden;border:1px solid rgba(46,230,214,.22)}
 .dsh-ptop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform .3s}

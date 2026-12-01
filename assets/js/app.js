@@ -24,7 +24,7 @@ const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-o
 const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
-const PAGE_EN = {'tft-erklaert':'tft-explained', tierlist:'tier-list', bibliothek:'library', impressum:'legal-notice', datenschutz:'privacy-policy', bedingungen:'terms', 'tft-patch-countdown':'tft-next-patch-countdown'};
+const PAGE_EN = {'tft-erklaert':'tft-explained', bibliothek:'library', impressum:'legal-notice', datenschutz:'privacy-policy', bedingungen:'terms', 'tft-patch-countdown':'tft-next-patch-countdown'};
 function langPath(p, en){   // en = true: deutsch → englisch, false: englisch → deutsch
   const i = p.search(/[?#]/), rest = i < 0 ? '' : p.slice(i), s = (i < 0 ? p : p.slice(0, i)).split('/');
   const [pages, tools, csFrom, csTo] = en ? [PAGE_EN, [TOOL_SLUG, TOOL_SLUG_EN], CS_SLUG, CS_SLUG_EN] : [Object.fromEntries(Object.entries(PAGE_EN).map(([a, b])=>[b, a])), [TOOL_SLUG_EN, TOOL_SLUG], CS_SLUG_EN, CS_SLUG];
@@ -118,11 +118,11 @@ const TL_PATCH = (()=>{ const set = TFT_DATA.set + '.', now = new Date(), today 
   const plan = stPatchDates().filter(x=>String(x.id).startsWith(set) && x.d <= now).pop(), notes = (window.TFT_PATCHES || []).find(p=>String(p.id).startsWith(set) && p.date <= today);
   return plan ? String(plan.id).replace(/[a-z]$/i, '') : notes ? String(notes.id) : tierSource.data.patch || (TL_FILE && TL_FILE.patch) || ''; })();
 const tlPatchVar = () => { const pt = (window.TFT_PATCHES || []).find(x=>String(x.id) === String(TL_PATCH)); return pt ? patchVariant(pt) : ''; };
-// eigene Adresse der PBE-Tierlist (/tft-set-19/tierlist bzw. /en/tft-set-19/tier-list) – nur solange das Set im PBE ist
+// eigene Adresse der PBE-Tierlist (/tft-set-19/tierlist) – nur solange das Set im PBE ist
 const SET_TL = /^\/(en\/)?tft-set-\d+\/(tierlist|tier-list)\/?$/.test(location.pathname);
 // Solange ein Set auf dem PBE ist: Hinweis-Karte auf seine Tierlist (/tft-set-<N>/tierlist) – in den News zum Set, auf der PBE-Patch-Seite und auf der Tierlist des Live-Sets
 const PBE_SET = ((window.TFT_SETS || []).find(s=>s.status === 'pbe') || {}).set;
-const pbeTlBox = () => PBE_SET ? `<a class="pbe-tl" href="${EN ? `/en/tft-set-${PBE_SET}/tier-list` : `/tft-set-${PBE_SET}/tierlist`}"><span><b>${L(`TFT Set ${PBE_SET} Tierlist (PBE)`, `TFT Set ${PBE_SET} Tier List (PBE)`)}</b><small>${L('Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.', 'The strongest comps on the PBE – updated until release.')}</small></span><em>${L('Zur Tierlist', 'Open tier list')} →</em></a>` : '';
+const pbeTlBox = () => PBE_SET ? `<a class="pbe-tl" href="${EN ? `/en/tft-set-${PBE_SET}/tierlist` : `/tft-set-${PBE_SET}/tierlist`}"><span><b>${L(`TFT Set ${PBE_SET} Tierlist (PBE)`, `TFT Set ${PBE_SET} Tier List (PBE)`)}</b><small>${L('Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.', 'The strongest comps on the PBE – updated until release.')}</small></span><em>${L('Zur Tierlist', 'Open tier list')} →</em></a>` : '';
 const setStatus = () => (window.TFT_SET && TFT_SET.status) || TFT_DATA.channel || 'live';
 // Beschworene Units (data/custom-<Set>.js → summons), z. B. Infernal Idol bei 3 Rock: zählen wie Pflanzen nicht als Champion und kommen von selbst aufs Brett
 const SUMMONS = TFT_CUSTOM_SET.summons || {};
@@ -548,23 +548,31 @@ function cp2Packs(c){
   const core = units.filter(b=>!out.includes(b.u)).sort((a, b)=>(b.u === c.carry) - (a.u === c.carry) || costOf(b.u) - costOf(a.u));
   return {core, swaps:Object.entries(swap).map(([o, ins])=>[units.find(b=>b.u === o) || {u:o}, ins]), lvls:Object.entries(lvl).sort((a, b)=>a[0] - b[0])};
 }
+// Core-Units im Comp-Fenster: in der Redaktion selbst gewählt (c.coreUnits = Namen in Reihenfolge), sonst automatisch nur die wichtigen –
+// Carry, Units mit Items und 3-Sterne-Units, höchstens 6 (Carry zuerst, dann nach Itemzahl), angezeigt aufsteigend nach Kosten
+const CORE_MAX = 6;
+function cp2Core(c){
+  const own = (Array.isArray(c.coreUnits) ? c.coreUnits : []).filter(u=>champBy[u] || CH_DATA[u]);
+  if(own.length) return own.slice(0, CORE_MAX).map(u=>({u}));
+  const {core} = cp2Packs(c);
+  const imp = core.filter(b=>b.u === c.carry || (b.i || []).length || b.s === 3)
+    .sort((a, b)=>(b.u === c.carry) - (a.u === c.carry) || (b.i || []).length - (a.i || []).length || costOf(b.u) - costOf(a.u)).slice(0, CORE_MAX)
+    .sort((a, b)=>costOf(a.u) - costOf(b.u));   // 1-Cost links … 7-Cost rechts
+  return imp.length ? imp : core.slice(0, 1);
+}
 const TRS_MAX = 9;   // Traits links im Feld: 9 Zeilen passen über die Stage-Kästen; weitere hinter „+N“ darunter (links neben Stage 2)
 const cp2Unit = (b, cls='') => `<span class="cp2-u ${cls}"${champBy[b.u] ? ` data-champ="${esc(b.u)}"` : ''} title="${esc(b.u)}">${hexHTML(b.u)}<small>${esc(b.u)}</small></span>`;
 function panel2HTML(c){
   const t = c.tier.toLowerCase(), fo = TL2_FOCUS[c.carry], img = champImg(c.carry) || champFallback(c.carry), st = STICKER[c.sticker];
   const variants = comps.filter(x=>x.carry===c.carry).sort((a,b)=>b.main-a.main || 'SABCX'.indexOf(a.tier)-'SABCX'.indexOf(b.tier));
   const rank = c.tier === 'X' && c.sub ? c.sub.toLowerCase() : t;
-  const {core, swaps, lvls} = cp2Packs(c);
+  const {swaps, lvls} = cp2Packs(c);
   const prioItems = c.carousel.map(findItem).filter(Boolean), augs = c.augs.map(id=>augById[id]).filter(Boolean).slice(0, 6);
   const stUnits = cp2StageUnits(c);
   const plan = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8']).map((p, i)=>{ const own = c['plan' + (i + 2)];
     return [L(p[0], p[1]), own ? own.split('\n').filter(Boolean) : L(p[2], p[3]), stUnits[i]]; });
   const alts = variants.filter(v=>v !== c), trs = compTraits(c);
-  // Core-Units: nur die wichtigen – Carrys mit Items und 3-Sterne-Units, eine Reihe, höchstens 6 (Carry zuerst, dann nach Itemzahl)
-  const imp = core.filter(b=>b.u === c.carry || (b.i || []).length || b.s === 3)
-    .sort((a, b)=>(b.u === c.carry) - (a.u === c.carry) || (b.i || []).length - (a.i || []).length || costOf(b.u) - costOf(a.u)).slice(0, 6)
-    .sort((a, b)=>costOf(a.u) - costOf(b.u));   // angezeigt aufsteigend nach Kosten: 1-Cost links … 7-Cost rechts
-  const combRows = [imp.length ? imp : core.slice(0, 1)];
+  const combRows = [cp2Core(c)];
   const itemImg = (it, n) => `<button class="cp2-it" data-item="${it.id}" title="${esc(L(it.de || it.en, it.en))}"><img src="${it.img}" alt="${esc(L(it.de || it.en, it.en))}" loading="lazy">${n ? `<b>${n}</b>` : ''}<span></span></button>`;
   const box = (title, body, cls='') => `<section class="cp2-box ${cls}"><h4>${title}</h4>${body || `<p class="cp2-none">${L('Noch nichts eingetragen', 'Nothing added yet')}</p>`}</section>`;
   // Alternative Builds: rechts auf dem Feld, Gegenstück zu den Traits links (Unit, darunter ihre Items)
@@ -1622,7 +1630,7 @@ const ADM_AREAS = {
   items:['⚔', 'Item-Priorität', 'Antippen fügt ein Item hinzu. Reihenfolge mit ‹ › ändern, ✕ entfernt es.'],
   augp:['★', 'Augment-Priorität', 'Wähle für jede Stage die Art – die gleiche Art geht auch mehrfach (z. B. Item, Combat, Combat). Nochmal antippen entfernt die letzte Auswahl.'],
   augs:['◆', 'Augment-Vorschläge', 'Antippen fügt ein Augment hinzu. Auf der Seite erscheinen die ersten 6.'],
-  core:['◎', 'Core-Units', 'Automatisch: Carry, Units mit Items und 3★-Units der Aufstellung (höchstens 6). Ändern über Items und Sterne im Team Builder.'],
+  core:['◎', 'Core-Units', 'Antippen fügt eine Unit hinzu oder nimmt sie raus, höchstens 6. Reihenfolge mit ‹ › ändern, ✕ entfernt sie. Ohne eigene Auswahl gilt automatisch: Carry, Units mit Items und 3★-Units der Aufstellung.'],
   flex:['⇄', 'Flexible Units', 'Tausch: Unit auf dem Board wählen, dann den Ersatz antippen. Level: Level wählen, dann die Units antippen, die dazukommen.'],
   unl:['🔒', 'Unlocks', 'Automatisch: alle freischaltbaren Champions der Aufstellung, mit ihrer Bedingung im Tooltip.']};
 const ADM_AREA_SEL = [['board', '.cp2-carry'], ['board', '.cp2-field'], ['board', '.cp2-trs'], ['board', '.cp2-abs'], ['st2', '.cp2-stage.s2'], ['st3', '.cp2-stage.s3'], ['st4', '.cp2-stage.s4'],
@@ -1678,7 +1686,7 @@ function admPickHTML(kind, c){
     const LV = [['1', 'Silber'], ['2', 'Gold'], ['3', 'Prismatisch']], tab = LV.some(([k])=>k === admPickTab) ? admPickTab : '2'; tabs = LV.map(([k, l])=>[k, l, k === tab]);
     cells = AUGS.filter(a=>(q || String(a.lv) === tab) && hit(a.de, a.en)).sort((a, b)=>admAugName(a).localeCompare(admAugName(b))).map(a=>`<button type="button" class="adm2-pk aug l${a.lv}${c.augs.includes(a.id) ? ' has' : ''}" data-a2-aug="${a.id}" title="${esc(admAugName(a))}"><img src="${augImg(a)}" alt="" loading="lazy"><small>${esc(admAugName(a))}</small></button>`).join('');
   } else {
-    const inBox = /^st\d$/.test(admArea) ? admStageUnits(c, +admArea[2]) : [];
+    const inBox = /^st\d$/.test(admArea) ? admStageUnits(c, +admArea[2]) : admArea === 'core' ? admCoreUnits(c) : [];
     const CO = [...new Set(TFT_DATA.champions.map(x=>x.c))].sort((a, b)=>a - b), tab = CO.map(String).includes(admPickTab) ? admPickTab : 'alle';
     tabs = [['alle', 'Alle', tab === 'alle'], ...CO.map(k=>[String(k), k + ' Gold', String(k) === tab])];
     cells = TFT_DATA.champions.filter(x=>(tab === 'alle' || String(x.c) === tab) && hit(x.n)).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n)).map(x=>admHexBtn(x.n, `data-a2-champ="${esc(x.n)}"`, inBox.includes(x.n) ? '<i class="adm2-tick">✓</i>' : '')).join('');
@@ -1689,6 +1697,9 @@ function admPickHTML(kind, c){
 }
 // Liste mit Reihenfolge (‹ ›) und Entfernen (✕)
 const admList = (arr, kind, cell, max) => arr.length ? `<ol class="adm2-list">${arr.map((v, i)=>`<li class="${max && i >= max ? 'off' : ''}"${max && i >= max ? ' title="Wird auf der Seite nicht angezeigt (nur die ersten ' + max + ')"' : ''}>${cell(v)}<span class="adm2-mv"><button type="button" data-a2-mv="${kind}:${i}:-1" aria-label="Nach vorn"${i ? '' : ' disabled'}>‹</button><button type="button" data-a2-mv="${kind}:${i}:1" aria-label="Nach hinten"${i < arr.length - 1 ? '' : ' disabled'}>›</button><button type="button" data-a2-del="${kind}:${i}" aria-label="Entfernen">✕</button></span></li>`).join('')}</ol>` : '<p class="adm2-none">Noch nichts eingetragen.</p>';
+// Core-Units in der Redaktion: eigene Liste oder (noch) die Automatik; leere eigene Liste = wieder Automatik
+const admCoreOwn = c => Array.isArray(c.coreUnits) && c.coreUnits.length > 0;
+const admCoreUnits = c => cp2Core(c).map(b=>b.u);
 // Champions einer Stage-Box in der Redaktion: eigene Liste oder (noch) die Automatik
 const admStageUnits = (c, n) => cp2StageUnits(c)[n - 2].map(b=>b.u);
 function admAreaHTML(c){
@@ -1710,8 +1721,12 @@ function admAreaHTML(c){
   if(admArea === 'augp') return head + AUG_STAGES.map((st, n)=>{ const cur = c.augTypes[n], list = cur && !ADM_AUGTYPES.includes(cur) ? [...ADM_AUGTYPES, cur] : ADM_AUGTYPES;
     return `<h5>Stage ${st}</h5><div class="adm2-atys slot">${list.map((t, i)=>`<button type="button" class="adm2-aty t${i}${t === cur ? ' on' : ''}" data-a2-aty="${n}:${t}" aria-pressed="${t === cur}"${n > c.augTypes.length ? ' disabled title="Erst die Stage davor wählen"' : ''}>${esc(augTypeName(t))}</button>`).join('')}</div>`; }).join('');
   if(admArea === 'augs') return head + admList(c.augs, 'augs', id=>{ const a = augById[id]; return `<img src="${a ? augImg(a) : ''}" alt=""><span>${esc(a ? admAugName(a) : id)}</span>`; }, 6) + admPickHTML('aug', c);
-  if(admArea === 'core'){ const {core} = cp2Packs(c), imp = core.filter(b=>b.u === c.carry || (b.i || []).length || b.s === 3);
-    return head + `<div class="adm2-hexes">${imp.map(b=>admHexBtn(b.u, 'disabled')).join('') || '<p class="adm2-none">Noch keine Units mit Items.</p>'}</div><button class="btn btn-ghost b-btn adm2-big" type="button" data-adm-builder>⬡ Im Team Builder ändern<span></span></button>`; }
+  if(admArea === 'core'){ const own = admCoreOwn(c), l = admCoreUnits(c);
+    return head + `<h5>Core-Units <small>(${own ? 'selbst gewählt' : 'automatisch'})</small></h5>`
+      + admList(l, 'coreUnits', u=>`${hexHTML(u)}<span>${esc(u)}</span>`)
+      + `<button class="btn btn-ghost b-btn" type="button" data-a2-core-reset="1"${own ? '' : ' disabled'}>Wieder automatisch<span></span></button>
+      <h5>Aus der Aufstellung</h5><div class="adm2-hexes sm">${units.map(u=>admHexBtn(u, `data-a2-core="${esc(u)}"`, l.includes(u) ? '<i class="adm2-tick">✓</i>' : '')).join('') || '<p class="adm2-none">Noch keine Units – erst im Team Builder platzieren.</p>'}</div>
+      <h5>Alle Champions</h5>` + admPickHTML('champ', c); }
   if(admArea === 'unl'){ const unl = units.filter(u=>(CH_DATA[u] || {}).unlock);
     return head + (unl.length ? `<ul class="adm2-unl">${unl.map(u=>`<li>${hexHTML(u)}<span><b>${esc(u)}</b><small>${esc(CH_DATA[u].unlock.de)}</small></span></li>`).join('')}</ul>` : '<p class="adm2-none">Keine freischaltbaren Champions in der Aufstellung.</p>'); }
   if(admArea === 'flex'){
@@ -1749,10 +1764,15 @@ document.addEventListener('click', e=>{
   if((v = d('a2-aty')) != null){ const [n, ty] = v.split(':'), i = +n; if(i > c.augTypes.length) return; if(c.augTypes[i] !== ty) c.augTypes[i] = ty; else if(i === c.augTypes.length - 1) c.augTypes.pop(); else return; done(); return; }
   // Stage-Box: erst beim Ändern wird aus der Automatik eine eigene Liste
   if((v = d('a2-mv') || d('a2-del')) && /^units\d:/.test(v)){ const k = v.split(':')[0]; if(!Array.isArray(c[k])) c[k] = admStageUnits(c, +k[5]); }
+  if((v = d('a2-mv') || d('a2-del')) && /^coreUnits:/.test(v) && !admCoreOwn(c)) c.coreUnits = admCoreUnits(c);
+  if((v = d('a2-core-reset')) != null){ delete c.coreUnits; done(); return; }
+  if((v = d('a2-core')) != null || (admArea === 'core' && (v = d('a2-champ')) != null)){ const l = admCoreUnits(c), i = l.indexOf(v);
+    if(i >= 0) l.splice(i, 1); else if(l.length >= CORE_MAX){ admStatus(`Höchstens ${CORE_MAX} Core-Units – nimm erst eine raus.`); return; } else l.push(v);
+    if(l.length) c.coreUnits = l; else delete c.coreUnits; done(); return; }
   if((v = d('a2-units-reset')) != null){ delete c['units' + v]; done(); return; }
   if((v = d('a2-champ')) != null && /^st\d$/.test(admArea)){ const n = +admArea[2], l = admStageUnits(c, n), i = l.indexOf(v); if(i >= 0) l.splice(i, 1); else l.push(v); c['units' + n] = l; done(); return; }
   if((v = d('a2-mv')) != null){ const [k, i, dir] = v.split(':'), a = c[k], j = +i + +dir; if(j < 0 || j >= a.length) return; [a[+i], a[j]] = [a[j], a[+i]]; done(); return; }
-  if((v = d('a2-del')) != null){ const [k, i] = v.split(':'); c[k].splice(+i, 1); done(); return; }
+  if((v = d('a2-del')) != null){ const [k, i] = v.split(':'); c[k].splice(+i, 1); if(k === 'coreUnits' && !c[k].length) delete c[k]; done(); return; }
   if((v = d('a2-plan-reset')) != null){ delete c['plan' + v]; done(); return; }
   if((v = d('a2-fout')) != null){ admFlex = admFlex && admFlex.out === v ? null : {out:v}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
   if((v = d('a2-flv')) != null){ admFlex = admFlex && admFlex.l === v ? null : {l:v}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
@@ -7706,7 +7726,7 @@ function nsTierHTML(n, D){
   const T = NS_TL[n]; if(!T) return '';
   const cs = (T.comps || []).filter(c=>c.main && !c.hidden && 'SA'.includes(c.tier)); if(!cs.length) return '';
   const img = u => { const c = (D.champions || []).find(x=>x.n === u); return c ? (D.cdn || '') + (c.sq || c.tile) : ''; };
-  const href = EN ? `/en/tft-set-${n}/tier-list` : `/tft-set-${n}/tierlist`;
+  const href = `${EN ? '/en' : ''}/tft-set-${n}/tierlist`;
   return `<section class="ns-box ns-tl"><div class="ns-hd"><h2>${L(`TFT Set ${n} Tierlist (PBE)`, `TFT Set ${n} Tier List (PBE)`)}</h2><a class="btn btn-primary" href="${href}">${L('Zur ganzen Tierlist', 'Full tier list')} →</a></div>
     <p class="ns-note">${L(`Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.`, `The strongest comps on the PBE – updated until release.`)}</p>
     <div class="ns-tlg">${cs.map(c=>`<a class="ns-tlc" href="${href}" style="--tc:${TIER_COL[c.tier]}"><b>${c.tier}</b>${img(c.carry) ? `<img src="${img(c.carry)}" alt="" width="44" height="44" loading="lazy">` : ''}<span>${esc(c.name)}<small>${esc(L(STYLE_DE[c.style] || c.style, c.style))}</small></span></a>`).join('')}</div></section>`;
@@ -8384,7 +8404,7 @@ function setMeta(page, sub){
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
   const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
-  const path = SET_TL && page==='tierlist' ? (EN ? `/tft-set-${TFT_DATA.set}/tier-list` : `/tft-set-${TFT_DATA.set}/tierlist`) : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
+  const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
   // Guides ohne englische Fassung: kein Verweis auf /en/ (die Adresse leitet dort noch auf die Übersicht)
@@ -8828,7 +8848,9 @@ function ndColon(){
 }
 
 // Dashboard: Profil-Header, Top Comps, aktueller Patch, Tierlist im Kleinformat, Shop-Chancen, Coaching
-// Box zum nächsten Set: Termine aus dem Patch-Plan und der neueste Beitrag (data/news.js)
+// Box zum nächsten Set: Termine aus dem Patch-Plan und der neueste Beitrag (data/news.js). Nur solange es davon etwas gibt –
+// sonst stehen dort die Patch Notes (Wunsch CrazYSlayt 1.12.) und die Cheatsheets darunter haben die ganze Breite
+const dshSetOn = ()=>{ const n = nsNext(), {pbe, live} = nsDates(n); return !!(pbe || live || NEWS.some(x=>x.set === n)); };
 function dshSetHTML(){
   const n = nsNext(), {pbe, live} = nsDates(n), now = new Date(), ps = NEWS.filter(x=>x.set === n).slice(0, 3);   // die drei neuesten Beiträge nebeneinander (Wunsch CrazYSlayt 13.11., Box bleibt gleich groß)
   const date = (t, x) => `<span class="dsh-sd"><small>${t}</small><b>${x ? esc(cdDay(x.d, {day:'numeric', month:'long'})) : L('Termin folgt', 'Date to follow')}</b>${x ? `<em>${x.d <= now ? L('läuft', 'running') : cdDays(x.d)}</em>` : ''}</span>`;
@@ -8846,7 +8868,7 @@ const dshX = x => `<a class="dsh-x${x.cls ? ' ' + x.cls : ''}" href="${x.href}">
       ${x.v ? `<span class="dsh-xv"><strong>${esc(x.v)}</strong><small>${esc(x.vl || '')}</small></span>` : ''}</span>
     ${x.art || ''}</span>
   <span class="dsh-xcap"><span>${esc(x.cap)}</span>${x.side ? `<span>${esc(x.side)}</span>` : ''}</span></a>`;
-// Patch-Box rechts neben den Cheatsheets: nur der aktuelle Patch als Bild zum Draufklicken (Einzelheiten auf der Patch-Seite)
+// Patch-Box (statt der Set-Box oder rechts neben den Cheatsheets): nur der aktuelle Patch als Bild zum Draufklicken (Einzelheiten auf der Patch-Seite)
 function dshPatchHTML(P){
   if(!P) return '';
   const href = '/patches/' + patchSlug(P.id);
@@ -8928,7 +8950,7 @@ function renderDash(){
       </section>
     </div>
     <div class="dsh-row3">
-      ${dshSetHTML()}
+      ${dshSetOn() ? dshSetHTML() : MORE.patch}
       <a class="dsh-card dsh-lib" href="/bibliothek"><div class="dsh-h"><h2>${L('Bibliothek', 'Library')}</h2><span class="dsh-more">${L('Entdecken', 'Explore')} →</span></div>
         <div class="dsh-comb">${(()=>{ const pick = champions.slice().sort((a,b)=>b.c - a.c || a.n.localeCompare(b.n)).slice(0, 16), rows = [5, 6, 5]; let i = 0;
           return rows.map(m=>`<div>${pick.slice(i, i += m).map(c=>`<span class="dsh-cb c${c.c}" title="${esc(c.n)}"><i style="background-image:url('${champImg(c.n) || champFallback(c.n)}')"></i></span>`).join('')}</div>`).join(''); })()}</div>
@@ -8945,12 +8967,12 @@ function renderDash(){
         ].map(([h, img, t, d])=>`<a href="${h}"><img src="${toolArtSrc(img, true)}" alt="" width="34" height="34" loading="lazy"><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></section>
     </div>
     ${MORE.trust}
-    <div class="dsh-row4 dsh-rv"><section class="dsh-card dsh-cheats">
+    <div class="dsh-row4${dshSetOn() ? '' : ' full'} dsh-rv"><section class="dsh-card dsh-cheats">
       <div class="dsh-h"><h2>Cheatsheets</h2><a href="/cheatsheet">${L('Alle', 'All')} →</a></div>
       <div class="dsh-tlist dsh-clist">${(()=>{ const has = new Set(csList().map(s=>s[0]));   // unsere wichtigsten Tabellen (wie „TFTClimb Priority“ auf der Cheatsheet-Seite)
         const ids = [...CS_PRIO[1].filter(id=>has.has(id)), ...csList().map(s=>s[0]).filter(id=>!CS_PRIO[1].includes(id))].slice(0, 12);   // Priority zuerst, dann auffüllen – gleich hoch wie die Patch-Box daneben
         return ids.map(id=>{ const m = CS_META[id] || {};
-          return `<a href="${csHref(id)}"><span class="dsh-cic">${csIco(id)}</span><span><b>${esc(csName(id))}</b>${m.d ? `<small>${L(m.d[0], m.d[1])}</small>` : ''}</span></a>`; }).join(''); })()}</div></section>${MORE.patch}</div>
+          return `<a href="${csHref(id)}"><span class="dsh-cic">${csIco(id)}</span><span><b>${esc(csName(id))}</b>${m.d ? `<small>${L(m.d[0], m.d[1])}</small>` : ''}</span></a>`; }).join(''); })()}</div></section>${dshSetOn() ? MORE.patch : ''}</div>
     ${MORE.rest}`;
   const f = box.querySelector('.dsh-ts'); if(f) f.classList.add('on');
   dshReveal(box);

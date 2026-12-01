@@ -53,7 +53,7 @@ else if (mode === 'live') {
   sets.forEach(s => { s.status = s.set === N ? 'live' : s.set > N ? 'pbe' : 'archiv'; if (s.set === N) s.version = String(s.version).replace(/ PBE$/, ''); });
   write('data/sets.js', st.slice(0, st.indexOf('[')) + '[\n' + sets.map(s => JSON.stringify(s)).join(',\n') + '\n];\n');
   // die eigene Adresse der PBE-Tierlist gibt es nicht mehr – die Tierlist ist jetzt die normale
-  addRedirects([[`/tft-set-${N}/tierlist`, '/tierlist'], [`/tft-set-${N}/tier-list`, '/tierlist'], [`/en/tft-set-${N}/tier-list`, '/en/tier-list'], [`/en/tft-set-${N}/tierlist`, '/en/tier-list']]);
+  addRedirects([[`/tft-set-${N}/tierlist`, '/tierlist'], [`/tft-set-${N}/tier-list`, '/tierlist'], [`/en/tft-set-${N}/tier-list`, '/en/tierlist'], [`/en/tft-set-${N}/tierlist`, '/en/tierlist']]);
   console.log(`\nSet ${N} ist live. Weiter: node tools/seo-meta.js, dann node tools/set-wechsel.js ${N} weiterleitungen`);
 }
 else if (mode === 'weiterleitungen') {
