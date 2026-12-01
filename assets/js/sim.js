@@ -743,7 +743,9 @@ function sFrame(S, step){
 let simView = 'edit';   // 'edit' = Aufstellung (ein gemeinsames Brett), 'fight' = Kampf-Ansicht – nie beides gleichzeitig
 let simRes = null, simT = 0, simPlaying = false, simSpeedV = 1, simRaf = 0, simSel = null, simSeed = 7, simLastFrame = -1, simMC = null, simMeterTab = 'd', simLogAtk = false, simPrevTs = 0, simW = 60;
 const simFmt = v => fmtNum(Math.round(v*10)/10);
-function simBoards(){ return [{board:bBoard, augs:bAugs}, {board:eBoard, augs:eAugs}]; }
+// ohne beschworene Units (Infernal Idol): für sie gibt es keine Kampfwerte
+const simNoSummons = b => Object.fromEntries(Object.entries(b).filter(([, x])=>!SUMMONS[x.u]));
+function simBoards(){ return [{board:simNoSummons(bBoard), augs:bAugs}, {board:simNoSummons(eBoard), augs:eAugs}]; }
 function simMount(){
   const p = $('#simPanel'); if(!p) return;
   if(!p.dataset.built){

@@ -124,19 +124,22 @@ const SET_TL = /^\/(en\/)?tft-set-\d+\/(tierlist|tier-list)\/?$/.test(location.p
 const PBE_SET = ((window.TFT_SETS || []).find(s=>s.status === 'pbe') || {}).set;
 const pbeTlBox = () => PBE_SET ? `<a class="pbe-tl" href="${EN ? `/en/tft-set-${PBE_SET}/tier-list` : `/tft-set-${PBE_SET}/tierlist`}"><span><b>${L(`TFT Set ${PBE_SET} Tierlist (PBE)`, `TFT Set ${PBE_SET} Tier List (PBE)`)}</b><small>${L('Die stärksten Comps auf dem PBE – laufend aktualisiert bis zum Release.', 'The strongest comps on the PBE – updated until release.')}</small></span><em>${L('Zur Tierlist', 'Open tier list')} →</em></a>` : '';
 const setStatus = () => (window.TFT_SET && TFT_SET.status) || TFT_DATA.channel || 'live';
-const PLANT_IMG = TFT_CUSTOM_SET.plants || {};
+// Beschworene Units (data/custom-<Set>.js → summons), z. B. Infernal Idol bei 3 Rock: zählen wie Pflanzen nicht als Champion und kommen von selbst aufs Brett
+const SUMMONS = TFT_CUSTOM_SET.summons || {};
+const PLANT_IMG = {...(TFT_CUSTOM_SET.plants || {}), ...Object.fromEntries(Object.entries(SUMMONS).map(([n, s])=>[n, s.img]))};
 // Was die platzierbaren Zusatz-Units sind (Set 18 Elderwood-Pflanzen, Set 19 Beach-Pop-Instrumente)
 const PLANT_INFO = TFT_CUSTOM_SET.plantInfo || {de:'Elderwood-Pflanze', en:'Elderwood plant', noItems:'Pflanzen können keine Items tragen.'};
 if(PLANT_INFO.bg) document.documentElement.style.setProperty('--plant-bg', PLANT_INFO.bg);
 // Felder neben Instrumenten (nur Sets mit plantInfo.aura): Brettindex 0–27, ungerade Reihen sind um ein halbes Feld nach rechts versetzt
 function auraHexes(list){
   const out = new Set(); if(!PLANT_INFO.aura) return out;
-  list.forEach(([h, u])=>{ if(!PLANT_IMG[u]) return; const r = Math.floor(h / 7), c = h % 7, k = r % 2 ? 0 : -1;
+  list.forEach(([h, u])=>{ if(!PLANT_IMG[u] || SUMMONS[u]) return; const r = Math.floor(h / 7), c = h % 7, k = r % 2 ? 0 : -1;
     [[r, c - 1], [r, c + 1], [r - 1, c + k], [r - 1, c + k + 1], [r + 1, c + k], [r + 1, c + k + 1]].forEach(([y, x])=>{ if(y >= 0 && y < 4 && x >= 0 && x < 7) out.add(y * 7 + x); }); });
   return out;
 }
-const plantName = n => L((PLANT_INFO.names || {})[n] || n, n);
-const plantTitle = n => { const at = (PLANT_INFO.from || {})[n]; return `${plantName(n)} (${L(PLANT_INFO.de, PLANT_INFO.en)}${at ? L(` ab ${at} ${PLANT_INFO.trait}`, ` from ${at} ${PLANT_INFO.trait}`) : ''}${PLANT_INFO.aura ? L(', stärkt angrenzende Felder', ', empowers adjacent hexes') : ''})`; };
+const plantName = n => L((SUMMONS[n] || {}).de || (PLANT_INFO.names || {})[n] || n, n);
+const plantTitle = n => { const sm = SUMMONS[n]; if(sm) return `${plantName(n)} (${L(`wird ab ${sm.min} ${sm.trait} beschworen`, `summoned from ${sm.min} ${sm.trait}`)})`;
+  const at = (PLANT_INFO.from || {})[n]; return `${plantName(n)} (${L(PLANT_INFO.de, PLANT_INFO.en)}${at ? L(` ab ${at} ${PLANT_INFO.trait}`, ` from ${at} ${PLANT_INFO.trait}`) : ''}${PLANT_INFO.aura ? L(', stärkt angrenzende Felder', ', empowers adjacent hexes') : ''})`; };
 // Sonderregeln für Units (data/custom-<Set>.js → unitRules): Teamplätze (slots) und Zählwert pro Trait (traits), z. B. Elder Dragon = 2 Plätze, +2 Riftbeast
 const UNIT_RULES = TFT_CUSTOM_SET.unitRules || {};
 const unitSlots = u => (UNIT_RULES[u] || {}).slots || 1;
@@ -305,14 +308,27 @@ const tBadge = (t,withName) => `<span class="tbadge" title="${esc(t.n)} (${t.k})
 const tileTrait = c => compTraits(c).filter(t=>Math.max(...(traitBy[t.n]||{bp:['1']}).bp.map(Number)) > 2).sort((a,b)=>b.k-a.k || b.cls-a.cls)[0];
 const itemMini = id => { const it=findItem(id); return it?`<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)}" data-tti="${it.id}" loading="lazy">`:''; };
 const champBg = name => PLANTS[name] ? `url('${PLANT_IMG[name]||traitImg('Elderwood')}')` : [champImg(name), champFallback(name)].filter(Boolean).map(u=>`url('${u}')`).join(',');
-const hexHTML = (name, cls='') => { const ch = champBy[name]; return `<div class="hx c${ch?ch.c:1}${PLANTS[name]?' plant':''} ${cls}"><div class="hx-in" style="background-image:${champBg(name)}"></div></div>`; };
+const plantCls = u => SUMMONS[u] ? ' summon' : PLANTS[u] ? ' plant' : '';
+const hexHTML = (name, cls='') => { const ch = champBy[name]; return `<div class="hx c${ch?ch.c:1}${plantCls(name)} ${cls}"><div class="hx-in" style="background-image:${champBg(name)}"></div></div>`; };
 function unitHex(b, o={}){
   const its = (b.i||[]).map(itemMini).join('');
   const lv = o.lv ? `<span class="uh-lv" title="${esc(o.lvTitle||'')}">${esc(o.lv)}</span>` : '';
   return `<div class="uh${o.sm?' sm':''}"${champBy[b.u]?` data-champ="${esc(b.u)}"`:''} title="${esc(b.u)}">${b.s===3?`<span class="uh-stars">★★★</span>`:''}${lv}${hexHTML(b.u)}${its?`<div class="uh-items">${its}</div>`:''}<span class="uh-name">${esc(b.u)}</span></div>`;
 }
+// Platz für neue Units: Reihe 0 zeigt zum Gegner, jeweils von der Mitte nach außen
+const boardOrder = front => (front ? [0,1,2,3] : [3,2,1,0]).flatMap(r=>[3,2,4,1,5,0,6].map(c=>r*7 + c));
+// Brett {Feld: Unit} mit seinen beschworenen Units abgleichen: fehlende vorne einsetzen, nicht mehr aktive entfernen
+function syncSummons(at){
+  const list = Object.keys(SUMMONS); if(!list.length) return at;
+  const tr = compTraits({board:Object.values(at)});
+  list.forEach(n=>{ const s = SUMMONS[n], on = tr.some(t=>t.n === s.trait && t.k >= s.min), own = Object.keys(at).filter(h=>at[h].u === n);
+    own.slice(on ? 1 : 0).forEach(h=>{ delete at[h]; });
+    if(on && !own.length){ const h = boardOrder(true).find(x=>!at[x]); if(h !== undefined) at[h] = {u:n, s:1, i:[]}; } });
+  return at;
+}
 function boardHTML(c){
   const at = {}; c.board.forEach(b=>{ if(b.h!=null) at[b.h]=b; });
+  if(Object.keys(at).length) syncSummons(at);
   const aura = auraHexes(c.board.filter(b=>b.h != null).map(b=>[b.h, b.u]));
   let rows = '';
   for(let r=0;r<4;r++){
@@ -322,7 +338,7 @@ function boardHTML(c){
       if(!b){ cells += `<div class="hex${au}"><div class="hex-bg"></div></div>`; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
       const its = (b.i||[]).map(itemMini).join('');
-      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${plant ? '' : au}" title="${esc(plant ? plantTitle(b.u) : b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(plant ? plantName(b.u) : b.u)}</span></div>`;
+      cells += `<div class="hex filled c${ch?ch.c:1}${plantCls(b.u)}${plant ? '' : au}" title="${esc(plant ? plantTitle(b.u) : b.u)}"${ch?` data-champ="${esc(b.u)}" style="cursor:pointer"`:''}><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${b.s===3?`<span class="hex-stars">★★★</span>`:''}${(CH_DATA[b.u] || {}).unlock ? '<i class="ch-lock hex-lock" aria-hidden="true"></i>' : ''}${its?`<div class="hex-items">${its}</div>`:''}<span class="hex-name">${esc(plant ? plantName(b.u) : b.u)}</span></div>`;
     }
     rows += `<div class="board-row${r%2?' odd':''}">${cells}</div>`;
   }
@@ -1236,10 +1252,10 @@ function boardRows(board, side){
       const ch = champBy[b.u], plant = PLANTS[b.u];
       const its = b.i.map((id,n)=>{ const it=findItem(id); return it?`<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt · auf ein anderes Item ziehen tauscht" data-unequip="${key}:${n}" data-tti="${it.id}" draggable="true">`:''; }).join('');
       const slotTag = unitSlots(b.u) > 1 ? `<span class="hex-slots" title="Belegt ${unitSlots(b.u)} Teamplätze">${unitSlots(b.u)} Plätze</span>` : '';
-      cells += `<div class="hex filled c${ch?ch.c:1}${plant?' plant':''}${sel}" data-hex="${h}" data-side="${side}"${ch ? ` data-ttc="${esc(b.u)}"` : ''} draggable="true" title="${esc(b.u)} – Klick: Sterne · Rechtsklick: entfernen · Ziehen: verschieben"><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${slotTag}`
+      cells += `<div class="hex filled c${ch?ch.c:1}${plantCls(b.u)}${sel}" data-hex="${h}" data-side="${side}"${ch ? ` data-ttc="${esc(b.u)}"` : ''} draggable="true" title="${SUMMONS[b.u] ? esc(plantTitle(b.u)) + ' – ' + L('Ziehen: verschieben', 'drag to move') : esc(b.u) + ' – Klick: Sterne · Rechtsklick: entfernen · Ziehen: verschieben'}"><div class="hex-bg"></div><div class="hex-img" style="background-image:${champBg(b.u)}"></div>${slotTag}`
         + `<button class="hex-stars b-star${b.s===1?' one':''}" data-star="${key}" type="button" title="Sterne ändern (${b.s}★)">${'★'.repeat(b.s)}<span></span></button>`
-        + `<button class="b-x" data-remove="${key}" type="button" aria-label="${esc(b.u)} entfernen">✕<span></span></button>`
-        + (its?`<div class="hex-items">${its}</div>`:'') + `<span class="hex-name">${esc(b.u)}</span>${btTag}</div>`;
+        + (SUMMONS[b.u] ? '' : `<button class="b-x" data-remove="${key}" type="button" aria-label="${esc(b.u)} entfernen">✕<span></span></button>`)
+        + (its?`<div class="hex-items">${its}</div>`:'') + `<span class="hex-name">${esc(SUMMONS[b.u] ? plantName(b.u) : b.u)}</span>${btTag}</div>`;
     }
     rows += `<div class="board-row${k%2?' odd':''}">${cells}</div>`;
   }
@@ -1264,7 +1280,8 @@ function renderSide(side){
   $('#bComps'+S).innerHTML = comps.length ? comps.map(([id,n])=>{ const it = itemById[id]; return it ? `<span class="b-comp" title="${esc(it.en)}" data-tti="${it.id}"><img src="${it.img}" alt="${esc(it.en)}"><b>×${n}</b></span>` : ''; }).join('') : '<p class="b-empty">Items ausrüsten, dann siehst du hier die Komponenten.</p>';
 }
 function renderBuilder(){
-  if(bMode==='sim') bEnemy = true;
+  if(bMode==='sim'){ bEnemy = true; [bBoard, eBoard].forEach(b=>Object.keys(b).forEach(h=>{ if(SUMMONS[b[h].u]) delete b[h]; })); }   // Simulator: beschworene Units kämpfen nicht mit (keine Werte)
+  else { syncSummons(bBoard); syncSummons(eBoard); }
   bTrack();
   if(!bEnemy && bActive==='e') bActive = 'm';
   $('#bRowE').hidden = !bEnemy;
@@ -1286,7 +1303,7 @@ function bUnitBtn(n){
 function renderPool(){
   const q = bQuery.toLowerCase().trim();
   const hit = n => { const ch = champBy[n]; if(bTraitF && !(ch ? ch.t.includes(bTraitF) : PLANT_INFO.trait === bTraitF)) return false; return !q || n.toLowerCase().includes(q) || (ch ? ch.t.some(t=>t.toLowerCase().includes(q)) : `${plantName(n)} ${PLANT_INFO.de} ${PLANT_INFO.en}`.toLowerCase().includes(q)); };
-  let names = B_UNITS.filter(hit);
+  let names = B_UNITS.filter(n=>!SUMMONS[n] && hit(n));   // beschworene Units kommen von selbst aufs Brett
   let html;
   if(bSort==='origin' || bSort==='class'){
     html = traits.filter(t=>t.cat===bSort).map(t=>{
@@ -1344,8 +1361,7 @@ function bAdd(name){
   const board = sideBoard(bActive);
   // Reihe 0 zeigt zum Gegner: Nahkampf (Reichweite bis 2) und Pflanzen von vorne auffüllen, Fernkampf von hinten – jeweils von der Mitte nach außen
   const front = !CH_DATA[name] || isMelee(name);
-  const order = (front ? [0,1,2,3] : [3,2,1,0]).flatMap(r=>[3,2,4,1,5,0,6].map(c=>r*7 + c));
-  const h = order.find(x=>!board[x]);
+  const h = boardOrder(front).find(x=>!board[x]);
   if(h===undefined){ bHint('Das Brett ist voll.'); return; }
   bPlace(bActive, h, name); renderBuilder();
   bHint(`${name} steht ${front ? 'vorne (Nahkampf)' : 'hinten (Fernkampf)'}${bEnemy ? (bActive==='e' ? ' – Gegner' : ' – dein Board') : ''}.`);
@@ -1359,7 +1375,7 @@ function bMove(sa, a, sb, b){
 function bEquip(side, h, id){
   const b = sideBoard(side)[h];
   if(!b){ bHint('Zieh das Item auf eine Unit.'); return false; }
-  if(PLANTS[b.u]){ bHint(PLANT_INFO.noItems); return false; }
+  if(PLANTS[b.u]){ bHint(SUMMONS[b.u] ? L('Beschworene Units tragen keine Items.', 'Summoned units can\'t hold items.') : PLANT_INFO.noItems); return false; }
   if(b.i.length>=3){ bHint('Maximal 3 Items pro Unit.'); return false; }
   b.i.push(id); return true;
 }
