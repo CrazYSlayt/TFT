@@ -446,6 +446,13 @@ function NormName([string]$s) { return ($s -replace "['’`]", '').Trim().ToLowe
 $script:PatchChamps = @()
 function PatchChanges([string]$url) {
   $html = (Invoke-WebRequest $url -UseBasicParsing -UserAgent $UA -TimeoutSec 60).Content
+  # Neues Riot-Layout (ab 19.1): Abschnitte als Blöcke (data-testid="title" = Gruppe, p.character-ability-title = Abschnitt),
+  # Namen als <p>Name</p> direkt vor ihrer Liste und Pfeil "→" statt "⇒" – vor dem Lesen ins bekannte Format bringen
+  $html = $html -replace '→', '⇒'
+  $html = [regex]::Replace($html, '<div[^>]*data-testid="title"[^>]*>([^<]*)</div>', '<h2>$1</h2>')
+  # Titel in Großbuchstaben (AUGMENTIERUNGEN, GEGENSTÄNDE …) sind eigene Gruppen, die übrigen Abschnitte darin
+  $html = [regex]::Replace($html, '<p[^>]*class="character-ability-title"[^>]*>([^<]*)</p>', { param($m) $x = $m.Groups[1].Value; if ($x -cmatch '^[^a-zäöü]{4,}$') { "<h2>$x</h2><h3>$x</h3>" } else { "<h3>$x</h3>" } })
+  $html = [regex]::Replace($html, '(?s)<p>(?:<span[^>]*>)?([^<]{1,60}?)(?:</span>)?</p>\s*<ul([^>]*)>(.*?)</ul>', '<ul><li>$1<ul$2>$3</ul></li></ul>')
   $secs = New-Object 'System.Collections.Generic.List[object]'; $cur = $null
   $stack = New-Object 'System.Collections.Generic.List[object]'
   $inHead = $false; $head = ''; $pos = 0; $grp = ''; $grpBase = ''
@@ -491,6 +498,8 @@ function PatchChanges([string]$url) {
         # oberste Ebene "Name: Text" ohne Pfeil ("Expected Unexpectedness: Shortened delay between dice rolls")
         $tm = [regex]::Match($line, '^(?<s>[^:]{2,40}):\s+(?<t>.+)$')
         if (-not $anc0.Count -and -not $it.lead -and $tm.Success) { $cur['ch'].Add([object[]]@($tm.Groups['s'].Value.Trim(), '', '', $tm.Groups['t'].Value.Trim())); continue }
+        # ganzer Satz ohne Namen direkt im Abschnitt ("Removed 1-component openers from stage 1 minions") – als Textzeile (19.1)
+        if (-not $anc0.Count -and -not $it.lead -and @($line -split '\s+').Count -ge 4) { $cur['ch'].Add([object[]]@('', '', '', $line)); continue }
       }
       # kurzer Punkt ohne Wert und ohne eigene Unterliste = Name für die folgenden Wertezeilen
       if (-not $it.lead -and $line -and $line.Length -le 40 -and $line -notmatch '[:.!?]') { $bare = $line; $bareDepth = $stack.Count }

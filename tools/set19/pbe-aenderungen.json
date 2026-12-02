@@ -904,6 +904,85 @@
      ]
     }
    }
+  },
+  {
+   "tag": "2026-12-02 (Patch 19.1 live)",
+   "quelle": "https://teamfighttactics.leagueoflegends.com/de-de/news/game-updates/teamfight-tactics-patch-19-1/",
+   "items": {
+    "DA_IonicSpark": {
+     "Health": 350
+    },
+    "DA_IonicSparkRadiant": {
+     "Health": 700
+    }
+   },
+   "_info_itemTexte": "Lichtversionen nach Riots 19.1-Notes, Text wie die normale Version",
+   "itemTexte": {
+    "DA_BloodthirsterRadiant": {
+     "fx": {
+      "AD": 0.3,
+      "AP": 30,
+      "MagicResist": 40,
+      "StatOmnivamp": 0.4,
+      "HealthThreshold": 40,
+      "ShieldHealthPercent": 50,
+      "ShieldDuration": 5,
+      "BonusOmnivamp": 30
+     },
+     "de": "Einmal pro Kampf bei @HealthThreshold@&nbsp;% Leben: Erhält einen Schild in Höhe von @ShieldHealthPercent@&nbsp;% des maximalen Lebens, der bis zu @ShieldDuration@&nbsp;Sekunden hält.<br><br>Danach erhält er bis zum Ende des Kampfs zusätzlich @BonusOmnivamp@&nbsp;% Omnivampir.",
+     "en": "Once per combat at @HealthThreshold@% Health, gain a @ShieldHealthPercent@% max Health Shield that lasts up to @ShieldDuration@ seconds.<br><br>Afterwards, gain an additional @BonusOmnivamp@% Omnivamp for the rest of combat."
+    },
+    "DA_BlueBuffRadiant": {
+     "fx": {
+      "AD": 0.4,
+      "AP": 40,
+      "ManaRegen": 12,
+      "StartMana": 20
+     },
+     "de": "Kampfbeginn: Erhält @StartMana@ Mana.",
+     "en": "Combat Start: Gain @StartMana@ Mana."
+    },
+    "DA_CrownguardRadiant": {
+     "fx": {
+      "Health": 200,
+      "AP": 10,
+      "Armor": 20,
+      "ShieldSize": 30,
+      "ShieldDuration": 8,
+      "HealShieldAmp": 50
+     },
+     "de": "Kampfbeginn: Erhält @ShieldDuration@&nbsp;Sekunden lang einen Schild in Höhe von @ShieldSize@&nbsp;% des maximalen Lebens.<br><br>Alle Heilungen und Schilde auf den Träger sind um @HealShieldAmp@&nbsp;% stärker.",
+     "en": "Combat Start: Gain a @ShieldSize@% max Health Shield for @ShieldDuration@ seconds.<br><br>All healing and shielding on the holder is @HealShieldAmp@% stronger."
+    },
+    "DA_DeathbladeRadiant": {
+     "fx": {
+      "AD": 1,
+      "ModifiedAD": 0.3
+     },
+     "de": "Erhält aus allen Quellen @ModifiedAD*100@&nbsp;% zusätzlichen Angriffsschaden.",
+     "en": "Gain @ModifiedAD*100@% additional Attack Damage from all sources."
+    },
+    "DA_RabadonsDeathcap_Radiant": {
+     "fx": {
+      "AP": 115,
+      "ModifiedAP": 0.3
+     },
+     "de": "Erhält aus allen Quellen @ModifiedAP*100@&nbsp;% zusätzliche Fähigkeitsstärke.",
+     "en": "Gain @ModifiedAP*100@% additional Ability Power from all sources."
+    },
+    "DA_TitansResolve_Radiant": {
+     "fx": {
+      "AS": 20,
+      "Armor": 40,
+      "StackCap": 25,
+      "StackingAD": 0.04,
+      "StackingSP": 4,
+      "StackedHealth": 30
+     },
+     "de": "Erhält @StackingAD*100@&nbsp;% Angriffsschaden und @StackingSP@&nbsp;% Fähigkeitsstärke, wenn der Träger angreift oder Schaden erleidet (bis zu @StackCap@ Steigerungen).<br><br>Bei vollen Steigerungen: Erhält @StackedHealth@&nbsp;% maximales Leben und wird unaufhaltsam.",
+     "en": "Gain @StackingAD*100@% Attack Damage and @StackingSP@% Ability Power when attacking or taking damage, stacking up to @StackCap@ times.<br><br>At full stacks, gain @StackedHealth@% max Health and become Unstoppable."
+    }
+   }
   }
  ]
 }
