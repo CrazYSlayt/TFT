@@ -279,20 +279,30 @@ rebuildComps(tierSource.data.comps);
 const traitBy = Object.fromEntries(traits.map(t=>[t.n,t]));
 const costOf = u => (champBy[u]||{c:0}).c;
 
-function compTraits(c){
-  const cnt = {}, seen = new Set();
-  c.board.forEach(b=>{
-    const ch = champBy[b.u];
-    if(ch && !seen.has(b.u)){ seen.add(b.u); ch.t.forEach(t=>{ cnt[t]=(cnt[t]||0)+unitTraitAdd(b.u, t); }); }
-    (b.i||[]).forEach(id=>{ const it=findItem(id); const tr = it && emblemTrait(it); if(tr && !(ch && ch.t.includes(tr))) cnt[tr]=(cnt[tr]||0)+1; });
+// Traits, die Sterne statt Units zählen (data/custom-<Set>.js traitCalc.stars, z. B. K/DA in Set 19): Summe der Sterne aller verschiedenen
+// Mitglieder (Emblem-Träger zählen mit), aktiv erst ab STAR_TRAIT_MIN Mitgliedern (Wunsch CrazYSlayt 2.12.: K/DA ab 2 Units und 3 Sternen)
+const STAR_TRAITS = new Set(((TFT_CUSTOM_SET.traitCalc || {}).stars) || []), STAR_TRAIT_MIN = 2;
+function traitCounts(board){
+  const cnt = {}, seen = new Set(), stars = {}, mem = {};
+  board.forEach(b=>{
+    const ch = champBy[b.u], s = Math.max(1, +b.s || 1), tr = new Set();
+    if(ch && !seen.has(b.u)){ seen.add(b.u); ch.t.forEach(t=>{ cnt[t]=(cnt[t]||0)+unitTraitAdd(b.u, t); tr.add(t); }); }
+    (b.i||[]).forEach(id=>{ const it=findItem(id); const t = it && emblemTrait(it); if(t && !(ch && ch.t.includes(t))){ cnt[t]=(cnt[t]||0)+1; tr.add(t); } });
+    tr.forEach(t=>{ if(!STAR_TRAITS.has(t)) return; const m = stars[t] = stars[t] || {}; m[b.u] = Math.max(m[b.u] || 0, s); });
   });
+  Object.entries(stars).forEach(([t, m])=>{ mem[t] = Object.keys(m).length; cnt[t] = Object.values(m).reduce((a, x)=>a + x, 0); });
+  return {cnt, mem};
+}
+const traitK = t => t.k + (t.star ? '★' : '');   // Anzeige: Sterne-Traits mit ★
+function compTraits(c){
+  const {cnt, mem} = traitCounts(c.board);
   return Object.entries(cnt).map(([n,k])=>{
     const t = traitBy[n] || {bp:['1']}, bp = t.bp.map(Number);
-    const lvl = bp.filter(x=>x<=k).length, max = bp.length;
+    const star = STAR_TRAITS.has(n), lvl = star && (mem[n] || 0) < STAR_TRAIT_MIN ? 0 : bp.filter(x=>x<=k).length, max = bp.length;
     // Farbe der erreichten Stufe aus Riots Daten (bs), sonst wie früher geschätzt (ältere Set-Dateien ohne bs)
     const st = t.bs && lvl ? t.bs[lvl - 1] : 0;
     const cls = !lvl ? 0 : st ? (TRAIT_STYLE[st] || 0) : max===1 ? 3 : lvl===max ? (max>=4?4:3) : lvl===1 ? 1 : 2;
-    return {n,k,lvl,cls,uniq:st ? st===4 : max===1};
+    return {n,k,lvl,cls,uniq:st ? st===4 : max===1, star};
   }).filter(t=>t.lvl>0).sort((a,b)=>b.cls-a.cls || b.k-a.k);
 }
 // Offizielle Trait-Glyphe im Hex-Rahmen wie im Spiel (Bronze/Silber/Gold/Prisma, Unique = orange)
@@ -303,7 +313,7 @@ const TRAIT_STYLE = {1:1, 3:2, 4:3, 5:3, 6:4};
 const bpHTML = t => t.bp.map((b, i)=>{ const s = t.bs && t.bs[i]; return `<span${s ? ` class="bp-${s === 4 ? 'unique' : HEX_LVL[TRAIT_STYLE[s]] || 'base'}"` : ''}>${b}</span>`; }).join('');
 function traitHex(n, cls='base', size=28){ return `<span class="thx thx-${cls}" style="--s:${size}px" title="${esc(n)}"${traitBy[n] ? ` data-ttt="${esc(n)}"` : ''}><img src="${traitImg(n)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`; }
 const traitCls = t => t.uniq ? 'unique' : HEX_LVL[t.cls];
-const tBadge = (t,withName) => `<span class="tbadge" title="${esc(t.n)} (${t.k})" data-tk="${t.k}">${traitHex(t.n, traitCls(t), 18)}<span>${t.k}${withName?' '+esc(t.n):''}</span></span>`;
+const tBadge = (t,withName) => `<span class="tbadge" title="${esc(t.n)} (${t.k})" data-tk="${t.k}">${traitHex(t.n, traitCls(t), 18)}<span>${traitK(t)}${withName?' '+esc(t.n):''}</span></span>`;
 // Kachel-Symbol: wichtigstes Trait ohne Unique-/Kleinst-Traits (höchster Breakpoint > 2)
 const tileTrait = c => compTraits(c).filter(t=>Math.max(...(traitBy[t.n]||{bp:['1']}).bp.map(Number)) > 2).sort((a,b)=>b.k-a.k || b.cls-a.cls)[0];
 const itemMini = id => { const it=findItem(id); return it?`<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)}" data-tti="${it.id}" loading="lazy">`:''; };
@@ -580,7 +590,7 @@ function panel2HTML(c){
   const unl = [...new Set(c.board.map(b=>b.u))].filter(u=>(CH_DATA[u] || {}).unlock).sort((a, b)=>costOf(a) - costOf(b));
   // Traits wie im Spiel links im Feld: Symbol, Anzahl, Name und die Stufen (erreichte hell)
   const traitsHTML = trs.map((tr, k)=>{ const bp = (traitBy[tr.n] || {bp:[]}).bp.map(Number);
-    return `<div class="cp2-tr ${traitCls(tr)}${k >= TRS_MAX ? ' more' : ''}" data-tk="${tr.k}" data-ttt="${esc(tr.n)}">${traitHex(tr.n, traitCls(tr), 34)}<b>${tr.k}</b><span><i>${esc(tr.n)}</i>${bp.length > 1 ? `<small>${bp.map(x=>`<em${x <= tr.k ? ' class="on"' : ''}>${x}</em>`).join('›')}</small>` : ''}</span></div>`; }).join('');
+    return `<div class="cp2-tr ${traitCls(tr)}${k >= TRS_MAX ? ' more' : ''}" data-tk="${tr.k}" data-ttt="${esc(tr.n)}">${traitHex(tr.n, traitCls(tr), 34)}<b>${traitK(tr)}</b><span><i>${esc(tr.n)}</i>${bp.length > 1 ? `<small>${bp.map(x=>`<em${x <= tr.k ? ' class="on"' : ''}>${x}</em>`).join('›')}</small>` : ''}</span></div>`; }).join('');
   return `<div class="cp2" style="--tc:${TIER_COL[c.tier]}">
     <header class="cp2-hd">
       <span class="tl2-frame cp2-carry"><span class="tl2-pic" style="background-image:url('${img}')${fo ? `;--ps:${fo[0]}%;--py:${fo[1]}%` : ''}"></span>
@@ -1222,13 +1232,8 @@ function bRedoStep(){ if(!bRedo.length) return; bHist.push(bEncode()); bRestore(
 function bResetHistory(){ bHist = []; bRedo = []; bLast = null; }
 
 function bAllTraits(team){
-  const active = compTraits(team), cnt = {}, seen = new Set();
-  team.board.forEach(b=>{
-    const ch = champBy[b.u];
-    if(ch && !seen.has(b.u)){ seen.add(b.u); ch.t.forEach(t=>{ cnt[t]=(cnt[t]||0)+unitTraitAdd(b.u, t); }); }
-    (b.i||[]).forEach(id=>{ const it=findItem(id); const tr=it && emblemTrait(it); if(tr && !(ch && ch.t.includes(tr))) cnt[tr]=(cnt[tr]||0)+1; });
-  });
-  const inactive = Object.entries(cnt).filter(([n])=>!active.some(a=>a.n===n)).map(([n,k])=>({n,k,lvl:0,cls:0})).sort((a,b)=>b.k-a.k || a.n.localeCompare(b.n));
+  const active = compTraits(team), {cnt} = traitCounts(team.board);
+  const inactive = Object.entries(cnt).filter(([n])=>!active.some(a=>a.n===n)).map(([n,k])=>({n,k,lvl:0,cls:0,star:STAR_TRAITS.has(n)})).sort((a,b)=>b.k-a.k || a.n.localeCompare(b.n));
   return [...active, ...inactive];
 }
 // Benötigte Komponenten für alle ausgerüsteten Items
@@ -1280,7 +1285,7 @@ function renderSide(side){
   const tr = bAllTraits(team);
   $('#bTraits'+S).innerHTML = tr.length ? tr.map(t=>{
     const bp = (traitBy[t.n]||{bp:['1']}).bp;
-    return `<button type="button" class="bt${t.lvl?'':' off'}${bTraitF===t.n?' on':''}" data-btrait="${esc(t.n)}" data-ttt="${esc(t.n)}" data-tk="${t.k}" title="Champions mit ${esc(t.n)} zeigen">${traitHex(t.n, t.lvl?traitCls(t):'base', 26)}<div><b>${esc(t.n)}</b><span class="bt-bp">${bp.map(x=>`<i class="${+x<=t.k?'on':''}">${x}</i>`).join('')}</span></div><em>${t.k}</em></button>`;
+    return `<button type="button" class="bt${t.lvl?'':' off'}${bTraitF===t.n?' on':''}" data-btrait="${esc(t.n)}" data-ttt="${esc(t.n)}" data-tk="${t.k}" title="Champions mit ${esc(t.n)} zeigen">${traitHex(t.n, t.lvl?traitCls(t):'base', 26)}<div><b>${esc(t.n)}</b><span class="bt-bp">${bp.map(x=>`<i class="${+x<=t.k?'on':''}">${x}</i>`).join('')}</span></div><em>${traitK(t)}</em></button>`;
   }).join('') : '<p class="note" style="margin:0">Noch keine Units auf dem Brett.</p>';
   $('#bAugs'+S).innerHTML = augs.map((id,i)=>{ const a = augById[id]; return a ? `<button class="b-aug" type="button" data-baug-del="${side}:${i}" data-tta="${esc(id)}" title="${esc(a.en)} – Klick entfernt"><img src="${augImg(a)}" alt="${esc(a.en)}"><span></span></button>` : ''; }).join('')
     + (augs.length<3 ? `<button class="b-plus" type="button" data-baug-open="${side}" title="Augment hinzufügen" aria-label="Augment hinzufügen">+<span></span></button>` : '');
@@ -2601,14 +2606,24 @@ function gtItem(it){
 }
 const gtAug = a => gtHead(`<img class="gt-ic" src="${augImg(a)}" alt="">`, gtName(a), '', L(AUG_LV[a.lv] || '', ({1:'Silver', 2:'Gold', 3:'Prismatic'})[a.lv] || ''), 'lv' + a.lv)
   + `<p>${fmtDesc(a.desc, a.fx)}</p>`;
-function gtTrait(n){
+// Trait-Tooltip: Stufen und darunter alle Champions mit dem Trait (Wunsch CrazYSlayt 2.12.) – nach Kosten; on = Units auf dem Board (Comp, Team Builder), die anderen gedämpft
+function gtTrait(n, on){
   const t = traitBy[n]; if(!t) return '';
-  return gtHead(traitHex(n, 'base', 34), n, t.cat === 'class' ? L('Klasse', 'Class') : L('Ursprung', 'Origin')) + (traitTiersHTML(n) || `<p>${esc(t.d)}</p>`);
+  const chs = champions.filter(c=>(c.t || []).includes(n)).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n));
+  const row = chs.length ? `<div class="gt-tchs">${chs.map(c=>`<span class="gt-tch c${c.c}${on && on.size ? (on.has(c.n) ? ' on' : ' off') : ''}" title="${esc(c.n)}"><i style="background-image:url('${champImg(c.n) || champFallback(c.n)}')"></i></span>`).join('')}</div>` : '';
+  return gtHead(traitHex(n, 'base', 34), n, t.cat === 'class' ? L('Klasse', 'Class') : L('Ursprung', 'Origin')) + (traitTiersHTML(n) || `<p>${esc(t.d)}</p>`) + row;
+}
+// Units auf dem Board, zu dem ein Trait-Symbol gehört: Comp (Tierlist-Karte/Fenster mit data-slug) oder Team Builder
+function gtBoardUnits(el){
+  const host = el.closest('[data-tile],[data-slug]'), c = host && compBySlug[host.dataset.tile || host.dataset.slug] || (el.closest('#adm2Prev') && typeof admBySlug === 'function' && admSel ? admBySlug(admSel) : null);   // data-tile: aufgeklapptes Comp-Fenster der Tierlist
+  if(c) return new Set(c.board.map(b=>b.u));
+  if(el.closest('#bTraits') && typeof bBoard === 'object') return new Set(Object.values(bBoard).map(b=>b.u));
+  return null;
 }
 let gtEl, gtT = 0, gtCur = null;
 function gtShow(el){
   const it = el.dataset.item || el.dataset.tti, a = augById[el.dataset.aug || el.dataset.tta], cn = el.dataset.champ || el.dataset.ttc;
-  const h = el.dataset.ttt ? gtTrait(el.dataset.ttt) : a ? gtAug(a) : it ? (findItem(it) ? gtItem(findItem(it)) : '') : champBy[cn] ? gtChamp(cn) : '';
+  const h = el.dataset.ttt ? gtTrait(el.dataset.ttt, gtBoardUnits(el)) : a ? gtAug(a) : it ? (findItem(it) ? gtItem(findItem(it)) : '') : champBy[cn] ? gtChamp(cn) : '';
   if(!h){ gtHide(); return; }
   if(!gtEl){ gtEl = document.createElement('div'); gtEl.className = 'gtip'; gtEl.setAttribute('role', 'tooltip'); document.body.append(gtEl); }
   gtEl.innerHTML = h;
@@ -6756,11 +6771,14 @@ const csSt = k => k === 'adap' ? csSt('ad') + csSt('ap') : k === 'armr' ? csSt('
   : `<img class="cax-si" src="${TI('stat-' + k)}" alt="${esc(L(CS_STAT[k][0], CS_STAT[k][1]))}" title="${esc(L(CS_STAT[k][0], CS_STAT[k][1]))}" width="18" height="18">`;
 const csStName = k => k === 'adap' ? L('AD & AP', 'AD & AP') : k === 'armr' ? L('Rüstung & MR', 'Armor & MR') : L(CS_STAT[k][0], CS_STAT[k][1]);
 const csTL = a => esc(L(a[0], a[1]));
+// Tabellen in cheats.traitTables: zu einem Trait (trait), einem Champion (champ, z. B. Twisted Fate) oder ohne beides (type utility)
+const csTrtOn = t => t.champ ? !!champBy[t.champ] : t.trait ? !!traitBy[t.trait] : t.type === 'utility';
+const csChampHead = (n, text) => `<div class="cax-info">${csChTile(n, 56)}<div><b>${esc(n)} <span class="cax-st">${champBy[n].c} Gold</span></b>${text ? `<p>${csTL(text)}</p>` : ''}</div></div>`;
 const csTraitHead = (n, text) => { const t = traitBy[n];
   return `<div class="cax-info">${csTrIc(n, 56)}<div><b>${esc(n)}${t && t.bp && t.bp.length > 1 ? ` <span class="cax-st">${t.bp.join(' / ')}</span>` : ''}</b>${text ? `<p>${csTL(text)}</p>` : ''}</div></div>`; };
 const csChTile = (n, size=44, cls='') => champBy[n] ? `<a class="cax-av ${cls}" href="${champHref(n)}" title="${esc(n)} · ${champBy[n].c} Gold">${avatar(n, size)}</a>` : '';
 const csInfoCards = rows => `<div class="ctr-info">${rows.map(([ic, n, fx])=>`<div class="ctr-ic">${/^emblem:/.test(ic) ? csEmbImg(ic.slice(7), 56) : /^assets\//.test(ic) ? `<img src="${ic}" alt="" width="56" height="56" loading="lazy">` : traitHex(ic, 'base', 46)}<div><b>${csTL(n)}</b><p>${csTL(fx)}</p></div></div>`).join('')}</div>`;
-const csTableHTML = T => `<div class="cs-wrap"><table class="cs-table"><thead><tr>${T.head.map(h=>`<th>${csTL(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map(c=>`<td>${Array.isArray(c) ? csTL(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const csTableHTML = T => `<div class="cs-wrap"><table class="cs-table${T.cls ? ' ' + T.cls : ''}"><thead><tr>${T.head.map(h=>`<th>${csTL(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map(c=>`<td>${Array.isArray(c) ? csTL(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function csTraitBody(t){
   // Collab: alle möglichen Gruppen (Champions nach Kosten) und oben die häufigsten Champions
   if(t.type==='collab'){
@@ -6771,7 +6789,13 @@ function csTraitBody(t){
   }
   // Stufen direkt aus den Trait-Daten (bleibt nach Patches von selbst aktuell), dazu eigene Hinweise
   // dazu je nach Trait Karten (info), eine Wertetabelle (table) und Belohnungen (groups)
-  if(t.type==='tiers') return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div>${t.notes ? `<ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>` : ''}${t.info ? csInfoCards(t.info) : ''}${t.table ? csTableHTML(t.table) : ''}${t.groups ? csAugBody(t) : t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
+  if(t.type==='tiers') return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div>${t.notes ? `<ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>` : ''}${t.info ? csInfoCards(t.info) : ''}${t.table ? csTableHTML(t.table) : ''}${(t.tables || []).map(csTableHTML).join('')}${t.groups ? csAugBody(t) : t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
+  // eine Tabelle mit Hinweisen (Twisted Fate: Hände und Belohnungen)
+  if(t.type==='table') return `${t.notes ? `<ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>` : ''}${csTableHTML(t.table)}${t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
+  // Utility: je Statuseffekt die Champions mit Wert und die Items mit demselben Effekt
+  if(t.type==='utility') return `<div class="cs-wrap"><table class="cs-table cut"><thead><tr><th>${L('Effekt', 'Effect')}</th><th>Champions</th><th>Items</th></tr></thead><tbody>${t.rows.map(([k, n, d, us, its])=>`<tr class="cut-${k}"><td><b>${csTL(n)}</b><small>${csTL(d)}</small></td>
+      <td><div class="cut-us">${us.filter(([u])=>champBy[u]).sort((a, b)=>champBy[a[0]].c - champBy[b[0]].c).map(([u, v])=>`<span class="cut-u">${csChTile(u, 44)}<b>${esc(u.replace(/ \(.*\)$/, ''))}</b><small>${csTL(v)}</small></span>`).join('')}</div></td>
+      <td><div class="cut-its">${its.map(id=>itemById[id]).filter(Boolean).map(it=>`<img src="${it.img}" alt="${esc(L(it.de, it.en))}" title="${esc(L(it.de, it.en))}" data-item="${it.id}" width="32" height="32" loading="lazy">`).join('') || '–'}</div></td></tr>`).join('')}</tbody></table></div>${t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
   if(t.groups) return csAugBody(t);   // Belohnungsstufen (Hyperpop, 8-Bit …) wie die Augment-Tabellen
   // Bonus je Mitglied (Heartsteel): Champion oder Emblem, Wert-Symbol und Wert
   if(t.type==='bonus') return `<div class="ctr-bon">${t.rows.map(([n, st, v, de, en])=>{ const em = /^emblem:/.test(n);
@@ -6834,7 +6858,7 @@ function csTraitBody(t){
 }
 function csTraitSections(){
   const T = CS.traitTables; if(!T) return [];
-  return T.list.filter(t=>traitBy[t.trait]).map(t=>[t.id, L(t.title[0], t.title[1]), (t.type==='prismatic' ? '' : csTraitHead(t.trait, t.text)) + csTraitBody(t) + csSrc(T.src)]);
+  return T.list.filter(csTrtOn).map(t=>[t.id, L(t.title[0], t.title[1]), (t.type==='prismatic' ? '' : t.champ ? csChampHead(t.champ, t.text) : t.trait ? csTraitHead(t.trait, t.text) : t.text ? `<p class="cs-note">${csTL(t.text)}</p>` : '') + csTraitBody(t) + csSrc(T.src)]);
 }
 // Patch-Plan als Tabelle für Cheatsheet und Countdown-Seite. links (Countdown, schmale Spalte): ohne Set und Tag, Wochentag steht beim Datum;
 // letzte Spalte mit den Patchnotes vergangener Patches, bei kommenden die Tage bis dahin
@@ -6888,16 +6912,18 @@ if(CS.setTables){ const S = CS.setTables, aimg = id => { const a = AUGS.find(x=>
     d:['Emblem, Item und Champion je Krone und Reif', 'emblem, item and champion per crown and circlet'], img:aimg((S.crowns.rows.find(r=>r[2]) || [])[2]?.[0])};
   if(S.heroes) CS_META['hero-augments'] = {s:['Hero-Augments', 'Hero augments'], h1:['TFT Hero-Augments: alle Champions und Effekte', 'TFT Hero Augments: Every Champion and Effect'], h:['Welcher Champion welches Hero-Augment hat.', 'Which champion has which hero augment.'],
     d:['Alle Hero-Augments mit Champion und Effekt', 'every hero augment with champion and effect'], img:aimg((S.heroes.augs[0] || [])[0])}; }
-(CS.traitTables ? CS.traitTables.list : []).forEach(t=>{ CS_META[t.id] = {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:t.d || ['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait}; });
+(CS.traitTables ? CS.traitTables.list : []).forEach(t=>{ CS_META[t.id] = t.champ ? {s:t.title, h:['Champion-Tabelle · ' + t.champ, 'Champion table · ' + t.champ], d:t.d, img:champImg(t.champ) || champFallback(t.champ)}
+  : t.type === 'utility' ? {s:t.title, h:['Statuseffekte aller Champions', 'Status effects of every champion'], d:t.d, img:(itemById.DA_Morellonomicon || {}).img}
+  : {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:t.d || ['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait}; });
 // Avatar (Lux): Lux-Porträt als Symbol statt Trait-Icon
 if(CS_META['avatar-lux'] && champBy.Lux){ const im = champImg('Lux') || champFallback('Lux'); if(im){ delete CS_META['avatar-lux'].trait; CS_META['avatar-lux'].img = im; } }
 CS_META['patch-schedule'] = {s:['Patch-Plan', 'Patch schedule'], h:['Wann welcher Patch kommt.', 'When each patch lands.'], d:['Termine aller Patches des Sets', 'dates of every patch this set'], img:TI('tft-logo-game'), rio:1, ic:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
 // Gruppen: [Kurzname DE/EN (Seitenleiste), Überschrift DE/EN und Unterzeile DE/EN (Übersicht)], Tabellen – Reihenfolge wie bei Little Buddy Bot
 const CS_GROUPS = [
-  [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', 'shop', 'unlocks', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription']],
+  [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', 'shop', 'unlocks', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription', ...(CS.traitTables && CS.traitTables.list.some(t=>t.type === 'utility') ? ['utility'] : [])]],
   [['Items', 'Items', 'Item-Tabellen', 'Item tables', 'Welche Items deine Carrys und Tanks bekommen und wie du Embleme baust.', 'Which items your carries and tanks get and how to build emblems.'], ['emblems', 'item-builds-1', 'item-builds-2', 'item-builds-3', 'item-builds-4', 'item-builds-5', ...(/vorschau/.test(location.search) ? ['item-holder'] : [])]],
   [['Augments', 'Augments', 'Augment-Tabellen', 'Augment tables', 'Was einzelne Augments wirklich geben – mit allen Chancen.', 'What single augments really give – with every chance.'], [...(CS.setTables ? ['crowns', 'hero-augments'] : []), ...(CS.augTables ? CS.augTables.list.map(t=>t.id) : [])]],
-  [['Attribute', 'Traits', 'Attribut-Tabellen', 'Trait tables', 'Was Attribute wirklich geben – Beute, Shop-Chancen und Boni.', 'What traits really give – loot, shop odds and bonuses.'], CS.traitTables ? CS.traitTables.list.map(t=>t.id) : []],
+  [['Attribute', 'Traits', 'Attribut-Tabellen', 'Trait tables', 'Was Attribute wirklich geben – Beute, Shop-Chancen und Boni.', 'What traits really give – loot, shop odds and bonuses.'], CS.traitTables ? CS.traitTables.list.filter(t=>t.type !== 'utility').map(t=>t.id) : []],
   [['Sonstiges', 'Other', 'Sonstiges', 'Other', 'Patch-Plan und Stage 1 allein schaffen.', 'Patch schedule and winning Stage 1 solo.'], ['patch-schedule', 'solo']]
 ];
 CS_META.unlocks = {s:['Unlocks', 'Unlocks'], h1:['TFT Unlocks: alle Champions freischalten', 'TFT Unlocks: How to Unlock Every Champion'], h:['Wie du jeden freischaltbaren Champion bekommst.', 'How to get every unlockable champion.'],
@@ -6955,6 +6981,32 @@ function csLinks(keys){
     return artCard(csHref(k), ic, esc(csName(k)), m.st ? 'Cheatsheet · Stage ' + esc(m.st) : m.d ? L(m.d[0], m.d[1]) : 'Cheatsheet'); }).join('')}</div>`;
 }
 const CS_ART = {
+  illbeats: S=>{ const t = csTrt('illbeats'); if(!t.table) return null;
+    return {h:L(`Illbeats in TFT Set ${S}: Dezibel richtig verteilen`, `Illbeats in TFT Set ${S}: how to spend your decibels`),
+    i:L('Illbeats gibt dir einen Mixer: Du verteilst Dezibel auf Leben, Angriffsschaden, Fähigkeitsstärke und die Chance, dass Kills Gold droppen. Die Tabelle zeigt, was jedes Dezibel bringt – einmal mit 2 oder 3 Illbeats und einmal mit 4, wo der Mix 65 % stärker ist.', 'Illbeats gives you a mixer: you spread decibels over health, attack damage, ability power and the chance that kills drop gold. The table shows what each decibel gives – once with 2 or 3 Illbeats and once with 4, where the mix is 65% stronger.'),
+    st:[['10 / 15 / 18', L('Dezibel bei 2 / 3 / 4 Illbeats', 'decibels at 2 / 3 / 4 Illbeats')], ['+65 %', L('stärkerer Mix bei 4 Illbeats', 'stronger mix at 4 Illbeats'), 'g'], ['50 %', L('des Mix für dein restliches Team', 'of the mix for the rest of your team')]],
+    s:[['mix', L('Wie viel bringt ein Dezibel bei Illbeats?', 'How much does one decibel give with Illbeats?'), csPs(L('Pro Wert gehen höchstens 10 Dezibel. Voll ausgebaut sind das mit 2 oder 3 Illbeats 16 % Leben, 28 % Angriffsschaden, 26 % Fähigkeitsstärke oder 18 % Gold-Chance – mit 4 Illbeats jeweils das 1,65-Fache. Dein restliches Team bekommt die Hälfte.', 'Each stat takes at most 10 decibels. Maxed out with 2 or 3 Illbeats that is 16% health, 28% attack damage, 26% ability power or 18% gold chance – with 4 Illbeats 1.65 times as much. The rest of your team gets half.'))],
+      ['gold', L('Wie viel Gold gibt Illbeats pro Kill?', 'How much gold does Illbeats give per kill?'), csPs(L('Gold droppt nur in Spielerkämpfen. Wie viel ein Drop wert ist, hängt von der Stage ab: 1 Gold bis Stage 3, 2 Gold in Stage 4 und 5, danach 3, 4 und ab Stage 8 6 Gold. Kills deiner Illbeats-Champions nutzen die volle Chance aus dem Mix, alle anderen die halbe.', 'Gold only drops in player combat. How much one drop is worth depends on the stage: 1 gold up to stage 3, 2 gold in stages 4 and 5, then 3, 4 and from stage 8 6 gold. Kills by your Illbeats champions use the full chance from the mix, all others half.'))]],
+    tip:[L('Gold früh, Werte spät', 'Gold early, stats late'), csPs(L('Früh im Spiel lohnt sich die Gold-Chance, weil jedes Gold Zinsen bringt. Ab Stage 4 brauchst du die Werte für dein Board – stell den Mixer dann auf Leben und den Schaden deines Carrys um.', 'Early in the game the gold chance pays off because every gold earns interest. From stage 4 your board needs the stats – switch the mixer to health and your carry\'s damage stat.'))],
+    q:[[L('Was passiert mit nicht verteilten Dezibel?', 'What happens to unspent decibels?'), L('Sie werden bei Kampfbeginn automatisch verteilt: erst Leben, dann Angriffsschaden, Fähigkeitsstärke und Gold-Chance, je bis 10 Dezibel.', 'They are spent automatically at combat start: health first, then attack damage, ability power and gold chance, up to 10 decibels each.')],
+      [L('Bekommt mein ganzes Team den Illbeats-Mix?', 'Does my whole team get the Illbeats mix?'), L('Ja, aber nur zur Hälfte. Den vollen Mix bekommen nur die Illbeats-Champions.', 'Yes, but only half of it. Only Illbeats champions get the full mix.')]],
+    ln:['tierlist', 'traits', 'all']}; },
+  'twisted-fate': S=>{ const t = csTrt('twisted-fate'); if(!t.table || !champBy['Twisted Fate']) return null;
+    return {h:L(`Twisted Fate in TFT Set ${S}: alle Hände und Belohnungen`, `Twisted Fate in TFT Set ${S}: every hand and reward`),
+    i:L('Twisted Fate macht aus deinem Shop bei jedem Spielerkampf eine Pokerhand aus 5 Karten. Gleiche Kosten zählen als gleiche Karten, dazu gibt es Sonderhände mit bestimmten Champions. Die Belohnung bekommst du nur, wenn dein Shop in dieser Runde aktualisiert wurde.', 'Twisted Fate turns your shop into a 5-card poker hand at every player combat. Same costs count as matching cards, plus there are special hands with specific champions. You only get the reward if your shop refreshed this round.'),
+    s:[['haende', L('Welche Hände gibt es bei Twisted Fate?', 'Which hands does Twisted Fate have?'), csPs(L('Drilling, Vierling und Fünfling richten sich nach den Kosten der Champions im Shop. Ein Fünfling gibt beim ersten Mal im Spiel die größte Belohnung, etwa einen Amboss für ein fertiges Item. Seltene Sonderhände wie Royal Flush geben sogar die Krone des Taktikers.', 'Three, four and five of a kind depend on the cost of the champions in your shop. A five of a kind gives the biggest reward the first time each game, for example a completed item anvil. Rare special hands like the Royal Flush even give a Tactician\'s Crown.'))]],
+    q:[[L('Wann gibt Twisted Fate Belohnungen?', 'When does Twisted Fate give rewards?'), L('Zu Beginn jedes Spielerkampfs, wenn dein Shop in dieser Runde aktualisiert wurde.', 'At the start of every player combat, if your shop refreshed this round.')],
+      [L('Was bringt ein Fünfling bei Twisted Fate?', 'What does a five of a kind give with Twisted Fate?'), L('Beim ersten Mal je zu einem Drittel: Amboss für ein fertiges Item und 12 Gold, 2 Komponenten-Ambosse mit Twisted Fate und 5 Gold oder eine Glücksgegenstandstruhe und 10 Gold.', 'The first time, a third each: completed item anvil and 12 gold, 2 component anvils with Twisted Fate and 5 gold, or a Lucky Item Chest and 10 gold.')]],
+    ln:['tierlist', 'shop', 'all']}; },
+  utility: S=>{ const t = csTrt('utility'); if(!t.rows) return null; const cnt = id => (t.rows.find(r=>r[0] === id) || [, , , []])[3].filter(([u])=>champBy[u]).length;
+    return {h:L(`Utility in TFT Set ${S}: wer Antiheal, Shred und Sunder bringt`, `Utility in TFT Set ${S}: who brings antiheal, shred and sunder`),
+    i:L('Antiheal, Shred und Sunder machen oft den Unterschied gegen starke Tanks und Heiler. Diese Übersicht zeigt, welcher Champion welchen Statuseffekt mit seiner Fähigkeit auslöst – und welche Items dasselbe können, wenn dir die Unit fehlt.', 'Antiheal, shred and sunder often make the difference against strong tanks and healers. This overview shows which champion applies which status effect with their ability – and which items do the same if you lack the unit.'),
+    st:[[cnt('wound'), L('Champion mit Antiheal', 'champion with antiheal')], [cnt('shred'), L('Champions mit Shred', 'champions with shred'), 'g'], [cnt('stun'), L('Champions mit Betäubung', 'champions with stun')]],
+    s:[['antiheal', L('Welche Champions haben Antiheal in TFT?', 'Which champions have antiheal in TFT?'), csPs(L('In Set 19 bringt nur Annie Verwundung über ihre Fähigkeit mit. Brauchst du mehr Antiheal, greif zu Morellonomikon, Rotem Buff oder Sonnenfeuer-Umhang.', 'In Set 19 only Annie applies Wound with her ability. If you need more antiheal, go for Morellonomicon, Red Buff or Sunfire Cape.'))],
+      ['shred', L('Shred und Sunder: wer senkt die Resistenzen?', 'Shred and sunder: who lowers resistances?'), csPs(L('Magiefraktur (Shred) kommt von Malzahar, Leona und Yuumi, Fraktur (Sunder) von Xayah. Als Items gibt es Leerenstab und Ionischen Funken gegen Magieresistenz, Letzten Atemzug und Abendschleier gegen Rüstung.', 'Shred comes from Malzahar, Leona and Yuumi, sunder from Xayah. Item-wise Void Staff and Ionic Spark lower magic resist, Last Whisper and Evenshroud lower armor.'))]],
+    q:[[L('Was ist Shred in TFT?', 'What is shred in TFT?'), L('Shred (Magiefraktur) senkt die Magieresistenz des Ziels, dadurch verursacht dein Team mehr magischen Schaden.', 'Shred lowers the target\'s magic resist, so your team deals more magic damage.')],
+      [L('Was ist Sunder in TFT?', 'What is sunder in TFT?'), L('Sunder (Fraktur) senkt die Rüstung des Ziels, dadurch verursacht dein Team mehr normalen Schaden.', 'Sunder lowers the target\'s armor, so your team deals more physical damage.')]],
+    ln:['tierlist', 'items', 'all']}; },
   shop: S=>{ const o = SHOP.odds, xp = SHOP.xp, bag = SHOP.bag, D = SHOP_DISTINCT, to9 = csSum(xp.slice(0, 8)), gold = x => Math.ceil(x / 4) * 4;
     const per = (l, c) => fmtNum(Math.round(5 * o[l - 1][c - 1]) / 100), x78 = o[6][3] ? fmtNum(Math.round(o[7][3] / o[6][3] * 10) / 10) : '';
     return {h:L(`TFT Shop Odds in Set ${S}: Chancen pro Level, XP und Pool`, `TFT shop odds in Set ${S}: odds per level, XP and pool`),
