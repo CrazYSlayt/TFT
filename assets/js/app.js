@@ -4900,7 +4900,7 @@ function smMount(){
   app.innerHTML = `<div class="trc sm">
     <section class="card trc-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
       ${tioHead(false, tioReset('id="smReset"'), L(`Wähl eine Comp aus der Tierlist oder bau dein Board auf Level ${SM_LV} selbst.`, `Pick a comp from the tierlist or build your level ${SM_LV} board yourself.`))}
-      <section><h3 class="rd-h">${L('Comp aus der Tierlist', 'Comp from the tierlist')}</h3><div class="sm-comps">${cs.map(c=>`<button type="button" data-smc="${esc(c.slug)}"><span class="trc-u sm c${costOf(c.carry)}"><i style="background-image:${champBg(c.carry)}"></i></span><b>${esc(c.name.trim())}</b><em class="sm-tier tier-${esc(c.tier)}">${esc(c.tier)}</em></button>`).join('')}<button type="button" data-smc="" class="own"><b>${L('Eigenes Board', 'Own board')}</b></button></div></section>
+      <section><h3 class="rd-h"><label for="smComp">${L('Comp aus der Tierlist', 'Comp from the tierlist')}</label></h3><select class="input sm-sel" id="smComp">${cs.map(c=>`<option value="${esc(c.slug)}">${esc(c.name.trim())} · ${esc(c.tier)}</option>`).join('')}<option value="">${L('Eigenes Board', 'Own board')}</option></select></section>
       <section><h3 class="rd-h">${L(`Dein Board auf Level ${SM_LV}`, `Your level ${SM_LV} board`)} <small id="smCnt"></small></h3><div class="sm-board" id="smBoard"></div>
         <p class="rd-hint">${L('Tippe eine Unit an, um sie festzumachen – feste Units bleiben in jedem Vorschlag. Mit × nimmst du sie raus.', 'Tap a unit to lock it – locked units stay in every suggestion. × removes it.')}</p><div class="sm-now" id="smNow"></div></section>
       <button type="button" class="trc-go" id="smGo">${L(`Wege zu ${G} finden`, `Find ways to ${G}`)}</button>
@@ -4912,7 +4912,6 @@ function smMount(){
   </div>`;
   app.addEventListener('click', e=>{
     const q = s=>e.target.closest(s); let b;
-    if(b = q('[data-smc]')){ smLoad(compBySlug[b.dataset.smc]); if(!b.dataset.smc){ const d = $('#smApp .sm-units'); if(d) d.open = true; } return smChanged(); }
     if(b = q('[data-smx]')){ const n = b.dataset.smx; sm.board = sm.board.filter(x=>x !== n); sm.lock = sm.lock.filter(x=>x !== n); delete sm.items[n]; return smChanged(); }
     if(b = q('[data-sml]')){ const n = b.dataset.sml; sm.lock = sm.lock.includes(n) ? sm.lock.filter(x=>x !== n) : [...sm.lock, n]; return smChanged(); }
     if(q('[data-smadd]')){ const d = $('#smApp .sm-units'); d.open = true; $('#smQ').focus({preventScroll:true}); d.scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
@@ -4924,13 +4923,14 @@ function smMount(){
     if(q('#smReset')){ Object.assign(sm, SM_DEF()); smJobN++; if(smWorker){ smWorker.terminate(); smWorker = null; } smRes = null; $('#smQ').value = ''; smFilter(); smChanged(); }
   });
   $('#smQ').addEventListener('input', smFilter);
+  $('#smComp').addEventListener('change', e=>{ const v = e.target.value; smLoad(compBySlug[v]); if(!v){ const d = $('#smApp .sm-units'); if(d) d.open = true; } smChanged(); });
   smForm(); smShow();
   if(art) setTimeout(()=>{ art.innerHTML = gdTok(smArticle()); enHrefs(art); artToc(art); }, 0);
 }
 function smFilter(){ const q = $('#smQ').value.trim().toLowerCase(); document.querySelectorAll('#smApp .trc-p').forEach(b=>{ b.hidden = !!q && !b.dataset.q.includes(q); }); }
 function smForm(){
   const on = (s, f)=>document.querySelectorAll('#smApp ' + s).forEach(b=>{ const v = f(b); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
-  on('[data-smc]', b=>b.dataset.smc === sm.comp); on('[data-smunl]', ()=>sm.unl);
+  on('[data-smunl]', ()=>sm.unl); const sel = $('#smComp'); if(sel){ sel.value = sm.comp || ''; if(sel.value !== (sm.comp || '')) sel.value = ''; }
   $('#smBoard').innerHTML = Array.from({length:SM_LV}, (_, i)=>sm.board[i]).map(n=>n ? `<span class="sm-slot${sm.lock.includes(n) ? ' lock' : ''}"><button type="button" class="trc-p c${costOf(n)}" data-sml="${esc(n)}" data-ttc="${esc(n)}" aria-pressed="${sm.lock.includes(n)}" aria-label="${esc(n)}${sm.lock.includes(n) ? ' – ' + L('fest', 'locked') : ''}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}<s></s></button><button type="button" class="sm-x" data-smx="${esc(n)}" aria-label="${esc(L(`${n} entfernen`, `Remove ${n}`))}">×</button><small>${esc(n)}</small></span>`
     : `<button type="button" class="sm-slot empty" data-smadd aria-label="${L('Unit hinzufügen', 'Add unit')}">+</button>`).join('');
   $('#smCnt').textContent = `${sm.board.length}/${SM_LV}`;

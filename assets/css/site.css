@@ -4188,7 +4188,10 @@ figure.nw-hero.er-hero img{display:block;width:100%;height:auto;border-radius:16
 @keyframes trcPulse{0%,100%{opacity:.45}50%{opacity:1;filter:drop-shadow(0 0 8px rgba(242,193,78,.7))}}
 .ag-art .trc-b{margin:0 0 16px}
 /* Desktop: Ergebnis nie höher als die Eingaben – die Liste scrollt in der Box */
-@media (min-width:981px){.trc{align-items:stretch}.trc-res{display:flex;flex-direction:column;height:0;min-height:max(100%,640px)}.trc-res>#trcList{flex:1;min-height:0;overflow-y:auto;margin-right:-10px;padding-right:10px}}
+@media (min-width:981px){.trc{align-items:stretch}.trc-res{display:flex;flex-direction:column;height:0;min-height:max(100%,640px)}.trc-res>#trcList,.trc-res>#smList{flex:1;min-height:0;overflow-y:auto;margin-right:-10px;padding-right:10px}}
+/* Smeech: Ergebnis passt in ein Fenster (Desktop wie Handy), die Liste scrollt in der Box */
+@media (min-width:981px){#smRes{min-height:0;height:auto;max-height:calc(100vh - 110px)}}
+@media (max-width:980px){#smList{max-height:70vh;overflow-y:auto;margin-right:-8px;padding-right:8px}}
 @media (max-width:980px){.trc{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.trc-two{grid-template-columns:minmax(0,1fr)}.trc-b{padding:12px 10px}.trc-bh a{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.trc-go.call,.trc-ring>span{animation:none}}
@@ -4197,14 +4200,8 @@ figure.nw-hero.er-hero img{display:block;width:100%;height:auto;border-radius:16
 .trc-bar>i{display:block;max-width:calc(100% - 52px);height:12px;border-radius:6px;background:linear-gradient(90deg,#2ee6d6,#7ff7ec)}
 .trc-tr.art{gap:8px 16px;margin:0 0 18px}.trc-tr.art .trc-t{font-size:.92rem}
 /* Smeech-Rechner (app.js smMount): Comp-Wahl, Board mit 9 Plätzen, Tausch-Karten, Ring im Leerlauf */
-.sm-comps{display:flex;flex-wrap:wrap;gap:6px}
-.sm-comps button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:4px 8px 4px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
-.sm-comps button.own{padding:4px 12px}
-.sm-comps button:hover{border-color:#2ee6d6}
-.sm-comps button.on{border-color:#2ee6d6;background:rgba(46,230,214,.16);color:#fff}
-.sm-comps .trc-u.sm,.sm-comps .trc-u.sm>i{width:32px;height:32px}
-.sm-tier{min-width:20px;padding:3px 5px;border-radius:6px;color:#0b1324;font:900 .76rem/1 var(--ff-head);font-style:normal;text-align:center}
-.sm-tier.tier-X{background:linear-gradient(160deg,#ff9fc4,#f7166e);color:#fff}
+.sm-sel{width:100%;font-weight:700}
+.sm-sel option{background:#0d2a34;color:#fff}
 .sm-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px 6px}
 .sm-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .sm-slot>.trc-p{width:100%}
