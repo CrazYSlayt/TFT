@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=553836fe64"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=c43965fce9"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=5e0186e8f6" as="script">
-<link rel="preload" href="assets/js/app.js?v=b60f32ef4d" as="script">
+<link rel="preload" href="assets/js/app.js?v=dd5279d891" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=d59f3643f3">
+<link rel="stylesheet" href="assets/css/site.css?v=f643d48b29">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -635,6 +635,13 @@
           <div class="tc-cap"><span>TFT Trait-Rechner</span><span class="tc-st" data-hits="traitcalc">Neu</span></div>
         </div>
         <div class="tc-item">
+          <a class="tc" href="/tools/tft-smeech-rechner">
+            <div class="tc-text"><span class="tc-tag">Unlock</span><h3>Smeech-Rechner</h3><p>Welche Units tauschst du auf Level 9, um Smeech freizuschalten?</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/smeech.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Smeech-Rechner</span><span class="tc-st" data-hits="smeech">Neu</span></div>
+        </div>
+        <div class="tc-item">
           <a class="tc" href="/tools/tft-kampf-simulator">
             <div class="tc-text"><span class="tc-tag">Simulator</span><h3>Kampf-Simulator</h3><p>Zwei Teams, ein Kampf. Wer läuft wohin – und wer gewinnt?</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/simulator.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l9 9M4 4h4M4 4v4"/><path d="M20 4l-9 9M20 4h-4M20 4v4"/><path d="M9 15l-4 4M15 15l4 4M7.5 13.5l3 3M16.5 13.5l-3 3"/></svg></span></div>
@@ -658,6 +665,7 @@
             <li><a href="/tools/tft-rolldown-rechner">Rolldown-Rechner</a><span>Rollen oder leveln? Die Chancen, deine Units zu finden – mit Shop-Odds pro Level und Pool-Größen.</span></li>
             <li><a href="/tools/tft-streak-rechner">Streak-Rechner</a><span>Wie viel Gold bringen Zinsen, Win Streak und Lose Streak bis 4-2 – und was kostet dich ein Streak-Bruch?</span></li>
             <li><a href="/tools/tft-trait-rechner">Trait-Rechner</a><span>Welche Units bringen dir auf deinem Level möglichst viele Traits? Alle passenden Boards auf einen Blick.</span></li>
+            <li><a href="/tools/tft-smeech-rechner">Smeech-Rechner</a><span>Wähl eine Comp aus der Tierlist und sieh, mit welchen Tauschen du auf Level 9 Smeech freischaltest.</span></li>
             <li><a href="/tools/tft-dps-rechner">DPS-Rechner</a><span>Vergleich bis zu vier Item-Builds eines Champions und sieh im Graph, welcher am meisten Schaden macht.</span></li>
             <li><a href="/tools/tft-item-drop-chance">Item-Drop-Chance</a><span>Welche Komponente kommt als Nächstes aus dem Item-Pool? Trag deine Drops ein und plan deine Items.</span></li>
             <li><a href="/tools/tft-tierlist-maker">Tierlist-Maker</a><span>Deine eigene Tierlist für Champions, Items, Artefakte, Embleme und Augments – per Link teilbar.</span></li>
@@ -746,6 +754,18 @@
       <div id="trcApp"></div>
       <div class="tio-trust-wrap" data-pre="traitcalc-trust" data-noi18n></div>
       <section class="tool-seo ag-art" aria-labelledby="ts-traitcalc" data-pre="traitcalc" data-noi18n></section>
+    </div>
+
+    <!-- Smeech-Rechner (app.js: smMount, smArticle; Ziel aus data/custom-<Set>.js traitCalc) -->
+    <div class="tool-view" data-tool="smeech" hidden>
+      <div class="page-head" data-tool-art="smeech" data-art-buddy="builder">
+        <div class="crumb"><a href="/tools">Tools</a> / Smeech-Rechner</div>
+        <h1 class="tool-h1"><span class="th-key">TFT Smeech freischalten:</span> Unlock-Rechner für Level 9</h1>
+        <p>Smeech kommt, wenn du auf Level 9 neun Traits aktiv hast. Wähl deine Comp aus der Tierlist oder bau dein Board – der Rechner zeigt dir die kleinsten Tausche.</p>
+      </div>
+      <div id="smApp"></div>
+      <div class="tio-trust-wrap" data-pre="smeech-trust" data-noi18n></div>
+      <section class="tool-seo ag-art" aria-labelledby="ts-smeech" data-pre="smeech" data-noi18n></section>
     </div>
 
     <!-- Augment-Chancen (Aufbau „Deine Angaben“ → „Dein Ergebnis“, Vorlage für die anderen Tools) -->
@@ -1430,6 +1450,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=5e0186e8f6"></script>
-<script src="assets/js/app.js?v=b60f32ef4d"></script>
+<script src="assets/js/app.js?v=dd5279d891"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ const rawPath = () => (FILE_MODE ? location.hash.replace(/^#/, '') : location.pa
 const curPath = () => { const p = rawPath(); return fromEn(EN ? (p.replace(/^\/en(?=\/|$)/, '') || '/') : p); };
 // Sprechende Adressen für Google: das Keyword steht in der Adresse (/tools/tft-item-drop-chance), intern bleiben die kurzen Schlüssel (drops).
 // Alte Adressen leiten weiter – online per 301 (vercel.json), in der Seite über seoPath(). Gleiche Listen in api/sitemap.js
-const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner'};
+const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', smeech:'tft-smeech-rechner'};
 const CS_SLUG = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests', 'beach-pop':'tft-beach-pop-instrumente'};   // sonst „tft-“ + Schlüssel
@@ -20,7 +20,7 @@ const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
 // Englische Seite: eigene englische Adressen mit englischem Keyword (/en/tools/tft-rolldown-calculator, /en/library …).
 // toEn() macht aus einem internen (deutschen) Pfad den englischen, fromEn() umgekehrt
-const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator'};
+const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', smeech:'tft-smeech-unlock-calculator'};
 const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
@@ -1329,7 +1329,8 @@ function renderPool(){
   }
   const tf = bTraitF ? `<button type="button" class="bp-tf" data-btrait-clear title="Filter aufheben">${traitHex(bTraitF,'base',20)}<span>Nur ${esc(bTraitF)}</span><b>✕</b></button>` : '';
   $('#bPoolUnits').innerHTML = tf + (html || viSays('Keine Unit gefunden. Andere Schreibweise?'));
-  const items = ITEMS.filter(i=>(bItemCat==='other' ? ['emblem','component'].includes(i.cat) : i.cat===bItemCat) && (!q || i.en.toLowerCase().includes(q) || i.de.toLowerCase().includes(q)))
+  // Sonstiges: Embleme, Komponenten und die Gu-Feng-Schriftrollen (Kategorie „other“ wie Verbrauchsitems, werden aber wie Items getragen)
+  const items = ITEMS.filter(i=>(bItemCat==='other' ? ['emblem','component'].includes(i.cat) || /^DA_Heavenscale19_/.test(i.id) : i.cat===bItemCat) && (!q || i.en.toLowerCase().includes(q) || i.de.toLowerCase().includes(q)))
     .sort((a,b)=>bItemCat==='other' ? a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en) : a.en.localeCompare(b.en));
   $('#bPoolItems').innerHTML = items.length ? `<div class="bp-grid">${items.map(it=>`<button class="bp-i${bSel&&bSel.type==='item'&&bSel.id===it.id?' sel':''}" type="button" draggable="true" data-bitem="${it.id}" data-tti="${it.id}" title="${esc(it.en)} · ${esc(it.de)}"><img src="${it.img}" alt="" draggable="false"><span></span></button>`).join('')}</div>` : '<p class="b-empty">Kein Item gefunden.</p>';
   document.querySelectorAll('#bSortPills [data-bsort]').forEach(x=>x.classList.toggle('on', x.dataset.bsort===bSort));
@@ -4643,7 +4644,7 @@ function trSearch(o){
   }
   function run(goal){
     res = [];
-    for(let m = Math.max(0, left0 - O.length); m <= Math.min(left0, R.length) && !stop; m++){
+    for(let m = Math.max(0, left0 - O.length); m <= Math.min(left0, R.length, o.maxMiss === undefined ? 99 : o.maxMiss) && !stop; m++){
       for(r = 0; r <= (even ? N : 0) && !stop && res.length < K; r++) for(g = byT ? 20 : goal; g >= goal && !stop; g--){
         bucket = []; worst = null; dfs(PO, 0, left0 - m, m, act0, cost0);
         bucket.forEach(b=>res.push({...b, miss:m, r, u:must.map(c=>c.i).concat(b.u)}));
@@ -4653,7 +4654,7 @@ function trSearch(o){
     }
   }
   let goal = G; run(goal);
-  while(!res.length && !stop && goal > 1) run(--goal);
+  while(!res.length && !stop && goal > 1 && !o.fixed) run(--goal);   // fixed: Ziel nicht senken (Smeech-Rechner, Emblem-Varianten)
   return {list:res.slice(0, K), goal, stop, full:res.length >= K, n, time:Date.now() - t0};
 }
 const TRC_T = TFT_DATA.traits.filter(t=>!(t.bp.length === 1 && +t.bp[0] === 1)), TRC_I = Object.fromEntries(TRC_T.map((t, i)=>[t.n, i])), TRC_BP = TRC_T.map(t=>+t.bp[0]);
@@ -4743,12 +4744,12 @@ function trcForm(){
   const go = $('#trcGo'); go.classList.toggle('call', !trc.on); go.hidden = trc.on;
 }
 // Team-Builder-Link: Nahkämpfer vorne, Fernkämpfer hinten; Embleme auf eine Unit ohne diesen Trait
-function trcBuilder(us){
+function trcBuilder(us, emb = trc.emb, s = 1){
   const mid = [3, 2, 4, 1, 5, 0, 6], board = {}, melee = [], far = [];
   us.forEach(n=>(((CH_DATA[n] || {}).st || {}).range > 2 ? far : melee).push(n));
-  const put = (list, rows)=>list.forEach(n=>{ for(const r of rows) for(const x of mid) if(!board[r * 7 + x]){ board[r * 7 + x] = {u:n, s:1, i:[]}; return; } });
+  const put = (list, rows)=>list.forEach(n=>{ for(const r of rows) for(const x of mid) if(!board[r * 7 + x]){ board[r * 7 + x] = {u:n, s, i:[]}; return; } });
   put(melee, [0, 1, 2]); put(far, [3, 2, 1]);
-  Object.entries(trc.emb).forEach(([t, k])=>{ const it = TRC_EMB.find(x=>emblemTrait(x) === t);
+  Object.entries(emb).forEach(([t, k])=>{ const it = TRC_EMB.find(x=>emblemTrait(x) === t);
     for(let j = 0; j < k; j++){ const b = Object.values(board).find(x=>!champBy[x.u].t.includes(t) && !x.i.includes(it.id) && x.i.length < 3); if(b) b.i.push(it.id); } });
   return '/tft-team-builder/' + TFT_DATA.set + '/' + encBoard(board);
 }
@@ -4829,10 +4830,189 @@ function trcArticle(){
   return artFrame({id:'ts-traitcalc', h2:L('TFT Trait-Rechner: Boards mit den meisten Traits', 'TFT trait calculator: boards with the most traits'), og:L('tft-trait-rechner', 'tft-trait-calculator'),
     alt:L('TFT Trait-Rechner: Welche Units passen zusammen? – kostenloses Tool von TFTClimb', 'TFT trait calculator: which units fit together? – free tool by TFTClimb'), body, sec, faq, tools:['builder', 'rolldown', 'simulator', 'dps']});
 }
+/* ================= SMEECH-RECHNER (/tools/tft-smeech-rechner) ================= */
+// Freischalt-Ziel aus data/custom-<Set>.js traitCalc (Set 19: Smeech, Level 9, 9 nicht-einzigartige Traits). Eingabe: ein Board auf diesem Level – eine Comp aus der
+// Tierlist, die den Champion im Board oder als Cap hat, oder eigene Units – und Embleme. Ergebnis: die kleinsten Tausche bis zum Ziel (Idee CrazYSlayt 2.12.).
+// Suche wie im Trait-Rechner (trSearch): Board-Units = „Habe ich“, feste Units = „Muss rein“. Alles ist tauschbar; Units mit Items fliegen erst zuletzt raus.
+// Sterne-Traits (K/DA) rechnen mit 2-Sterne-Units (auf Level 9 üblich): aktiv ab 2 Units. Dazu Emblem-Varianten, die einen Tausch sparen
+const SM_GOAL = (TFT_CUSTOM_SET.traitCalc || {}).champ && champBy[TFT_CUSTOM_SET.traitCalc.champ] ? TFT_CUSTOM_SET.traitCalc : null;
+const SM_LV = SM_GOAL ? SM_GOAL.lv : 9, SM_N = SM_GOAL ? SM_GOAL.n : 9, SM_SHOW = 4, SM_TIER = 'SABCX';
+const SM_BP = TRC_T.map(t=>STAR_TRAITS.has(t.n) ? Math.max(STAR_TRAIT_MIN, Math.ceil(+t.bp[0] / 2)) : +t.bp[0]);
+const smComps = () => !SM_GOAL ? [] : comps.filter(c=>[c.board, c.cap, c.alt, c.units4].some(l=>JSON.stringify(l || '').includes('"' + SM_GOAL.champ + '"')))
+  .sort((a, b)=>SM_TIER.indexOf(a.tier) - SM_TIER.indexOf(b.tier) || a.name.localeCompare(b.name));
+const SM_DEF = () => ({comp:'', board:[], lock:[], items:{}, emb:{}, unl:false, on:false});
+const sm = SM_DEF(), SM_KEY = 'tftfreaks_smeech_' + TFT_DATA.set, smOk = n => TRC_CH.some(c=>c.n === n);
+try { const s = JSON.parse(localStorage.getItem(SM_KEY)); if(s){ sm.comp = compBySlug[s.comp] ? s.comp : ''; sm.board = [...new Set((s.board || []).filter(smOk))].slice(0, SM_LV);
+  sm.lock = (s.lock || []).filter(n=>sm.board.includes(n)); sm.unl = !!s.unl; Object.entries(s.items || {}).forEach(([n, k])=>{ if(sm.board.includes(n)) sm.items[n] = Math.min(3, +k || 0); });
+  Object.entries(s.emb || {}).forEach(([n, k])=>{ if(TRC_EMB.some(it=>emblemTrait(it) === n)) sm.emb[n] = Math.max(1, Math.min(3, +k || 1)); }); } } catch(e){}
+const smSave = () => { try { localStorage.setItem(SM_KEY, JSON.stringify({...sm, on:undefined})); } catch(e){} };
+// Comp übernehmen: Board ohne den Ziel-Champion, Item-Träger merken, Embleme auf Units ohne diesen Trait zählen
+function smLoad(c){
+  sm.comp = c ? c.slug : ''; sm.board = []; sm.lock = []; sm.items = {}; sm.emb = {};
+  if(!c) return;
+  c.board.forEach(b=>{ if(b.u === SM_GOAL.champ || !smOk(b.u) || sm.board.includes(b.u) || sm.board.length >= SM_LV) return; sm.board.push(b.u);
+    const its = (b.i || []).map(findItem).filter(Boolean), em = its.map(emblemTrait).filter(t=>t && TRC_I[t] !== undefined && !champBy[b.u].t.includes(t));
+    if(its.length - em.length) sm.items[b.u] = its.length - em.length; em.forEach(t=>{ sm.emb[t] = Math.min(3, (sm.emb[t] || 0) + 1); }); });
+}
+// Traits eines Boards mit der Zählung des Rechners: aktiv zuerst, dann die, denen am wenigsten fehlt
+function smCount(us, emb = sm.emb){
+  const cnt = {}; us.forEach(n=>(champBy[n] ? champBy[n].t : []).forEach(t=>{ cnt[t] = (cnt[t] || 0) + unitTraitAdd(n, t); })); Object.entries(emb).forEach(([t, k])=>{ cnt[t] = (cnt[t] || 0) + k; });
+  return Object.entries(cnt).filter(([n])=>TRC_I[n] !== undefined).map(([n, k])=>{ const t = traitBy[n], star = STAR_TRAITS.has(n), need = SM_BP[TRC_I[n]], on = k >= need, kk = star ? k * 2 : k, bp = t.bp.map(Number);
+    const lvl = on ? Math.max(1, bp.filter(x=>x <= kk).length) : 0, st = t.bs && lvl ? t.bs[lvl - 1] : 0;
+    return {n, k:kk, need:need - k, on, star, lvl, uniq:false, cls:!on ? 0 : (st && st !== 4 && TRAIT_STYLE[st]) || (lvl === bp.length && lvl > 1 ? 3 : lvl > 1 ? 2 : 1)}; })
+    .sort((a, b)=>b.on - a.on || b.cls - a.cls || a.need - b.need || a.n.localeCompare(b.n));
+}
+const smOn = (us, emb) => smCount(us, emb).filter(t=>t.on);
+// Läuft im Worker (nur trSearch daneben): Hauptsuche, dann je Emblem eine Suche mit weniger Tauschen als die beste ohne Emblem
+function smJob(o){
+  const r = trSearch(o), m0 = r.list.reduce((a, x)=>Math.min(a, x.miss), 99), emb = [];
+  if(m0 < 99 && m0 > o.free) o.embTry.forEach(t=>{ const e = o.emb.slice(); e[t]++; const x = trSearch({...o, emb:e, K:40, ms:250, maxMiss:m0 - 1, fixed:true}); if(x.list.length) emb.push({t, list:x.list}); });
+  return {list:r.list, goal:r.goal, stop:r.stop, emb};
+}
+function smOpts(){
+  const own = new Set(sm.board), lock = new Set(sm.lock), not = ((TFT_CUSTOM_SET.traitCalc || {}).not || []).map(p=>p.map(n=>TRC_CH.findIndex(c=>c.n === n)));
+  return {bp:SM_BP, emb:TRC_T.map(t=>sm.emb[t.n] || 0), not, cost:[1, 2, 3, 4, 5], N:SM_LV, G:SM_N, sort:'cheap', K:3000, ms:3000, fixed:true, free:SM_LV - sm.board.length,
+    embTry:[...new Set(TRC_EMB.map(it=>TRC_I[emblemTrait(it)]))],
+    C:TRC_CH.map((c, i)=>({i, c:c.c, own:own.has(c.n), must:lock.has(c.n), t:c.t.filter(t=>TRC_I[t] !== undefined).flatMap(t=>Array(unitTraitAdd(c.n, t)).fill(TRC_I[t])), n:c.n}))
+      .filter(c=>c.own || ((sm.unl || !trcUnl(c.n)) && c.t.length))};
+}
+let smWorker = null, smJobN = 0, smRes = null, smMore = {}, smWait = 0, smMounted = false;
+function smRun(){
+  const job = ++smJobN, o = smOpts(), done = r=>{ if(job !== smJobN) return; smRes = r; smMore = {}; smShow(); };
+  if(smWorker){ smWorker.terminate(); smWorker = null; }
+  const el = $('#smList'); if(!el) return; $('#smRes').classList.add('busy'); if(!smRes) el.innerHTML = `<p class="trc-load">${L('Suche Tausche …', 'Searching for swaps …')}</p>`;
+  try {
+    const url = URL.createObjectURL(new Blob([`${trSearch};${smJob};onmessage=e=>postMessage(smJob(e.data))`], {type:'text/javascript'}));
+    smWorker = new Worker(url); smWorker.onmessage = e=>{ URL.revokeObjectURL(url); done(e.data); };
+    smWorker.onerror = ()=>{ if(job === smJobN) done(smJob({...o, ms:1500, embTry:[]})); };
+    smWorker.postMessage(o);
+  } catch(e){ setTimeout(()=>done(smJob({...o, ms:1500, embTry:[]})), 20); }
+}
+const smChanged = () => { smSave(); smForm(); if(sm.on && sm.board.length){ clearTimeout(smWait); smWait = setTimeout(smRun, 180); } else { smRes = null; smShow(); } };
+function smMount(){
+  if(smMounted) return; smMounted = true;
+  const app = $('#smApp'); if(!app || !SM_GOAL) return;
+  const G = esc(SM_GOAL.champ), cs = smComps(), art = document.querySelector('[data-pre="smeech"]'), trust = document.querySelector('[data-pre="smeech-trust"]');
+  if(trust) trust.innerHTML = tioTrust(L('Wir halten unsere Tools für euren Climb aktuell: Die Comps kommen direkt aus unserer Tierlist, Traits und Stufen nach jedem Patch frisch aus den Spieldaten.', 'We keep our tools up to date for your climb: the comps come straight from our tierlist, traits and breakpoints are refreshed from the game data after every patch.'));
+  const q = new URLSearchParams(location.search).get('comp'); if(q && cs.some(c=>c.slug === q)){ smLoad(compBySlug[q]); smSave(); }
+  else if(!sm.board.length && cs[0]) smLoad(cs[0]);
+  const pool = [1, 2, 3, 4, 5].map(c=>TRC_CH.filter(x=>x.c === c).sort((a, b)=>a.n.localeCompare(b.n)).map(x=>`<button type="button" class="trc-p c${c}" data-sma="${esc(x.n)}" data-ttc="${esc(x.n)}" data-q="${esc((x.n + ' ' + x.t.join(' ')).toLowerCase())}" aria-label="${esc(x.n)}"><i style="background-image:${champBg(x.n)}"></i>${trcUnl(x.n) ? '<u class="ch-lock"></u>' : ''}<s></s></button>`).join('')).join('');
+  app.innerHTML = `<div class="trc sm">
+    <section class="card trc-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
+      ${tioHead(false, tioReset('id="smReset"'), L(`Wähl eine Comp aus der Tierlist oder bau dein Board auf Level ${SM_LV} selbst.`, `Pick a comp from the tierlist or build your level ${SM_LV} board yourself.`))}
+      <section><h3 class="rd-h">${L('Comp aus der Tierlist', 'Comp from the tierlist')}</h3><div class="sm-comps">${cs.map(c=>`<button type="button" data-smc="${esc(c.slug)}"><span class="trc-u sm c${costOf(c.carry)}"><i style="background-image:${champBg(c.carry)}"></i></span><b>${esc(c.name.trim())}</b><em class="sm-tier tier-${esc(c.tier)}">${esc(c.tier)}</em></button>`).join('')}<button type="button" data-smc="" class="own"><b>${L('Eigenes Board', 'Own board')}</b></button></div></section>
+      <section><h3 class="rd-h">${L(`Dein Board auf Level ${SM_LV}`, `Your level ${SM_LV} board`)} <small id="smCnt"></small></h3><div class="sm-board" id="smBoard"></div>
+        <p class="rd-hint">${L('Tippe eine Unit an, um sie festzumachen – feste Units bleiben in jedem Vorschlag. Mit × nimmst du sie raus.', 'Tap a unit to lock it – locked units stay in every suggestion. × removes it.')}</p><div class="sm-now" id="smNow"></div></section>
+      <button type="button" class="trc-go" id="smGo">${L(`Wege zu ${G} finden`, `Find ways to ${G}`)}</button>
+      ${tioSec('', L('Units hinzufügen', 'Add units'), L('Für dein eigenes Board', 'For your own board'), `<input class="input sm-q" type="search" id="smQ" placeholder="${L('Champion oder Trait', 'Champion or trait')}" aria-label="${L('Champion oder Trait suchen', 'Search champion or trait')}"><div class="trc-pool">${pool}</div>`, false, 'sm-units')}
+      ${tioSec('', L('Embleme', 'Emblems'), L('Zählen als +1 für ihren Trait', 'Count as +1 for their trait'), `<div class="trc-emb">${TRC_EMB.map(it=>`<button type="button" data-sme="${esc(emblemTrait(it))}" title="${esc(L(it.de, it.en))}"><img src="${it.img}" alt="${esc(L(it.de, it.en))}" width="38" height="38" loading="lazy"><em></em></button>`).join('')}</div><p class="rd-hint">${L('Klick: +1, bis zu 3. Danach wieder 0.', 'Click: +1, up to 3. Then back to 0.')}</p>`, false, 'sm-embs')}
+      <div class="trc-costs sm-opt"><button type="button" class="unl" data-smunl><u class="ch-lock"></u>${L('Unlocks vorschlagen', 'Suggest unlocks')}</button></div>
+    </section>
+    <section class="card trc-res tio-out" id="smRes" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true)}<div id="smList" aria-live="polite"></div></section>
+  </div>`;
+  app.addEventListener('click', e=>{
+    const q = s=>e.target.closest(s); let b;
+    if(b = q('[data-smc]')){ smLoad(compBySlug[b.dataset.smc]); if(!b.dataset.smc){ const d = $('#smApp .sm-units'); if(d) d.open = true; } return smChanged(); }
+    if(b = q('[data-smx]')){ const n = b.dataset.smx; sm.board = sm.board.filter(x=>x !== n); sm.lock = sm.lock.filter(x=>x !== n); delete sm.items[n]; return smChanged(); }
+    if(b = q('[data-sml]')){ const n = b.dataset.sml; sm.lock = sm.lock.includes(n) ? sm.lock.filter(x=>x !== n) : [...sm.lock, n]; return smChanged(); }
+    if(q('[data-smadd]')){ const d = $('#smApp .sm-units'); d.open = true; $('#smQ').focus({preventScroll:true}); d.scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
+    if(b = q('[data-sma]')){ const n = b.dataset.sma; if(sm.board.includes(n)){ sm.board = sm.board.filter(x=>x !== n); sm.lock = sm.lock.filter(x=>x !== n); delete sm.items[n]; } else if(sm.board.length < SM_LV) sm.board.push(n); else return; return smChanged(); }
+    if(b = q('[data-sme]')){ const n = b.dataset.sme, k = ((sm.emb[n] || 0) + 1) % 4; if(k) sm.emb[n] = k; else delete sm.emb[n]; return smChanged(); }
+    if(q('[data-smunl]')){ sm.unl = !sm.unl; return smChanged(); }
+    if(b = q('[data-smm]')){ smMore[b.dataset.smm] = (smMore[b.dataset.smm] || SM_SHOW) + SM_SHOW; return smShow(); }
+    if(q('#smGo')){ if(!sm.board.length) return; sm.on = true; smForm(); smRun(); if(innerWidth < 900) $('#smRes').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    if(q('#smReset')){ Object.assign(sm, SM_DEF()); smJobN++; if(smWorker){ smWorker.terminate(); smWorker = null; } smRes = null; $('#smQ').value = ''; smFilter(); smChanged(); }
+  });
+  $('#smQ').addEventListener('input', smFilter);
+  smForm(); smShow();
+  if(art) setTimeout(()=>{ art.innerHTML = gdTok(smArticle()); enHrefs(art); artToc(art); }, 0);
+}
+function smFilter(){ const q = $('#smQ').value.trim().toLowerCase(); document.querySelectorAll('#smApp .trc-p').forEach(b=>{ b.hidden = !!q && !b.dataset.q.includes(q); }); }
+function smForm(){
+  const on = (s, f)=>document.querySelectorAll('#smApp ' + s).forEach(b=>{ const v = f(b); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
+  on('[data-smc]', b=>b.dataset.smc === sm.comp); on('[data-smunl]', ()=>sm.unl);
+  $('#smBoard').innerHTML = Array.from({length:SM_LV}, (_, i)=>sm.board[i]).map(n=>n ? `<span class="sm-slot${sm.lock.includes(n) ? ' lock' : ''}"><button type="button" class="trc-p c${costOf(n)}" data-sml="${esc(n)}" data-ttc="${esc(n)}" aria-pressed="${sm.lock.includes(n)}" aria-label="${esc(n)}${sm.lock.includes(n) ? ' – ' + L('fest', 'locked') : ''}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}<s></s></button><button type="button" class="sm-x" data-smx="${esc(n)}" aria-label="${esc(L(`${n} entfernen`, `Remove ${n}`))}">×</button><small>${esc(n)}</small></span>`
+    : `<button type="button" class="sm-slot empty" data-smadd aria-label="${L('Unit hinzufügen', 'Add unit')}">+</button>`).join('');
+  $('#smCnt').textContent = `${sm.board.length}/${SM_LV}`;
+  const tr = smCount(sm.board), act = tr.filter(t=>t.on), near = tr.filter(t=>!t.on && t.need === 1);
+  $('#smNow').innerHTML = `<div class="sm-nowh"><b class="${act.length >= SM_N ? 'ok' : ''}">${act.length}/${SM_N}</b><span>${L('Traits aktiv', 'traits active')}</span></div>
+    <div class="trc-tr">${act.map(t=>`<span class="trc-t" data-ttt="${esc(t.n)}">${traitHex(t.n, traitCls(t), 22)}<b>${t.k}${t.star ? '★' : ''}</b><em>${esc(t.n)}</em></span>`).join('')}</div>
+    ${near.length ? `<div class="trc-tr sm-near"><small>${L('Fehlt 1 Unit:', '1 unit missing:')}</small>${near.map(t=>`<span class="trc-t" data-ttt="${esc(t.n)}">${traitHex(t.n, 'base', 22)}<em>${esc(t.n)}</em></span>`).join('')}</div>` : ''}`;
+  document.querySelectorAll('#smApp [data-sma]').forEach(b=>{ b.dataset.m = sm.board.includes(b.dataset.sma) ? 'own' : ''; b.classList.toggle('off', !sm.board.includes(b.dataset.sma) && sm.board.length >= SM_LV); });
+  document.querySelectorAll('#smApp [data-sme]').forEach(b=>{ const k = sm.emb[b.dataset.sme] || 0; b.classList.toggle('on', !!k); b.querySelector('em').textContent = k || ''; });
+  const e = Object.values(sm.emb).reduce((a, b)=>a + b, 0), sub = document.querySelector('#smApp .sm-embs summary small'); if(sub) sub.textContent = e ? L(`${e} gewählt`, `${e} chosen`) : L('Zählen als +1 für ihren Trait', 'Count as +1 for their trait');
+  const go = $('#smGo'); go.disabled = !sm.board.length; go.classList.toggle('call', !sm.on && !!sm.board.length); go.hidden = sm.on && !!sm.board.length;
+}
+// Profi-Tipp: CrazYSlayts Hinweis zur Freischaltung aus der Tierlist (Zeilen der Comp-Notiz, die den Champion oder „unlock“ nennen)
+function smTip(){
+  const c = compBySlug[sm.comp], re = new RegExp(SM_GOAL.champ + '|unlock|freischalt', 'i'), t = c ? String(c.plan4 || '').split(/\n+/).map(s=>s.trim()).filter(s=>re.test(s)) : [];
+  return t.length ? `<div class="art-box sm-tip">${artTipHead()}<p>${t.map(esc).join('<br>')}</p></div>` : '';
+}
+const smU = (n, cls = '') => `<span class="trc-u c${costOf(n)} ${cls}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}<small>${esc(n)}</small></span>`;
+const smVal = l => l.reduce((a, n)=>a + costOf(n) + 10 * (sm.items[n] || 0) + (sm.lock.includes(n) ? 100 : 0), 0), smGold = l => l.reduce((a, n)=>a + costOf(n), 0);
+const smRank = (a, b) => a.out.length - b.out.length || smVal(a.out) - smVal(b.out) || smGold(a.inn) - smGold(b.inn) || b.act - a.act;
+const smSols = (list, emb = '') => { const base = new Set(sm.board); return list.map(x=>{ const us = x.u.map(i=>TRC_CH[i].n); return {us, inn:us.filter(n=>!base.has(n)), out:sm.board.filter(n=>!us.includes(n)), act:x.act, emb}; }); };
+function smCard(s){
+  const emb = s.emb ? {...sm.emb, [s.emb]:(sm.emb[s.emb] || 0) + 1} : sm.emb, act = smOn(s.us, emb), was = new Set(smOn(sm.board).map(t=>t.n));
+  const it = s.emb && TRC_EMB.find(x=>emblemTrait(x) === s.emb), nm = l=>l.map(esc).join(' + '), en = it ? esc(L(it.de, it.en)) : '';
+  const inn = nm(s.inn) + (it ? (s.inn.length ? ' + ' : '') + en : '');
+  const txt = s.out.length ? L(`${nm(s.out)} raus, ${inn} rein`, `${inn} for ${nm(s.out)}`) : L(`${inn} dazu`, `Add ${inn}`);
+  return `<article class="trc-b sm-b"><div class="sm-sw">${s.out.length ? `<span class="sm-out">${s.out.map(n=>smU(n)).join('')}</span><i class="sm-ar" aria-hidden="true">→</i>` : ''}<span class="sm-in">${s.inn.map(n=>smU(n)).join('')}${it ? `<span class="trc-u sm-em"><img src="${it.img}" alt="" width="48" height="48" loading="lazy"><small>${L('Emblem', 'Emblem')}</small></span>` : ''}</span></div>
+    <p class="sm-txt">${txt}</p>
+    <div class="trc-bh"><b>${act.length} Traits</b><a href="${trcBuilder(s.us, emb, 2)}">Team Builder →</a></div>
+    <div class="trc-tr">${act.map(t=>`<span class="trc-t${was.has(t.n) ? '' : ' new'}" data-ttt="${esc(t.n)}">${traitHex(t.n, traitCls(t), 24)}<b>${t.k}${t.star ? '★' : ''}</b><em>${esc(t.n)}</em></span>`).join('')}</div></article>`;
+}
+function smShow(){
+  const el = $('#smList'); if(!el || !SM_GOAL) return; $('#smRes').classList.remove('busy');
+  const G = esc(SM_GOAL.champ), act = smOn(sm.board), n = act.length, tip = smTip();
+  const head = `<div class="sm-st">${smU(SM_GOAL.champ, 'goal')}<span><b class="${n >= SM_N ? 'ok' : ''}">${n}/${SM_N} Traits</b><small>${n >= SM_N ? L(`Dein Board schaltet ${G} schon frei.`, `Your board already unlocks ${G}.`) : L(`Dir fehl${SM_N - n === 1 ? 't' : 'en'} ${SM_N - n} Trait${SM_N - n === 1 ? '' : 's'} für ${G}.`, `You need ${SM_N - n} more trait${SM_N - n === 1 ? '' : 's'} for ${G}.`)}</small></span></div>`;
+  if(n >= SM_N && sm.board.length){ el.innerHTML = tip + `<div class="trc-idle sm-done">${smRing(act)}<span class="dr-ready">${L('Geschafft', 'Done')}</span><b>${L(`${G} ist frei`, `${G} unlocked`)}</b><span>${L(`Auf Level ${SM_LV} hast du ${n} Traits aktiv – ${G} taucht danach in deinem nächsten Shop auf.`, `On level ${SM_LV} you have ${n} traits active – ${G} then shows up in your next shop.`)}</span></div>`; return; }
+  if(!smRes || !sm.on){ el.innerHTML = tip + `<div class="trc-idle sm-idle">${smRing(act)}<span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L(`Wie schaltest du ${G} frei?`, `How do you unlock ${G}?`)}</b><span>${L(`${G} kommt ab Level ${SM_LV} mit ${SM_N} aktiven Traits. Wähl links deine Comp – ich zeige dir, welche Units du dafür tauschst.`, `${G} comes from level ${SM_LV} with ${SM_N} active traits. Pick your comp on the left – I’ll show you which units to swap.`)}</span></div>`; return; }
+  const r = smRes, all = smSols(r.list).filter(s=>smOn(s.us).length >= SM_N).sort(smRank);
+  if(!all.length){ el.innerHTML = tip + head + `<p class="trc-none"><b>${L('Kein Weg gefunden.', 'No way found.')}</b> ${sm.lock.length ? L('Mach weniger Units fest oder erlaube Unlocks.', 'Lock fewer units or allow unlocks.') : L('Erlaube Unlocks oder nimm ein Emblem dazu.', 'Allow unlocks or add an emblem.')}</p>`; return; }
+  const k0 = all[0].out.length, grp = k => all.filter(s=>s.out.length === k);
+  const ttl = k => k ? L(`${k} Unit${k === 1 ? '' : 's'} tauschen`, `Swap ${k} unit${k === 1 ? '' : 's'}`) : L('Ohne Tausch: freie Plätze füllen', 'No swap: fill your free slots');
+  const list = (key, l) => { const m = smMore[key] || SM_SHOW; return `<div class="trc-cards">${l.slice(0, m).map(smCard).join('')}</div>${l.length > m ? `<button type="button" class="trc-more" data-smm="${key}">${L('Mehr zeigen', 'Show more')} (${l.length - m})</button>` : ''}`; };
+  // Emblem-Varianten: höchstens 2 je Emblem, nur wenn sie weniger tauschen als die beste ohne Emblem
+  const per = {}, embL = r.emb.flatMap(x=>smSols(x.list, TRC_T[x.t].n)).filter(s=>s.out.length < k0 && smOn(s.us, {...sm.emb, [s.emb]:(sm.emb[s.emb] || 0) + 1}).length >= SM_N).sort(smRank).filter(s=>(per[s.emb] = (per[s.emb] || 0) + 1) <= 2);
+  const next = grp(k0 + 1);
+  el.innerHTML = tip + head + `<h3 class="sm-h">${ttl(k0)}</h3>${list('a', grp(k0))}
+    ${embL.length ? `<h3 class="sm-h">${L('Mit einem Emblem', 'With one emblem')} <small>${L(`nur ${embL[0].out.length ? embL[0].out.length + ' Tausch' : 'freie Plätze'}`, `only ${embL[0].out.length ? embL[0].out.length + ' swap' + (embL[0].out.length === 1 ? '' : 's') : 'free slots'}`)}</small></h3>${list('e', embL)}` : ''}
+    ${next.length ? `<details class="sm-next"><summary>${ttl(k0 + 1)} <small>(${next.length})</small></summary>${list('b', next)}</details>` : ''}
+    <p class="sk-note">${L(`Gezählt werden nicht-einzigartige Traits auf Level ${SM_LV}. Units mit Items bleiben so lange wie möglich drin.`, `Non-unique traits on level ${SM_LV} are counted. Units with items stay in as long as possible.`)}${[...STAR_TRAITS].map(t=>' ' + L(`${t} rechnet mit 2-Sterne-Units: aktiv ab 2 Units.`, `${t} assumes 2-star units: active from 2 units.`)).join('')}${TRC_I.Collab !== undefined ? ' ' + L('Collab zählt mit der Standardgruppe – in deiner Partie können es andere Champions sein.', 'Collab uses the default group – your game may have other champions.') : ''}</p>`;
+}
+// Leerlauf-Grafik: der Ziel-Champion in der Mitte, rundherum ein Platz pro nötigem Trait – aktive Traits leuchten
+function smRing(act){
+  return `<div class="sm-ring" aria-hidden="true">${Array.from({length:SM_N}, (_, i)=>`<span style="--a:${i * 360 / SM_N}deg;--d:${i * .16}s">${act[i] ? traitHex(act[i].n, traitCls(act[i]), 38) : '<i class="sm-hole"></i>'}</span>`).join('')}
+    <b style="background-image:${champBg(SM_GOAL.champ)}"></b><em>${Math.min(act.length, SM_N)}/${SM_N}</em></div>`;
+}
+// Artikel unter dem Rechner (für Suchmaschinen schon im HTML, siehe data-pre)
+function smArticle(){
+  const S = TFT_DATA.set, G = esc(SM_GOAL.champ), cs = smComps(), uniq = TFT_DATA.traits.filter(t=>t.bp.length === 1 && +t.bp[0] === 1 && champions.some(c=>c.c <= 5 && c.t.includes(t.n))).slice(0, 3).map(t=>esc(t.n));
+  const und = l => l.length > 1 ? l.slice(0, -1).join(', ') + L(' und ', ' and ') + l[l.length - 1] : l[0] || '';
+  const href = c => '/tools/' + TOOL_SLUG.smeech + '?comp=' + c.slug;
+  const rows = cs.map(c=>{ const us = c.board.map(b=>b.u).filter(u=>u !== SM_GOAL.champ && smOk(u)).slice(0, SM_LV), k = smOn(us, Object.fromEntries((c.board.flatMap(b=>(b.i || []).map(findItem).filter(Boolean).map(emblemTrait).filter(t=>t && TRC_I[t] !== undefined && !(champBy[b.u] || {t:[]}).t.includes(t))).reduce((m, t)=>m.set(t, (m.get(t) || 0) + 1), new Map())))).length;
+    return `<tr><td><span class="trc-tu">${smU(c.carry, 'sm')}<b>${esc(c.name.trim())}</b></span></td><td><b>${esc(c.tier)}</b></td><td><b>${k}</b>/${SM_N}</td><td><a class="art-a" href="${href(c)}">${L('Im Rechner öffnen', 'Open in the calculator')}</a></td></tr>`; });
+  const body = `<p>${L(`${G} schaltest du in TFT Set ${S} frei, sobald du auf Level ${SM_LV} bist und ${SM_N} nicht-einzigartige Traits gleichzeitig aktiv hast. Danach taucht ${G} in deinem nächsten Shop auf. Der Smeech-Rechner zeigt dir, welche Units du dafür tauschst – meist reichen ein oder zwei Tausche.`, `You unlock ${G} in TFT Set ${S} once you are level ${SM_LV} with ${SM_N} non-unique traits active at the same time. ${G} then shows up in your next shop. The Smeech calculator shows you which units to swap – usually one or two swaps are enough.`)}</p>
+    <h3 id="art-traits">${L(`Welche Traits zählen für den TFT ${G} Unlock?`, `Which traits count for the TFT ${G} unlock?`)}</h3>
+    <p>${L(`Es zählt jeder Trait, der mindestens seine erste Stufe erreicht. Einzigartige Traits, die nur ein Champion hat${uniq.length ? ` (zum Beispiel ${und(uniq)})` : ''}, zählen nicht. Ein Emblem zählt als eine Unit mehr für seinen Trait, wenn der Träger den Trait noch nicht hat.`, `Every trait that reaches at least its first breakpoint counts. Unique traits that only one champion has${uniq.length ? ` (for example ${und(uniq)})` : ''} don’t count. An emblem counts as one more unit for its trait if the holder doesn’t have that trait yet.`)}${[...STAR_TRAITS].map(t=>' ' + L(`${esc(t)} zählt Sterne statt Units und ist ab 2 Units aktiv: Mit zwei 2-Sterne-Units hast du ${esc(t)} schon.`, `${esc(t)} counts stars instead of units and needs at least 2 units: two 2-star units already activate ${esc(t)}.`)).join('')}</p>
+    ${rows.length ? `<h3 id="art-comps">${L(`Welche TFT Comps schalten ${G} am leichtesten frei?`, `Which TFT comps unlock ${G} most easily?`)}</h3>
+    <p>${L(`Diese Comps aus unserer ${artA('/tierlist', 'TFT Tierlist')} spielen ${G} oder nehmen ${G} als Cap mit. Die Zahl zeigt, wie viele Traits ihr Board auf Level ${SM_LV} ohne ${G} schon hat. Fehlen nur ein oder zwei, reicht meist ein Tausch.`, `These comps from our ${artA('/tierlist', 'TFT tierlist')} play ${G} or add ${G} as a cap. The number shows how many traits their level ${SM_LV} board already has without ${G}. If only one or two are missing, one swap is usually enough.`)}</p>
+    ${artTw(['Comp', 'Tier', 'Traits', L('Rechner', 'Calculator')], rows)}` : ''}
+    <h3 id="art-tausch">${L(`Wie tauschst du Units für den TFT ${G} Unlock?`, `How do you swap units for the TFT ${G} unlock?`)}</h3>
+    <p>${L(`Tausch zuerst Units ohne Items: Carry und Tank mit ihren Items bleiben stehen, der Rechner nimmt sie erst ganz zuletzt raus. Gute Tausch-Units bringen zwei oder drei Traits mit, deren erste Stufe dir gerade fehlt. Willst du eine Unit auf keinen Fall abgeben, tippst du sie an – dann bleibt sie fest im Board. Mehr Boards mit vielen Traits findest du im ${artA('/tools/' + TOOL_SLUG.traitcalc, 'Trait-Rechner')}.`, `Swap units without items first: your carry and tank keep their items, the calculator only removes them as a last resort. Good swap units bring two or three traits whose first breakpoint you are missing. If you don’t want to give up a unit, tap it – it stays locked in the board. More boards with many traits are in the ${artA('/tools/' + TOOL_SLUG.traitcalc, 'trait calculator')}.`)}</p>`;
+  const faq = [[L(`Wie schaltet man ${G} in TFT frei?`, `How do you unlock ${G} in TFT?`), L(`Ab Level ${SM_LV} mit ${SM_N} oder mehr nicht-einzigartigen Traits gleichzeitig. Danach erscheint ${G} in deinem nächsten Shop.`, `From level ${SM_LV} with ${SM_N} or more non-unique traits active at once. ${G} then appears in your next shop.`)],
+    [L(`Zählen Embleme für den ${G} Unlock?`, `Do emblems count for the ${G} unlock?`), L('Ja. Ein Emblem zählt als eine Unit mehr für seinen Trait, wenn der Träger den Trait noch nicht hat. Der Rechner zeigt dir auch, welches Emblem dir einen Tausch spart.', 'Yes. An emblem counts as one more unit for its trait if the holder doesn’t have that trait yet. The calculator also shows which emblem saves you a swap.')],
+    ...[...STAR_TRAITS].map(t=>[L(`Zählt ${esc(t)} für ${G}?`, `Does ${esc(t)} count for ${G}?`), L(`Ja. ${esc(t)} zählt Sterne und ist ab 2 Units aktiv – auf Level ${SM_LV} mit 2-Sterne-Units also schon mit zwei ${esc(t)}-Champions.`, `Yes. ${esc(t)} counts stars and needs at least 2 units – so on level ${SM_LV} with 2-star units, two ${esc(t)} champions are enough.`)])];
+  const sec = {traits:L('Welche Traits zählen', 'Which traits count'), ...(rows.length ? {comps:L('Comps für Smeech', 'Comps for Smeech')} : {}), tausch:L('Richtig tauschen', 'Swapping right')};
+  return artFrame({id:'ts-smeech', h2:L(`TFT ${G} freischalten: ${SM_N} Traits auf Level ${SM_LV}`, `TFT ${G} unlock: ${SM_N} traits on level ${SM_LV}`), og:L('tft-smeech-rechner', 'tft-smeech-unlock-calculator'),
+    alt:L(`TFT ${G} freischalten: Welche Units tauschst du? – kostenloses Tool von TFTClimb`, `TFT ${G} unlock: which units do you swap? – free tool by TFTClimb`), body, sec, faq, tools:['builder', 'rolldown', 'simulator']});
+}
 function renderTools(sub, a, b){
-  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc'].includes(sub) ? sub : '';
+  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech'].includes(sub) ? sub : '';
   if(key==='streak') skMount();
   if(key==='traitcalc') trcMount();
+  if(key==='smeech') smMount();
   const views = [...document.querySelectorAll('#page-tools .tool-view')];
   if(!key || !(views.find(v=>!v.hidden) || {}).dataset.tool) slideDir = 0;   // Übersicht ↔ Tool ohne Wischen
   const to = views.find(v=>v.dataset.tool===key);
@@ -8411,6 +8591,9 @@ function pageMeta(page, sub){
         `TFT rolldown calculator ${S}: shop odds per level, pool sizes and reroll odds – how much gold do you need to hit your units?`)];
       if(sub==='streak') return [L('TFT Streak-Rechner – Zinsen & Streak-Gold', 'TFT Streak Calculator – Interest & Streak Gold'), L('TFT Streak-Rechner: Wie viel Gold bringen Win und Lose Streak bis zu deinem Rolldown – und was kostet es, wenn die Serie bricht?',
         'TFT streak calculator: how much gold do win and lose streaks bring until your rolldown – and what does it cost when the streak breaks?')];
+      // Keyword DE: „Smeech freischalten“, EN: „Smeech unlock“
+      if(sub==='smeech') return [L(`TFT Smeech freischalten – Unlock-Rechner ${S}`, `TFT Smeech Unlock Calculator ${S} – Level 9`), L('TFT Smeech freischalten: Wähl deine Comp auf Level 9 und sieh, mit welchen kleinen Tauschen du 9 Traits und Smeech bekommst.',
+        'TFT Smeech unlock calculator: pick your comp on level 9 and see which small swaps get you 9 traits and unlock Smeech.')];
       if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – Boards mit vielen Traits`, `TFT Trait Calculator ${S} – Most Traits per Board`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
         `TFT trait calculator for ${S}: enter your level and number of traits and see every board that fits – with your units and emblems.`)];
       if(sub==='drops') return [L(`TFT Item-Drop-Chance ${S} – nächste Komponente`, `TFT Item Drop Odds ${S} – Next Component`), L(`TFT Item-Drop-Chance für ${S}: Trag deine Drops aus den Creep-Runden ein und sieh, welche Komponente als Nächstes kommt.`,
@@ -8458,7 +8641,7 @@ function setMeta(page, sub){
   if(FILE_MODE) return;
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
-  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
+  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
   const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
@@ -8475,7 +8658,7 @@ function setMeta(page, sub){
   const chImg = chN && (champImg(chN) || champFallback(chN));
   // Tools mit eigenem Vorschaubild (tools/og-bilder.js, 1200 × 630 PNG) – große Vorschau-Karte bei Google Discover, Discord, X
   const OG_TOOL = Object.fromEntries(Object.entries({augments:['tft-augment-chancen', 'tft-augment-odds'], rolldown:['tft-rolldown-rechner', 'tft-rolldown-calculator'], builder:['tft-team-builder', 'tft-team-builder-en'],
-    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
+    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
   // Cheatsheets: eigenes Bild je Seite und Sprache (tools/og-bilder.js → assets/og/cs/<adresse>.jpg, englisch en-<adresse>.jpg)
   const csOg = page==='cheatsheet' && (!sub || csList().some(s=>s[0]===sub)) ? csOgImg(sub) : '';
   const nsOg = page==='nextset' ? `assets/og/tft-set-${sub}.jpg` : '';   // tools/og-bilder.js
@@ -8635,7 +8818,7 @@ function route(){
   const pageEl = $('#page-' + pageId); if(pageEl && pageId !== 'tools') toolArtLoad(pageEl);   // Tools: nur das geöffnete Tool (renderTools)
   tnUpdate(isSim ? 'simulator' : page === 'tools' ? sub : '');
   // Seitenbreite: Übersichtsseiten breit wie das Dashboard, Unterseiten (einzelnes Tool, Cheatsheet, Champion, Patch, Rang, Profil, Rechtliches) schmaler
-  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
+  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
   document.body.dataset.lvl = ['champion','comp','builder','apply','impressum','datenschutz','bedingungen','countdown','setnews'].includes(page) || (subOk && subOk.includes(sub)) ? 'sub' : 'top';
   toolHit(page==='builder' ? 'builder' : page==='tools' && subOk.includes(sub) ? sub : '');
   if(page==='tools' && !sub) tcHits();

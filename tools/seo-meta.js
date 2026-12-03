@@ -37,8 +37,10 @@ function findBrowser() {
 (async () => {
   const srv = await serve(), origin = 'http://127.0.0.1:' + srv.address().port;
   // Seitenliste aus der Sitemap (deutsche und englische Adressen)
-  const sm = require(path.join(ROOT, 'api', 'sitemap.js')); let xml = '';
+  // erst in den Projektordner wechseln, dann die Sitemap laden: sie liest data/sets.js und custom-<Set>.js beim Laden über process.cwd().
+  // Die geplante Aufgabe startet in C:\Windows\System32 – vorher fiel die Sitemap dort auf die Cheatsheet-Liste von Set 18 zurück (Lauf 2.12., 12:05)
   process.chdir(ROOT);
+  const sm = require(path.join(ROOT, 'api', 'sitemap.js')); let xml = '';
   sm({headers: {host: '127.0.0.1'}}, {setHeader() {}, status() { return this; }, send(x) { xml = x; }});
   const paths = [...new Set([...xml.matchAll(/<loc>([^<]+)/g)].map(m => new URL(m[1]).pathname))];
   const browser = findBrowser(); if (!browser) throw new Error('Edge/Chrome nicht gefunden');

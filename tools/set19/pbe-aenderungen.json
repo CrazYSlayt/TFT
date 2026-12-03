@@ -983,6 +983,18 @@
      "en": "Gain @StackingAD*100@% Attack Damage and @StackingSP@% Ability Power when attacking or taking damage, stacking up to @StackCap@ times.<br><br>At full stacks, gain @StackedHealth@% max Health and become Unstoppable."
     }
    }
+  },
+  {
+   "tag": "2026-12-03 (Patch 19.1b)",
+   "quelle": "https://teamfighttactics.leagueoflegends.com/en-gb/news/game-updates/teamfight-tactics-patch-19-1/",
+   "_info": "B-Patch aus Riots 19.1-Notes (Abschnitt BALANCE CHANGES). Ohne Wert in den Daten: Collab-Belohnungen Stage 3/4/5 (keine Zahlen), Yone 50 % → 60 % Schläge aufs Hauptziel (steht nicht im Text), Sona Gesamt-Mana 220 → 240 (Sona hat noch keine Grundwerte)",
+   "werte": {
+    "Seraphine": {"v_550_825_1240": [550, 825, 1160]},
+    "Ahri": {"v_28_42_400": [27, 40, 400]},
+    "Kayle": {"v_42_63_480": [45, 68, 480]},
+    "Yone": {"v_40_60_350": [42, 63, 350], "v_185_280_1500": [200, 300, 1500]},
+    "Sona": {"v_31_31_101": [22, 22, 101]}
+   }
   }
  ]
 }
