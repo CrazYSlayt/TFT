@@ -64,9 +64,21 @@ function cheatsheets(){
   return ids.map(csPath);
 }
 
+// Unter-Tierlists (Items, Augments, Holds) nur, wenn in tierlist-data-<Set>.js schon bewertet – sonst zeigt die Seite nur „kommt in Kürze“
+// (gleiche Regel wie tlRated in app.js, dort dann noindex)
+function subTierlists(){
+  const rated = o => Array.isArray(o) ? o.length > 0 : !!o && typeof o === 'object' && Object.values(o).some(rated);
+  try {
+    const sets = fs.readFileSync(path.join(process.cwd(), 'data', 'sets.js'), 'utf8');
+    const live = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)).find(s => s.status === 'live');
+    const txt = fs.readFileSync(path.join(process.cwd(), 'tierlist-data-' + live.set + '.js'), 'utf8'), d = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    return [['items', d.itemTL], ['augments', d.augTL], ['holds', d.holdTL]].filter(([, o]) => rated(o)).map(([k]) => '/tierlist/' + k);
+  } catch (e) { return ['/tierlist/items', '/tierlist/augments', '/tierlist/holds']; }
+}
+
 const PAGES = [
   '/',
-  '/tierlist', '/tierlist/items', '/tierlist/augments', '/tierlist/holds',
+  '/tierlist', ...subTierlists(),
   '/tools', ...Object.values(TOOL_SLUG).map(s => '/tools/' + s), '/tft-team-builder',
   '/bibliothek', '/bibliothek/traits', '/bibliothek/items', '/bibliothek/augments',
   '/ranks',
@@ -129,6 +141,21 @@ function compPages(){
   } catch (e) { return []; }
 }
 
+// Flowcharts (app.js: FC, renderFlowcharts, renderProFc): Übersicht, Item-Holder, Pro-Auswahl, jeder Pro-Flowchart des Live-Sets und die Pro-Profile
+// ab 2 Flowcharts (darunter noindex – dünne Kopie). Der Match-Flowchart (/flowcharts/tft-match-flowchart) kommt erst mit dem Patch-Read dazu – bis dahin noindex.
+function flowcharts(){
+  const out = ['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart'];
+  try {
+    const sets = fs.readFileSync(path.join(process.cwd(), 'data', 'sets.js'), 'utf8');
+    const live = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)).find(s => s.status === 'live');
+    const w = {}; new Function('window', fs.readFileSync(path.join(process.cwd(), 'data', 'flowcharts-pro.js'), 'utf8'))(w);
+    const fc = (w.TFT_PRO_FC || []).filter(e => !e.set || !live || e.set === live.set), pros = new Set((w.TFT_PROS || []).map(p => p.slug));
+    [...new Set(fc.map(e => e.pro))].filter(p => pros.has(p)).forEach(p => { const l = fc.filter(e => e.pro === p);
+      out.push(...(l.length >= 2 ? ['/flowcharts/tft-pro-flowchart/' + p] : []), ...l.map(e => `/flowcharts/tft-pro-flowchart/${p}/${e.slug}`)); });
+  } catch (e) {}
+  return out;
+}
+
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // Änderungsdatum: Seiten, die aus den Spieldaten entstehen (Tools, Cheatsheets, Champions), ändern sich mit jedem Daten-Update;
@@ -160,7 +187,7 @@ module.exports = (req, res) => {
   // Guides: Übersicht ab dem ersten erschienenen Guide, jeder Guide ab Freigabe – englisch nur mit fertiger Übersetzung
   const gOn = guidesOn(), aOn = articlesOn(), deOnly = new Set([...gOn.filter(g => !g.enOk).map(g => '/guides/' + g.de), ...aOn.filter(a => !a.en).map(a => a.p)]);
   // ohne Comp-Seiten (seit 16.11. nur noch in der Tierlist, /comps/… leitet dorthin um – compPages() bleibt für einen möglichen Neustart)
-  const paths = [...PAGES, ...nextSet(), ...news(), ...champions(), ...patches(), ...(gOn.length ? ['/guides', ...gOn.map(g => '/guides/' + g.de)] : []), ...(aOn.length ? ['/tft-erklaert', ...aOn.map(a => a.p)] : [])];
+  const paths = [...PAGES, ...flowcharts(), ...nextSet(), ...news(), ...champions(), ...patches(), ...(gOn.length ? ['/guides', ...gOn.map(g => '/guides/' + g.de)] : []), ...(aOn.length ? ['/tft-erklaert', ...aOn.map(a => a.p)] : [])];
   const alt = p => (deOnly.has(p) ? ['de', p, 'x-default', p] : ['de', p, 'en', enPath(p), 'x-default', p]).reduce((s, v, i, a) => i % 2 ? s : s + `\n    <xhtml:link rel="alternate" hreflang="${v}" href="${esc(base + a[i + 1])}"/>`, '');
   const lm = lastmods(), img = ogImages();
   const entry = (loc, p) => { const d = modOf(p, lm), im = img[loc];

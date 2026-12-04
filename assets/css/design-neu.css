@@ -1604,6 +1604,8 @@ img.gt-ic{border:1px solid rgba(255,255,255,.18)}
 .chp2-id>div{min-width:0}
 /* H1 „Ashe TFT Set 18 Build“: groß der Name, darunter klein „TFT Set 18 Build“ (eine Überschrift für Google) */
 .chp2-h1{margin:0;font-weight:400}
+/* Variante im Namen (Akali K/DA / True Damage): eigene Zeile in klein, damit jede Seite ihre eigene H1 hat */
+.chp2-hv{display:block;margin:-4px 0 8px;font:800 .95rem/1.1 var(--ff-head);text-transform:uppercase;letter-spacing:.06em;color:var(--cy,#3ee0d0)}
 .chp2-hn{display:block;white-space:nowrap;font:900 italic 2.3rem/.95 var(--ff-head);   /* einheitlich: passt für den längsten Namen des Sets (Elder Dragon) */text-transform:uppercase;letter-spacing:.01em;padding-right:.14em;
   background:linear-gradient(100deg,#fff 45%,#7ff7ec);-webkit-background-clip:text;background-clip:text;color:transparent}
 

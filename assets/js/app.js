@@ -1287,7 +1287,7 @@ function renderSide(side){
   $('#bTraits'+S).innerHTML = tr.length ? tr.map(t=>{
     const bp = (traitBy[t.n]||{bp:['1']}).bp;
     return `<button type="button" class="bt${t.lvl?'':' off'}${bTraitF===t.n?' on':''}" data-btrait="${esc(t.n)}" data-ttt="${esc(t.n)}" data-tk="${t.k}" title="Champions mit ${esc(t.n)} zeigen">${traitHex(t.n, t.lvl?traitCls(t):'base', 26)}<div><b>${esc(t.n)}</b><span class="bt-bp">${bp.map(x=>`<i class="${+x<=t.k?'on':''}">${x}</i>`).join('')}</span></div><em>${traitK(t)}</em></button>`;
-  }).join('') : '<p class="note" style="margin:0">Noch keine Units auf dem Brett.</p>';
+  }).join('') : `<p class="note" style="margin:0">${L('Noch keine Units auf dem Brett.', 'No units on the board yet.')}</p>`;
   $('#bAugs'+S).innerHTML = augs.map((id,i)=>{ const a = augById[id]; return a ? `<button class="b-aug" type="button" data-baug-del="${side}:${i}" data-tta="${esc(id)}" title="${esc(a.en)} – Klick entfernt"><img src="${augImg(a)}" alt="${esc(a.en)}"><span></span></button>` : ''; }).join('')
     + (augs.length<3 ? `<button class="b-plus" type="button" data-baug-open="${side}" title="Augment hinzufügen" aria-label="Augment hinzufügen">+<span></span></button>` : '');
   const comps = bComponents(board);
@@ -2786,7 +2786,7 @@ function chp2HTML(c, x){
     <section class="chp2-hero c${c.c}">
       <div class="chp2-left">
         <section class="chp2-box chp2-id"><span class="chp2-pic c${c.c}" style="background-image:url('${champImg(n) || champFallback(n)}')${fo ? `;background-position:${fo[0]}% ${fo[1]}%` : ''}"></span>
-          <div><h1 class="chp2-h1"><span class="chp2-hn${n.replace(/\s*\(.*\)$/, '').length > 9 ? ' long' : ''}">${esc(n.replace(/\s*\(.*\)$/, ''))}</span></h1>
+          <div><h1 class="chp2-h1"><span class="chp2-hn${n.replace(/\s*\(.*\)$/, '').length > 9 ? ' long' : ''}">${esc(n.replace(/\s*\(.*\)$/, ''))}</span>${/\(.*\)$/.test(n) ? ` <span class="chp2-hv">${esc(n.match(/\((.*)\)$/)[1])}</span>` : ''}</h1>
             <div class="chp2-meta"><span class="chp2-cost"><span class="coin"></span>${c.c} Gold</span>${trend ? `<a class="chp2-trend ${trend.dir}" href="/patches/${patchSlug(trend.id)}" title="${L('Zu den Patch Notes', 'Open the patch notes')}">${L(...TREND[trend.dir])} · ${esc(trend.id)}</a>` : ''}</div>
             <div class="chp2-tags">${c.t.map(t=>`<span class="chp2-tag" data-ttt="${esc(t)}">${traitHex(t, 'base', 21)}${esc(t)}</span>`).join('')}</div>
             ${line || rname ? `<small class="chp2-role">${rr.icon ? `<img src="${rr.icon}" alt="" width="16" height="16">` : ''}${[rname, line].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div></section>
@@ -8076,10 +8076,10 @@ const FC = () => [
     empty:L('Hier kommt mein Patch-Read rein – welche Comps ich spiele, wann ich sie spiele und wie ich das Match angehe. Kommt bald.', 'My patch read goes here – which comps I play, when I play them and how I approach the match. Coming soon.')},
   {key:'items', slug:'tft-item-holder-flowchart', tag:'Items', name:L('Item-Holder Flowchart', 'Item Holder Flowchart'),
     p:L('Welche Champions deine früh geslammten Items später weitertragen.', 'Which champions carry your early-slammed items later.'),
-    lead:L('Welche Champions deine früh geslammten Items später weitertragen – ein Vorschlag für deine Line, kein Muss.', 'Which champions carry your early items later – a suggestion for your line, not a must.')},
+    lead:L('TFT Item-Holder Flowchart: welche Champions deine früh geslammten Items später weitertragen – ein Vorschlag, kein Muss.', 'TFT item holder flowchart: which champions carry your early items later – a suggestion for your line, not a must.')},
   {key:'pro', slug:'tft-pro-flowchart', tag:'Pro', name:L('Progamer Match Flowchart', 'Pro Player Match Flowchart'), soon:!(window.TFT_PRO_FC || []).length,
     p:L('Was die Pros spielen – ihre Matches analysiert und erklärt.', 'What the pros play – their matches analysed and explained.'),
-    lead:L('Was die Pros in diesem Patch spielen: ihre Videos, Posts und Boards analysiert, eingebettet und als Flowchart erklärt.', 'What the pros play this patch: their videos, posts and boards analysed, embedded and explained as a flowchart.'),
+    lead:L('TFT Progamer Match Flowchart: was die Pros in diesem Patch spielen – ihre Videos, Posts und Boards analysiert und erklärt.', 'TFT pro player match flowchart: what the pros play this patch – their videos, posts and boards analysed and explained.'),
     empty:L('Hier zeige ich bald, was die Pros spielen – mit ihren Videos, Posts und Boards und meiner Einordnung dazu.', 'Soon you will see here what the pros play – with their videos, posts and boards and my take on them.')}
 ];
 // Vorschau in den Boxen: Maskottchen (Match: CrazYSlayt am Zeigestock, Pro: Vi) oder Item-Holder-Bild (Gnar mit Wutklinge + IE → Vayne mit denselben Items)
@@ -8158,6 +8158,26 @@ function fcSeoHTML(key){
     : [['Muss ich genau diese Champions spielen?', 'Nein. Der Flowchart ist ein Vorschlag, kein Muss. Fehlt dir ein Holder, nimm den nächsten in der Zeile.'],
       ['Was heißt AD und AP?', 'AD steht für Angriffsschaden, AP für Fähigkeitsstärke. AD-Items gehören auf Champions, die über Angriffe Schaden machen, AP-Items auf Caster.'],
       ['Ist der Flowchart für das aktuelle Set?', 'Ja. Er rechnet mit den Item-Builds des aktuellen Sets und wird mit jedem Patch aktualisiert.']]));
+  if(key === 'pro'){ const names = (window.TFT_PROS || []).map(p=>p.name), list = names.length > 1 ? names.slice(0, -1).join(', ') + L(' und ', ' and ') + names[names.length - 1] : names.join('');
+    return box(L('Mehr über den TFT Progamer Match Flowchart', 'More about the TFT pro player match flowchart'), 'ts-fcp', L(
+    `<h2 id="ts-fcp">Was ist der TFT Progamer Match Flowchart?</h2>
+    <p>Der TFT Progamer Match Flowchart zeigt dir, was die Pros im aktuellen Patch spielen. Ich nehme ihre Videos, Posts und Boards, fasse die wichtigsten Punkte zusammen und baue daraus einen Flowchart: Opener, Comps, Pivots und was sie meiden.</p>
+    <h3>Welche TFT Pros haben einen Flowchart?</h3>
+    <p>Aktuell findest du hier ${esc(list)} – mit Region, Land und Team. Neue Flowcharts kommen dazu, sobald ein Pro seinen Plan für den Patch zeigt.</p>
+    <h3>Wie liest du einen TFT Pro Flowchart?</h3>
+    <p>Links steht der Opener – die Units, mit denen der Pro in Stage 2 startet. Der Pfeil zeigt, in welche Comps er von dort geht. Darunter findest du jede Comp im Detail mit Items, Level und Zeitstempel zum Video.</p>`,
+    `<h2 id="ts-fcp">What is the TFT pro player match flowchart?</h2>
+    <p>The TFT pro player match flowchart shows you what the pros play this patch. I take their videos, posts and boards, sum up the key points and turn them into a flowchart: openers, comps, pivots and what they avoid.</p>
+    <h3>Which TFT pros have a flowchart?</h3>
+    <p>Right now you will find ${esc(list)} here – with region, country and team. New flowcharts are added as soon as a pro shows their plan for the patch.</p>
+    <h3>How do you read a TFT pro flowchart?</h3>
+    <p>On the left is the opener – the units the pro starts stage 2 with. The arrow shows which comps they go into from there. Below you will find every comp in detail with items, level and a timestamp to the video.</p>`),
+    faq(EN ? [['Where does the content come from?', 'From the pros\' own videos and posts. Every flowchart links the source, and the timestamps take you straight to the right spot in the video.'],
+      ['Is this TFTClimb\'s opinion?', 'No. A pro flowchart only shows what the pro says. My own patch read is in the TFTClimb match flowchart.'],
+      ['How often are new pro flowcharts added?', 'Every patch, as soon as the pros show their plan.']]
+    : [['Woher kommen die Inhalte?', 'Aus den Videos und Posts der Pros. Jeder Flowchart verlinkt die Quelle, mit den Zeitstempeln springst du direkt an die Stelle im Video.'],
+      ['Ist das die Meinung von TFTClimb?', 'Nein. Im Pro Flowchart steht nur, was der Pro selbst sagt. Meinen eigenen Patch-Read findest du im TFTClimb Match Flowchart.'],
+      ['Wie oft kommen neue Pro Flowcharts?', 'Mit jedem Patch, sobald die Pros ihren Plan zeigen.']])); }
   return '';
 }
 let FC_CUR = null;   // Titel und Beschreibung der gerade offenen Flowchart-Seite (für pageMeta)
@@ -8166,7 +8186,7 @@ function renderFlowcharts(sub, p2, p3){
   if(sub && !fc) setUrl('/flowcharts');
   gp.hidden = !fc || fc.key !== 'items';
   if(gp.hidden) gp.innerHTML = '';   // Item-Holder-Flowchart nur auf seiner eigenen Seite
-  $('#fcSeo').innerHTML = fcSeoHTML(!fc ? 'overview' : fc.key);
+  $('#fcSeo').innerHTML = fcSeoHTML(!fc ? 'overview' : fc.key === 'pro' && p2 ? '' : fc.key);   // Pro: nur auf der Auswahl, nicht im Profil/Flowchart
   FC_CUR = null;
   const crumb = (...l) => { $('#fcCrumb').innerHTML = ['Home', `<a href="${withLang('/flowcharts')}">Flowcharts</a>`, ...l].join(' / '); };
   if(!fc){
@@ -8189,7 +8209,7 @@ function renderFlowcharts(sub, p2, p3){
   $('#fcLead').textContent = fc.lead;
   if(fc.key === 'pro'){ renderProFc(p2, p3, crumb, fc); return; }
   crumb(esc(fc.name));
-  FC_CUR = {t:(fc.key === 'match' ? '' : 'TFT ') + fc.name, d:fc.lead};
+  FC_CUR = {t:(fc.key === 'match' ? '' : 'TFT ') + fc.name, d:fc.lead, p:'/flowcharts/' + fc.slug, ni:!!fc.empty};   // ohne Inhalt (Match-Flowchart bis zum Patch-Read) nicht in Google
   body.innerHTML = fc.empty ? `<p class="gpf-note fc-empty">${esc(fc.empty)}</p>` : '';
   if(fc.key === 'items'){ renderGpFlows(); const h = location.hash && document.getElementById(location.hash.slice(1)); if(h) setTimeout(()=>h.scrollIntoView({behavior:'smooth', block:'start'}), 150); }
 }
@@ -8212,15 +8232,16 @@ function renderProFc(p2, p3, crumb, fc){
   if(entry){   // einzelner Flowchart
     crumb(`<a href="${withLang(proHref)}">Pros</a>`, `<a href="${withLang(proHref + '/' + pro.slug)}">${esc(pro.name)}</a>`, esc(pfL(entry.title)));
     $('#fcH1').textContent = `${pro.name}: ${pfL(entry.title)}`;
-    $('#fcLead').textContent = L(`Was ${pro.name} in Patch ${entry.patch} spielt – Opener, Comps und Pivots aus seinem Video, analysiert und als Flowchart erklärt.`, `What ${pro.name} plays in patch ${entry.patch} – openers, comps and pivots from his video, analysed and explained as a flowchart.`);
-    FC_CUR = {t:`${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent};
+    $('#fcLead').textContent = L(`Was ${pro.name} in TFT Patch ${entry.patch} spielt – Opener, Comps und Pivots aus seinem Video als TFT Flowchart erklärt.`, `What ${pro.name} plays in TFT patch ${entry.patch} – openers, comps and pivots from his video explained as a TFT flowchart.`);
+    FC_CUR = {t:`${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent, p:pfHref(entry)};
     body.innerHTML = pfEntryHTML(entry); return;
   }
   if(pro){   // Profil
     crumb(`<a href="${withLang(proHref)}">Pros</a>`, esc(pro.name));
     $('#fcH1').textContent = `${pro.name} TFT Flowcharts`;
-    $('#fcLead').textContent = L(`Alle Flowcharts von ${pro.name} (${pro.region}): was er spielt, wie er die Opener angeht und wohin er pivotet.`, `All flowcharts by ${pro.name} (${pro.region}): what he plays, how he approaches the openers and where he pivots.`);
-    FC_CUR = {t:`${pro.name} TFT Flowcharts`, d:$('#fcLead').textContent};
+    $('#fcLead').textContent = L(`Alle TFT Flowcharts von ${pro.name} (${pro.region}): was er spielt, wie er die Opener angeht und wohin er pivotet.`, `All TFT flowcharts by ${pro.name} (${pro.region}): what he plays, how he approaches the openers and where he pivots.`);
+    // Profil erst ab 2 Flowcharts in Google – leer oder mit nur einem wäre es eine dünne Kopie des Flowcharts (api/sitemap.js: gleiche Regel)
+    FC_CUR = {t:`${pro.name} TFT Flowcharts`, d:$('#fcLead').textContent, p:proHref + '/' + pro.slug, ni:PRO_FC.filter(e=>e.pro === pro.slug).length < 2};
     body.innerHTML = `<div class="pp-page"><div class="pp-pic">${pfAvatar(pro)}</div><div class="pp-main">
       <div class="pp-name"><b>${esc(pro.name)}</b>${ppLines(pro)}</div>
       ${pro.links && pro.links.length ? `<p class="pf-links">${pro.links.map(([n, u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>` : ''}
@@ -8229,7 +8250,7 @@ function renderProFc(p2, p3, crumb, fc){
   }
   // Auswahl: alle Profile mit Name, Region und ihren Flowcharts
   crumb('Pros');
-  FC_CUR = {t:'TFT ' + fc.name, d:fc.lead};
+  FC_CUR = {t:'TFT ' + fc.name, d:fc.lead, p:proHref};
   // wie die Tool-Kacheln: Name fett, darunter Region und Land, das Bild schaut oben und rechts aus der Box
   body.innerHTML = `<div class="tc-grid fc-grid pp-grid">${PROS.map(p=>`<div class="tc-item fc-item"><a class="tc" href="${withLang(proHref + '/' + p.slug)}">
     <div class="tc-text pp-name"><h3 class="fc-h3">${esc(p.name)}</h3>${ppLines(p)}</div>
@@ -8694,11 +8715,11 @@ function pageMeta(page, sub){
       if(SET_TL) return [L(`TFT Set ${TFT_DATA.set} Tierlist (PBE) – die besten Comps`, `TFT Set ${TFT_DATA.set} Tierlist (PBE) – Best Comps`), L(`TFT Set ${TFT_DATA.set} Tierlist vom Challenger: die stärksten Comps auf dem PBE mit Aufstellung, Items und Spielplan – laufend aktualisiert.`,
         `TFT Set ${TFT_DATA.set} tierlist by a Challenger: the strongest comps on the PBE with positioning, items and game plan – updated constantly.`)];
       if(sub==='items') return [L(`TFT Item-Tierlist ${PS}`, `TFT Item Tierlist ${PS}`), L(`TFT Item-Tierlist ${S}: die stärksten kombinierten Items, Lichtversionen, Artefakte und Embleme.`,
-        `TFT item tierlist ${S}: the strongest combined items, radiant items, artifacts and emblems.`)];
+        `TFT item tierlist ${S}: the strongest combined items, radiant items, artifacts and emblems.`), !tlRated(ITEM_TL)];   // noch leer („kommt in Kürze“) → nicht in Google (api/sitemap.js prüft dasselbe)
       if(sub==='augments') return [L(`TFT Augment-Tierlist ${PS}`, `TFT Augment Tierlist ${PS}`), L(`TFT Augment-Tierlist ${S}: die besten Augments in Silber, Gold und Prismatisch für 2-1, 3-2 und 4-2.`,
-        `TFT augment tierlist ${S}: the best silver, gold and prismatic augments for 2-1, 3-2 and 4-2.`)];
+        `TFT augment tierlist ${S}: the best silver, gold and prismatic augments for 2-1, 3-2 and 4-2.`), !tlRated(AUG_TL)];
       if(sub==='holds') return [L(`TFT Holds-Tierlist ${PS}`, `TFT Holds Tierlist ${PS}`), L(`TFT Holds-Tierlist ${S}: welche 1-, 2- und 3-Kosten-Champions du von 1-1 bis 1-3 halten solltest.`,
-        `TFT holds tierlist ${S}: which 1, 2 and 3 cost champions to hold from 1-1 to 1-3.`)];
+        `TFT holds tierlist ${S}: which 1, 2 and 3 cost champions to hold from 1-1 to 1-3.`), !tlRated(HOLD_TL)];
       return [L(`TFT Tierlist ${PS} – die besten Comps`, `TFT Tierlist ${PS} – the Best Comps`), L(`TFT Tierlist ${S}${P}: die besten Comps mit Aufstellung, Items, Augments und Spielplan.`,
         `TFT tierlist ${S}${P}: the best comps with positioning, items, augments and game plan.`)];
     case 'bibliothek':
@@ -8781,7 +8802,9 @@ function pageMeta(page, sub){
     case 'cheatsheet': {
       const cs = csList().find(s=>s[0]===sub), m = cs && CS_META[cs[0]];
       if(cs){
-        const nm = csKwName(cs[0], cs[1].replace(/ \(.*\)$/, '')), title = fitT(`TFT ${nm} ${S} – Cheatsheet`, `TFT ${nm} ${S}`, `TFT ${nm}`);
+        // zu lange Namen: „für jeden 5- und 7-Kosten-Champion“ → „für 5- und 7-Kosten-Champions“, sonst der englische Name (= Keyword der Adresse, z. B. Expected Unexpectedness)
+        const nm = csKwName(cs[0], cs[1].replace(/ \(.*\)$/, '')), nmS = nm.replace(/für jeden (.*)-Champion$/, 'für $1-Champions');
+        const title = fitT(`TFT ${nm} ${S} – Cheatsheet`, `TFT ${nm} ${S}`, `TFT ${nm}`, `TFT ${nmS}`, ...(m && m.s ? [`TFT ${m.s[1]} ${S}`] : []), `TFT ${nm}`);
         if(m && m.seo) return [L(m.seo[0], m.seo[1]).replace('{S}', S), L(m.seo[2], m.seo[3]).replace('{S}', S)];   // eigener Titel und Meta-Text
         if(cs[0]==='shop') return [`TFT Shop Odds & XP ${S} – Cheatsheet`, L(`TFT Shop Odds & XP für ${S}: Shop-Chancen pro Level, Pool-Größen und XP bis zum nächsten Level – übersichtlich als Tabelle.`,
           `TFT shop odds & XP for ${S}: shop odds per level, pool sizes and XP to the next level – neatly in one table.`)];
@@ -8796,9 +8819,9 @@ function pageMeta(page, sub){
       `TFT cheatsheets for ${S}: shop odds, augment tiers, encounters, loot orbs, player damage and more – every number at a glance.`)];
     case 'bedingungen': return [L('Widerruf & Bedingungen', 'Withdrawal & Terms'), L('Widerruf & Bedingungen für das TFT Coaching bei TFTClimb: Widerrufsbelehrung, Muster-Formular und Regeln für alle Pakete.',
       'Withdrawal & terms for TFT coaching at TFTClimb: withdrawal policy, model form and the rules for every package.')];
-    case 'gameplans': {   // Flowcharts – noch noindex, bis Patch-Read und Pro-Flowchart Inhalt haben
-      if(FC_CUR) return [FC_CUR.t, FC_CUR.d, true];
-      return ['TFT Flowcharts', L('TFT Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen – auf TFTClimb.', 'TFT flowcharts for every patch: my patch read, the item holders and what the pros play – on TFTClimb.'), true]; }
+    case 'gameplans': {   // Flowcharts: indexierbar; Seiten ohne Inhalt (Match-Flowchart bis zum Patch-Read, Pro-Profil ohne Flowchart) nicht
+      if(FC_CUR) return [FC_CUR.t, FC_CUR.d, !!FC_CUR.ni];
+      return ['TFT Flowcharts', L('TFT Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen – auf TFTClimb.', 'TFT flowcharts for every patch: my patch read, the item holders and what the pros play – on TFTClimb.')]; }
     case 'erklaert': {   // TFT erklärt: Artikel oder Übersicht (indexierbar, sobald ein Artikel erschienen ist)
       const a = sub && ER_BY[sub] && erOpen(sub) && ER_BY[sub].body ? ER_BY[sub] : null;
       if(a){ const x = EN && a.en ? a.en : a; return [x.title, x.meta]; }   // englische Fassung (a.en) mit eigenem Titel und Meta
@@ -8807,7 +8830,7 @@ function pageMeta(page, sub){
     }
     case 'guides':
       if(gdOpen('anfaenger') && sub==='anfaenger') return [L('TFT Anfänger Guide: Grundlagen, Gold & Zinsen', 'TFT Beginner Guide: Basics, Gold & Interest'), L('TFT Anfänger Guide: Gold, Zinsen, Leveln, Items und Traits einfach erklärt – alles für deine ersten Partien in Teamfight Tactics.',
-        'TFT beginner guide: gold, interest, leveling, items and traits explained simply – everything for your first games of Teamfight Tactics.')];
+        'TFT beginner guide: gold, interest, leveling, items and traits explained simply – everything for your first games of TFT.')];
       if(GD_DATA[sub] && gdOpen(sub)){ const g = EN && GD_DATA[sub].en ? GD_DATA[sub].en : GD_DATA[sub]; return [g.title, g.meta]; }
       if(gdOpen('encounters') && sub==='encounters') return [`TFT Encounters Guide ${S}`, L(`TFT Encounters Guide für ${S}: was jeder Encounter macht, wie oft er kommt und welche Comp du darauf spielst.`,
         `TFT encounters guide for ${S}: what each encounter does, how often it shows up and which comp to play on it.`)];
@@ -8829,7 +8852,7 @@ function pageMeta(page, sub){
       // Keyword DE: „Smeech freischalten“, EN: „Smeech unlock“
       if(sub==='smeech') return [L(`TFT Smeech freischalten – Unlock-Rechner ${S}`, `TFT Smeech Unlock Calculator ${S} – Level 9`), L('TFT Smeech freischalten: Wähl deine Comp auf Level 9 und sieh, mit welchen kleinen Tauschen du 9 Traits und Smeech bekommst.',
         'TFT Smeech unlock calculator: pick your comp on level 9 and see which small swaps get you 9 traits and unlock Smeech.')];
-      if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – Boards mit vielen Traits`, `TFT Trait Calculator ${S} – Most Traits per Board`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
+      if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – die meisten Traits`, `TFT Trait Calculator ${S} – Most Traits`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
         `TFT trait calculator for ${S}: enter your level and number of traits and see every board that fits – with your units and emblems.`)];
       if(sub==='drops') return [L(`TFT Item-Drop-Chance ${S} – nächste Komponente`, `TFT Item Drop Odds ${S} – Next Component`), L(`TFT Item-Drop-Chance für ${S}: Trag deine Drops aus den Creep-Runden ein und sieh, welche Komponente als Nächstes kommt.`,
         `TFT item drop odds for ${S}: enter your drops from the creep rounds and see which component comes next.`)];
@@ -8877,7 +8900,7 @@ function setMeta(page, sub){
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
   const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
-  const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
+  const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='gameplans' ? (FC_CUR && FC_CUR.p || '/flowcharts') : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
   // Guides ohne englische Fassung: kein Verweis auf /en/ (die Adresse leitet dort noch auf die Übersicht)

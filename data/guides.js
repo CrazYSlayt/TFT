@@ -535,7 +535,7 @@ window.TFT_GUIDES = [
       ['Mit wie viel HP und Gold sollte man auf Level 8 gehen?', 'Mindestens 50 HP und 50 Gold, perfekt sind über 60 Gold. Dann bleiben dir mehr als zwei Leben Puffer. Etwa 40 Gold ist die absolute Grenze – dann hittet man meistens nicht alles.'],
       ['Was tun mit wenig HP auf 4-1?', 'Schon auf 4-1 auf 0 rollen, um den Carry zu hitten und nicht direkt zu sterben. Danach entscheidet das Ergebnis das Augment auf 4-2: gehittet heißt Combat oder Item, noch weit weg heißt eher Econ.']]}
   ],
-  en:{crumb:'Fast 8', title:'TFT Fast 8 Guide – Tempo to Level 8 and the Rolldown',
+  en:{crumb:'Fast 8', title:'TFT Fast 8 Guide – Tempo to Level 8 & Rolldown',
     h1:['TFT Fast 8 Guide:', 'Tempo to Level 8 and the Rolldown'],
     meta:'TFT Fast 8 guide by a Challenger: augments, scouting and the 4-2 rolldown – and what to do when your 4-costs don\'t show up.',
     body:[
@@ -1201,7 +1201,7 @@ window.TFT_GUIDES = [
     crumb:'Positioning',
     title:'TFT Positioning Guide – How to Set Up Your Board',
     h1:['TFT Positioning Guide:', 'How to Set Up Your Board'],
-    meta:'TFT positioning guide by a Challenger: standard setup, protecting your carry, positioning against your opponent and last-second positioning.',
+    meta:'TFT positioning guide by a Challenger: standard setup, protecting your carry, playing against your opponent and last-second moves.',
     body:[
       {k:'h', id:'start', t:'TFT positioning: the key points'},
       {k:'stats', l:[['1 tank', 'alone in front, pulling the aggro', 'p'], ['Side by side', 'frontline carry next to the tank', 'g'], ['2 of 3', 'position against the likeliest opponents', 'p'], ['Last second', 'only reposition right before the fight', 'g']]},
