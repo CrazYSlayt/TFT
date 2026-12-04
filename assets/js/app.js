@@ -8098,8 +8098,9 @@ const pfMeta = e => `${esc(nwDay(e.date))} · Patch ${esc(e.patch)}`;
 function fcItemPaths(){
   const F = gpFlows(); if(!F.length) return `<p class="fc-none">${L('Kommt mit den Item-Builds des Sets.', 'Comes with the item builds of the set.')}</p>`;
   return F.map(f=>{ const key = findItem((GP_PIC[f.id] || [f.keyIts])[0][0]);
-    const u = c => { const n = c.l.length ? c.l[0][0] : ''; return n ? `<img class="c${champBy[n].c}" src="${champImg(n) || champFallback(n)}" alt="${esc(n)}" title="${esc(n)}" width="26" height="26" loading="lazy">` : '<i></i>'; };
-    return `<a class="fc-path" href="${withLang('/flowcharts/tft-item-holder-flowchart')}#gpf-${f.id}">${key ? `<img class="fc-pk" src="${key.img}" alt="" width="28" height="28" loading="lazy">` : ''}<b>${esc({guinsoo:'Guinsoo', mana:'Mana', fighter:L('Kämpfer', 'Fighter')}[f.id.split('-')[0]] || L(f.t[0], f.t[1]))} <em>${f.sd.toUpperCase()}</em></b><span class="fc-pu">${f.cols.map(u).join('<s></s>')}</span></a>`; }).join('');
+    const u = c => { const n = c.l.length ? c.l[0][0] : ''; return n ? `<img class="c${champBy[n].c}" src="${champImg(n) || champFallback(n)}" alt="${esc(n)}" title="${esc(n)}" width="38" height="38" loading="lazy">` : '<i></i>'; };
+    const arr = '<s aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1.5 6h8M6 2.5 9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></s>';
+    return `<a class="fc-path" href="${withLang('/flowcharts/tft-item-holder-flowchart')}#gpf-${f.id}">${key ? `<img class="fc-pk" src="${key.img}" alt="" width="40" height="40" loading="lazy">` : ''}<b>${esc({guinsoo:'Guinsoo', mana:'Mana', fighter:L('Kämpfer', 'Fighter')}[f.id.split('-')[0]] || L(f.t[0], f.t[1]))} <em>${f.sd.toUpperCase()}</em></b><span class="fc-pu">${f.cols.map(u).join(arr)}</span></a>`; }).join('');
 }
 let FC_CUR = null;   // Titel und Beschreibung der gerade offenen Flowchart-Seite (für pageMeta)
 function renderFlowcharts(sub, p2, p3){
@@ -8116,11 +8117,12 @@ function renderFlowcharts(sub, p2, p3){
     const list = {
       match: `<p class="fc-none">${L('Mein Patch-Read zu Patch 19.1 folgt.', 'My patch read for patch 19.1 is coming.')}</p>`,
       items: fcItemPaths(),
-      pro: `<div class="fc-pros">${PROS.map(p=>`<a class="fc-pro" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}"><span class="pp-pic sm">${pfAvatar(p)}</span><b>${esc(p.name)}</b><small>${esc(p.region)}</small></a>`).join('')}</div>`
+      // Player Cards: Bild füllt die Karte, unten Name, „Region - Land“ und Team
+      pro: `<div class="fc-pros">${PROS.map(p=>`<a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(p.team)}</em>` : ''}</span></a>`).join('')}</div>`
     };
     body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item fc-item"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
       <div class="tc-text"><h3 class="fc-h3">${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
-      <div class="tc-art fc-art${FC_ART[f.key] ? ' fc-art-img' : ''}" aria-hidden="true">${FC_ART[f.key] ? `<img src="${FC_ART[f.key]}" alt="" loading="lazy">` : fcItemArt()}</div></a>
+      <div class="tc-art fc-art fc-art-${f.key}${FC_ART[f.key] ? ' fc-art-img' : ''}" aria-hidden="true">${FC_ART[f.key] ? `<img src="${FC_ART[f.key]}" alt="" loading="lazy">` : fcItemArt()}</div></a>
       <div class="fc-list">${list[f.key]}</div></div>`).join('')}</div>`;
     return;
   }

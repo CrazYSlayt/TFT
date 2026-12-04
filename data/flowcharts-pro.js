@@ -6,8 +6,8 @@
 window.TFT_PROS = [
   {slug: 'wasianiverson', name: 'Wasianiverson', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, team: 'TFT Academy', img: 'assets/img/flowcharts/pros/wasianiverson.webp',
     links: [['YouTube', 'https://www.youtube.com/channel/UCEzbyAM4eejprw4tuCgVz4g'], ['Twitch', 'https://twitch.tv/wasianiverson'], ['X', 'https://x.com/wasianiverson']]},
-  {slug: 'sologesang', name: 'Sologesang', region: 'EMEA', country: {de: 'Deutschland', en: 'Germany'}, img: '', links: []},
-  {slug: 'broseph', name: 'Broseph', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, img: '', links: []}
+  {slug: 'sologesang', name: 'Sologesang', region: 'EMEA', country: {de: 'Deutschland', en: 'Germany'}, img: 'assets/img/flowcharts/pros/sologesang.webp', links: []},
+  {slug: 'broseph', name: 'Broseph', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, img: 'assets/img/flowcharts/pros/broseph.webp', links: []}
 ];
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 window.TFT_PRO_FC = [

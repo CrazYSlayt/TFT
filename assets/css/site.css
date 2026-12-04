@@ -1478,6 +1478,13 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 .fc-grid .tc-text{width:calc(100% - 175px)}
 @media (max-width:600px){ .fc-grid .fc-art-img{right:0;width:140px} .fc-grid .tc-text{width:calc(100% - 140px)} }
 .fc-grid .fc-art-img img{max-width:100%;max-height:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+/* Vi und die Pros: größer, schauen nur oben raus (rechts bündig), unten immer bündig mit der Box; beim Hover wachsen sie nur nach oben */
+.fc-grid .tc-item{padding-top:84px}
+.fc-grid .fc-art-pro,.pp-grid .fc-art-img{right:0;height:calc(100% + 84px);width:190px}
+.pp-grid .fc-art-img{width:180px}
+.fc-grid .fc-art-pro img,.pp-grid .fc-art-img img{transform-origin:right bottom}
+a.tc:hover .fc-art-pro img,.pp-grid a.tc:hover .fc-art-img img{transform:scale(1.05)}
+@media (max-width:600px){ .fc-grid .fc-art-pro,.pp-grid .fc-art-img{width:160px} }
 /* Item-Holder-Vorschau: Gnar mit Wutklinge + IE → Vayne mit denselben Items */
 .fc-ia{display:flex;flex-direction:column;align-items:center;gap:2px}
 .fc-ia-u{position:relative;display:flex;align-items:flex-end}
@@ -1502,23 +1509,30 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 /* Box-Überschriften der Flowcharts: groß, kursiv, Verlauf wie die H1 (rechts Luft, sonst schneidet der Verlauf den letzten Buchstaben ab) */
 .fc-h3{font-size:1.75rem!important;font-weight:900;line-height:1.02!important;text-transform:uppercase;letter-spacing:.01em;padding-right:.18em;background:linear-gradient(90deg,#fff 0%,#fff 45%,#5eead4 80%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(56,189,248,.35))}
 /* Unter der Item-Box: die 6 Pfade in klein */
-.fc-path{display:grid;grid-template-columns:28px minmax(74px,1fr) auto;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;color:inherit;text-decoration:none;transition:background .15s}
+/* Schlüssel-Item links über zwei Zeilen, oben der Name, darunter die Champion-Kette mit Pfeilen */
+.fc-path{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:8px;border-radius:10px;color:inherit;text-decoration:none;transition:background .15s}
 .fc-path:hover{background:rgba(255,255,255,.05)}
-.fc-pk{border-radius:6px;border:1px solid rgba(0,0,0,.5)}
-.fc-path b{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-pk{grid-row:1/3;width:40px;height:40px;border-radius:8px;border:1px solid rgba(0,0,0,.5)}
+.fc-path b{font-size:.8rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc-path b em{font-style:normal;font-size:.68rem;color:var(--accent,#3ee0d0);margin-left:3px}
-.fc-pu{display:flex;align-items:center}
-.fc-pu img,.fc-pu i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--c1);object-fit:cover;flex:none}
+.fc-pu{display:flex;align-items:center;justify-content:space-between;min-width:0}
+.fc-pu img,.fc-pu i{width:36px;height:36px;border-radius:8px;border:2px solid var(--c1);object-fit:cover;flex:none}
 .fc-pu img.c2{border-color:var(--c2)}.fc-pu img.c3{border-color:var(--c3)}.fc-pu img.c4{border-color:var(--c4)}.fc-pu img.c5,.fc-pu img.c7{border-color:var(--c5)}
-.fc-pu i{border:1.5px dashed var(--line);display:block}
-.fc-pu s{width:6px;height:2px;background:var(--line);flex:none}
-/* Unter der Pro-Box: die Pros nebeneinander */
-.fc-pros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 0}
-.fc-pro{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;color:inherit;text-decoration:none;text-align:center;transition:background .15s}
-.fc-pro:hover{background:rgba(255,255,255,.05)}
-.fc-pro .pp-pic.sm{width:52px;height:52px}
-.fc-pro b{font-size:.8rem;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.fc-pro small{font-size:.68rem;color:var(--faint)}
+.fc-pu i{border:2px dashed var(--line);display:block}
+.fc-pu s{flex:1 1 14px;min-width:10px;max-width:22px;display:flex;justify-content:center;color:var(--accent,#3ee0d0);opacity:.75}
+.fc-pu s svg{width:12px;height:12px}
+/* Unter der Pro-Box: die Pros als Player Cards nebeneinander */
+.fc-pros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0}
+.fc-pc{position:relative;display:block;aspect-ratio:3/4.2;border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;border:1px solid rgba(94,234,212,.35);background:radial-gradient(120% 80% at 70% 15%,rgba(56,189,248,.28),transparent 60%),linear-gradient(165deg,#173049,#0a141e 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 8px 20px rgba(0,0,0,.35);transition:transform .18s,border-color .18s,box-shadow .18s}
+.fc-pc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 60%);transform:translateX(-100%);transition:transform .6s;pointer-events:none}
+.fc-pc:hover{transform:translateY(-3px);border-color:var(--accent,#3ee0d0);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 18px rgba(56,189,248,.25)}
+.fc-pc:hover::after{transform:translateX(100%)}
+.fc-pc>img{position:absolute;inset:0 0 18% 0;width:100%;height:82%;object-fit:cover;object-position:top}
+.fc-pc-ph{position:absolute;inset:0 0 30% 0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:rgba(255,255,255,.18)}
+.fc-pc-txt{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:1px;padding:22px 5px 7px;background:linear-gradient(transparent,rgba(6,12,18,.92) 38%)}
+.fc-pc-txt b{font-size:.64rem;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-pc-txt small{font-size:.56rem;font-weight:700;line-height:1.15;color:var(--accent,#3ee0d0)}
+.fc-pc-txt em{font-style:normal;font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Pro-Karten (Auswahl): wie Tool-Kacheln – Name fett, darunter Region und Land */
 .pp-name{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .pp-name>span{font-size:.95rem;font-weight:800;color:var(--accent,#3ee0d0);letter-spacing:.04em}
@@ -1526,7 +1540,6 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 .pp-name>.pp-team{text-transform:uppercase;font-weight:800;letter-spacing:.08em;color:#fff;font-size:.78rem}
 .pp-grid .tc-text{justify-content:flex-end;min-height:196px;padding-bottom:22px}
 .pp-art img{object-position:right bottom}
-.pp-grid .fc-art-img{width:150px}
 .pp-grid .tc-text{width:calc(100% - 140px)}
 .pp-grid .fc-h3{font-size:1.4rem!important}
 .pp-pic img{max-width:100%;max-height:100%;object-fit:contain;object-position:right bottom}
