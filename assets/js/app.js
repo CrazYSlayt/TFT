@@ -8082,26 +8082,84 @@ const FC = () => [
     lead:L('Was die Pros in diesem Patch spielen: ihre Videos, Posts und Boards analysiert, eingebettet und als Flowchart erklärt.', 'What the pros play this patch: their videos, posts and boards analysed, embedded and explained as a flowchart.'),
     empty:L('Hier zeige ich bald, was die Pros spielen – mit ihren Videos, Posts und Boards und meiner Einordnung dazu.', 'Soon you will see here what the pros play – with their videos, posts and boards and my take on them.')}
 ];
-function renderFlowcharts(sub){
+// Vorschau in den Boxen: Maskottchen (Match: CrazYSlayt am Zeigestock, Pro: Vi) oder Item-Holder-Bild (Gnar mit Wutklinge + IE → Vayne mit denselben Items)
+const FC_ART = {match:'assets/img/coach/leinwand.webp', pro:'assets/img/flowcharts/pro-vi.webp'};
+function fcItemArt(){
+  const u = (n, its) => `<span class="fc-ia-u"><img src="${champImg(n)}" alt="" width="64" height="64">${its.map(i=>`<img class="fc-ia-i" src="${itemImg(i)}" alt="" width="22" height="22">`).join('')}</span>`;
+  const its = ["Guinsoo's Rageblade", 'Infinity Edge'];
+  return `<span class="fc-ia">${u('Gnar', its)}<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></i>${u('Vayne', its)}</span>`;
+}
+// Zeile in einer Liste (unter der Box, im Profil): Vorschaubild, Titel, Datum · Patch
+const fcRow = (href, thumb, title, meta) => `<a class="fc-row" href="${withLang(href)}">${thumb}<span><b>${esc(title)}</b><small>${meta}</small></span></a>`;
+const fcThumb = src => `<img class="fc-th" src="${src}" alt="" width="96" height="54" loading="lazy">`;
+const pfHref = e => `/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`;
+const pfMeta = e => `${esc(nwDay(e.date))} · Patch ${esc(e.patch)}`;
+let FC_CUR = null;   // Titel und Beschreibung der gerade offenen Flowchart-Seite (für pageMeta)
+function renderFlowcharts(sub, p2, p3){
   const all = FC(), fc = all.find(f=>f.slug === sub || f.key === sub), body = $('#fcBody'), gp = $('#gpSoon');
   if(sub && !fc) setUrl('/flowcharts');
   gp.hidden = !fc || fc.key !== 'items';
+  FC_CUR = null;
+  const crumb = (...l) => { $('#fcCrumb').innerHTML = ['Home', `<a href="${withLang('/flowcharts')}">Flowcharts</a>`, ...l].join(' / '); };
   if(!fc){
     $('#fcCrumb').textContent = 'Home / Flowcharts';
     $('#fcH1').textContent = 'TFT Flowcharts';
     $('#fcLead').textContent = L('Drei Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen. Klick auf eine Box.', 'Three flowcharts for every patch: my patch read, the item holders and what the pros play. Click a box.');
-    body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item${f.soon ? ' tc-soon' : ''}"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
+    const list = {
+      match: `<p class="fc-none">${L('Mein Patch-Read zu Patch 19.1 folgt.', 'My patch read for patch 19.1 is coming.')}</p>`,
+      items: fcRow('/flowcharts/tft-item-holder-flowchart', `<span class="fc-th fc-th-it"><img src="${itemImg("Guinsoo's Rageblade")}" alt="" width="30" height="30"><img src="${itemImg('Spear of Shojin')}" alt="" width="30" height="30"></span>`, L(`Item-Holder Set ${TFT_DATA.set}`, `Item holders set ${TFT_DATA.set}`), L('Immer mit den Builds des aktuellen Patches', 'Always with the builds of the current patch')),
+      pro: PRO_FC.length ? PRO_FC.slice(0, 4).map(e=>fcRow(pfHref(e), fcThumb(e.video.img), `${pfPro(e).name} · ${pfL(e.title)}`, pfMeta(e))).join('') : `<p class="fc-none">${L('Die ersten Pro-Flowcharts folgen.', 'The first pro flowcharts are coming.')}</p>`
+    };
+    body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item fc-item"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
       <div class="tc-text"><span class="tc-tag">${esc(f.tag)}</span><h3>${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
-      <div class="tc-art" aria-hidden="true"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FC_SVG[f.key]}</svg></span></div></a>
-      <div class="tc-cap"><span>${esc(f.name)}</span><span class="tc-st">${f.soon ? L('Bald', 'Soon') : L('Live', 'Live')}</span></div></div>`).join('')}</div>`;
+      <div class="tc-art fc-art${FC_ART[f.key] ? ' fc-art-img' : ''}" aria-hidden="true">${FC_ART[f.key] ? `<img src="${FC_ART[f.key]}" alt="" loading="lazy">` : fcItemArt()}</div></a>
+      <div class="fc-list">${list[f.key]}</div></div>`).join('')}</div>`;
     return;
   }
-  $('#fcCrumb').innerHTML = `Home / <a href="${withLang('/flowcharts')}">Flowcharts</a> / ${esc(fc.name)}`;
   $('#fcH1').textContent = (fc.key === 'match' ? '' : 'TFT ') + fc.name;
   $('#fcLead').textContent = fc.lead;
-  const pro = fc.key === 'pro' && PRO_FC.length;
-  body.innerHTML = pro ? PRO_FC.map(pfEntryHTML).join('') : fc.empty ? `<p class="gpf-note fc-empty">${esc(fc.empty)}</p>` : '';
+  if(fc.key === 'pro'){ renderProFc(p2, p3, crumb, fc); return; }
+  crumb(esc(fc.name));
+  FC_CUR = {t:(fc.key === 'match' ? '' : 'TFT ') + fc.name, d:fc.lead};
+  body.innerHTML = fc.empty ? `<p class="gpf-note fc-empty">${esc(fc.empty)}</p>` : '';
   if(fc.key === 'items') renderGpFlows();
+}
+// Pros: Auswahl der Profile → Profil mit seinen Flowcharts → einzelner Flowchart
+const PROS = window.TFT_PROS || [];
+const pfPro = e => PROS.find(p=>p.slug === e.pro) || {slug:e.pro, name:e.pro, region:''};
+const pfAvatar = p => p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="pp-ph">${esc(initials(p.name))}</span>`;
+function pfProList(p, big){
+  const l = PRO_FC.filter(e=>e.pro === p.slug);
+  return l.length ? l.map(e=>fcRow(pfHref(e), fcThumb(e.video.img), pfL(e.title), pfMeta(e))).join('') : `<p class="fc-none">${L('Noch keine Flowcharts – folgen bald.', 'No flowcharts yet – coming soon.')}</p>`;
+}
+function renderProFc(p2, p3, crumb, fc){
+  const body = $('#fcBody'), pro = p2 && PROS.find(p=>p.slug === p2), proHref = '/flowcharts/tft-pro-flowchart';
+  if(p2 && !pro) setUrl(proHref);
+  const entry = pro && p3 && PRO_FC.find(e=>e.pro === pro.slug && e.slug === p3);
+  if(pro && p3 && !entry) setUrl(proHref + '/' + pro.slug);
+  if(entry){   // einzelner Flowchart
+    crumb(`<a href="${withLang(proHref)}">Pros</a>`, `<a href="${withLang(proHref + '/' + pro.slug)}">${esc(pro.name)}</a>`, esc(pfL(entry.title)));
+    $('#fcH1').textContent = `${pro.name}: ${pfL(entry.title)}`;
+    $('#fcLead').textContent = L(`Was ${pro.name} in Patch ${entry.patch} spielt – Opener, Comps und Pivots aus seinem Video, analysiert und als Flowchart erklärt.`, `What ${pro.name} plays in patch ${entry.patch} – openers, comps and pivots from his video, analysed and explained as a flowchart.`);
+    FC_CUR = {t:`${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent};
+    body.innerHTML = pfEntryHTML(entry); return;
+  }
+  if(pro){   // Profil
+    crumb(`<a href="${withLang(proHref)}">Pros</a>`, esc(pro.name));
+    $('#fcH1').textContent = `${pro.name} TFT Flowcharts`;
+    $('#fcLead').textContent = L(`Alle Flowcharts von ${pro.name} (${pro.region}): was er spielt, wie er die Opener angeht und wohin er pivotet.`, `All flowcharts by ${pro.name} (${pro.region}): what he plays, how he approaches the openers and where he pivots.`);
+    FC_CUR = {t:`${pro.name} TFT Flowcharts`, d:$('#fcLead').textContent};
+    body.innerHTML = `<div class="pp-page"><div class="pp-pic">${pfAvatar(pro)}</div><div class="pp-main">
+      <div class="pp-name"><b>${esc(pro.name)}</b><span class="pp-reg">${esc(pro.region)}</span></div>
+      ${pro.links && pro.links.length ? `<p class="pf-links">${pro.links.map(([n, u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>` : ''}
+      <h2 class="pf-h">${L(`Flowcharts von ${esc(pro.name)}`, `Flowcharts by ${esc(pro.name)}`)}</h2><div class="fc-list pp-list">${pfProList(pro, true)}</div></div></div>`;
+    return;
+  }
+  // Auswahl: alle Profile mit Name, Region und ihren Flowcharts
+  crumb('Pros');
+  FC_CUR = {t:'TFT ' + fc.name, d:fc.lead};
+  body.innerHTML = `<div class="pp-grid">${PROS.map(p=>`<div class="pp-card"><a class="pp-head" href="${withLang(proHref + '/' + p.slug)}"><span class="pp-pic">${pfAvatar(p)}</span>
+    <span class="pp-name"><b>${esc(p.name)}</b><span class="pp-reg">${esc(p.region)}</span></span></a><div class="fc-list">${pfProList(p)}</div></div>`).join('')}</div>`;
 }
 // Progamer Match Flowchart: Einträge aus data/flowcharts-pro.js (neuester zuerst) – Video, Kurzfassung, Opener → Comps, Comp-Details, Meiden, Halten
 const PRO_FC = (window.TFT_PRO_FC || []).filter(e=>!e.set || e.set === TFT_DATA.set).sort((a, b)=>String(b.date).localeCompare(a.date));
@@ -8115,7 +8173,7 @@ function pfUnit(n, items){
 }
 const pfUnits = (l, items) => `<div class="pf-us">${l.map(n=>pfUnit(n, items && items[n])).join('')}</div>`;
 function pfEntryHTML(e){
-  const V = e.video, comps = e.comps || {};
+  const V = e.video, comps = e.comps || {}, P = pfPro(e), pn = esc(P.name);
   const compChip = k => { const c = comps[k]; if(!c) return ''; const carry = c.units[0];
     return `<a class="pf-chip" href="#pf-${esc(e.id)}-${k}" data-pf-go="pf-${esc(e.id)}-${k}"><img src="${champImg(carry)}" alt="" width="30" height="30" loading="lazy"><span><b>${esc(pfL(c.name))}</b><small>${esc(pfL(c.tag))}</small></span></a>`; };
   return `<article class="pf" id="pf-${esc(e.id)}">
@@ -8123,28 +8181,28 @@ function pfEntryHTML(e){
       ${V ? `<figure class="pf-vid" data-pf-vid="${esc(e.id)}"><button type="button" class="nw-yt" data-yt="${V.id}" aria-label="${L('Video abspielen', 'Play video')}: ${esc(V.title)}"><img src="${V.img}" alt="${esc(V.title)}" width="1280" height="720" loading="lazy"><i aria-hidden="true"></i></button></figure>` : ''}
       <div class="pf-info">
         <div class="pf-meta"><span class="tc-tag">Patch ${esc(e.patch)}</span><span>${esc(nwDay(e.date))}</span></div>
-        <h2>${esc(e.pro)}: ${L(`TFT Flowchart für Set ${e.set}`, `TFT flowchart for set ${e.set}`)}</h2>
+        <a class="pf-who" href="${withLang('/flowcharts/tft-pro-flowchart/' + P.slug)}"><span class="pp-pic sm">${pfAvatar(P)}</span><span><b>${pn}</b><small>${esc(P.region)} · ${L('alle Flowcharts', 'all flowcharts')} ›</small></span></a>
         ${e.stand ? `<p class="pf-stand">${esc(pfL(e.stand))}</p>` : ''}
         <ul class="pf-sum">${(EN ? e.sum.en : e.sum.de).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
         <p class="pf-links">${L('Quelle', 'Source')}: ${e.links.map(([n, u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>
       </div>
     </div>
-    <h3 class="pf-h">${L(`${esc(e.pro)}s TFT Opener und wohin er pivotet`, `${esc(e.pro)}'s TFT openers and where he pivots`)}</h3>
+    <h2 class="pf-h">${L(`${pn}s TFT Opener und wohin er pivotet`, `${pn}'s TFT openers and where he pivots`)}</h2>
     <div class="pf-flows">${e.flows.map(f=>`<div class="pf-row">
       <div class="pf-op"><div class="pf-top"><b>${esc(pfL(f.opener.name))}</b>${pfT(e, f.opener.t)}</div>${pfUnits(f.opener.units, f.opener.items)}<p>${esc(pfL(f.opener.txt))}</p></div>
       <div class="pf-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
       <div class="pf-into">${f.into.map(compChip).join('')}</div></div>`).join('')}</div>
-    <h3 class="pf-h">${L(`Die TFT Comps von ${esc(e.pro)} im Detail`, `${esc(e.pro)}'s TFT comps in detail`)}</h3>
+    <h2 class="pf-h">${L(`Die TFT Comps von ${pn} im Detail`, `${pn}'s TFT comps in detail`)}</h2>
     <div class="pf-comps">${Object.entries(comps).map(([k, c])=>`<section class="pf-comp" id="pf-${esc(e.id)}-${k}">
       <div class="pf-top"><b>${esc(pfL(c.name))}</b><span class="pf-tag">${esc(pfL(c.tag))}</span><span class="pf-lvl">Level ${c.lvl}</span>${pfT(e, c.t)}</div>
       ${pfUnits(c.units, c.items)}
       ${c.alt ? `<div class="pf-alt"><span>${esc(pfL(c.alt.txt))}</span>${pfUnits(c.alt.units)}</div>` : ''}
       ${c.cap ? `<div class="pf-alt"><span>${L('Cap', 'Cap')}</span>${pfUnits(c.cap)}</div>` : ''}
       <p>${esc(pfL(c.txt))}</p></section>`).join('')}</div>
-    ${e.avoid && e.avoid.length ? `<h3 class="pf-h">${L(`Was ${esc(e.pro)} in TFT meidet`, `What ${esc(e.pro)} avoids in TFT`)}</h3>
+    ${e.avoid && e.avoid.length ? `<h2 class="pf-h">${L(`Was ${pn} in TFT meidet`, `What ${pn} avoids in TFT`)}</h2>
     <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b>${pfT(e, a.t)}</div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p>
       ${a.augs ? `<p class="pf-augs">${L('Nur mit', 'Only with')}: ${a.augs.map(n=>{ const g = (TFT_DATA.augments || []).find(x=>x.en === n); return esc(g ? (EN ? g.en : g.de) : n); }).join(', ')}</p>` : ''}</div>`).join('')}</div>` : ''}
-    ${e.hold && e.hold.length ? `<h3 class="pf-h">${L(`TFT Units, die ${esc(e.pro)} gern hält`, `TFT units ${esc(e.pro)} likes to hold`)}</h3>
+    ${e.hold && e.hold.length ? `<h2 class="pf-h">${L(`TFT Units, die ${pn} gern hält`, `TFT units ${pn} likes to hold`)}</h2>
     <div class="pf-grid">${e.hold.map(h=>`<div class="pf-card">${pfUnits([h.unit], {[h.unit]: h.items})}<p>${esc(pfL(h.txt))}</p></div>`).join('')}</div>` : ''}
   </article>`;
 }
@@ -8664,8 +8722,7 @@ function pageMeta(page, sub){
     case 'bedingungen': return [L('Widerruf & Bedingungen', 'Withdrawal & Terms'), L('Widerruf & Bedingungen für das TFT Coaching bei TFTClimb: Widerrufsbelehrung, Muster-Formular und Regeln für alle Pakete.',
       'Withdrawal & terms for TFT coaching at TFTClimb: withdrawal policy, model form and the rules for every package.')];
     case 'gameplans': {   // Flowcharts – noch noindex, bis Patch-Read und Pro-Flowchart Inhalt haben
-      const f = FC().find(x=>x.slug === sub || x.key === sub);
-      if(f) return [(f.key === 'match' ? '' : 'TFT ') + f.name, f.lead, true];
+      if(FC_CUR) return [FC_CUR.t, FC_CUR.d, true];
       return ['TFT Flowcharts', L('TFT Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen – auf TFTClimb.', 'TFT flowcharts for every patch: my patch read, the item holders and what the pros play – on TFTClimb.'), true]; }
     case 'erklaert': {   // TFT erklärt: Artikel oder Übersicht (indexierbar, sobald ein Artikel erschienen ist)
       const a = sub && ER_BY[sub] && erOpen(sub) && ER_BY[sub].body ? ER_BY[sub] : null;
@@ -8935,7 +8992,7 @@ function route(){
   if(tlComp){ history.replaceState(history.state, '', location.pathname); setTimeout(()=>tlOpenComp(tlComp), 0); }   // nach dem Hochscrollen unten
   if(page==='guides') setGuide(sub);
   if(page==='erklaert') setErklaert(sub);
-  if(page==='gameplans') renderFlowcharts(sub);   // Flowcharts: Übersicht mit drei Boxen oder ein Flowchart (Item-Holder öffentlich seit 24.11.)
+  if(page==='gameplans') renderFlowcharts(sub, parts[2], parts[3]);   // Flowcharts: Übersicht mit drei Boxen oder ein Flowchart (Item-Holder öffentlich seit 24.11.)
   if(isCv) renderChampV2();   // sofort (die Seite ist schon sichtbar) – sonst blitzt beim Wechsel ein leeres Bild auf
   else if(page==='bibliothek') setLib(['items','traits','augments'].includes(sub)?sub:'champions');
   if(page==='ranks') setRank(sub);

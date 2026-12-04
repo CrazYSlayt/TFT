@@ -1,10 +1,19 @@
 // Progamer Match Flowchart (/flowcharts/tft-pro-flowchart): was die Pros spielen – je Quelle (Video, Post, Bild) ein Eintrag, neuester zuerst.
 // Units = Champion-Namen wie in data/tft-data-<Set>.js, Items = englische Item-Namen oder IDs (findItem), Augments = englische Namen.
 // t = Sekunde im Video (Sprungmarke). Texte {de, en}. Nur übernehmen, was der Pro wirklich sagt oder zeigt – eigene Einordnung steht in „take“.
+// Profile der Pros (/flowcharts/tft-pro-flowchart/<slug>): Name, Region, Bild (Hochformat, transparent), Links. Ohne Bild: Platzhalter mit Initialen
+window.TFT_PROS = [
+  {slug: 'wasianiverson', name: 'Wasianiverson', region: 'NA', img: 'assets/img/flowcharts/pros/wasianiverson.webp',
+    links: [['YouTube', 'https://www.youtube.com/channel/UCEzbyAM4eejprw4tuCgVz4g'], ['Twitch', 'https://twitch.tv/wasianiverson'], ['X', 'https://x.com/wasianiverson']]},
+  {slug: 'sologesang', name: 'Sologesang', region: 'EUW', img: '', links: []},
+  {slug: 'broseph', name: 'Broseph', region: 'NA', img: '', links: []}
+];
+// Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 window.TFT_PRO_FC = [
   {
-    id: 'wasianiverson-set19-flowchart', set: 19, patch: '19.1', date: '2026-12-04',
-    pro: 'Wasianiverson', links: [['YouTube', 'https://www.youtube.com/watch?v=FDhy4VXuLWo'], ['Twitch', 'https://twitch.tv/wasianiverson'], ['X', 'https://x.com/wasianiverson']],
+    id: 'wasianiverson-set19-flowchart', slug: 'set-19-flowchart', set: 19, patch: '19.1', date: '2026-12-04',
+    pro: 'wasianiverson', title: {de: 'TFT Flowchart für Set 19', en: 'TFT flowchart for set 19'},
+    links: [['YouTube', 'https://www.youtube.com/watch?v=FDhy4VXuLWo']],
     video: {id: 'FDhy4VXuLWo', img: 'assets/img/flowcharts/wasianiverson-set19-flowchart.webp', title: 'The TFT Flowchart to Follow for INFINITE LP in Set 19'},
     stand: {de: 'Platz 4 der NA-Rangliste nach rund 40 Spielen (laut Video)', en: 'Rank 4 on the NA ladder after about 40 games (as stated in the video)'},
     sum: {
