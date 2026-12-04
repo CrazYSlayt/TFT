@@ -8118,7 +8118,7 @@ function renderFlowcharts(sub, p2, p3){
       match: `<p class="fc-none">${L('Mein Patch-Read zu Patch 19.1 folgt.', 'My patch read for patch 19.1 is coming.')}</p>`,
       items: fcItemPaths(),
       // Player Cards: Bild füllt die Karte, unten Name, „Region - Land“ und Team
-      pro: `<div class="fc-pros">${PROS.map(p=>`<a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(p.team)}</em>` : ''}</span></a>`).join('')}</div>`
+      pro: `<div class="fc-pros">${PROS.map(p=>`<a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(ppTeam(p))}</em>` : ''}</span></a>`).join('')}</div>`
     };
     body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item fc-item"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
       <div class="tc-text"><h3 class="fc-h3">${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
@@ -8138,7 +8138,8 @@ function renderFlowcharts(sub, p2, p3){
 const PROS = window.TFT_PROS || [];
 const pfPro = e => PROS.find(p=>p.slug === e.pro) || {slug:e.pro, name:e.pro, region:''};
 // Zeilen unter dem Namen: „AMER - Kanada“, darunter das Team
-const ppLines = p => `<span>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</span>${p.team ? `<small class="pp-team">${esc(p.team)}</small>` : ''}`;
+const ppTeam = p => typeof p.team === 'string' ? p.team : pfL(p.team);   // Teamname oder {de, en} (z. B. „Aktuell kein Team“)
+const ppLines = p => `<span>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</span>${p.team ? `<small class="pp-team">${esc(ppTeam(p))}</small>` : ''}`;
 const pfAvatar = p => p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="pp-ph">${esc(initials(p.name))}</span>`;
 function pfProList(p, big){
   const l = PRO_FC.filter(e=>e.pro === p.slug);
