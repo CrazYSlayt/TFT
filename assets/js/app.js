@@ -8102,18 +8102,77 @@ function fcItemPaths(){
     const arr = '<s aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1.5 6h8M6 2.5 9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></s>';
     return `<a class="fc-path" href="${withLang('/flowcharts/tft-item-holder-flowchart')}#gpf-${f.id}">${key ? `<img class="fc-pk" src="${key.img}" alt="" width="40" height="40" loading="lazy">` : ''}<b>${esc({guinsoo:'Guinsoo', mana:'Mana', fighter:L('Kämpfer', 'Fighter')}[f.id.split('-')[0]] || L(f.t[0], f.t[1]))} <em>${f.sd.toUpperCase()}</em></b><span class="fc-pu">${f.cols.map(u).join(arr)}</span></a>`; }).join('');
 }
+// Aufklappbarer SEO-Text unter der Übersicht und unter dem Item-Holder Flowchart (Aufbau wie .tool-seo der Tools-Seite)
+function fcSeoHTML(key){
+  const a = (s, t) => `<a href="${withLang('/flowcharts/' + s)}">${t}</a>`;
+  const faq = l => l.map(([q, x])=>`<details><summary>${q}</summary><p>${x}</p></details>`).join('');
+  const box = (sum, id, main, side) => `<details class="dsh-about fc-seo"><summary>${sum}</summary><section class="tool-seo" aria-labelledby="${id}">
+    <div class="ts-main">${main}</div><aside class="ts-side"><h3>${L('Häufige Fragen', 'FAQ')}</h3>${side}</aside></section></details>`;
+  if(key === 'overview') return box(L('Mehr über TFT Flowcharts', 'More about TFT flowcharts'), 'ts-fc', L(
+    `<h2 id="ts-fc">Was sind TFT Flowcharts?</h2>
+    <p>TFT Flowcharts zeigen dir als Ablauf, wie du ein Match spielst: vom Opener über deine Items bis zur Comp, in die du pivotest. Statt nur einer Tierlist siehst du, welche Entscheidung zu welchem Board führt.</p>
+    <h3>Welche TFT Flowcharts gibt es auf TFTClimb?</h3>
+    <ul class="ts-list">
+      <li>${a('tft-match-flowchart', 'TFTClimb Match Flowchart')}<span>Mein Patch-Read: was ich im aktuellen Patch spiele und wie ich jedes Match angehe.</span></li>
+      <li>${a('tft-item-holder-flowchart', 'Item-Holder Flowchart')}<span>Welche Champions deine früh gebauten Items von 1-Cost bis 5-Cost weitertragen.</span></li>
+      <li>${a('tft-pro-flowchart', 'Progamer Match Flowchart')}<span>Was die Pros spielen – ihre Videos und Posts als Flowchart zusammengefasst.</span></li>
+    </ul>
+    <h3>Wie nutzt du einen TFT Flowchart im Match?</h3>
+    <p>Schau in Stage 2 auf deine Items und Units und such dir die Linie, die dazu passt. Der Flowchart ist ein Vorschlag, kein Muss – spiel das, was dir das Spiel gibt.</p>`,
+    `<h2 id="ts-fc">What are TFT flowcharts?</h2>
+    <p>TFT flowcharts show you how to play a match step by step: from your opener through your items to the comp you pivot into. Instead of just a tier list you see which decision leads to which board.</p>
+    <h3>Which TFT flowcharts are on TFTClimb?</h3>
+    <ul class="ts-list">
+      <li>${a('tft-match-flowchart', 'TFTClimb Match Flowchart')}<span>My patch read: what I play this patch and how I approach every match.</span></li>
+      <li>${a('tft-item-holder-flowchart', 'Item Holder Flowchart')}<span>Which champions carry your early items from 1-cost to 5-cost.</span></li>
+      <li>${a('tft-pro-flowchart', 'Pro Player Match Flowchart')}<span>What the pros play – their videos and posts summed up as a flowchart.</span></li>
+    </ul>
+    <h3>How do you use a TFT flowchart in a match?</h3>
+    <p>In stage 2, look at your items and units and find the line that fits them. The flowchart is a suggestion, not a must – play what the game gives you.</p>`),
+    faq(EN ? [['How often are the flowcharts updated?', 'Every patch. The item holder flowchart uses the item builds of the current set, and new pro flowcharts are added as soon as a pro shows their plan.'],
+      ['Are the pro flowcharts made by the pros?', 'The content comes from the pros\' own videos and posts. We sum it up, turn it into a flowchart and link the source.'],
+      ['Are the flowcharts free?', 'Yes. All flowcharts are free and need no login.']]
+    : [['Wie oft werden die Flowcharts aktualisiert?', 'Mit jedem Patch. Der Item-Holder Flowchart rechnet mit den Item-Builds des aktuellen Sets, neue Pro-Flowcharts kommen dazu, sobald ein Pro seinen Plan zeigt.'],
+      ['Sind die Pro-Flowcharts von den Pros selbst?', 'Die Inhalte kommen aus den Videos und Posts der Pros. Wir fassen sie zusammen, machen daraus einen Flowchart und verlinken die Quelle.'],
+      ['Sind die Flowcharts kostenlos?', 'Ja. Alle Flowcharts sind kostenlos und brauchen keine Anmeldung.']]));
+  if(key === 'items') return box(L('Mehr über den TFT Item-Holder Flowchart', 'More about the TFT item holder flowchart'), 'ts-fci', L(
+    `<h2 id="ts-fci">Was ist der TFT Item-Holder Flowchart?</h2>
+    <p>Der TFT Item-Holder Flowchart zeigt dir, welche Champions deine früh gebauten Items später weitertragen. Du slamst ein Item, gibst es einem 1- oder 2-Cost und reichst es über die Kosten weiter bis zu deinem Late-Game-Carry.</p>
+    <h3>Welcher Champion trägt deine Items in TFT?</h3>
+    <p>Das hängt vom Item ab. Guinsoo gehört auf Champions, die über Angriffe Schaden machen, Mana-Items wie Shojin auf Caster und Sterak auf Kämpfer und Assassinen. Jede Zeile im Flowchart ist so ein Item-Typ, getrennt nach AD und AP.</p>
+    <h3>Warum solltest du in TFT früh Items slammen?</h3>
+    <p>Früh gebaute Items gewinnen Kämpfe, sparen HP und bringen Streak-Gold. Mit dem Flowchart weißt du vorher, wer die Items später trägt – so slamst du, ohne Angst zu haben, sie zu verschwenden.</p>
+    <h3>Wie liest du den TFT Item-Holder Flowchart?</h3>
+    <p>Links steht das Schlüssel-Item mit den Items, die gut dazu passen. Rechts daneben folgen die Holder von 1-Cost bis 5-Cost. Sobald du den nächsten Holder hast, gibst du ihm die Items.</p>`,
+    `<h2 id="ts-fci">What is the TFT item holder flowchart?</h2>
+    <p>The TFT item holder flowchart shows you which champions carry your early items later on. You slam an item, give it to a 1- or 2-cost and pass it up the costs to your late-game carry.</p>
+    <h3>Which champion carries your items in TFT?</h3>
+    <p>That depends on the item. Guinsoo goes on champions that deal damage with attacks, mana items like Shojin on casters and Sterak on fighters and assassins. Every row in the flowchart is one of these item types, split into AD and AP.</p>
+    <h3>Why should you slam items early in TFT?</h3>
+    <p>Early items win fights, save HP and bring streak gold. With the flowchart you know in advance who carries the items later – so you can slam without being afraid of wasting them.</p>
+    <h3>How do you read the TFT item holder flowchart?</h3>
+    <p>On the left is the key item with the items that go well with it. Next to it are the holders from 1-cost to 5-cost. As soon as you have the next holder, you give them the items.</p>`),
+    faq(EN ? [['Do I have to play exactly these champions?', 'No. The flowchart is a suggestion, not a must. If you are missing a holder, take the next one in the row.'],
+      ['What do AD and AP mean?', 'AD is attack damage, AP is ability power. AD items go on champions that deal damage with attacks, AP items on casters.'],
+      ['Is the flowchart up to date for the current set?', 'Yes. It uses the item builds of the current set and is updated every patch.']]
+    : [['Muss ich genau diese Champions spielen?', 'Nein. Der Flowchart ist ein Vorschlag, kein Muss. Fehlt dir ein Holder, nimm den nächsten in der Zeile.'],
+      ['Was heißt AD und AP?', 'AD steht für Angriffsschaden, AP für Fähigkeitsstärke. AD-Items gehören auf Champions, die über Angriffe Schaden machen, AP-Items auf Caster.'],
+      ['Ist der Flowchart für das aktuelle Set?', 'Ja. Er rechnet mit den Item-Builds des aktuellen Sets und wird mit jedem Patch aktualisiert.']]));
+  return '';
+}
 let FC_CUR = null;   // Titel und Beschreibung der gerade offenen Flowchart-Seite (für pageMeta)
 function renderFlowcharts(sub, p2, p3){
   const all = FC(), fc = all.find(f=>f.slug === sub || f.key === sub), body = $('#fcBody'), gp = $('#gpSoon');
   if(sub && !fc) setUrl('/flowcharts');
   gp.hidden = !fc || fc.key !== 'items';
   if(gp.hidden) gp.innerHTML = '';   // Item-Holder-Flowchart nur auf seiner eigenen Seite
+  $('#fcSeo').innerHTML = fcSeoHTML(!fc ? 'overview' : fc.key);
   FC_CUR = null;
   const crumb = (...l) => { $('#fcCrumb').innerHTML = ['Home', `<a href="${withLang('/flowcharts')}">Flowcharts</a>`, ...l].join(' / '); };
   if(!fc){
     $('#fcCrumb').textContent = 'Home / Flowcharts';
     $('#fcH1').textContent = 'TFT Flowcharts';
-    $('#fcLead').textContent = L('Drei Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen. Klick auf eine Box.', 'Three flowcharts for every patch: my patch read, the item holders and what the pros play. Click a box.');
+    $('#fcLead').textContent = L('Drei Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen.', 'Three flowcharts for every patch: my patch read, the item holders and what the pros play.');
     const list = {
       match: `<p class="fc-none">${L('Mein Patch-Read zu Patch 19.1 folgt.', 'My patch read for patch 19.1 is coming.')}</p>`,
       items: fcItemPaths(),
