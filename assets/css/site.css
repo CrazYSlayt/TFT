@@ -1561,7 +1561,9 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pp-name>.pp-team{text-transform:uppercase;font-weight:800;letter-spacing:.08em;color:#fff;font-size:.78rem}
 .pp-grid .tc-text{justify-content:flex-end;min-height:236px;padding-bottom:22px}
 /* aufklappbarer SEO-Text unter der Übersicht und dem Item-Holder Flowchart */
-.fc-seo{margin-top:64px}
+/* SEO-Text erst unterhalb des ersten Bildschirms: Übersicht füllt mindestens die Fensterhöhe, dazu überall derselbe große Abstand */
+#fcSeo .fc-seo{margin-top:180px}
+#fcBody:has(> .fc-grid:not(.pp-grid)){min-height:calc(100vh - 200px)}
 .fc-seo .tool-seo{margin-top:0;border:0;background:none;box-shadow:none}
 .pp-art img{object-position:right bottom}
 .pp-grid .tc-text{width:calc(100% - 140px)}
