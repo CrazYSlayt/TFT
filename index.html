@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=5e0186e8f6" as="script">
-<link rel="preload" href="assets/js/app.js?v=664a1c0004" as="script">
+<link rel="preload" href="assets/js/app.js?v=22ffd5d377" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=9c9047a148">
+<link rel="stylesheet" href="assets/css/site.css?v=e02449f300">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -101,7 +101,7 @@
     alt = localStorage.getItem('tftfreaks_design') === 'alt';
   } catch(e){}
   if(!alt){
-    document.documentElement.classList.add('nd'); document.write('<link rel="stylesheet" href="assets/css/design-neu.css?v=e9f2dd03df">');
+    document.documentElement.classList.add('nd'); document.write('<link rel="stylesheet" href="assets/css/design-neu.css?v=28cbcc7cad">');
     // Topleiste und Seitenleiste stehen sofort (assets/js/shell.js), den Inhalt baut app.js: bis alle Skripte gelaufen sind, bleibt er verborgen und oben läuft ein Ladebalken
     document.addEventListener('DOMContentLoaded', function(){ document.documentElement.classList.add('nd-ready'); });
   }
@@ -109,7 +109,7 @@
 </script>
 </head>
 <body>
-<script src="assets/js/shell.js?v=ba6f0d19ca"></script>
+<script src="assets/js/shell.js?v=2e252b8ae6"></script>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
 
@@ -928,14 +928,17 @@
   </div>
 </template></div>
 
-<!-- ================= GAMEPLANS (Platzhalter bis Set 19: Gamepläne pro Patch) ================= -->
+<!-- ================= FLOWCHARTS (/flowcharts, früher /gameplans; interner Seitenschlüssel bleibt „gameplans“) =================
+     Übersicht mit drei Boxen → je ein Flowchart: TFTClimb Match Flowchart (Patch-Read), Item-Holder, Progamer Match Flowchart. Inhalt baut renderFlowcharts() -->
 <div class="page" id="page-gameplans"><template class="pg-tpl">
   <div class="wrap">
     <div class="page-head">
-      <div class="crumb">Home / Gameplans</div>
-      <h1>TFT Gameplans</h1>
+      <div class="crumb" id="fcCrumb">Home / Flowcharts</div>
+      <h1 id="fcH1">TFT Flowcharts</h1>
+      <p id="fcLead"></p>
     </div>
-    <div class="guides" id="gpSoon"></div>
+    <div id="fcBody"></div>
+    <div class="guides" id="gpSoon" hidden></div>
   </div>
 </template></div>
 
@@ -1425,6 +1428,7 @@
 <script src="data/patches.js"></script>
 <script src="data/patches-pbe.js"></script>
 <script src="data/news.js"></script>
+<script src="data/flowcharts-pro.js"></script>
 <script src="data/lol-champions.js"></script>
 <script src="data/guides.js"></script>
 <script src="data/articles.js"></script>
@@ -1450,6 +1454,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=5e0186e8f6"></script>
-<script src="assets/js/app.js?v=664a1c0004"></script>
+<script src="assets/js/app.js?v=22ffd5d377"></script>
 </body>
 </html>

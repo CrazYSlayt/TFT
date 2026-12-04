@@ -55,7 +55,7 @@ function ndShellHTML(en){
     </header>
     <aside class="nd-side" id="ndSide" aria-label="${T('Seiten', 'Pages')}">
       ${ndLink('tierlist', 'Tierlist', '/tierlist', '', '/tierlist|/tier-list|/comps|/augments')}
-      ${ndLink('gameplans', 'Gameplans', '/gameplans').replace('</span></a>', '</span><em class="nds-soon">Soon</em></a>')}
+      ${ndLink('gameplans', 'Flowcharts', '/flowcharts', '', '/flowcharts|/gameplans')}
       ${ndLink('cheatsheet', 'Cheatsheets', '/cheatsheet', '', '/cheatsheet')}
       ${ndLink('tools', 'Tools', '/tools')}
       ${ndLink('builder', 'Team Builder', '/tft-team-builder')}

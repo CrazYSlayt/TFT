@@ -2391,6 +2391,9 @@ button.adm2-aty.has{opacity:.35}.adm2-atys.slot{margin-bottom:10px}.adm2-atys.sl
 .adm2-pl{display:flex;align-items:center;gap:6px}
 .adm2-pl .hx,.adm2-pu .hx{width:34px;height:39.3px}
 .adm2-pl i{font-style:normal;font-weight:900;color:#e879f9}
+/* ersetzte Units eines Tausch-Packs (eine oder mehrere) – anklicken = Pack bearbeiten */
+.adm2-pout{display:flex;gap:3px;padding:2px;border:1px dashed transparent;border-radius:8px;background:none;cursor:pointer}
+.adm2-pout:hover{border-color:#e879f9}
 .adm2-lv{padding:3px 9px;border-radius:99px;background:rgba(167,139,250,.2);font-size:.76rem}
 .adm2-pu{position:relative}
 .adm2-pu button{position:absolute;top:-4px;right:-6px;width:17px;height:17px;border-radius:50%;border:0;background:#ff4655;color:#fff;font-size:.6rem;font-weight:900;cursor:pointer;display:grid;place-items:center}

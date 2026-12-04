@@ -911,14 +911,17 @@
   </div>
 </div>
 
-<!-- ================= GAMEPLANS (Platzhalter bis Set 19: Gamepläne pro Patch) ================= -->
+<!-- ================= FLOWCHARTS (/flowcharts, früher /gameplans; interner Seitenschlüssel bleibt „gameplans“) =================
+     Übersicht mit drei Boxen → je ein Flowchart: TFTClimb Match Flowchart (Patch-Read), Item-Holder, Progamer Match Flowchart. Inhalt baut renderFlowcharts() -->
 <div class="page" id="page-gameplans">
   <div class="wrap">
     <div class="page-head">
-      <div class="crumb">Home / Gameplans</div>
-      <h1>TFT Gameplans</h1>
+      <div class="crumb" id="fcCrumb">Home / Flowcharts</div>
+      <h1 id="fcH1">TFT Flowcharts</h1>
+      <p id="fcLead"></p>
     </div>
-    <div class="guides" id="gpSoon"></div>
+    <div id="fcBody"></div>
+    <div class="guides" id="gpSoon" hidden></div>
   </div>
 </div>
 
@@ -1408,6 +1411,7 @@
 <script src="data/patches.js"></script>
 <script src="data/patches-pbe.js"></script>
 <script src="data/news.js"></script>
+<script src="data/flowcharts-pro.js"></script>
 <script src="data/lol-champions.js"></script>
 <script src="data/guides.js"></script>
 <script src="data/articles.js"></script>

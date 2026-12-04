@@ -40,7 +40,7 @@ function fromEn(p){ return langPath(p, false); }
 const BUILDER_PATH = '/tft-team-builder', COUNTDOWN_PATH = '/tft-patch-countdown';   // intern: builder, countdown
 const toolHref = k => '/tools/' + (TOOL_SLUG[k] || k), csHref = id => '/cheatsheet/' + (CS_SLUG[id] || 'tft-' + id);
 const unslug = (map, s) => (Object.entries(map).find(([, v])=>v === s) || [s])[0];
-const seoPath = p => p.replace(/^\/builder(?=[/?#]|$)/, BUILDER_PATH).replace(/^\/countdown(?=[/?#]|$)/, COUNTDOWN_PATH)
+const seoPath = p => p.replace(/^\/builder(?=[/?#]|$)/, BUILDER_PATH).replace(/^\/gameplans(?=[/?#]|$)/, '/flowcharts').replace(/^\/countdown(?=[/?#]|$)/, COUNTDOWN_PATH)
   .replace(/^\/tools\/([^/?#]+)/, (m, k)=>TOOL_SLUG[k] ? toolHref(k) : m)
   .replace(/^\/cheatsheet\/([^/?#]+)/, (m, k)=>/^tft-/.test(k) ? m : csHref(k))
   .replace(/^\/guides\/([^/?#]+)/, (m, k)=>GUIDE_SLUG[k] ? '/guides/' + GUIDE_SLUG[k] : m);
@@ -485,7 +485,7 @@ function panelHTML(c, page){   // page: auf der eigenen Comp-Seite (Varianten al
   const augs = c.augs.map(id=>augById[id]).filter(Boolean);
   const prio = c.augTypes.map(t=>`<span class="cp-pill">${esc(augTypeName(t))}</span>`).join('<span class="cp-arrow">▶</span>');
   const carousel = c.carousel.map(findItem).filter(Boolean).map(it=>`<button data-item="${it.id}" title="${esc(it.en)}"><img src="${it.img}" alt="${esc(it.en)}" loading="lazy"><span></span></button>`).join('<span class="cp-arrow">▶</span>');
-  const flex = c.cap.map(b=>{ const l=(b.lv||[])[0]||''; const num=/^\d+$/.test(l); return unitHex(b,{sm:true, lv:num?l:'⇄', lvTitle:num?L(`ab Level ${l}`, `from level ${l}`):L(`ersetzt ${l}`, `replaces ${l}`)}); }).join('');
+  const flex = c.cap.map(b=>{ const l=(b.lv||[])[0]||''; const num=/^\d+$/.test(l); return unitHex(b,{sm:true, lv:num?l:'⇄', lvTitle:num?L(`ab Level ${l}`, `from level ${l}`):L(`ersetzt ${l.split('+').join(', ')}`, `replaces ${l.split('+').join(', ')}`)}); }).join('');
   const card = (title, body, cls='') => body ? `<div class="cp-card ${cls}"><h4>${title}</h4>${body}</div>` : '';
   return `${tabs}<div class="cp" style="--tc:${TIER_COL[c.tier]}">
     ${page ? '' : '<button class="cp-close" data-close-panel aria-label="Schließen">✕<span></span></button>'}
@@ -555,8 +555,9 @@ function cp2Packs(c){
   const swap = {}, lvl = {};
   c.cap.forEach(b=>{ const l = String((b.lv || [])[0] || ''); if(!l) return; (/^\d+$/.test(l) ? lvl : swap)[l] = [...((/^\d+$/.test(l) ? lvl : swap)[l] || []), b]; });
   const out = Object.keys(swap), units = c.board.filter(b=>!PLANTS[b.u]);
-  const core = units.filter(b=>!out.includes(b.u)).sort((a, b)=>(b.u === c.carry) - (a.u === c.carry) || costOf(b.u) - costOf(a.u));
-  return {core, swaps:Object.entries(swap).map(([o, ins])=>[units.find(b=>b.u === o) || {u:o}, ins]), lvls:Object.entries(lvl).sort((a, b)=>a[0] - b[0])};
+  // Tausch-Schlüssel „A+B+C“ = mehrere Units werden zusammen ersetzt (in der Redaktion mehrere Units antippen)
+  const outs = out.flatMap(o=>o.split('+')), core = units.filter(b=>!outs.includes(b.u)).sort((a, b)=>(b.u === c.carry) - (a.u === c.carry) || costOf(b.u) - costOf(a.u));
+  return {core, swaps:Object.entries(swap).map(([o, ins])=>[o.split('+').map(x=>units.find(b=>b.u === x) || {u:x}), ins]), lvls:Object.entries(lvl).sort((a, b)=>a[0] - b[0])};
 }
 // Core-Units im Comp-Fenster: in der Redaktion selbst gewählt (c.coreUnits = Namen in Reihenfolge), sonst automatisch nur die wichtigen –
 // Carry, Units mit Items und 3-Sterne-Units, höchstens 6 (Carry zuerst, dann nach Itemzahl), angezeigt aufsteigend nach Kosten
@@ -617,7 +618,7 @@ function panel2HTML(c){
         ${box(L('Augment-Priorität', 'Augment priority'), c.augTypes.length ? `<ol class="cp2-prio">${c.augTypes.map((a, i)=>`<li class="a-${esc(String(a).toLowerCase())}"><b>${AUG_STAGES[i] || ''}</b><span>${esc(augTypeName(a))}</span></li>`).join('')}</ol>` : '', 'cpb-augp')}
         ${box(L('Augment-Vorschläge', 'Suggested augments'), augs.length ? `<div class="cp2-augs">${augs.map(a=>`<button class="cp-aug" data-aug="${a.id}" title="${esc(L(a.de || a.en, a.en))}"><img src="${augImg(a)}" alt="${esc(a.en)}" loading="lazy"><span></span></button>`).join('')}</div>` : '', 'cpb-augs')}
         ${box(L('Core-Units', 'Core units'), `<div class="cp2-comb" style="--k:${combRows[0].length}">${combRows.map((r, i)=>`<div class="cp2-crow${i ? ' odd' : ''}">${r.map(b=>`<span class="cp2-ch${b.u === c.carry ? ' carry' : ''}"${champBy[b.u] ? ` data-champ="${esc(b.u)}"` : ''} title="${esc(b.u)}">${hexHTML(b.u)}</span>`).join('')}</div>`).join('')}</div>`, 'cpb-core')}
-        ${box(L('Flexible Units', 'Flex units'), swaps.length || lvls.length ? `<div class="cp2-packs">${swaps.map(([o, ins])=>`<div class="cp2-pack">${ins.map(b=>cp2Unit(b)).join('')}<i>⇄</i>${cp2Unit(o, 'out')}</div>`).join('')
+        ${box(L('Flexible Units', 'Flex units'), swaps.length || lvls.length ? `<div class="cp2-packs">${swaps.map(([os, ins])=>`<div class="cp2-pack">${ins.map(b=>cp2Unit(b)).join('')}<i>⇄</i>${os.map(o=>cp2Unit(o, 'out')).join('')}</div>`).join('')
             + lvls.map(([l, ins])=>`<div class="cp2-pack"><span class="cp2-lv">Lv ${l}</span><i>+</i>${ins.map(b=>cp2Unit(b)).join('')}</div>`).join('')}</div>` : '', 'cpb-flex')}
         ${box('Unlocks', unl.length ? `<div class="cp2-unl">${unl.map(u=>`<span class="cp2-ul"${champBy[u] ? ` data-champ="${esc(u)}"` : ''}>${hexHTML(u)}<i class="ch-lock" aria-hidden="true"></i></span>`).join('')}</div>` : `<p class="cp2-none">${L('Keine Unlocks nötig', 'No unlocks needed')}</p>`, 'cpb-unl')}
       </aside>
@@ -1637,7 +1638,7 @@ const ADM_AREAS = {
   augp:['★', 'Augment-Priorität', 'Wähle für jede Stage die Art – die gleiche Art geht auch mehrfach (z. B. Item, Combat, Combat). Nochmal antippen entfernt die letzte Auswahl.'],
   augs:['◆', 'Augment-Vorschläge', 'Antippen fügt ein Augment hinzu. Auf der Seite erscheinen die ersten 6.'],
   core:['◎', 'Core-Units', 'Antippen fügt eine Unit hinzu oder nimmt sie raus, höchstens 6. Reihenfolge mit ‹ › ändern, ✕ entfernt sie. Ohne eigene Auswahl gilt automatisch: Carry, Units mit Items und 3★-Units der Aufstellung.'],
-  flex:['⇄', 'Flexible Units', 'Tausch: Unit auf dem Board wählen, dann den Ersatz antippen. Level: Level wählen, dann die Units antippen, die dazukommen.'],
+  flex:['⇄', 'Flexible Units', 'Tausch: eine oder mehrere Units auf dem Board wählen, dann den Ersatz antippen (auch mehrere, z. B. 3 für 3). Level: Level wählen, dann die Units antippen, die dazukommen.'],
   unl:['🔒', 'Unlocks', 'Automatisch: alle freischaltbaren Champions der Aufstellung, mit ihrer Bedingung im Tooltip.']};
 const ADM_AREA_SEL = [['board', '.cp2-carry'], ['board', '.cp2-field'], ['board', '.cp2-trs'], ['board', '.cp2-abs'], ['st2', '.cp2-stage.s2'], ['st3', '.cp2-stage.s3'], ['st4', '.cp2-stage.s4'],
   ['items', '.cpb-items'], ['augp', '.cpb-augp'], ['augs', '.cpb-augs'], ['core', '.cpb-core'], ['flex', '.cpb-flex'], ['unl', '.cpb-unl']];
@@ -1738,12 +1739,13 @@ function admAreaHTML(c){
   if(admArea === 'flex'){
     const packs = c.cap.map((b, i)=>({b, i, l:String((b.lv || [])[0] || '')})).filter(x=>x.l), lv = /^\d+$/;
     const groups = {}; packs.forEach(x=>{ (groups[x.l] = groups[x.l] || []).push(x); });
-    const list = Object.entries(groups).sort((a, b)=>lv.test(a[0]) - lv.test(b[0]) || a[0].localeCompare(b[0], 'de', {numeric:true})).map(([l, xs])=>`<div class="adm2-pack"><span class="adm2-pl">${lv.test(l) ? `<b class="adm2-lv">Lv ${l}</b><i>+</i>` : `${hexHTML(l)}<i>⇄</i>`}</span>${xs.map(x=>`<span class="adm2-pu" title="${esc(x.b.u)}">${hexHTML(x.b.u)}<button type="button" data-a2-cap-del="${x.i}" aria-label="Entfernen">✕</button></span>`).join('')}</div>`).join('');
-    const mode = admFlex || {};
+    // Tausch-Packs: Schlüssel „A+B+C“ = diese Units werden zusammen ersetzt (Klick auf die ersetzten Units eines Packs = Pack bearbeiten)
+    const list = Object.entries(groups).sort((a, b)=>lv.test(a[0]) - lv.test(b[0]) || a[0].localeCompare(b[0], 'de', {numeric:true})).map(([l, xs])=>`<div class="adm2-pack"><span class="adm2-pl">${lv.test(l) ? `<b class="adm2-lv">Lv ${l}</b><i>+</i>` : `<button type="button" class="adm2-pout" data-a2-fpack="${esc(l)}" title="Pack bearbeiten">${l.split('+').map(u=>hexHTML(u)).join('')}</button><i>⇄</i>`}</span>${xs.map(x=>`<span class="adm2-pu" title="${esc(x.b.u)}">${hexHTML(x.b.u)}<button type="button" data-a2-cap-del="${x.i}" aria-label="Entfernen">✕</button></span>`).join('')}</div>`).join('');
+    const mode = admFlex || {}, outs = mode.outs || [];
     return head + (list || '<p class="adm2-none">Noch keine flexiblen Units.</p>')
-      + `<h5>Neu: Tausch – welche Unit wird ersetzt?</h5><div class="adm2-hexes sm">${units.map(u=>admHexBtn(u, `data-a2-fout="${esc(u)}"`, mode.out === u ? '<i class="adm2-tick">✓</i>' : '')).join('')}</div>
+      + `<h5>Neu: Tausch – welche Units werden ersetzt? (eine oder mehrere antippen)</h5><div class="adm2-hexes sm">${units.map(u=>admHexBtn(u, `data-a2-fout="${esc(u)}"`, outs.includes(u) ? '<i class="adm2-tick">✓</i>' : '')).join('')}</div>
       <h5>oder: ab Level</h5><div class="adm2-seg">${['6', '7', '8', '9', '10'].map(l=>`<button type="button" data-a2-flv="${l}" class="${mode.l === l ? 'on' : ''}">Lv ${l}</button>`).join('')}</div>`
-      + (mode.out || mode.l ? `<h5>${mode.out ? `Ersatz für ${esc(mode.out)} antippen` : `Units für Level ${mode.l} antippen`}</h5>` + admPickHTML('champ', c) : '');
+      + (outs.length || mode.l ? `<h5>${outs.length ? `Ersatz für ${esc(outs.join(', '))} antippen${outs.length > 1 ? ' – eine oder mehrere Units' : ''}` : `Units für Level ${mode.l} antippen`}</h5>` + admPickHTML('champ', c) : '');
   }
   return head;
 }
@@ -1780,9 +1782,13 @@ document.addEventListener('click', e=>{
   if((v = d('a2-mv')) != null){ const [k, i, dir] = v.split(':'), a = c[k], j = +i + +dir; if(j < 0 || j >= a.length) return; [a[+i], a[j]] = [a[j], a[+i]]; done(); return; }
   if((v = d('a2-del')) != null){ const [k, i] = v.split(':'); c[k].splice(+i, 1); if(k === 'coreUnits' && !c[k].length) delete c[k]; done(); return; }
   if((v = d('a2-plan-reset')) != null){ delete c['plan' + v]; done(); return; }
-  if((v = d('a2-fout')) != null){ admFlex = admFlex && admFlex.out === v ? null : {out:v}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
+  // Tausch: ersetzte Units an- und abwählen (mehrere möglich) – die Auswahl ist der Schlüssel des Packs („A+B+C“, in Board-Reihenfolge)
+  if((v = d('a2-fout')) != null){ const was = admFlex && admFlex.outs ? admFlex.outs : [], order = c.board.map(b=>b.u);
+    const outs = (was.includes(v) ? was.filter(u=>u !== v) : [...was, v]).sort((a, b)=>order.indexOf(a) - order.indexOf(b));
+    admFlex = outs.length ? {outs} : null; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
+  if((v = d('a2-fpack')) != null){ admFlex = admFlex && admFlex.outs && admFlex.outs.join('+') === v ? null : {outs:v.split('+')}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
   if((v = d('a2-flv')) != null){ admFlex = admFlex && admFlex.l === v ? null : {l:v}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
-  if((v = d('a2-champ')) != null && admFlex){ const l = admFlex.out || admFlex.l;
+  if((v = d('a2-champ')) != null && admFlex){ const l = admFlex.outs ? admFlex.outs.join('+') : admFlex.l;
     const i = c.cap.findIndex(b=>b.u === v && String((b.lv || [])[0]) === l); if(i >= 0) c.cap.splice(i, 1); else c.cap.push({u:v, lv:[l]});
     done(); return; }
   if((v = d('a2-cap-del')) != null){ c.cap.splice(+v, 1); done(); return; }
@@ -8049,11 +8055,105 @@ let GP_RS = false;
 function renderGpFlows(){
   const box = $('#gpSoon'), F = gpFlows();
   box.classList.add('gpf-box');   // die Seite nutzt sonst das Guide-Raster (2 Spalten) – Flowcharts stehen untereinander
-  box.innerHTML = `<p class="gpf-note">${L('Item-Holder: Welche Champions deine früh geslammten Items später weitertragen – ein Vorschlag für deine Line, kein Muss.', 'Item holders: which champions carry your early items later – a suggestion for your line, not a must.')}</p>`
-    + (F.length ? F.map(gpFlowHTML).join('') : `<p class="gpf-note">${L('Für dieses Set gibt es noch keine Item-Builds – wähle oben Set 19.', 'No item builds for this set yet – pick Set 19 at the top.')}</p>`);
+  box.innerHTML = (F.length ? F.map(gpFlowHTML).join('') : `<p class="gpf-note">${L('Für dieses Set gibt es noch keine Item-Builds – wähle oben Set 19.', 'No item builds for this set yet – pick Set 19 at the top.')}</p>`);
   requestAnimationFrame(gpDraw); box.querySelectorAll('img').forEach(im=>{ if(!im.complete) im.addEventListener('load', ()=>requestAnimationFrame(gpDraw), {once:true}); });
   if(!GP_RS){ GP_RS = true; addEventListener('resize', ()=>{ if(document.querySelector('#gpSoon .gpf')) gpDraw(); }); }
 }
+/* ================= FLOWCHARTS (/flowcharts) =================
+   Übersicht mit drei Boxen, jede führt in ihren Flowchart:
+   - TFTClimb Match Flowchart: CrazYSlayts Patch-Read und wie er den Patch spielt (Inhalt folgt pro Patch)
+   - Item-Holder Flowchart: welche Champions die früh geslammten Items weitertragen (renderGpFlows)
+   - Progamer Match Flowchart: Videos, Texte und Bilder von Pros, analysiert und eingebettet (Inhalt folgt) */
+const FC_SVG = {
+  match:'<path d="M4 5h6v4H4zM14 15h6v4h-6zM14 5h6v4h-6z"/><path d="M10 7h4M17 9v6M7 9v8h7"/>',
+  items:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4.5a3 3 0 0 1 3 3V14"/><path d="M15.5 12l2 2 2-2"/>',
+  pro:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'
+};
+const FC = () => [
+  {key:'match', slug:'tft-match-flowchart', tag:'Patch-Read', name:'TFTClimb Match Flowchart', soon:true,
+    p:L('Mein Patch-Read: was ich in diesem Patch spiele und wie ich jedes Match angehe.', 'My patch read: what I play this patch and how I approach every match.'),
+    lead:L('Mein Patch-Read als Flowchart: welche Comps ich in diesem Patch spiele und wie ich ein Match von Stage 1 bis zum Late Game angehe.', 'My patch read as a flowchart: which comps I play this patch and how I approach a match from stage 1 to the late game.'),
+    empty:L('Hier kommt mein Patch-Read rein – welche Comps ich spiele, wann ich sie spiele und wie ich das Match angehe. Kommt bald.', 'My patch read goes here – which comps I play, when I play them and how I approach the match. Coming soon.')},
+  {key:'items', slug:'tft-item-holder-flowchart', tag:'Items', name:L('Item-Holder Flowchart', 'Item Holder Flowchart'),
+    p:L('Welche Champions deine früh geslammten Items später weitertragen.', 'Which champions carry your early-slammed items later.'),
+    lead:L('Welche Champions deine früh geslammten Items später weitertragen – ein Vorschlag für deine Line, kein Muss.', 'Which champions carry your early items later – a suggestion for your line, not a must.')},
+  {key:'pro', slug:'tft-pro-flowchart', tag:'Pro', name:L('Progamer Match Flowchart', 'Pro Player Match Flowchart'), soon:!(window.TFT_PRO_FC || []).length,
+    p:L('Was die Pros spielen – ihre Matches analysiert und erklärt.', 'What the pros play – their matches analysed and explained.'),
+    lead:L('Was die Pros in diesem Patch spielen: ihre Videos, Posts und Boards analysiert, eingebettet und als Flowchart erklärt.', 'What the pros play this patch: their videos, posts and boards analysed, embedded and explained as a flowchart.'),
+    empty:L('Hier zeige ich bald, was die Pros spielen – mit ihren Videos, Posts und Boards und meiner Einordnung dazu.', 'Soon you will see here what the pros play – with their videos, posts and boards and my take on them.')}
+];
+function renderFlowcharts(sub){
+  const all = FC(), fc = all.find(f=>f.slug === sub || f.key === sub), body = $('#fcBody'), gp = $('#gpSoon');
+  if(sub && !fc) setUrl('/flowcharts');
+  gp.hidden = !fc || fc.key !== 'items';
+  if(!fc){
+    $('#fcCrumb').textContent = 'Home / Flowcharts';
+    $('#fcH1').textContent = 'TFT Flowcharts';
+    $('#fcLead').textContent = L('Drei Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen. Klick auf eine Box.', 'Three flowcharts for every patch: my patch read, the item holders and what the pros play. Click a box.');
+    body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item${f.soon ? ' tc-soon' : ''}"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
+      <div class="tc-text"><span class="tc-tag">${esc(f.tag)}</span><h3>${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
+      <div class="tc-art" aria-hidden="true"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FC_SVG[f.key]}</svg></span></div></a>
+      <div class="tc-cap"><span>${esc(f.name)}</span><span class="tc-st">${f.soon ? L('Bald', 'Soon') : L('Live', 'Live')}</span></div></div>`).join('')}</div>`;
+    return;
+  }
+  $('#fcCrumb').innerHTML = `Home / <a href="${withLang('/flowcharts')}">Flowcharts</a> / ${esc(fc.name)}`;
+  $('#fcH1').textContent = (fc.key === 'match' ? '' : 'TFT ') + fc.name;
+  $('#fcLead').textContent = fc.lead;
+  const pro = fc.key === 'pro' && PRO_FC.length;
+  body.innerHTML = pro ? PRO_FC.map(pfEntryHTML).join('') : fc.empty ? `<p class="gpf-note fc-empty">${esc(fc.empty)}</p>` : '';
+  if(fc.key === 'items') renderGpFlows();
+}
+// Progamer Match Flowchart: Einträge aus data/flowcharts-pro.js (neuester zuerst) – Video, Kurzfassung, Opener → Comps, Comp-Details, Meiden, Halten
+const PRO_FC = (window.TFT_PRO_FC || []).filter(e=>!e.set || e.set === TFT_DATA.set).sort((a, b)=>String(b.date).localeCompare(a.date));
+const pfL = o => o ? (EN ? o.en : o.de) || o.de || '' : '';
+const pfTime = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const pfT = (e, t) => t == null ? '' : `<button type="button" class="pf-t" data-pf="${esc(e.id)}" data-t="${t}" title="${L('Im Video an diese Stelle springen', 'Jump to this point in the video')}">▶ ${pfTime(t)}</button>`;
+const pfItem = n => { const it = findItem(n); return it ? `<img src="${it.img}" alt="${esc(EN ? it.en : it.de)}" title="${esc(EN ? it.en : it.de)}" width="22" height="22" loading="lazy">` : ''; };
+function pfUnit(n, items){
+  const c = CH_DATA[n], img = champImg(n); if(!c) return '';
+  return `<span class="pf-u c${Math.min(c.c, 5)}" title="${esc(n)}"><img src="${img}" alt="${esc(n)}" width="48" height="48" loading="lazy">${items && items.length ? `<i>${items.map(pfItem).join('')}</i>` : ''}<b>${esc(n)}</b></span>`;
+}
+const pfUnits = (l, items) => `<div class="pf-us">${l.map(n=>pfUnit(n, items && items[n])).join('')}</div>`;
+function pfEntryHTML(e){
+  const V = e.video, comps = e.comps || {};
+  const compChip = k => { const c = comps[k]; if(!c) return ''; const carry = c.units[0];
+    return `<a class="pf-chip" href="#pf-${esc(e.id)}-${k}" data-pf-go="pf-${esc(e.id)}-${k}"><img src="${champImg(carry)}" alt="" width="30" height="30" loading="lazy"><span><b>${esc(pfL(c.name))}</b><small>${esc(pfL(c.tag))}</small></span></a>`; };
+  return `<article class="pf" id="pf-${esc(e.id)}">
+    <div class="pf-head">
+      ${V ? `<figure class="pf-vid" data-pf-vid="${esc(e.id)}"><button type="button" class="nw-yt" data-yt="${V.id}" aria-label="${L('Video abspielen', 'Play video')}: ${esc(V.title)}"><img src="${V.img}" alt="${esc(V.title)}" width="1280" height="720" loading="lazy"><i aria-hidden="true"></i></button></figure>` : ''}
+      <div class="pf-info">
+        <div class="pf-meta"><span class="tc-tag">Patch ${esc(e.patch)}</span><span>${esc(nwDay(e.date))}</span></div>
+        <h2>${esc(e.pro)}: ${L(`TFT Flowchart für Set ${e.set}`, `TFT flowchart for set ${e.set}`)}</h2>
+        ${e.stand ? `<p class="pf-stand">${esc(pfL(e.stand))}</p>` : ''}
+        <ul class="pf-sum">${(EN ? e.sum.en : e.sum.de).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+        <p class="pf-links">${L('Quelle', 'Source')}: ${e.links.map(([n, u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>
+      </div>
+    </div>
+    <h3 class="pf-h">${L(`${esc(e.pro)}s TFT Opener und wohin er pivotet`, `${esc(e.pro)}'s TFT openers and where he pivots`)}</h3>
+    <div class="pf-flows">${e.flows.map(f=>`<div class="pf-row">
+      <div class="pf-op"><div class="pf-top"><b>${esc(pfL(f.opener.name))}</b>${pfT(e, f.opener.t)}</div>${pfUnits(f.opener.units, f.opener.items)}<p>${esc(pfL(f.opener.txt))}</p></div>
+      <div class="pf-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+      <div class="pf-into">${f.into.map(compChip).join('')}</div></div>`).join('')}</div>
+    <h3 class="pf-h">${L(`Die TFT Comps von ${esc(e.pro)} im Detail`, `${esc(e.pro)}'s TFT comps in detail`)}</h3>
+    <div class="pf-comps">${Object.entries(comps).map(([k, c])=>`<section class="pf-comp" id="pf-${esc(e.id)}-${k}">
+      <div class="pf-top"><b>${esc(pfL(c.name))}</b><span class="pf-tag">${esc(pfL(c.tag))}</span><span class="pf-lvl">Level ${c.lvl}</span>${pfT(e, c.t)}</div>
+      ${pfUnits(c.units, c.items)}
+      ${c.alt ? `<div class="pf-alt"><span>${esc(pfL(c.alt.txt))}</span>${pfUnits(c.alt.units)}</div>` : ''}
+      ${c.cap ? `<div class="pf-alt"><span>${L('Cap', 'Cap')}</span>${pfUnits(c.cap)}</div>` : ''}
+      <p>${esc(pfL(c.txt))}</p></section>`).join('')}</div>
+    ${e.avoid && e.avoid.length ? `<h3 class="pf-h">${L(`Was ${esc(e.pro)} in TFT meidet`, `What ${esc(e.pro)} avoids in TFT`)}</h3>
+    <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b>${pfT(e, a.t)}</div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p>
+      ${a.augs ? `<p class="pf-augs">${L('Nur mit', 'Only with')}: ${a.augs.map(n=>{ const g = (TFT_DATA.augments || []).find(x=>x.en === n); return esc(g ? (EN ? g.en : g.de) : n); }).join(', ')}</p>` : ''}</div>`).join('')}</div>` : ''}
+    ${e.hold && e.hold.length ? `<h3 class="pf-h">${L(`TFT Units, die ${esc(e.pro)} gern hält`, `TFT units ${esc(e.pro)} likes to hold`)}</h3>
+    <div class="pf-grid">${e.hold.map(h=>`<div class="pf-card">${pfUnits([h.unit], {[h.unit]: h.items})}<p>${esc(pfL(h.txt))}</p></div>`).join('')}</div>` : ''}
+  </article>`;
+}
+// Zeitmarke: Video des Eintrags an dieser Stelle starten (lädt YouTube erst jetzt) und hinscrollen
+document.addEventListener('click', e=>{ const g = e.target.closest && e.target.closest('[data-pf-go]'); if(g){ e.preventDefault(); const t = document.getElementById(g.dataset.pfGo); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  const b = e.target.closest && e.target.closest('.pf-t'); if(!b) return;
+  const fig = document.querySelector(`[data-pf-vid="${b.dataset.pf}"]`), en = PRO_FC.find(x=>x.id === b.dataset.pf); if(!fig || !en) return;
+  fig.innerHTML = `<iframe class="nw-ytf" src="https://www.youtube-nocookie.com/embed/${en.video.id}?autoplay=1&rel=0&start=${b.dataset.t}" title="${esc(en.video.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  fig.scrollIntoView({behavior:'smooth', block:'center'}); });
 { const s = document.querySelector('#tlSrc'); if(s && PBE_SET && TFT_DATA.set !== PBE_SET && !SET_TL) s.insertAdjacentHTML('afterend', pbeTlBox()); }   // Tierlist des Live-Sets → PBE-Tierlist
 { const a = document.querySelector('#ndSide [data-nd="nextset"]'); if(a){ a.href = nsHref(); a.title = a.querySelector('span').textContent = 'Set ' + nsNext(); } }   // Seitenleiste zeigt immer das nächste Set
 
@@ -8563,7 +8663,10 @@ function pageMeta(page, sub){
       `TFT cheatsheets for ${S}: shop odds, augment tiers, encounters, loot orbs, player damage and more – every number at a glance.`)];
     case 'bedingungen': return [L('Widerruf & Bedingungen', 'Withdrawal & Terms'), L('Widerruf & Bedingungen für das TFT Coaching bei TFTClimb: Widerrufsbelehrung, Muster-Formular und Regeln für alle Pakete.',
       'Withdrawal & terms for TFT coaching at TFTClimb: withdrawal policy, model form and the rules for every package.')];
-    case 'gameplans': return ['TFT Gameplans', L(`TFT Gameplans für jeden Patch: wie du die besten Comps von Start bis Late Game spielst – bald hier auf TFTClimb.`, `TFT game plans for every patch: how to play the best comps from start to late game – coming soon to TFTClimb.`), true];   // Platzhalter, noindex
+    case 'gameplans': {   // Flowcharts – noch noindex, bis Patch-Read und Pro-Flowchart Inhalt haben
+      const f = FC().find(x=>x.slug === sub || x.key === sub);
+      if(f) return [(f.key === 'match' ? '' : 'TFT ') + f.name, f.lead, true];
+      return ['TFT Flowcharts', L('TFT Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen – auf TFTClimb.', 'TFT flowcharts for every patch: my patch read, the item holders and what the pros play – on TFTClimb.'), true]; }
     case 'erklaert': {   // TFT erklärt: Artikel oder Übersicht (indexierbar, sobald ein Artikel erschienen ist)
       const a = sub && ER_BY[sub] && erOpen(sub) && ER_BY[sub].body ? ER_BY[sub] : null;
       if(a){ const x = EN && a.en ? a.en : a; return [x.title, x.meta]; }   // englische Fassung (a.en) mit eigenem Titel und Meta
@@ -8803,6 +8906,7 @@ function route(){
   if(page==='augments'){ sub = 'augments'; page = 'tierlist'; }
   { const m = page.match(/^tft-set-(\d+)$/); if(m){ if(sub === 'tierlist' || sub === 'tier-list'){ page = 'tierlist'; sub = ''; } else if(sub) page = nwBy(sub) ? 'setnews' : 'notfound'; else { page = 'nextset'; sub = m[1]; } } }   // /tft-set-19/tierlist: Tierlist des PBE-Sets (eigene Adresse für Google)   // /tft-set-19: Seite zum nächsten Set, /tft-set-19/<beitrag>: News
   if(page==='climb-plan'){ page = 'climbplan'; sub = ''; }   // Danke-Seite des Freebies (/climb-plan/danke)
+  if(page==='flowcharts') page = 'gameplans';   // /flowcharts (früher /gameplans, seoPath leitet um) – interner Schlüssel bleibt
   const valid = ['climbplan','nextset','setnews','home','tierlist','bibliothek','champion','comp','cheatsheet','bedingungen','ranks','builder','admin','news','tools','coaching','guides','gameplans','about','apply','impressum','datenschutz','patches','countdown','erklaert'];
   if(!valid.includes(page)) page='notfound';
   const isSim = page==='tools' && sub==='simulator';   // der Simulator nutzt die Builder-Oberfläche
@@ -8831,8 +8935,7 @@ function route(){
   if(tlComp){ history.replaceState(history.state, '', location.pathname); setTimeout(()=>tlOpenComp(tlComp), 0); }   // nach dem Hochscrollen unten
   if(page==='guides') setGuide(sub);
   if(page==='erklaert') setErklaert(sub);
-  if(page==='gameplans'){ if(sub) setUrl('/gameplans');   // Platzhalter bis Set 19: Gamepläne pro Patch
-    renderGpFlows(); }   // Item-Holder-Flowchart, öffentlich seit 24.11. (vorher nur mit ?vorschau)
+  if(page==='gameplans') renderFlowcharts(sub);   // Flowcharts: Übersicht mit drei Boxen oder ein Flowchart (Item-Holder öffentlich seit 24.11.)
   if(isCv) renderChampV2();   // sofort (die Seite ist schon sichtbar) – sonst blitzt beim Wechsel ein leeres Bild auf
   else if(page==='bibliothek') setLib(['items','traits','augments'].includes(sub)?sub:'champions');
   if(page==='ranks') setRank(sub);
