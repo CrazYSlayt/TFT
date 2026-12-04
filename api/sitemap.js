@@ -156,6 +156,17 @@ function flowcharts(){
   return out;
 }
 
+// Reihenfolge nach Bereichen (erster Teil der Adresse), damit die Sitemap im Browser geordnet lesbar ist (assets/sitemap.xsl zeigt je Bereich eine Überschrift).
+// Innerhalb eines Bereichs: Übersicht zuerst, Champions und Cheatsheets alphabetisch, sonst in der festen Reihenfolge (Ränge Eisen → Challenger, Patches neu → alt)
+const SECTIONS = ['', 'tierlist', 'tools', 'tft-team-builder', 'flowcharts', 'cheatsheet', 'bibliothek', 'champions', 'guides', 'tft-erklaert', 'patches', 'tft-patch-countdown', 'ranks', 'tft-set', 'coaching', 'apply', 'about', 'impressum', 'datenschutz', 'bedingungen'];
+function ordered(list){
+  const sec = p => { const s = p.split('/')[1] || ''; return /^tft-set-\d+$/.test(s) ? 'tft-set' : s; };
+  const rank = p => { const i = SECTIONS.indexOf(sec(p)); return i < 0 ? SECTIONS.length : i; };
+  const abc = new Set(['champions', 'cheatsheet']);
+  return list.map((p, i) => [p, i]).sort(([a, i], [b, j]) => rank(a) - rank(b) || (sec(a) === 'tft-set' ? a.split('/')[1].localeCompare(b.split('/')[1]) : 0)
+    || (a.split('/').length - b.split('/').length) || (abc.has(sec(a)) ? a.localeCompare(b) : i - j)).map(([p]) => p);
+}
+
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // Änderungsdatum: Seiten, die aus den Spieldaten entstehen (Tools, Cheatsheets, Champions), ändern sich mit jedem Daten-Update;
@@ -187,7 +198,7 @@ module.exports = (req, res) => {
   // Guides: Übersicht ab dem ersten erschienenen Guide, jeder Guide ab Freigabe – englisch nur mit fertiger Übersetzung
   const gOn = guidesOn(), aOn = articlesOn(), deOnly = new Set([...gOn.filter(g => !g.enOk).map(g => '/guides/' + g.de), ...aOn.filter(a => !a.en).map(a => a.p)]);
   // ohne Comp-Seiten (seit 16.11. nur noch in der Tierlist, /comps/… leitet dorthin um – compPages() bleibt für einen möglichen Neustart)
-  const paths = [...PAGES, ...flowcharts(), ...nextSet(), ...news(), ...champions(), ...patches(), ...(gOn.length ? ['/guides', ...gOn.map(g => '/guides/' + g.de)] : []), ...(aOn.length ? ['/tft-erklaert', ...aOn.map(a => a.p)] : [])];
+  const paths = ordered([...PAGES, ...flowcharts(), ...nextSet(), ...news(), ...champions(), ...patches(), ...(gOn.length ? ['/guides', ...gOn.map(g => '/guides/' + g.de)] : []), ...(aOn.length ? ['/tft-erklaert', ...aOn.map(a => a.p)] : [])]);
   const alt = p => (deOnly.has(p) ? ['de', p, 'x-default', p] : ['de', p, 'en', enPath(p), 'x-default', p]).reduce((s, v, i, a) => i % 2 ? s : s + `\n    <xhtml:link rel="alternate" hreflang="${v}" href="${esc(base + a[i + 1])}"/>`, '');
   const lm = lastmods(), img = ogImages();
   const entry = (loc, p) => { const d = modOf(p, lm), im = img[loc];
@@ -195,5 +206,6 @@ module.exports = (req, res) => {
   const urls = [...paths.map(p => entry(p, p)), ...paths.filter(p => !deOnly.has(p)).map(p => entry(enPath(p), p))];
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=86400');
-  res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`);
+  // Stylesheet nur für die Ansicht im Browser (eine Adresse pro Zeile, geordnet) – Suchmaschinen lesen weiter die XML
+  res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/css" href="/assets/sitemap.css"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`);
 };

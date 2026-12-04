@@ -1,0 +1,15 @@
+/* TFTClimb – Ansicht der Sitemap im Browser (api/sitemap.js verweist per xml-stylesheet hierher).
+   Nur für Menschen: jede Adresse in einer eigenen Zeile, Sprachverweise und Bilder ausgeblendet. Suchmaschinen lesen die XML wie immer.
+   CSS statt XSLT: XSLT wird aus Chrome/Edge entfernt (Warnhinweis seit Ende 2026). Reihenfolge nach Bereichen kommt aus api/sitemap.js (ordered). */
+@namespace s url(http://www.sitemaps.org/schemas/sitemap/0.9);
+@namespace x url(http://www.w3.org/1999/xhtml);
+@namespace i url(http://www.google.com/schemas/sitemap-image/1.1);
+s|urlset{display:block;max-width:960px;margin:0 auto;padding:32px 20px 60px;background:#07131c;color:#d6e2ee;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;counter-reset:n}
+:root{background:#07131c}
+s|urlset::before{content:"Sitemap · TFTClimb";display:block;margin:0 0 18px;padding-bottom:10px;border-bottom:2px solid #2ee6d6;color:#fff;font-size:1.9rem;font-weight:800}
+s|url{display:flex;justify-content:space-between;gap:16px;padding:5px 10px;border-radius:8px;counter-increment:n}
+s|url:nth-of-type(odd){background:rgba(255,255,255,.03)}
+s|url::before{content:counter(n);flex:none;width:34px;color:#4d6475;font-size:.85rem;font-variant-numeric:tabular-nums}
+s|loc{display:block;flex:1;word-break:break-all}
+s|lastmod{display:block;flex:none;color:#6f8597;font-size:.85rem;font-variant-numeric:tabular-nums}
+x|link,i|image{display:none}
