@@ -28,15 +28,15 @@ window.TFT_PRO_FC = [
         'His fast 9 is almost always Zeri + Vladimir with Jazz and Smeech. He skips Sona and the K/DA opener.']
     },
     flows: [
-      {opener: {name: {de: 'Ziggs-Tempo', en: 'Ziggs tempo'}, t: 30, units: ['Ziggs', 'Kobuko', 'Swain', 'Galio'], items: {Ziggs: ['Spear of Shojin', 'Jeweled Gauntlet']},
+      {opener: {name: {de: 'Ziggs-Tempo', en: 'Ziggs tempo'}, t: 30, units: ['Ziggs', 'Kobuko', 'Swain', 'Galio', 'Bard'], items: {Ziggs: ['Spear of Shojin', 'Jeweled Gauntlet']},
         txt: {de: 'Sein liebster Opener. Ziggs mit Shojin und JG statt Rabadon, Kobuko auf 2 Sterne als Frontline, dazu jeder Swiftstriker, Arcanist oder Frontman. Gewinnt viele Runden und farmt nebenbei Hyperpop-Gold.',
           en: 'His favourite opener. Ziggs with Shojin and JG instead of Rabadon, Kobuko 2-star as frontline, plus any Swiftstriker, Arcanist or Frontman. Wins a lot of rounds and farms Hyperpop gold on the side.'}},
         into: ['ahri', 'fast9']},
-      {opener: {name: {de: 'Wutklinge-Yunara', en: 'Rageblade Yunara'}, t: 150, units: ['Yunara', 'Ziggs'], items: {Yunara: ["Guinsoo's Rageblade"]},
+      {opener: {name: {de: 'Wutklinge-Yunara', en: 'Rageblade Yunara'}, t: 150, units: ['Yunara', 'Annie', 'Elise', 'Ziggs'], items: {Yunara: ["Guinsoo's Rageblade"]},
         txt: {de: 'Yunara mit 3 Ionic Spark ist mit Wutklinge ein Biest – sie macht damit etwa doppelt so viel Schaden. Ohne Wutklinge ist der Opener schwach.',
           en: 'Yunara with 3 Ionic Spark is a beast with Rageblade – it roughly doubles her damage. Without Rageblade the opener is weak.'}},
         into: ['jinx']},
-      {opener: {name: {de: 'Wutklinge-Gnar', en: 'Rageblade Gnar'}, t: 256, units: ['Gnar', 'Olaf'], items: {Gnar: ["Guinsoo's Rageblade"]},
+      {opener: {name: {de: 'Wutklinge-Gnar', en: 'Rageblade Gnar'}, t: 256, units: ['Gnar', 'Olaf', 'Taric', 'Samira'], items: {Gnar: ["Guinsoo's Rageblade"]},
         txt: {de: 'Pentakill und Juggernaut am Anfang, eventuell Trickshot. Auf Level 7 schaltest du Zac über die Juggernauts fast nebenbei frei, Vayne über Trickshot und Rock – dann wandert die Wutklinge zu ihr.',
           en: 'Pentakill and Juggernaut early, maybe Trickshot. At level 7 you unlock Zac almost for free through the Juggernauts and Vayne through Trickshot and Rock – then the Rageblade moves to her.'}},
         into: ['vayne']},
@@ -44,7 +44,7 @@ window.TFT_PRO_FC = [
         txt: {de: '2 Slayer plus 2 Frontline, meist Bodyguard. Stark in Stage 2, fällt in Stage 3 etwas ab. Von hier geht fast alles – am liebsten Graves.',
           en: '2 Slayer plus 2 frontline, usually Bodyguard. Strong in stage 2, falls off a bit in stage 3. Almost anything works from here – Graves is his favourite.'}},
         into: ['graves', 'fast9']},
-      {opener: {name: {de: 'True Damage', en: 'True Damage'}, t: 620, units: ['Qiyana', 'Kennen', 'Senna'],
+      {opener: {name: {de: 'True Damage', en: 'True Damage'}, t: 620, units: ['Qiyana', 'Kennen', 'Senna', 'Gragas'],
         txt: {de: 'Qiyana aus dem True-Damage-Opener – oder wenn du früh Hand der Gerechtigkeit oder Saum der Nacht für sie hast. Yasuo und Yone hält er dagegen für sehr schwach.',
           en: 'Qiyana out of the True Damage opener – or when you have Hand of Justice or Edge of Night for her early. He thinks Yasuo and Yone are very weak.'}},
         into: ['qiyana', 'graves']}
@@ -94,10 +94,10 @@ window.TFT_PRO_FC = [
         txt: {de: 'Zu schwer zu bekommen für das, was sie bringt – erst mit 2 Sternen übernimmt sie das Spiel. Lieber Level 8 oder Reroll spielen.', en: 'Too hard to get for what she does – she only takes over at 2-star. Rather play level 8 or reroll.'}}
     ],
     hold: [
-      {unit: 'Bard', items: ["Guinsoo's Rageblade", "Bard's Horn of the Traveler"], txt: {de: 'Mit Wutklinge und Horn farmt er 3–4 EP pro Runde.', en: 'With Rageblade and the Horn he farms 3–4 XP per round.'}},
-      {unit: 'Jax', items: ['Bloodthirster', "Titan's Resolve"], txt: {de: 'Schon mit 1 Stern stark mit BT und Titans.', en: 'Strong even at 1-star with BT and Titan\'s.'}},
-      {unit: 'Viego', txt: {de: 'Die 3-Kosten-Slayer sind stark.', en: 'The 3-cost Slayers are strong.'}},
-      {unit: 'Qiyana', txt: {de: 'Lieblings-Unit aus dem True-Damage-Opener.', en: 'Favourite unit out of the True Damage opener.'}}
+      {unit: 'Bard', t: 618, items: ["Guinsoo's Rageblade", "Bard's Horn of the Traveler"], txt: {de: 'Mit Wutklinge und Horn farmt er 3–4 EP pro Runde.', en: 'With Rageblade and the Horn he farms 3–4 XP per round.'}},
+      {unit: 'Jax', t: 846, items: ['Bloodthirster', "Titan's Resolve"], txt: {de: 'Schon mit 1 Stern stark mit BT und Titans.', en: 'Strong even at 1-star with BT and Titan\'s.'}},
+      {unit: 'Viego', t: 627, txt: {de: 'Die 3-Kosten-Slayer sind stark.', en: 'The 3-cost Slayers are strong.'}},
+      {unit: 'Qiyana', t: 629, txt: {de: 'Lieblings-Unit aus dem True-Damage-Opener.', en: 'Favourite unit out of the True Damage opener.'}}
     ]
   }
 ];

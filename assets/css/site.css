@@ -1479,13 +1479,14 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 @media (max-width:600px){ .fc-grid .fc-art-img{right:0;width:140px} .fc-grid .tc-text{width:calc(100% - 140px)} }
 .fc-grid .fc-art-img img{max-width:100%;max-height:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 /* Vi und die Pros: größer, schauen nur oben raus (rechts bündig), unten immer bündig mit der Box; beim Hover wachsen sie nur nach oben */
-.fc-grid .tc-item{padding-top:84px}
-.fc-grid .fc-art-pro,.pp-grid .fc-art-img{right:0;height:calc(100% + 84px);width:190px}
+.fc-grid .tc-item{padding-top:72px}
+.fc-grid .fc-art-pro,.pp-grid .fc-art-img{right:0;height:calc(100% + 72px);width:190px}
 .pp-grid .fc-art-img{width:180px}
 .fc-grid .fc-art-pro img,.pp-grid .fc-art-img img{transform-origin:right bottom}
 a.tc:hover .fc-art-pro img,.pp-grid a.tc:hover .fc-art-img img{transform:scale(1.05)}
 /* Match-Maskottchen genauso hoch wie Vi (248px); das Bild ist breiter (570×620), daher läuft die Spitze des Zeigestocks rechts aus der Kachel und wird abgeschnitten, damit er den Text nicht verdeckt */
-.fc-grid .fc-art-match{right:0;height:calc(100% + 84px);width:192px;justify-content:flex-start;overflow:hidden;border-bottom-right-radius:18px}
+/* nur rechts und unten abschneiden (clip-path statt overflow), damit der Kopf beim Hover oben nicht abgeschnitten wird */
+.fc-grid .fc-art-match{right:0;height:calc(100% + 72px);width:192px;justify-content:flex-start;overflow-x:clip;clip-path:inset(-80px 0 0 -80px round 0 0 18px 0)}
 .fc-grid .fc-art-match img{height:248px;width:auto;max-width:none;max-height:none;transform-origin:left bottom}
 a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .fc-grid a.tc:has(.fc-art-match) .tc-text{width:calc(100% - 188px)}
@@ -1493,18 +1494,26 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 /* höhere Boxen; auf breiten Bildschirmen (Boxen ~460px breit) wachsen Vi, die Pros und das Match-Maskottchen mit, damit sie weiter oben rausschauen */
 .fc-grid .tc{min-height:236px}
 @media (min-width:1600px){
+  .fc-grid .tc,.pp-grid .tc .tc-text{min-height:260px}
   .fc-grid .fc-art-pro{width:240px} .pp-grid .fc-art-img{width:215px}
+  /* Item-Pfade in einer Zeile: Item, Name, Champion-Kette – so passt die Liste auf einen 1080p-Monitor */
+  .fc-list .fc-path{grid-template-columns:38px 84px minmax(0,1fr);grid-template-rows:auto;padding:4px 8px}
+  .fc-list .fc-pk{grid-row:auto;width:38px;height:38px}
+  .fc-grid .tc-item{padding-top:58px}
+  .fc-grid .fc-art-pro,.fc-grid .fc-art-match{height:calc(100% + 58px)}
+  .nd #page-gameplans .page-head{padding-bottom:8px}
   .fc-grid .fc-art-match{width:250px} .fc-grid .fc-art-match img{height:313px}
   .fc-grid a.tc:has(.fc-art-match) .tc-text{width:calc(100% - 245px)}
 }
 /* Item-Holder-Vorschau: Gnar mit Wutklinge + IE → Vayne mit denselben Items */
-.fc-ia{display:flex;flex-direction:column;align-items:center;gap:2px}
-.fc-ia-u{position:relative;display:flex;align-items:flex-end}
-.fc-ia-u>img:first-child{width:62px;height:62px;border-radius:12px;border:2px solid var(--c1);object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+/* Items stehen absolut rechts neben dem Champion, damit der Pfeil genau mittig unter den Champion-Bildern sitzt */
+.fc-ia{display:flex;flex-direction:column;align-items:center;gap:4px;margin-right:22px}
+.fc-ia-u{position:relative;display:block;width:80px;height:80px}
+.fc-ia-u>img:first-child{width:80px;height:80px;border-radius:14px;border:2px solid var(--c1);object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .fc-ia-u:last-child>img:first-child{border-color:var(--c4)}
-.fc-ia-i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.6);margin-left:-6px;position:relative}
-.fc-ia-i:first-of-type{margin-left:-14px}
-.fc-ia i{color:var(--accent,#3ee0d0);display:flex}.fc-ia i svg{width:22px;height:22px}
+.fc-ia-i{position:absolute;right:-26px;width:30px;height:30px;border-radius:6px;border:1px solid rgba(0,0,0,.6);box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.fc-ia-i:nth-child(2){top:6px}.fc-ia-i:nth-child(3){top:40px}
+.fc-ia i{color:var(--accent,#3ee0d0);display:flex}.fc-ia i svg{width:26px;height:26px}
 /* Liste unter der Box (Erweiterung nach unten) und in den Profilen: Vorschaubild, Titel, Datum · Patch */
 .fc-item{gap:0}
 .fc-list{display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;margin:-14px 10px 0;padding-top:20px;background:rgba(255,255,255,.02)}
@@ -1552,7 +1561,7 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pp-name>.pp-team{text-transform:uppercase;font-weight:800;letter-spacing:.08em;color:#fff;font-size:.78rem}
 .pp-grid .tc-text{justify-content:flex-end;min-height:236px;padding-bottom:22px}
 /* aufklappbarer SEO-Text unter der Übersicht und dem Item-Holder Flowchart */
-.fc-seo{margin-top:28px}
+.fc-seo{margin-top:64px}
 .fc-seo .tool-seo{margin-top:0;border:0;background:none;box-shadow:none}
 .pp-art img{object-position:right bottom}
 .pp-grid .tc-text{width:calc(100% - 140px)}
@@ -1592,6 +1601,7 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pf-op,.pf-comp,.pf-card{background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .pf-op p,.pf-comp p,.pf-card p{margin:10px 0 0;color:var(--muted);font-size:.86rem;line-height:1.45}
 .pf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-top .pf-t{margin-left:auto}
 .pf-top b{font-size:1.02rem;margin-right:auto}
 .pf-arr{color:var(--accent,#3ee0d0);display:flex;justify-content:center}
 .pf-arr svg{width:28px;height:28px}

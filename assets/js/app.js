@@ -8278,7 +8278,7 @@ function pfEntryHTML(e){
     <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b>${pfT(e, a.t)}</div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p>
       ${a.augs ? `<p class="pf-augs">${L('Nur mit', 'Only with')}: ${a.augs.map(n=>{ const g = (TFT_DATA.augments || []).find(x=>x.en === n); return esc(g ? (EN ? g.en : g.de) : n); }).join(', ')}</p>` : ''}</div>`).join('')}</div>` : ''}
     ${e.hold && e.hold.length ? `<h2 class="pf-h">${L(`TFT Units, die ${pn} gern hält`, `TFT units ${pn} likes to hold`)}</h2>
-    <div class="pf-grid">${e.hold.map(h=>`<div class="pf-card">${pfUnits([h.unit], {[h.unit]: h.items})}<p>${esc(pfL(h.txt))}</p></div>`).join('')}</div>` : ''}
+    <div class="pf-grid">${e.hold.map(h=>`<div class="pf-card">${h.t != null ? `<div class="pf-top">${pfT(e, h.t)}</div>` : ''}${pfUnits([h.unit], {[h.unit]: h.items})}<p>${esc(pfL(h.txt))}</p></div>`).join('')}</div>` : ''}
   </article>`;
 }
 // Zeitmarke: Video des Eintrags an dieser Stelle starten (lädt YouTube erst jetzt) und hinscrollen
