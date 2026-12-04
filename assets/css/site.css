@@ -1499,21 +1499,42 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 .fc-th-it img{border-radius:5px}
 .fc-none{margin:0;padding:8px;font-size:.82rem;color:var(--faint)}
 /* Pro-Profile: Auswahl (Karten), Profilseite, kleiner Verweis im Flowchart */
-.pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 30px}
-.pp-card{display:flex;flex-direction:column}
-.pp-head{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;height:170px;padding:0 18px 16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel-2),var(--panel));color:inherit;text-decoration:none;overflow:hidden;transition:border-color .18s,transform .18s}
-.pp-head:hover{border-color:var(--accent,#3ee0d0);transform:translateY(-2px)}
-.pp-head .pp-pic{position:absolute;right:0;bottom:0;width:150px;height:100%;display:flex;align-items:flex-end;justify-content:flex-end}
+/* Box-Überschriften der Flowcharts: groß, kursiv, Verlauf wie die H1 (rechts Luft, sonst schneidet der Verlauf den letzten Buchstaben ab) */
+.fc-h3{font-size:1.75rem!important;font-weight:900;line-height:1.02!important;text-transform:uppercase;letter-spacing:.01em;padding-right:.18em;background:linear-gradient(90deg,#fff 0%,#fff 45%,#5eead4 80%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(56,189,248,.35))}
+/* Unter der Item-Box: die 6 Pfade in klein */
+.fc-path{display:grid;grid-template-columns:28px minmax(74px,1fr) auto;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;color:inherit;text-decoration:none;transition:background .15s}
+.fc-path:hover{background:rgba(255,255,255,.05)}
+.fc-pk{border-radius:6px;border:1px solid rgba(0,0,0,.5)}
+.fc-path b{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-path b em{font-style:normal;font-size:.68rem;color:var(--accent,#3ee0d0);margin-left:3px}
+.fc-pu{display:flex;align-items:center}
+.fc-pu img,.fc-pu i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--c1);object-fit:cover;flex:none}
+.fc-pu img.c2{border-color:var(--c2)}.fc-pu img.c3{border-color:var(--c3)}.fc-pu img.c4{border-color:var(--c4)}.fc-pu img.c5,.fc-pu img.c7{border-color:var(--c5)}
+.fc-pu i{border:1.5px dashed var(--line);display:block}
+.fc-pu s{width:6px;height:2px;background:var(--line);flex:none}
+/* Unter der Pro-Box: die Pros nebeneinander */
+.fc-pros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 0}
+.fc-pro{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;color:inherit;text-decoration:none;text-align:center;transition:background .15s}
+.fc-pro:hover{background:rgba(255,255,255,.05)}
+.fc-pro .pp-pic.sm{width:52px;height:52px}
+.fc-pro b{font-size:.8rem;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fc-pro small{font-size:.68rem;color:var(--faint)}
+/* Pro-Karten (Auswahl): wie Tool-Kacheln – Name fett, darunter Region und Land */
+.pp-name{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pp-name>span{font-size:.95rem;font-weight:800;color:var(--accent,#3ee0d0);letter-spacing:.04em}
+.pp-name>small{font-size:.82rem;color:var(--muted)}
+.pp-name>.pp-team{text-transform:uppercase;font-weight:800;letter-spacing:.08em;color:#fff;font-size:.78rem}
+.pp-grid .tc-text{justify-content:flex-end;min-height:196px;padding-bottom:22px}
+.pp-art img{object-position:right bottom}
+.pp-grid .fc-art-img{width:150px}
+.pp-grid .tc-text{width:calc(100% - 140px)}
+.pp-grid .fc-h3{font-size:1.4rem!important}
 .pp-pic img{max-width:100%;max-height:100%;object-fit:contain;object-position:right bottom}
-.pp-ph{display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin:0 22px 22px 0;border-radius:50%;border:1px dashed var(--line);font-weight:800;font-size:1.6rem;color:var(--faint)}
-.pp-name{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.pp-name b{font-size:1.35rem;line-height:1.1}
-.pp-reg{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(62,224,208,.12);color:var(--accent,#3ee0d0)}
-.pp-page{display:grid;grid-template-columns:240px minmax(0,1fr);gap:30px;align-items:start}
+.pp-ph{display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin:0 22px 22px 0;border-radius:50%;border:1px dashed var(--line);font-weight:800;font-size:1.6rem;color:var(--faint)}.pp-page{display:grid;grid-template-columns:240px minmax(0,1fr);gap:30px;align-items:start}
 .pp-page .pp-pic{display:flex;justify-content:center;align-items:flex-end;min-height:200px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel-2),var(--panel));overflow:hidden}
 .pp-page .pp-pic img{max-height:340px}
 .pp-page .pp-ph{margin:50px auto}
-.pp-page .pp-name{flex-direction:row;align-items:center}
+.pp-page .pp-name{gap:4px}
 .pp-page .pp-name b{font-size:1.6rem}
 .pp-list{margin:0;border-top:1px solid var(--line);border-radius:14px;padding-top:8px}
 .pp-list .fc-th{width:112px;height:63px}
@@ -1524,7 +1545,7 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 .pp-pic.sm{width:44px;height:44px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--panel-2);display:flex;align-items:flex-end;justify-content:center}
 .pp-pic.sm img{width:100%;height:100%;object-fit:cover;object-position:top}
 .pp-pic.sm .pp-ph{width:100%;height:100%;margin:0;font-size:.9rem;border:0}
-@media (max-width:980px){ .pp-grid{grid-template-columns:1fr} .pp-page{grid-template-columns:1fr} .pp-page .pp-pic{max-width:260px} }
+@media (max-width:980px){ .pp-page{grid-template-columns:1fr} .pp-page .pp-pic{max-width:260px} }
 /* Progamer Match Flowchart: Video + Kurzfassung, Opener → Comps, Comp-Details, Meiden/Halten */
 .pf{margin-top:10px}
 .pf-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
@@ -1535,6 +1556,7 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 .pf-info h2{margin:10px 0 6px;font-size:1.5rem;line-height:1.15}
 .pf-stand{margin:0 0 10px;color:var(--muted);font-size:.86rem}
 .pf-sum{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.92rem;line-height:1.45}
+#gpSoon[hidden]{display:none!important}
 .pf-links{margin:12px 0 0;font-size:.82rem;color:var(--faint)}
 .pf-h{margin:34px 0 14px;font-size:1.2rem}
 .pf-flows{display:grid;gap:12px}

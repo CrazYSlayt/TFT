@@ -1,12 +1,13 @@
 // Progamer Match Flowchart (/flowcharts/tft-pro-flowchart): was die Pros spielen – je Quelle (Video, Post, Bild) ein Eintrag, neuester zuerst.
 // Units = Champion-Namen wie in data/tft-data-<Set>.js, Items = englische Item-Namen oder IDs (findItem), Augments = englische Namen.
 // t = Sekunde im Video (Sprungmarke). Texte {de, en}. Nur übernehmen, was der Pro wirklich sagt oder zeigt – eigene Einordnung steht in „take“.
-// Profile der Pros (/flowcharts/tft-pro-flowchart/<slug>): Name, Region, Bild (Hochformat, transparent), Links. Ohne Bild: Platzhalter mit Initialen
+// Profile der Pros (/flowcharts/tft-pro-flowchart/<slug>): Name, Region (EMEA, AMER, APAC, CN), Land, Team (optional), Bild (Hochformat, transparent), Links.
+// Ohne Bild: Platzhalter mit Initialen
 window.TFT_PROS = [
-  {slug: 'wasianiverson', name: 'Wasianiverson', region: 'NA', img: 'assets/img/flowcharts/pros/wasianiverson.webp',
+  {slug: 'wasianiverson', name: 'Wasianiverson', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, team: 'TFT Academy', img: 'assets/img/flowcharts/pros/wasianiverson.webp',
     links: [['YouTube', 'https://www.youtube.com/channel/UCEzbyAM4eejprw4tuCgVz4g'], ['Twitch', 'https://twitch.tv/wasianiverson'], ['X', 'https://x.com/wasianiverson']]},
-  {slug: 'sologesang', name: 'Sologesang', region: 'EUW', img: '', links: []},
-  {slug: 'broseph', name: 'Broseph', region: 'NA', img: '', links: []}
+  {slug: 'sologesang', name: 'Sologesang', region: 'EMEA', country: {de: 'Deutschland', en: 'Germany'}, img: '', links: []},
+  {slug: 'broseph', name: 'Broseph', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, img: '', links: []}
 ];
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 window.TFT_PRO_FC = [
