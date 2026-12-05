@@ -6765,7 +6765,7 @@ function csSections(){
   }
   if(CS.rerollSub){
     const tiles = CS.rerollSub.rows.map(([s, n])=>`<div class="csr-t"><span>Stage ${s}</span>${csIc(TI('reroll'), n, L('kostenlose Rerolls', 'free rerolls'), 'rr')}</div>`).join('');
-    out.push(['reroll-subscription', 'Reroll Subscription', `<p class="cs-note">${(w=>L(`Encounter${w ? ' von ' + w : ''}: Zu Beginn jeder Stage bekommst du kostenlose Shop-Rerolls.`, `${w ? w + ' encounter' : 'Encounter'}: you get free shop rerolls at the start of every stage.`))((ENCS.find(e=>e.id === 'reroll-subscription') || {}).ch)}</p><div class="csr">${tiles}</div>` + csSrc(CS.rerollSub.src)]);
+    out.push(['reroll-subscription', 'Reroll Subscription', `<p class="cs-note">${(w=>L(`Encounter${w ? ' von ' + w : ''}: Zu Beginn jeder Stage bekommst du kostenlose Shop-Rerolls.`, `${w ? w + ' encounter' : 'Encounter'}: you get free shop rerolls at the start of every stage.`))(encCh('reroll-subscription'))}</p><div class="csr">${tiles}</div>` + csSrc(CS.rerollSub.src)]);
   }
   // Emblem-Rezepte: Pfannenwender bzw. Bratpfanne + Komponente (aus den offiziellen Item-Daten)
   const em = ITEMS.filter(i=>i.cat==='emblem' || /Tacticians/.test(i.id)), byComp = {};   // Taktiker-Items gehören ins Rezept-Raster
