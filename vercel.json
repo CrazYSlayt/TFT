@@ -209,8 +209,6 @@
     { "source": "/en/bedingungen", "destination": "/en/terms", "permanent": true },
     { "source": "/en/bedingungen/:rest*", "destination": "/en/terms/:rest*", "permanent": true },
     { "source": "/en/tft-patch-countdown", "destination": "/en/tft-next-patch-countdown", "permanent": true },
-    { "source": "/cheatsheet/tft-reroll-subscription", "destination": "/cheatsheet", "permanent": true },
-    { "source": "/en/cheatsheet/tft-reroll-subscription", "destination": "/en/cheatsheet", "permanent": true },
     { "source": "/patches/17-:n", "destination": "/patches", "permanent": true },
     { "source": "/en/patches/17-:n", "destination": "/en/patches", "permanent": true },
     { "source": "/patches/set-19-pbe", "destination": "/patches", "permanent": true },
