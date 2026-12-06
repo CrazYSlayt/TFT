@@ -1607,7 +1607,7 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 /* Pro-Profil: Patch-Matchpläne | Comp-Matchpläne nebeneinander, auf dem Handy untereinander */
 .pp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .pp-col{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 14px 10px;border-radius:14px;border:1px solid rgba(94,234,212,.18);background:rgba(4,16,26,.55)}
-.pp-col h3{margin:0;font:900 italic 1.05rem/1.2 var(--ff-head,inherit);text-transform:uppercase;color:#fff;padding-right:.2em}
+.pp-col h3{margin:0;font:900 italic clamp(1.2rem,1.7vw,1.6rem)/1.15 var(--ff-head,inherit);text-transform:uppercase;color:#5eead4;padding-right:.2em;text-shadow:0 0 18px rgba(94,234,212,.35)}
 .pp-col-s{margin:0 0 6px;font-size:.78rem;color:var(--faint)}
 @media (max-width:700px){ .pp-cols{grid-template-columns:minmax(0,1fr)} }   /* lange Titel kürzen statt die Seite zu verbreitern */
 /* Progamer Match Flowchart: Video + Kurzfassung, Opener → Comps, Comp-Details, Meiden/Halten */
@@ -1622,7 +1622,12 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pf-sum{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.92rem;line-height:1.45}
 #gpSoon[hidden]{display:none!important}
 .pf-links{margin:12px 0 0;font-size:.82rem;color:var(--faint)}
-.pf-h{margin:34px 0 14px;font-size:1.2rem}
+/* Abschnitts-Überschriften der Pro-Flowcharts und im Profil: groß, im Verlauf wie die H1 (Wunsch CrazYSlayt 6.12.: sollen ins Auge springen).
+   Kursiv + background-clip:text schneidet den letzten Buchstaben ab → rechts Platz lassen */
+.pf-h{display:flex;align-items:center;gap:14px;margin:48px 0 18px;font:900 italic clamp(1.55rem,2.4vw,2.3rem)/1.1 var(--ff-head,inherit);text-transform:uppercase;letter-spacing:-.01em}
+.pf-h::before{content:"";flex:none;width:6px;align-self:stretch;min-height:1.1em;border-radius:3px;background:linear-gradient(180deg,#5eead4,#38bdf8);box-shadow:0 0 14px rgba(56,189,248,.55)}
+.pf-h{background:linear-gradient(90deg,#fff 0%,#fff 35%,#5eead4 70%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.25em;width:fit-content;max-width:100%}
+.pf-h::before{-webkit-text-fill-color:initial}
 .pf-flows{display:grid;gap:12px}
 .pf-row{display:grid;grid-template-columns:minmax(0,1.35fr) 34px minmax(0,1fr);gap:12px;align-items:center}
 .pf-op,.pf-comp,.pf-card{background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
