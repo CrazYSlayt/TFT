@@ -2246,8 +2246,11 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .art-a:hover::after{transform:translateX(2px)}
 /* Überschriften im Artikel: größer und gut lesbar, Abschnitte mit Akzentstrich */
 .ag-art h2{font-size:clamp(1.6rem,2.6vw,2.15rem);line-height:1.12;letter-spacing:.01em;margin-bottom:16px}
-.ag-art .ts-main h3,.nw-art .ts-main h2{position:relative;margin:30px 0 12px;padding-left:14px;font-size:clamp(1.25rem,1.8vw,1.5rem);line-height:1.2;letter-spacing:.015em;color:#fff}
-.ag-art .ts-main h3::before,.nw-art .ts-main h2::before{content:"";position:absolute;left:0;top:.12em;bottom:.12em;width:4px;border-radius:3px;background:linear-gradient(180deg,#2ee6d6,#a78bfa)}
+/* Zwischenüberschriften in Guides, Artikeln, News und Tool-Texten: wie .pf-h (Wunsch CrazYSlayt 6.12.: „sollen ins Auge springen“) –
+   groß, kursiv, Großbuchstaben, Verlauf Weiß → Cyan, leuchtender Balken links. Kursiv + background-clip:text → rechts Platz lassen */
+.ag-art .ts-main h3,.nw-art .ts-main h2{position:relative;width:fit-content;max-width:100%;margin:38px 0 14px;padding:0 .25em 0 20px;font:900 italic clamp(1.4rem,2.1vw,2rem)/1.12 var(--ff-head,inherit);text-transform:uppercase;letter-spacing:-.005em;
+  background:linear-gradient(90deg,#fff 0%,#fff 35%,#5eead4 70%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ag-art .ts-main h3::before,.nw-art .ts-main h2::before{content:"";position:absolute;left:0;top:.06em;bottom:.06em;width:6px;border-radius:3px;background:linear-gradient(180deg,#5eead4,#38bdf8);box-shadow:0 0 14px rgba(56,189,248,.55)}
 .ag-art .art-bh{font-size:1.2rem}
 .ag-art .art-col h4{font-size:1.05rem}
 /* Anfänger-Guide (gdBeginnerHTML): Kennzahlen in vier Spalten, Ablauf einer Stage, Zinsstufen mit Münzen, Kostenstufen, Sterne, zwei Spielweisen */
@@ -3274,6 +3277,16 @@ a.cs-side-h:hover{color:var(--accent-2)}
 .ctr-fae td,.ctr-fae th{text-align:center;vertical-align:middle}
 .ctr-fae td small{display:block;font-size:.78rem;color:#9fb3c0}
 .ctr-fae td .ctr-v{justify-content:center}
+/* Illbeats: oben 2/3 Illbeats (weiß), darunter 4 Illbeats (orange) */
+.cib-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 8px;font-weight:800;font-size:.9rem}
+.cib-leg span{display:inline-flex;align-items:center;gap:7px;color:#fff}
+.cib-leg i{width:12px;height:12px;border-radius:3px;background:#fff}
+.cib-leg .o{color:#ff9f43}.cib-leg .o i{background:#ff9f43}
+.cib td,.cib th{text-align:center;vertical-align:middle}
+.cib-h{display:inline-flex;align-items:center;gap:6px}
+.cib td b{display:block;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.cib td small{display:block;color:#ff9f43;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.cib td.cib-db{font-weight:900;color:#5eead4;font-size:1.05rem}
 .ctr-fae .no{color:var(--faint);font-weight:700}
 .ctr-fae .th{font:800 1.1rem/1 var(--ff-head);color:#fff;font-variant-numeric:tabular-nums}
 .ctr-fae .emb{background:rgba(242,193,78,.06)}

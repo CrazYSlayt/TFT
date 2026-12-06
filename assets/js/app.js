@@ -5267,7 +5267,7 @@ function agArticle(){
       ${card('/tools/tft-dps-rechner', `<img src="${toolArtSrc('dps', true)}" alt="" width="40" height="40">`, L('DPS-Rechner', 'DPS calculator'), L('Welcher Item-Build gewinnt?', 'Which item build wins?'))}
       ${card('/tft-team-builder', `<img src="${toolArtSrc('teambuilder', true)}" alt="" width="40" height="40">`, 'Team Builder', L('Board planen und teilen', 'Plan and share your board'))}
     </div>
-    <p class="art-note">${L(`Stand: Set ${S}${PT ? ' · Patch ' + PT : ''} · Quelle der Zahlen: ${CS.augments.src}`, `As of Set ${S}${PT ? ' · patch ' + PT : ''} · source of the numbers: ${CS.augments.src}`)}</p>
+    <p class="art-note">${L(`Stand: Set ${S}${PT ? ' · Patch ' + PT : ''}`, `As of Set ${S}${PT ? ' · patch ' + PT : ''}`)}</p>
   </div>
   <aside class="ts-side art-side">
     <nav class="art-toc" aria-label="${L('Inhalt', 'Contents')}"><b>${L('Inhalt', 'Contents')}</b>
@@ -5613,8 +5613,7 @@ function drArticle(){
       <li>${L('Lies ab, welche Komponenten am wahrscheinlichsten als Nächstes kommen, und plan deine Items danach.', 'Read which components are most likely to come next and plan your items around them.')}</li>
     </ol>`;
   return artFrame({id:'ts-drops', h2:L(`TFT Item-Drop-Chance Set ${S}: Welche Komponente kommt als Nächstes?`, `TFT item drop odds Set ${S}: which component comes next?`), og:L('tft-item-drop-chance', 'tft-item-drop-odds'),
-    alt:L('TFT Item-Drop-Chance: Welche Komponente kommt? – kostenloses Tool von TFTClimb', 'TFT item drop odds: which component is next? – free tool by TFTClimb'), body, sec, faq, tools:['dps', 'builder', 'augments', 'rolldown'],
-    src:LOOT ? L('Beute-Tabelle: ', 'Loot table: ') + esc(LOOT.source) : ''});
+    alt:L('TFT Item-Drop-Chance: Welche Komponente kommt? – kostenloses Tool von TFTClimb', 'TFT item drop odds: which component is next? – free tool by TFTClimb'), body, sec, faq, tools:['dps', 'builder', 'augments', 'rolldown']});   // keine Quellenangabe (eigene aufbereitete Daten)
 }
 
 // Tierlist-Maker: kurz – was du ranken kannst, Ideen, Anleitung
@@ -6612,7 +6611,7 @@ const CS = TFT_CUSTOM_SET.cheats || {};
 const CS_SHOW_CAROUSEL = false;
 const csPct = p => fmtNum(Math.round(p * 10) / 10) + L(' %', '%');
 const csTable = (head, rows, cls='') => `<div class="cs-wrap"><table class="cs-table ${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const csSrc = s => s && !/little buddy/i.test(s) ? `<p class="cs-src">${L('Quelle', 'Source')}: ${esc(s)}</p>` : '';   // Little Buddy Bot wird nicht als Quelle genannt
+const csSrc = s => '';   // Cheatsheets nennen keine Quellen (eigene aufbereitete Cheatsheets, Infos frei zugänglich)
 const CS_AUG = {S:['s', 'Silber', 'Silver'], G:['g', 'Gold', 'Gold'], P:['p', 'Prismatisch', 'Prismatic']};
 // Spielnahe Darstellung (Vorbild: Little Buddy Bot): große Zahlen, Kostenfarben als Schrift, Symbole statt Fließtext, Einheit direkt am Wert
 // Offizielle Riot-Symbole (assets/icons/tft, aus den Spieldaten über CommunityDragon): Gold, Reroll, XP, Ambosse, Beutekugeln
@@ -7033,6 +7032,16 @@ function csTraitBody(t){
       <div class="ctr-inp">${a.list.flatMap(x=>b.list.map(y=>`<div class="ctr-pair"><span>${pic(x, 48)}<i>+</i>${pic(y, 48)}</span><b>${csTL(x[1])} + ${csTL(y[1])}</b></div>`)).join('')}</div>
       <ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>${t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
   }
+  // Illbeats: Dezibel-Tabelle – je Zelle oben (weiß) 2 oder 3 Illbeats, darunter (orange) 4 Illbeats = Mix × mult
+  if(t.type==='illbeats'){
+    const n3 = v => { const s = String(Math.round(v * 1000) / 1000); return (EN ? s : s.replace('.', ',')) + L(' %', '%'); };
+    const ic = k => k === 'gold' ? `<img class="cax-si" src="${TI('gold')}" alt="" width="18" height="18">` : csSt(k);
+    const cols = [['hp', 'Leben', 'Health'], ['ad', 'Angriffsschaden', 'Attack Damage'], ['ap', 'Fähigkeitsstärke', 'Ability Power'], ['gold', 'Gold-Chance pro Kill', 'Gold Chance on Kill']];
+    const leg = `<div class="cib-leg"><span><i></i>${L('(2) und (3) Illbeats', '(2) and (3) Illbeats')}</span><span class="o"><i></i>${L('(4) Illbeats', '(4) Illbeats')}</span></div>`;
+    const tab = `<div class="cs-wrap"><table class="cs-table cib"><thead><tr><th>dB</th>${cols.map(([k, de, en])=>`<th><span class="cib-h">${ic(k)}${L(de, en)}</span></th>`).join('')}</tr></thead><tbody>
+      ${t.mix.map(([db, ...v])=>`<tr><td class="cib-db">${db}</td>${v.map(x=>`<td><b>${n3(x)}</b><small>${n3(x * t.mult)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div><ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>${leg}${tab}${(t.tables || []).map(csTableHTML).join('')}`;
+  }
   if(t.type==='info') return csInfoCards(t.rows);
   if(t.type==='lux') return `<div class="ctr-lux">${csChTile('Lux', 56)}<div><b>Lux · ${L('Grundeffekt', 'Base')}</b>${t.base.map(x=>`<p>${csTL(x)}</p>`).join('')}</div></div>
     <div class="ctr-lt">${t.rows.filter(([n])=>traitBy[n]).map(([n, fx])=>`<div class="ctr-ltr">${csTrIc(n, 44)}<div><b>${esc(n)}</b><p>${csTL(fx)}</p></div></div>`).join('')}</div>`;
@@ -7171,7 +7180,7 @@ function csLinks(keys){
     return artCard(csHref(k), ic, esc(csName(k)), m.st ? 'Cheatsheet · Stage ' + esc(m.st) : m.d ? L(m.d[0], m.d[1]) : 'Cheatsheet'); }).join('')}</div>`;
 }
 const CS_ART = {
-  illbeats: S=>{ const t = csTrt('illbeats'); if(!t.table) return null;
+  illbeats: S=>{ const t = csTrt('illbeats'); if(!t.mix) return null;
     return {h:L(`Illbeats in TFT Set ${S}: Dezibel richtig verteilen`, `Illbeats in TFT Set ${S}: how to spend your decibels`),
     i:L('Illbeats gibt dir einen Mixer: Du verteilst Dezibel auf Leben, Angriffsschaden, Fähigkeitsstärke und die Chance, dass Kills Gold droppen. Die Tabelle zeigt, was jedes Dezibel bringt – einmal mit 2 oder 3 Illbeats und einmal mit 4, wo der Mix 65 % stärker ist.', 'Illbeats gives you a mixer: you spread decibels over health, attack damage, ability power and the chance that kills drop gold. The table shows what each decibel gives – once with 2 or 3 Illbeats and once with 4, where the mix is 65% stronger.'),
     st:[['10 / 15 / 18', L('Dezibel bei 2 / 3 / 4 Illbeats', 'decibels at 2 / 3 / 4 Illbeats')], ['+65 %', L('stärkerer Mix bei 4 Illbeats', 'stronger mix at 4 Illbeats'), 'g'], ['50 %', L('des Mix für dein restliches Team', 'of the mix for the rest of your team')]],
@@ -8480,7 +8489,7 @@ const csIco = id => { const m = CS_META[id] || {}; return m.trait ? csTrIc(m.tra
 const csName = id => { const m = CS_META[id]; return m ? L(m.s[0], m.s[1]) : id; };
 // Startseite (/cheatsheet): Reiter mit Karten. „TFTClimb Priority“ = unsere wichtigsten Tabellen (stehen zusätzlich in ihrer Gruppe).
 // Pro Reiter zuerst 9 Karten (bei 2 Spalten 8, damit keine einzelne Karte in der letzten Reihe steht), der Rest über „Alle … ansehen“
-const CS_PRIO = [['TFTClimb Priority', 'TFTClimb Priority'], ['power', 'augments', 'damage', 'coven', 'call-to-chaos', 'solo']];
+const CS_PRIO = [['TFTClimb Priority', 'TFTClimb Priority'], ['power', 'augments', 'damage', 'coven', 'call-to-chaos', 'solo', 'item-builds-4', 'unlocks', 'twisted-fate', 'true-damage', 'patch-schedule']];
 const CS_IC_TRAIT = '<path d="M12 3c2.5 3 6 4 8 4-1 6-3.5 10.5-8 14-4.5-3.5-7-8-8-14 2 0 5.5-1 8-4z"/><path d="M12 9v6M9 12h6"/>';   // Attribut-Wappen
 const CS_TAB_IC = ['<path d="M13 2.5L5 13.5h6.2L10 21.5l9-11.5h-6.4z"/>', '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', '<path d="M14.5 3.5l6 6-9 9-3-3z"/><path d="M8.5 15.5L4 20M6 13l5 5"/>', '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/>', CS_IC_TRAIT, '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'];
 function csCard(id, k=0){   // k = Position im Reiter: ab der 10. Karte ausgeblendet, die 9. nur bei 3 Spalten
