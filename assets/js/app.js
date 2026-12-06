@@ -8100,9 +8100,9 @@ const pfMeta = e => `${esc(nwDay(e.date))} · Patch ${esc(e.patch)}`;
 function fcItemPaths(){
   const F = gpFlows(); if(!F.length) return `<p class="fc-none">${L('Kommt mit den Item-Builds des Sets.', 'Comes with the item builds of the set.')}</p>`;
   return F.map(f=>{ const key = findItem((GP_PIC[f.id] || [f.keyIts])[0][0]);
-    const u = c => { const n = c.l.length ? c.l[0][0] : ''; return n ? `<img class="c${champBy[n].c}" src="${champImg(n) || champFallback(n)}" alt="${esc(n)}" title="${esc(n)}" width="38" height="38" loading="lazy">` : '<i></i>'; };
+    const u = c => { const n = c.l.length ? c.l[0][0] : ''; return n ? `<img class="c${champBy[n].c}" src="${champImg(n) || champFallback(n)}" alt="${esc(n)}" data-ttc="${esc(n)}" width="38" height="38" loading="lazy">` : '<i></i>'; };
     const arr = '<s aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1.5 6h8M6 2.5 9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></s>';
-    return `<a class="fc-path" href="${withLang('/flowcharts/tft-item-holder-flowchart')}#gpf-${f.id}">${key ? `<img class="fc-pk" src="${key.img}" alt="" width="40" height="40" loading="lazy">` : ''}<b>${esc({guinsoo:'Guinsoo', mana:'Mana', fighter:L('Kämpfer', 'Fighter')}[f.id.split('-')[0]] || L(f.t[0], f.t[1]))} <em>${f.sd.toUpperCase()}</em></b><span class="fc-pu">${f.cols.map(u).join(arr)}</span></a>`; }).join('');
+    return `<a class="fc-path" href="${withLang('/flowcharts/tft-item-holder-flowchart')}#gpf-${f.id}">${key ? `<img class="fc-pk" src="${key.img}" alt="" data-tti="${esc(key.id)}" width="40" height="40" loading="lazy">` : ''}<b>${esc({guinsoo:'Guinsoo', mana:'Mana', fighter:L('Kämpfer', 'Fighter')}[f.id.split('-')[0]] || L(f.t[0], f.t[1]))} <em>${f.sd.toUpperCase()}</em></b><span class="fc-pu">${f.cols.map(u).join(arr)}</span></a>`; }).join('');
 }
 // Aufklappbarer SEO-Text unter der Übersicht und unter dem Item-Holder Flowchart (Aufbau wie .tool-seo der Tools-Seite)
 function fcSeoHTML(key){
@@ -8268,16 +8268,17 @@ const PRO_FC = (window.TFT_PRO_FC || []).filter(e=>!e.set || e.set === TFT_DATA.
 const pfL = o => o ? (EN ? o.en : o.de) || o.de || '' : '';
 const pfTime = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const pfT = (e, t) => t == null ? '' : `<button type="button" class="pf-t" data-pf="${esc(e.id)}" data-t="${t}" title="${L('Im Video an diese Stelle springen', 'Jump to this point in the video')}">▶ ${pfTime(t)}</button>`;
-const pfItem = n => { const it = findItem(n); return it ? `<img src="${it.img}" alt="${esc(EN ? it.en : it.de)}" title="${esc(EN ? it.en : it.de)}" width="22" height="22" loading="lazy">` : ''; };
+// Standard-Tooltips der Seite: data-ttc (Champion) am Bild, data-tti (Item) an jedem Item
+const pfItem = n => { const it = findItem(n); return it ? `<img src="${it.img}" alt="${esc(EN ? it.en : it.de)}" data-tti="${esc(it.id)}" width="22" height="22" loading="lazy">` : ''; };
 function pfUnit(n, items){
   const c = CH_DATA[n], img = champImg(n); if(!c) return '';
-  return `<span class="pf-u c${Math.min(c.c, 5)}" title="${esc(n)}"><img src="${img}" alt="${esc(n)}" width="48" height="48" loading="lazy">${items && items.length ? `<i>${items.map(pfItem).join('')}</i>` : ''}<b>${esc(n)}</b></span>`;
+  return `<span class="pf-u c${Math.min(c.c, 5)}"><img src="${img}" alt="${esc(n)}" data-ttc="${esc(n)}" width="48" height="48" loading="lazy">${items && items.length ? `<i>${items.map(pfItem).join('')}</i>` : ''}<b>${esc(n)}</b></span>`;
 }
 const pfUnits = (l, items) => `<div class="pf-us">${l.map(n=>pfUnit(n, items && items[n])).join('')}</div>`;
 function pfEntryHTML(e){
   const V = e.video, comps = e.comps || {}, P = pfPro(e), pn = esc(P.name);
   const compChip = k => { const c = comps[k]; if(!c) return ''; const carry = c.units[0];
-    return `<a class="pf-chip" href="#pf-${esc(e.id)}-${k}" data-pf-go="pf-${esc(e.id)}-${k}"><img src="${champImg(carry)}" alt="" width="30" height="30" loading="lazy"><span><b>${esc(pfL(c.name))}</b><small>${esc(pfL(c.tag))}</small></span></a>`; };
+    return `<a class="pf-chip" href="#pf-${esc(e.id)}-${k}" data-pf-go="pf-${esc(e.id)}-${k}"><img src="${champImg(carry)}" alt="" data-ttc="${esc(carry)}" width="30" height="30" loading="lazy"><span><b>${esc(pfL(c.name))}</b><small>${esc(pfL(c.tag))}</small></span></a>`; };
   return `<article class="pf" id="pf-${esc(e.id)}">
     <div class="pf-head">
       ${V ? `<figure class="pf-vid" data-pf-vid="${esc(e.id)}"><button type="button" class="nw-yt" data-yt="${V.id}" aria-label="${L('Video abspielen', 'Play video')}: ${esc(V.title)}"><img src="${V.img}" alt="${esc(V.title)}" width="1280" height="720" loading="lazy"><i aria-hidden="true"></i></button></figure>` : ''}
@@ -8292,7 +8293,7 @@ function pfEntryHTML(e){
     ${e.order ? `<h2 class="pf-h">${esc(pfL(e.order.h))}</h2>
     <div class="pf-card pf-order"><div class="pf-top">${pfT(e, e.order.t)}</div><div class="pf-ord">${e.order.steps.map(s=>`<span class="pf-ord-s">${s.u.map(u=>pfUnit(u)).join('')}${s.s ? `<em>${'★'.repeat(s.s)}</em>` : ''}</span>`).join('<s aria-hidden="true">›</s>')}</div><p>${esc(pfL(e.order.txt))}</p></div>` : ''}
     ${e.itemPrio ? `<h2 class="pf-h">${esc(pfL(e.itemPrio.h))}</h2>
-    <div class="pf-grid">${e.itemPrio.list.map(x=>`<div class="pf-card"><div class="pf-top"><b>${esc(pfL(x.name))}</b>${pfT(e, x.t)}</div><div class="pf-its">${x.unit ? pfUnit(x.unit) : ''}${x.items.map(n=>{ const it = findItem(n); return it ? `<span class="pf-it"><img src="${it.img}" alt="" width="36" height="36" loading="lazy"><small>${esc(EN ? it.en : it.de)}</small></span>` : ''; }).join('')}</div><p>${esc(pfL(x.txt))}</p></div>`).join('')}</div>` : ''}
+    <div class="pf-grid">${e.itemPrio.list.map(x=>`<div class="pf-card"><div class="pf-top"><b>${esc(pfL(x.name))}</b>${pfT(e, x.t)}</div><div class="pf-its">${x.unit ? pfUnit(x.unit) : ''}${x.items.map(n=>{ const it = findItem(n); return it ? `<span class="pf-it"><img src="${it.img}" alt="" data-tti="${esc(it.id)}" width="36" height="36" loading="lazy"><small>${esc(EN ? it.en : it.de)}</small></span>` : ''; }).join('')}</div><p>${esc(pfL(x.txt))}</p></div>`).join('')}</div>` : ''}
     ${e.plan ? `<h2 class="pf-h">${esc(pfL(e.plan.h))}</h2>
     <div class="pf-plan">${e.plan.steps.map(s=>`<div class="pf-step"><span class="pf-st">${esc(pfL(s.stage))}</span><p>${esc(pfL(s.txt))}</p>${pfT(e, s.t)}</div>`).join('')}</div>` : ''}
     ${e.flows ? `<h2 class="pf-h">${L(`${pn}s TFT Opener und wohin er pivotet`, `${pn}'s TFT openers and where he pivots`)}</h2>
