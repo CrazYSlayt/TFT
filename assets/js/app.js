@@ -8202,7 +8202,7 @@ function renderFlowcharts(sub, p2, p3){
       // darunter als kleine Liste die letzten 2 Matchpläne des Pros (Titel + Datum · Patch)
       pro: `<div class="fc-pros">${PROS.map(p=>{ const l = PRO_FC.filter(e=>e.pro === p.slug).slice(0, 2);
         return `<div class="fc-pro"><a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(ppTeam(p))}</em>` : ''}</span></a>
-        <ul class="fc-pc-l">${l.length ? l.map(e=>`<li><a href="${withLang(pfHref(e))}"><b>${esc(pfL(e.title))}</b><small>${pfMeta(e)}</small></a></li>`).join('') : `<li class="fc-pc-none">${L('Folgt bald', 'Coming soon')}</li>`}</ul></div>`; }).join('')}</div>`
+        <ul class="fc-pc-l">${l.length ? l.map(e=>`<li><a href="${withLang(pfHref(e))}"><img src="${e.video.img}" alt="" width="160" height="90" loading="lazy"><b>${esc(pfL(e.title))}</b></a></li>`).join('') : `<li class="fc-pc-none">${L('Folgt bald', 'Coming soon')}</li>`}</ul></div>`; }).join('')}</div>`
     };
     body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item fc-item"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
       <div class="tc-text"><h3 class="fc-h3">${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
@@ -8226,8 +8226,14 @@ const ppTeam = p => typeof p.team === 'string' ? p.team : pfL(p.team);   // Team
 const ppLines = p => `<span>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</span>${p.team ? `<small class="pp-team">${esc(ppTeam(p))}</small>` : ''}`;
 const pfAvatar = p => p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="pp-ph">${esc(initials(p.name))}</span>`;
 function pfProList(p, big){
-  const l = PRO_FC.filter(e=>e.pro === p.slug);
-  return l.length ? l.map(e=>fcRow(pfHref(e), fcThumb(e.video.img), pfL(e.title), pfMeta(e))).join('') : `<p class="fc-none">${L('Noch keine Flowcharts – folgen bald.', 'No flowcharts yet – coming soon.')}</p>`;
+  const l = PRO_FC.filter(e=>e.pro === p.slug), none = `<p class="fc-none">${L('Noch keine Flowcharts – folgen bald.', 'No flowcharts yet – coming soon.')}</p>`;
+  const rows = x => x.map(e=>fcRow(pfHref(e), fcThumb(e.video.img), pfL(e.title), pfMeta(e))).join('');
+  if(!big) return l.length ? rows(l) : none;
+  // Profil: zwei Spalten – Patch-Matchpläne (ganzer Patch: Opener, Comps, Pivots) und Comp-Matchpläne (eine Comp im Detail, kind:'comp')
+  const cols = [['patch', L('Patch-Matchpläne', 'Patch game plans'), L('Was er im ganzen Patch spielt – Opener, Holds und Pivots.', 'What he plays across the patch – openers, holds and pivots.')],
+    ['comp', L('Comp-Matchpläne', 'Comp game plans'), L('Eine Comp im Detail – Items, Roll-Timings und Fehler.', 'One comp in detail – items, roll timings and mistakes.')]];
+  return `<div class="pp-cols">${cols.map(([k, h, s])=>{ const x = l.filter(e=>(e.kind || 'patch') === k);
+    return `<div class="pp-col"><h3>${h}</h3><p class="pp-col-s">${s}</p>${x.length ? rows(x) : `<p class="fc-none">${L('Noch keine – folgen bald.', 'None yet – coming soon.')}</p>`}</div>`; }).join('')}</div>`;
 }
 function renderProFc(p2, p3, crumb, fc){
   const body = $('#fcBody'), pro = p2 && PROS.find(p=>p.slug === p2), proHref = '/flowcharts/tft-pro-flowchart';

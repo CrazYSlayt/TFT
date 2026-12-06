@@ -1505,6 +1505,13 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
   .fc-grid .fc-art-match{width:250px} .fc-grid .fc-art-match img{height:313px}
   .fc-grid a.tc:has(.fc-art-match) .tc-text{width:calc(100% - 245px)}
 }
+/* Übersicht /flowcharts: flachere Boxen (Wunsch CrazYSlayt 6.12.) – Maskottchen schrumpfen mit und schauen weiter oben raus; Pro-Auswahl (pp-grid) bleibt */
+.fc-grid:not(.pp-grid) .tc{min-height:180px}
+.fc-grid:not(.pp-grid) .fc-art-match img{height:204px}
+.fc-grid:not(.pp-grid) .fc-ia-u,.fc-grid:not(.pp-grid) .fc-ia-u>img:first-child{width:70px;height:70px}
+.fc-grid:not(.pp-grid) .fc-ia-i:nth-child(3){top:34px}
+@media (min-width:1600px){ .fc-grid:not(.pp-grid) .tc{min-height:196px} .fc-grid:not(.pp-grid) .fc-art-match img{height:250px} }
+@media (max-width:600px){ .fc-grid:not(.pp-grid) .fc-art-match img{height:172px} }
 /* Item-Holder-Vorschau: Gnar mit Wutklinge + IE → Vayne mit denselben Items */
 /* Items stehen absolut rechts neben dem Champion, damit der Pfeil genau mittig unter den Champion-Bildern sitzt */
 .fc-ia{display:flex;flex-direction:column;align-items:center;gap:4px;margin-right:22px}
@@ -1557,7 +1564,9 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 /* Übersicht: unter jeder Player Card die letzten 2 Matchpläne als kleine Liste */
 .fc-pro{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fc-pc-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.fc-pc-l a{display:flex;flex-direction:column;gap:1px;padding:4px 6px;border-radius:7px;border-left:2px solid var(--accent,#3ee0d0);background:rgba(255,255,255,.035);color:inherit;text-decoration:none;transition:background .15s}
+.fc-pc-l a{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:9px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none;transition:background .15s}
+.fc-pc-l img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid rgba(94,234,212,.25)}
+.fc-pc-l b{padding:0 2px 2px}
 .fc-pc-l a:hover{background:rgba(62,224,208,.1)}
 .fc-pc-l b{font-size:.62rem;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fc-pc-l small{font-size:.55rem;line-height:1.25;color:var(--muted,#8aa0b2)}
@@ -1593,7 +1602,13 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pp-pic.sm img{width:100%;height:100%;object-fit:cover;object-position:top}
 .pp-pic.sm .pp-ph{width:100%;height:100%;margin:0;font-size:.9rem;border:0}
 @media (max-width:980px){ .pp-page{grid-template-columns:minmax(0,1fr)} .pp-page .pp-pic{max-width:260px} }
-.fc-row>span{min-width:0}   /* lange Titel kürzen statt die Seite zu verbreitern */
+.fc-row>span{min-width:0}
+/* Pro-Profil: Patch-Matchpläne | Comp-Matchpläne nebeneinander, auf dem Handy untereinander */
+.pp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pp-col{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 14px 10px;border-radius:14px;border:1px solid rgba(94,234,212,.18);background:rgba(4,16,26,.55)}
+.pp-col h3{margin:0;font:900 italic 1.05rem/1.2 var(--ff-head,inherit);text-transform:uppercase;color:#fff;padding-right:.2em}
+.pp-col-s{margin:0 0 6px;font-size:.78rem;color:var(--faint)}
+@media (max-width:700px){ .pp-cols{grid-template-columns:minmax(0,1fr)} }   /* lange Titel kürzen statt die Seite zu verbreitern */
 /* Progamer Match Flowchart: Video + Kurzfassung, Opener → Comps, Comp-Details, Meiden/Halten */
 .pf{margin-top:10px}
 .pf-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}

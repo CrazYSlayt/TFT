@@ -10,11 +10,12 @@ window.TFT_PROS = [
   {slug: 'broseph', name: 'Broseph', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, team: 'GodLike Esports', img: 'assets/img/flowcharts/pros/broseph.webp', links: []}
 ];
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
+// kind: 'patch' (Standard: ganzer Patch – Opener, Holds, Pivots) oder 'comp' (eine Comp im Detail) → eigene Spalte im Profil
 window.TFT_PRO_FC = [
   // Broseph-Coaching „Mastering Roll Timings & Item Priority“, Teil Hyperpop-Reroll 0:44–19:50 (danach Slayer-VOD, hier nicht drin).
   // Comp-Guide statt Opener-Flowchart: order (Carry-Reihenfolge), itemPrio, plan (Roll-Timings) – flows sind optional.
   {
-    id: 'broseph-set19-hyperpop', slug: 'tft-hyperpop-reroll-guide', set: 19, patch: '19.1', date: '2026-12-04',
+    id: 'broseph-set19-hyperpop', slug: 'tft-hyperpop-reroll-guide', set: 19, patch: '19.1', date: '2026-12-04', kind: 'comp',
     pro: 'broseph', title: {de: 'TFT Hyperpop Reroll Guide für Set 19', en: 'TFT Hyperpop reroll guide for set 19'},
     lead: {de: 'Broseph erklärt TFT Hyperpop Reroll: wer trägt, welche Items zuerst, wann du rollst und warum Hyperpop-Stacks mehr wert sind als Gold.',
       en: 'Broseph explains TFT Hyperpop reroll: who carries, which items first, when to roll and why Hyperpop stacks are worth more than gold.'},
