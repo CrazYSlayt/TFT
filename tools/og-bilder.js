@@ -55,6 +55,32 @@ const CHP_SHOT = `(async () => {
   return {x: (l.left + r.right - width) / 2, y: l.top + l.height / 2 - height / 2, width, height, scale: 1200 / width};
 })()`;
 
+// ---------- Flowcharts ----------
+// Vorschaubild = echter Screenshot der Seite (Wunsch CrazYSlayt 6.12.: kein eigenes Design, man soll sehen, was einen erwartet), je Sprache.
+// Seiten und Dateinamen wie FC_OG/fcOgFile in app.js: Übersicht, Item-Holder, Pro-Auswahl, Pro-Profile ab 2 Flowcharts, jeder Pro-Flowchart
+// → assets/og/flowcharts/<name>.jpg, englisch <name>-en.jpg. Nach jedem neuen Pro-Flowchart: node tools/og-bilder.js flowcharts/
+function flowchartPages(){
+  const vm = require('vm'), ctx = {window: {}}; vm.createContext(ctx);
+  const sets = fs.readFileSync(path.join(ROOT, 'data', 'sets.js'), 'utf8'), list = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)), S = (list.find(s => s.status === 'live') || list[0]).set;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', 'flowcharts-pro.js'), 'utf8'), ctx);
+  const fc = (ctx.window.TFT_PRO_FC || []).filter(e => !e.set || e.set === S), pros = ctx.window.TFT_PROS || [];
+  const file = p => { const r = p.replace(/^\/flowcharts\/?/, '').replace(/^tft-pro-flowchart\/(?=.)/, '').replace(/\//g, '-'); return 'flowcharts/' + (r || 'tft-flowcharts'); };
+  const pages = ['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart',
+    ...pros.filter(p => fc.filter(e => e.pro === p.slug).length >= 2).map(p => '/flowcharts/tft-pro-flowchart/' + p.slug),
+    ...fc.map(e => `/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`)];
+  return pages.flatMap(p => [{file: file(p), fcp: p}, {file: file(p) + '-en', fcp: '/en' + p}]);
+}
+// Läuft in der Seite: Bilder laden, Animationen beenden und den Inhaltsbereich ab den Brotkrumen im Format 1200 × 630 melden
+const FC_SHOT = `(async () => {
+  const pg = document.querySelector('#page-gameplans'), head = pg && pg.querySelector('.page-head'), sleep = ms => new Promise(r => setTimeout(r, ms)); if (!head) return null;
+  scrollTo(0, 0); await sleep(200);
+  pg.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
+  await Promise.all([...[...pg.querySelectorAll('img')].map(i => i.decode().catch(() => {})), document.fonts.ready]);
+  for (let k = 0; k < 3; k++) { document.getAnimations().forEach(a => { if (a.effect.getComputedTiming().iterations === Infinity) { a.currentTime = 0; a.pause(); } else a.finish(); }); await sleep(150); }
+  const p = pg.getBoundingClientRect(), h = head.getBoundingClientRect(), x = p.left + 8, width = p.width - 16, height = width * 630 / 1200;
+  return {x, y: Math.max(0, h.top - 14), width, height, scale: 1200 / width};
+})()`;
+
 // ---------- Rang-Seiten ----------
 // Je Rang ein Bild: Hintergrund der Rang-Seite (assets/img/rank-bg.webp), Emblem mit Schein in der Rangfarbe unter der Lichtsäule, links Name
 // und „TFT Rang“ – ohne Prozentzahlen (ändern sich mit jeder Erhebung). Deutsch → assets/og/ranks/tft-rang-<rang>.jpg, Englisch → tft-rank-<rang>.jpg
@@ -460,7 +486,7 @@ function findBrowser(){ return [path.join(process.env['ProgramFiles(x86)'] || ''
   fs.mkdirSync(path.join(OUT, 'news'), {recursive: true});
   fs.mkdirSync(path.join(OUT, 'guides'), {recursive: true});
   fs.mkdirSync(path.join(OUT, 'erklaert'), {recursive: true});
-  const jobs = [...homePages(), ...augmentPages(), ...rolldownPages(), ...toolPages(), ...nextSetPage(), ...cheatPages(), ...championPages(), ...rankPages(), ...ranksOverviewPages(), ...newsPages(), ...guidePages()].filter(j => !process.argv[2] || j.file.includes(process.argv[2]));   // optional: nur Dateien mit diesem Namensteil
+  const jobs = [...homePages(), ...augmentPages(), ...rolldownPages(), ...toolPages(), ...nextSetPage(), ...cheatPages(), ...championPages(), ...rankPages(), ...ranksOverviewPages(), ...newsPages(), ...guidePages(), ...flowchartPages()].filter(j => !process.argv[2] || j.file.includes(process.argv[2]));   // optional: nur Dateien mit diesem Namensteil
   const srv = await serve(), origin = 'http://127.0.0.1:' + srv.address().port;
   const port = 9300 + Math.floor(Math.random() * 500), prof = path.join(require('os').tmpdir(), 'tftclimb-og-' + port);
   const br = spawn(findBrowser(), ['--headless=new', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--window-size=1200,630', 'about:blank'], {stdio: 'ignore'});
@@ -498,6 +524,20 @@ function findBrowser(){ return [path.join(process.env['ProgramFiles(x86)'] || ''
         await ev(`go(${JSON.stringify(j.chp)})`); await sleep(300);
         const clip = await ev(CHP_SHOT); if (!clip) { console.warn('  ohne Seite:', j.chp); continue; }
         saveJpg(j.file, Buffer.from((await send('Page.captureScreenshot', {format: 'jpeg', quality: 78, clip})).result.data, 'base64'));
+      }
+    }
+    // 1c) Flowcharts: echte Seite auf breitem Bildschirm (je Sprache einmal laden, dann innerhalb der Seite wechseln), Ausschnitt ab den Brotkrumen
+    const fcp = jobs.filter(j => j.fcp);
+    if (fcp.length) {
+      fs.mkdirSync(path.join(OUT, 'flowcharts'), {recursive: true});
+      await send('Emulation.setDeviceMetricsOverride', {width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false});
+      let lang = '';
+      for (const j of fcp) {
+        const l = j.fcp.startsWith('/en/') ? 'en' : 'de';
+        if (l !== lang) { await send('Page.navigate', {url: origin + j.fcp}); await sleep(3500); lang = l; await ev(`document.head.insertAdjacentHTML('beforeend', '<style>#ckb{display:none!important}#ndTop{visibility:hidden!important}</style>')`); }
+        else { await ev(`go(${JSON.stringify(j.fcp.replace(/^\/en(?=\/|$)/, ''))})`); await sleep(600); }
+        const clip = await ev(FC_SHOT); if (!clip) { console.warn('  ohne Seite:', j.fcp); continue; }
+        saveJpg(j.file, Buffer.from((await send('Page.captureScreenshot', {format: 'jpeg', quality: 80, clip})).result.data, 'base64'));
       }
     }
     await send('Emulation.setDeviceMetricsOverride', {width: 1200, height: 630, deviceScaleFactor: 1, mobile: false});

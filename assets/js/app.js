@@ -8096,6 +8096,14 @@ const fcRow = (href, thumb, title, meta) => `<a class="fc-row" href="${withLang(
 const fcThumb = src => `<img class="fc-th" src="${src}" alt="" width="96" height="54" loading="lazy">`;
 const pfHref = e => `/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`;
 const pfMeta = e => `${esc(nwDay(e.date))} · Patch ${esc(e.patch)}`;
+// Vorschaubild einer Flowchart-Seite: Screenshot (tools/og-bilder.js flowchartPages – gleiche Regel für den Dateinamen), englisch mit -en
+// /flowcharts → tft-flowcharts, /flowcharts/tft-pro-flowchart/broseph/<slug> → broseph-<slug>
+const fcOgFile = p => { const r = String(p).replace(/^\/flowcharts\/?/, '').replace(/^tft-pro-flowchart\/(?=.)/, '').replace(/\//g, '-'); return 'flowcharts/' + (r || 'tft-flowcharts'); };
+const fcOgImg = p => FC_OG.has(fcOgFile(p)) ? `assets/og/${fcOgFile(p)}${EN ? '-en' : ''}.jpg` : '';
+// Seiten mit Vorschaubild: dieselbe Liste wie in tools/og-bilder.js (Übersicht, Item-Holder, Pro-Auswahl, Pro-Profile ab 2 Flowcharts, jeder Pro-Flowchart)
+const FC_OG = new Set(['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart',
+  ...(window.TFT_PROS || []).filter(p=>(window.TFT_PRO_FC || []).filter(e=>e.pro === p.slug && (!e.set || e.set === TFT_DATA.set)).length >= 2).map(p=>'/flowcharts/tft-pro-flowchart/' + p.slug),
+  ...(window.TFT_PRO_FC || []).filter(e=>!e.set || e.set === TFT_DATA.set).map(e=>`/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`)].map(fcOgFile));
 // Unter der Item-Box: die 6 Pfade des Item-Holder-Flowcharts in klein – Schlüssel-Item, Name, je Kosten ein Holder (Link springt zur Reihe)
 function fcItemPaths(){
   const F = gpFlows(); if(!F.length) return `<p class="fc-none">${L('Kommt mit den Item-Builds des Sets.', 'Comes with the item builds of the set.')}</p>`;
@@ -8245,7 +8253,7 @@ function renderProFc(p2, p3, crumb, fc){
     $('#fcH1').textContent = `${pro.name}: ${pfL(entry.title)}`;
     $('#fcLead').textContent = entry.lead ? pfL(entry.lead) : L(`Was ${pro.name} in TFT Patch ${entry.patch} spielt – Opener, Comps und Pivots aus seinem Video als TFT Flowchart erklärt.`, `What ${pro.name} plays in TFT patch ${entry.patch} – openers, comps and pivots from his video explained as a TFT flowchart.`);
     const ft = `${pro.name}: ${pfL(entry.title)}`;   // Seitentitel je Flowchart verschieden (sonst gleiche Titel bei mehreren Flowcharts eines Pros)
-    FC_CUR = {t:ft.length <= 48 ? ft : `${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent, p:pfHref(entry)};
+    FC_CUR = {t:ft.length <= 48 ? ft : `${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent, p:pfHref(entry), e:entry};   // e: Artikel + Video in den strukturierten Daten (setLd)
     body.innerHTML = pfEntryHTML(entry); return;
   }
   if(pro){   // Profil
@@ -8842,7 +8850,7 @@ function pageMeta(page, sub){
       'Withdrawal & terms for TFT coaching at TFTClimb: withdrawal policy, model form and the rules for every package.')];
     case 'gameplans': {   // Flowcharts: indexierbar; Seiten ohne Inhalt (Match-Flowchart bis zum Patch-Read, Pro-Profil ohne Flowchart) nicht
       if(FC_CUR) return [FC_CUR.t, FC_CUR.d, !!FC_CUR.ni];
-      return ['TFT Flowcharts', L('TFT Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen – auf TFTClimb.', 'TFT flowcharts for every patch: my patch read, the item holders and what the pros play – on TFTClimb.')]; }
+      return ['TFT Flowcharts', L('TFT Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen.', 'TFT flowcharts for every patch: my patch read, the item holders and what the pros play.')]; }
     case 'erklaert': {   // TFT erklärt: Artikel oder Übersicht (indexierbar, sobald ein Artikel erschienen ist)
       const a = sub && ER_BY[sub] && erOpen(sub) && ER_BY[sub].body ? ER_BY[sub] : null;
       if(a){ const x = EN && a.en ? a.en : a; return [x.title, x.meta]; }   // englische Fassung (a.en) mit eigenem Titel und Meta
@@ -8947,8 +8955,9 @@ function setMeta(page, sub){
   const nwOg = page==='setnews' ? nwBy(sub).img : '';   // News-Beitrag: Titelbild (tools/og-bilder.js)
   const erOg = page==='erklaert' && sub && erOpen(sub) ? `assets/og/erklaert/${ER_SLUG[sub]}${EN ? '-en' : ''}.jpg` : '';   // TFT erklärt: Titelbild (tools/og-bilder.js)
   const gdOg = page==='guides' && sub && GD_PLAN_BY[sub] && gdOpen(sub) && (GD_DATA[sub] || sub === 'anfaenger') ? gdHeroImg(sub) : '';   // Guide: Titelbild (tools/og-bilder.js)
+  const fcOg = page==='gameplans' ? fcOgImg(FC_CUR ? FC_CUR.p : '/flowcharts') : '';   // Flowcharts: Screenshot der Seite (tools/og-bilder.js → assets/og/flowcharts/…)
   const homeOg = 'assets/og/tftclimb' + (EN ? '-en' : '') + '.jpg';   // Standardbild (Startseite und Seiten ohne eigenes Bild): tools/og-bilder.js homePages – ersetzt den alten Vi-Chibi
-  const wide = chOg || (!chImg && (OG_TOOL[tool] || csOg || nsOg || rkOg || nwOg || gdOg || erOg || (!tool && homeOg)));
+  const wide = chOg || (!chImg && (OG_TOOL[tool] || csOg || nsOg || rkOg || nwOg || gdOg || erOg || fcOg || (!tool && homeOg)));
   const img = chOg ? location.origin + '/' + chOg : chImg || location.origin + '/' + (wide || {tierlist:'assets/tools/tierlist.webp', drops:'assets/tools/drops.webp', simulator:'assets/tools/simulator.webp'}[tool] || 'assets/img/mascot-heimer-wave.webp');
   const og = (k, v) => { headTag(`meta[property="${k}"]`, ()=>{ const m = document.createElement('meta'); m.setAttribute('property', k); return m; }).content = v; };
   og('og:title', document.title); og('og:description', desc || ''); og('og:url', url); og('og:type', 'website'); og('og:site_name', 'TFTClimb'); og('og:locale', EN ? 'en_GB' : 'de_DE'); og('og:image', img);
@@ -8995,6 +9004,15 @@ function setLd(page, sub, tool, title, desc, url, path, ogImg){
   // Cheatsheet-Unterseite, Ränge, Champions und nächstes Set: Artikel mit Hauptbild, Datenstand und Autor (wie bei den Tools)
   if(ogImg && ((page==='cheatsheet' && sub) || page==='ranks' || page==='champion' || page==='nextset')) graph.push({'@type':'WebPage', url, name:title.split(' | ')[0], primaryImageOfPage:{'@type':'ImageObject', url:ogImg, width:1200, height:630}, dateModified:TFT_DATA.generated, inLanguage:EN ? 'en' : 'de',
     author:{'@type':'Person', name:'Claudio "CrazYSlayt"', alternateName:'CrazYSlayt', jobTitle:'TFT Challenger & TFTClimb Coach', url:location.origin + withLang(PATCH_AUTHOR.href)}, publisher:org});
+  // Flowcharts: Seite mit Vorschaubild (Screenshot der Seite); Pro-Flowchart zusätzlich als Artikel über das Video des Pros + das eingebettete Video
+  if(ogImg && page==='gameplans') graph.push({'@type':'WebPage', url, name:title.split(' | ')[0], description:desc, primaryImageOfPage:{'@type':'ImageObject', url:ogImg, width:1200, height:630}, inLanguage:EN ? 'en' : 'de', publisher:org});
+  const fe = page==='gameplans' && FC_CUR && FC_CUR.e;
+  if(fe){ const P = pfPro(fe), V = fe.video;
+    graph.push({'@type':'Article', headline:title.split(' | ')[0], description:desc, datePublished:fe.date, inLanguage:EN ? 'en' : 'de', mainEntityOfPage:url, publisher:org, ...(ogImg ? {image:[ogImg]} : {}),
+      author:{'@type':'Person', name:'Claudio "CrazYSlayt"', alternateName:'CrazYSlayt', jobTitle:'TFT Challenger & TFTClimb Coach', url:location.origin + withLang(PATCH_AUTHOR.href)},
+      about:{'@type':'Person', name:P.name, ...(P.links && P.links.length ? {sameAs:P.links.map(l=>l[1])} : {})}});
+    if(V) graph.push({'@type':'VideoObject', name:V.title, description:desc, thumbnailUrl:[`https://i.ytimg.com/vi/${V.id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${V.id}/hqdefault.jpg`], uploadDate:fe.date,
+      embedUrl:`https://www.youtube-nocookie.com/embed/${V.id}`, url:`https://www.youtube.com/watch?v=${V.id}`, author:{'@type':'Person', name:P.name}}); }
   const pt = page==='patches' && patchBySlug[sub];   // Patch-Seite als Artikel mit CrazYSlayt als Autor
   if(pt) graph.push({'@type':'Article', headline:title.split(' | ')[0], description:desc, datePublished:pt.date, inLanguage:EN ? 'en' : 'de', mainEntityOfPage:url, publisher:org,
     ...(pt.img ? {image:pt.img} : {}), author:{'@type':'Person', name:'Claudio "CrazYSlayt"', alternateName:'CrazYSlayt', jobTitle:'TFT Challenger & TFTClimb Coach', url:location.origin + withLang(PATCH_AUTHOR.href)}});

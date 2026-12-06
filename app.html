@@ -920,9 +920,10 @@
       <h1 id="fcH1">TFT Flowcharts</h1>
       <p id="fcLead"></p>
     </div>
-    <div id="fcBody"></div>
-    <div class="guides" id="gpSoon" hidden></div>
-    <div id="fcSeo"></div>
+    <!-- data-pre: tools/seo-meta.js speichert den fertigen Inhalt, api/page.js schreibt ihn ins HTML (Google sieht ihn ohne JavaScript) -->
+    <div id="fcBody" data-pre="fc"></div>
+    <div class="guides" id="gpSoon" data-pre="fcgp" hidden></div>
+    <div id="fcSeo" data-pre="fcseo"></div>
   </div>
 </div>
 
