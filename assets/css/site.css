@@ -1592,7 +1592,8 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pp-pic.sm{width:44px;height:44px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--panel-2);display:flex;align-items:flex-end;justify-content:center}
 .pp-pic.sm img{width:100%;height:100%;object-fit:cover;object-position:top}
 .pp-pic.sm .pp-ph{width:100%;height:100%;margin:0;font-size:.9rem;border:0}
-@media (max-width:980px){ .pp-page{grid-template-columns:1fr} .pp-page .pp-pic{max-width:260px} }
+@media (max-width:980px){ .pp-page{grid-template-columns:minmax(0,1fr)} .pp-page .pp-pic{max-width:260px} }
+.fc-row>span{min-width:0}   /* lange Titel kürzen statt die Seite zu verbreitern */
 /* Progamer Match Flowchart: Video + Kurzfassung, Opener → Comps, Comp-Details, Meiden/Halten */
 .pf{margin-top:10px}
 .pf-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
@@ -1638,6 +1639,23 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pf-alt .pf-us{margin-top:0}
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .pf-no{border-color:rgba(247,22,110,.28)}
+/* Carry-Reihenfolge: Units mit Sternen, dazwischen › (keine Nummern) */
+.pf-ord{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px}
+.pf-ord-s{display:flex;align-items:flex-start;gap:6px;position:relative;padding:6px 8px 4px;border-radius:12px;background:rgba(255,255,255,.035)}
+.pf-ord-s .pf-u{margin:0}
+.pf-ord-s em{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.7rem;letter-spacing:-.05em;color:#ffd23f;text-shadow:0 1px 3px #000;white-space:nowrap}
+.pf-ord>s{text-decoration:none;font-size:1.5rem;font-weight:900;color:var(--accent,#3ee0d0)}
+/* Item-Priorität: Unit + große Item-Bilder mit Namen */
+.pf-its{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-top:10px}
+.pf-it{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;text-align:center}
+.pf-it img{width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.15)}
+.pf-it small{font-size:.62rem;line-height:1.15;color:var(--faint)}
+/* Roll-Timings: Stage links, Text, Zeitmarke rechts */
+.pf-plan{display:flex;flex-direction:column;gap:8px}
+.pf-step{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;border:1px solid rgba(94,234,212,.18);background:rgba(4,16,26,.6)}
+.pf-step p{margin:0}
+.pf-st{display:grid;place-items:center;min-height:34px;padding:0 8px;border-radius:9px;background:rgba(62,224,208,.12);color:var(--accent,#3ee0d0);font:900 italic .95rem/1.1 var(--ff-head,inherit);text-align:center;padding-right:.6em}
+@media (max-width:600px){ .pf-step{grid-template-columns:70px minmax(0,1fr)} .pf-step .pf-t{grid-column:2;justify-self:start} }
 /* Hold-Tierlist eines Pros: je Tier eine Reihe, Buchstabe in Tier-Farbe links */
 .pf-tl{display:flex;flex-direction:column;gap:8px}
 .pf-tl>.pf-top{justify-content:flex-end}

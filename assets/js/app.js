@@ -632,7 +632,8 @@ const PLANNER = {};
 const plannerData = () => PLANNER[TFT_DATA.set] || (PLANNER[TFT_DATA.set] = fetch(`data/planner-${TFT_DATA.set}.json`).then(r=>r.ok ? r.json() : null).catch(()=>null));
 async function plannerCode(c){
   const d = await plannerData(); if(!d) return '';
-  const units = [...new Set(c.board.filter(b=>!PLANTS[b.u]).map(b=>b.u))].filter(u=>d.codes[u] != null).slice(0, 10);
+  const cost = u => (CH_DATA[u] || {}).c || 99;   // im Planer nach Kosten sortiert (günstigste zuerst, gleiche Kosten nach Name)
+  const units = [...new Set(c.board.filter(b=>!PLANTS[b.u]).map(b=>b.u))].filter(u=>d.codes[u] != null).sort((a, b)=>cost(a) - cost(b) || a.localeCompare(b)).slice(0, 10);
   return '02' + units.map(u=>d.codes[u].toString(16).toUpperCase().padStart(3, '0')).concat(Array(10 - units.length).fill('000')).join('') + d.key;   // Hex groß wie im Spiel (klein ging nicht)
 }
 document.addEventListener('click', async e=>{
@@ -8236,8 +8237,9 @@ function renderProFc(p2, p3, crumb, fc){
   if(entry){   // einzelner Flowchart
     crumb(`<a href="${withLang(proHref)}">Pros</a>`, `<a href="${withLang(proHref + '/' + pro.slug)}">${esc(pro.name)}</a>`, esc(pfL(entry.title)));
     $('#fcH1').textContent = `${pro.name}: ${pfL(entry.title)}`;
-    $('#fcLead').textContent = L(`Was ${pro.name} in TFT Patch ${entry.patch} spielt – Opener, Comps und Pivots aus seinem Video als TFT Flowchart erklärt.`, `What ${pro.name} plays in TFT patch ${entry.patch} – openers, comps and pivots from his video explained as a TFT flowchart.`);
-    FC_CUR = {t:`${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent, p:pfHref(entry)};
+    $('#fcLead').textContent = entry.lead ? pfL(entry.lead) : L(`Was ${pro.name} in TFT Patch ${entry.patch} spielt – Opener, Comps und Pivots aus seinem Video als TFT Flowchart erklärt.`, `What ${pro.name} plays in TFT patch ${entry.patch} – openers, comps and pivots from his video explained as a TFT flowchart.`);
+    const ft = `${pro.name}: ${pfL(entry.title)}`;   // Seitentitel je Flowchart verschieden (sonst gleiche Titel bei mehreren Flowcharts eines Pros)
+    FC_CUR = {t:ft.length <= 48 ? ft : `${pro.name} TFT Flowchart · Patch ${entry.patch}`, d:$('#fcLead').textContent, p:pfHref(entry)};
     body.innerHTML = pfEntryHTML(entry); return;
   }
   if(pro){   // Profil
@@ -8287,12 +8289,18 @@ function pfEntryHTML(e){
         <p class="pf-links">${L('Quelle', 'Source')}: ${e.links.map(([n, u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>
       </div>
     </div>
-    <h2 class="pf-h">${L(`${pn}s TFT Opener und wohin er pivotet`, `${pn}'s TFT openers and where he pivots`)}</h2>
+    ${e.order ? `<h2 class="pf-h">${esc(pfL(e.order.h))}</h2>
+    <div class="pf-card pf-order"><div class="pf-top">${pfT(e, e.order.t)}</div><div class="pf-ord">${e.order.steps.map(s=>`<span class="pf-ord-s">${s.u.map(u=>pfUnit(u)).join('')}${s.s ? `<em>${'★'.repeat(s.s)}</em>` : ''}</span>`).join('<s aria-hidden="true">›</s>')}</div><p>${esc(pfL(e.order.txt))}</p></div>` : ''}
+    ${e.itemPrio ? `<h2 class="pf-h">${esc(pfL(e.itemPrio.h))}</h2>
+    <div class="pf-grid">${e.itemPrio.list.map(x=>`<div class="pf-card"><div class="pf-top"><b>${esc(pfL(x.name))}</b>${pfT(e, x.t)}</div><div class="pf-its">${x.unit ? pfUnit(x.unit) : ''}${x.items.map(n=>{ const it = findItem(n); return it ? `<span class="pf-it"><img src="${it.img}" alt="" width="36" height="36" loading="lazy"><small>${esc(EN ? it.en : it.de)}</small></span>` : ''; }).join('')}</div><p>${esc(pfL(x.txt))}</p></div>`).join('')}</div>` : ''}
+    ${e.plan ? `<h2 class="pf-h">${esc(pfL(e.plan.h))}</h2>
+    <div class="pf-plan">${e.plan.steps.map(s=>`<div class="pf-step"><span class="pf-st">${esc(pfL(s.stage))}</span><p>${esc(pfL(s.txt))}</p>${pfT(e, s.t)}</div>`).join('')}</div>` : ''}
+    ${e.flows ? `<h2 class="pf-h">${L(`${pn}s TFT Opener und wohin er pivotet`, `${pn}'s TFT openers and where he pivots`)}</h2>
     <div class="pf-flows">${e.flows.map(f=>`<div class="pf-row">
       <div class="pf-op"><div class="pf-top"><b>${esc(pfL(f.opener.name))}</b>${pfT(e, f.opener.t)}</div>${pfUnits(f.opener.units, f.opener.items)}<p>${esc(pfL(f.opener.txt))}</p></div>
       <div class="pf-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
-      <div class="pf-into">${f.into.map(compChip).join('')}</div></div>`).join('')}</div>
-    <h2 class="pf-h">${L(`Die TFT Comps von ${pn} im Detail`, `${pn}'s TFT comps in detail`)}</h2>
+      <div class="pf-into">${f.into.map(compChip).join('')}</div></div>`).join('')}</div>` : ''}
+    <h2 class="pf-h">${e.compsH ? esc(pfL(e.compsH)) : L(`Die TFT Comps von ${pn} im Detail`, `${pn}'s TFT comps in detail`)}</h2>
     <div class="pf-comps">${Object.entries(comps).map(([k, c])=>`<section class="pf-comp" id="pf-${esc(e.id)}-${k}">
       <div class="pf-top"><b>${esc(pfL(c.name))}</b><span class="pf-tag">${esc(pfL(c.tag))}</span>${c.lvl ? `<span class="pf-lvl">Level ${c.lvl}</span>` : ''}${pfT(e, c.t)}</div>
       ${pfUnits(c.units, c.items)}
@@ -8300,7 +8308,7 @@ function pfEntryHTML(e){
       ${c.cap ? `<div class="pf-alt"><span>${L('Cap', 'Cap')}</span>${pfUnits(c.cap)}</div>` : ''}
       <p>${esc(pfL(c.txt))}</p></section>`).join('')}</div>
     ${e.avoid && e.avoid.length ? `<h2 class="pf-h">${L(`Was ${pn} in TFT meidet`, `What ${pn} avoids in TFT`)}</h2>
-    <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b>${pfT(e, a.t)}</div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p>
+    <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b>${pfT(e, a.t)}</div>${pfUnits(a.units, a.items)}<p>${esc(pfL(a.txt))}</p>
       ${a.augs ? `<p class="pf-augs">${L('Nur mit', 'Only with')}: ${a.augs.map(n=>{ const g = (TFT_DATA.augments || []).find(x=>x.en === n); return esc(g ? (EN ? g.en : g.de) : n); }).join(', ')}</p>` : ''}</div>`).join('')}</div>` : ''}
     ${e.holdTL ? `<h2 class="pf-h">${L(`${pn}s TFT Hold-Tierlist für Stage 1 und 2`, `${pn}'s TFT hold tierlist for stage 1 and 2`)}</h2>
     <div class="pf-tl">${e.holdTL.t != null ? `<div class="pf-top">${pfT(e, e.holdTL.t)}</div>` : ''}${['S','A','B','C','D'].filter(t=>e.holdTL[t] && e.holdTL[t].length).map(t=>`<div class="pf-tlr" style="--tc:${TIER_COL[t]}"><b>${t}</b>${pfUnits(e.holdTL[t])}</div>`).join('')}</div>` : ''}

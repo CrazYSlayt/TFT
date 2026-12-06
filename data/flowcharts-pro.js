@@ -11,6 +11,76 @@ window.TFT_PROS = [
 ];
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 window.TFT_PRO_FC = [
+  // Broseph-Coaching „Mastering Roll Timings & Item Priority“, Teil Hyperpop-Reroll 0:44–19:50 (danach Slayer-VOD, hier nicht drin).
+  // Comp-Guide statt Opener-Flowchart: order (Carry-Reihenfolge), itemPrio, plan (Roll-Timings) – flows sind optional.
+  {
+    id: 'broseph-set19-hyperpop', slug: 'tft-hyperpop-reroll-guide', set: 19, patch: '19.1', date: '2026-12-04',
+    pro: 'broseph', title: {de: 'TFT Hyperpop Reroll Guide für Set 19', en: 'TFT Hyperpop reroll guide for set 19'},
+    lead: {de: 'Broseph erklärt TFT Hyperpop Reroll: wer trägt, welche Items zuerst, wann du rollst und warum Hyperpop-Stacks mehr wert sind als Gold.',
+      en: 'Broseph explains TFT Hyperpop reroll: who carries, which items first, when to roll and why Hyperpop stacks are worth more than gold.'},
+    links: [['YouTube', 'https://www.youtube.com/watch?v=-B5Gafm_hkE']],
+    video: {id: '-B5Gafm_hkE', img: 'assets/img/flowcharts/broseph-set19-hyperpop.webp', title: 'Mastering Roll Timings & Item Priority'},
+    sum: {
+      de: ['Seraphine trägt fast das ganze Spiel, nicht Ziggs – ihre Items haben Vorrang: Leerenstab, Morello und JG oder ein Mana-Item.',
+        'Wutklinge ist eine Falle: Nur mit Item-Augment, wenn du auf den Sieg spielst. Sonst kostet sie dich halben Morello und halben Leerenstab.',
+        'Hyperpop-Stacks sind Econ: 4 Hyperpop spielt er immer, sogar statt Seraphine – Teemo eine Runde früher macht einen großen Unterschied.',
+        'Ziel sind 4 Units mit 3 Sternen: Kobuko und Ziggs bis 3-3, Seraphine und Lulu oft auf 4-2. Danach Level aggressiv pushen.'],
+      en: ['Seraphine carries for most of the game, not Ziggs – her items come first: Void Staff, Morello and JG or a mana item.',
+        'Rageblade is a trap: only with an item augment when you play for the win. Otherwise it costs you half a Morello and half a Void Staff.',
+        'Hyperpop stacks are econ: he always plays 4 Hyperpop, even over Seraphine – Teemo one turn earlier makes a big difference.',
+        'The goal is four 3-star units: Kobuko and Ziggs by 3-3, Seraphine and Lulu often at 4-2. Then push levels aggressively.']
+    },
+    order: {t: 104, h: {de: 'TFT Hyperpop Carry: Wer laut Broseph trägt', en: 'TFT Hyperpop carry: who carries according to Broseph'},
+      steps: [{u: ['Teemo'], s: 2}, {u: ['Seraphine'], s: 3}, {u: ['Zeri', 'Nidalee'], s: 2}, {u: ['Teemo'], s: 1}, {u: ['Ziggs']}],
+      txt: {de: 'Teemo mit 2 Sternen vor Seraphine mit 3, dann 5-Kosten mit 2 Sternen wie Zeri oder Nidalee, dann Teemo mit 1 Stern – Ziggs kommt erst danach. Deshalb liegen die Items fast das ganze Spiel auf Seraphine.',
+        en: 'A 2-star Teemo above a 3-star Seraphine, then 2-star 5-costs like Zeri or Nidalee, then a 1-star Teemo – Ziggs only comes after. That is why the items sit on Seraphine for most of the game.'}},
+    itemPrio: {h: {de: 'TFT Hyperpop Items: Brosephs Priorität', en: 'TFT Hyperpop items: Broseph\'s priority'},
+      list: [
+        {name: {de: 'Zuerst auf Seraphine', en: 'First on Seraphine'}, t: 220, unit: 'Seraphine', items: ['Void Staff', 'Morellonomicon', 'Jeweled Gauntlet', "Rabadon's Deathcap"],
+          txt: {de: 'Leerenstab und Morello so schnell wie möglich. Ein Mana-Item braucht sie nicht zwingend – Leerenstab, Morello plus JG oder Rabadon reicht. Den JG gibst du später an Teemo weiter.',
+            en: 'Void Staff and Morello as fast as possible. She does not strictly need a mana item – Void Staff, Morello plus JG or Rabadon is enough. The JG can move to Teemo later.'}},
+        {name: {de: 'Danach Tank und Mana', en: 'Then tank and mana'}, t: 274, items: ['Gargoyle Stoneplate', 'Spirit Visage', 'Tear Of The Goddess'],
+          txt: {de: 'Als Nächstes Steinplatte und eine zweite Träne. Für den Tank Steinplatte oder Visage – am besten eine zweite Steinplatte.',
+            en: 'Next a Stoneplate and a second Tear. For the tank Stoneplate or Visage – best is a second Stoneplate.'}},
+        {name: {de: 'Karussell: Träne', en: 'Carousel: Tear'}, t: 337, items: ['Tear Of The Goddess'],
+          txt: {de: 'Vom Karussell nimmt er die Träne – für den Leerenstab und weitere Mana-Items. Davon kann die Comp nie genug haben.',
+            en: 'He takes Tear off the carousel – for Void Staff and more mana items. The comp always appreciates another one.'}},
+        {name: {de: 'Handschuhe', en: 'Gloves'}, t: 243, items: ['Jeweled Gauntlet', "Thief's Gloves"],
+          txt: {de: 'Handschuhe sind nur okay für Diebeshandschuhe. Lieber früh JG slammen und Runden gewinnen. Bis 3-1 warten ist okay – Diebeshandschuhe sind gut auf Lulu, Tristana oder Ziggs mit 3 Sternen.',
+            en: 'Gloves are only okay for Thief\'s Gloves. Rather slam JG early and win rounds. Waiting until 3-1 is acceptable – Thief\'s Gloves are good on a 3-star Lulu, Tristana or Ziggs.'}}
+      ]},
+    plan: {h: {de: 'TFT Hyperpop Roll-Timings von Broseph', en: 'Broseph\'s TFT Hyperpop roll timings'},
+      steps: [
+        {stage: {de: '2-3', en: '2-3'}, t: 153, txt: {de: 'Advanced Loan ist hier gut: Du willst früh rollen, und mit wenig Gold bringt dir das Gold-Polster deutlich mehr Zinsen.', en: 'Advanced Loan is good here: you want to roll early, and with little gold the gold padding gives you a lot more interest.'}},
+        {stage: {de: 'Level 4', en: 'Level 4'}, t: 441, txt: {de: 'Auf Level 4 rollt er nicht unter 40–50 Gold. Du brauchst viele 2-Kosten, und durch die zusätzlichen Duplikate triffst du die 1-Kosten leichter als sonst.', en: 'On level 4 he does not roll below 40–50 gold. You need a lot of 2-costs, and the extra dupes make the 1-costs easier to hit than usual.'}},
+        {stage: {de: '3-1', en: '3-1'}, t: 620, txt: {de: 'Nicht leveln, sondern auf Level 4 bis 50 Gold rollen. 3-Kosten-Chancen willst du nicht – so triffst du Kobuko und Ziggs mit 3 Sternen meist bis 3-3.', en: 'Do not level – roll to 50 gold on level 4. You do not want 3-cost odds – this way you usually hit 3-star Kobuko and Ziggs by 3-3.'}},
+        {stage: {de: '3-3', en: '3-3'}, t: 789, txt: {de: 'Mit 200 Hyperpop-Stacks für Ziggs und Kobuko rollen – auch auf 0 Gold, wenn du 3-2 gewonnen hast und danach weiter gewinnst.', en: 'At 200 Hyperpop stacks roll for Ziggs and Kobuko – even down to 0 gold if you won 3-2 and keep winning afterwards.'}},
+        {stage: {de: '4-2', en: '4-2'}, t: 697, txt: {de: 'Seraphine und Lulu mit 3 Sternen kommen oft hier. Bei 600 Stacks gibt es ein Duplikat, mit dem du für Lulu rollen kannst.', en: 'Seraphine and Lulu 3-star often come here. At 600 stacks you get a dupe that lets you roll for Lulu.'}},
+        {stage: {de: 'Danach', en: 'After'}, t: 1079, txt: {de: 'Sobald Tristana oder Lulu als Erste 3 Sterne hat: Level aggressiv pushen.', en: 'As soon as Tristana or Lulu hits 3-star first: push levels aggressively.'}}
+      ]},
+    compsH: {de: 'TFT Hyperpop Reroll Comp von Broseph', en: 'Broseph\'s TFT Hyperpop reroll comp'},
+    comps: {
+      hyperpop: {name: {de: 'Hyperpop Reroll', en: 'Hyperpop reroll'}, t: 1175, tag: {de: '4 × 3 Sterne', en: '4 × 3-star'}, units: ['Seraphine', 'Ziggs', 'Kobuko', 'Lulu', 'Tristana', 'Teemo'],
+        items: {Seraphine: ['Void Staff', 'Morellonomicon', 'Jeweled Gauntlet']},
+        txt: {de: 'Hyperpop- und K/DA-Reroll spielen sich laut ihm sehr ähnlich. Eine Team-Comp, in der Seraphine die schwere Arbeit macht. Landet oft auf einem sicheren 2. Platz – wenn du so snowballst, wie er es erklärt, gewinnst du deutlich mehr Kämpfe.',
+          en: 'Hyperpop and K/DA reroll play very similarly according to him. A team effort comp where Seraphine does the heavy lifting. Often converts to a comfortable second – if you snowball the way he explains, you win a lot more fights.'}}
+    },
+    avoid: [
+      {name: {de: 'Wutklinge', en: 'Rageblade'}, t: 404, units: ['Ziggs'], items: {Ziggs: ["Guinsoo's Rageblade"]},
+        txt: {de: 'Für ihn eine große Falle, in die viele tappen: Nur mit Item-Augment bauen, wenn du gewinnen willst. Sonst nimmt sie dir halben Morello und halben Leerenstab weg.',
+          en: 'A huge trap many fall into: only build it with an item augment when you play for the win. Otherwise it takes away half a Morello and half a Void Staff.'}},
+      {name: {de: 'Seraphine statt 4 Hyperpop', en: 'Seraphine over 4 Hyperpop'}, t: 535, units: ['Seraphine'],
+        txt: {de: 'Früh bringt dir Seraphine praktisch nur 1 Gold. Hast du 4 Hyperpop, spiel 4 Hyperpop – die Stacks sind mehr wert.', en: 'Early on Seraphine practically only gives you 1 gold. If you have 4 Hyperpop, play 4 Hyperpop – the stacks are worth more.'}},
+      {name: {de: 'Gold und HP zu wichtig nehmen', en: 'Valuing gold and HP too much'}, t: 1014, units: ['Kobuko', 'Ziggs'],
+        txt: {de: 'Der Fehler im Coaching: Gold und Leben zu hoch, Hyperpop-Stacks zu niedrig priorisiert. Ohne 4 Hyperpop fehlt dir genau an der Schwelle das Gold, um Ziggs und Kobuko auf 3 Sterne zu bringen.',
+          en: 'The mistake in the coaching: gold and health prioritized too high, Hyperpop stacks too low. Without 4 Hyperpop you miss exactly the breakpoint to 3-star Ziggs and Kobuko.'}}
+    ],
+    hold: [
+      {units: ['Tristana', 'Lulu'], t: 1085, txt: {de: 'Halte beide, bis klar ist, welche du zuerst auf 3 Sterne bekommst – erst dann den anderen verkaufen. Sonst verschenkst du die Chance zu highrollen, laut ihm 12–15 Gold.',
+        en: 'Hold both until you know which one you will 3-star first – only then sell the other. Otherwise you throw away the chance to high roll, about 12–15 gold according to him.'}},
+      {unit: 'Kobuko', t: 849, txt: {de: 'Lieber Kobuko-Duplikate kaufen, um Platz auf der Bank zu schaffen, und Tristana mitnehmen.', en: 'Rather buy Kobuko dupes to clear bench space and pick up the Tristana.'}}
+    ]
+  },
   // Broseph-Coaching (Q&A), Kapitel „Early Holds“ 0:06–5:45: Holds = seine Opener-Tierlist (Tab „Opener Tier List“ bei 4:56), Comps = Tab „19.1 Comp List“ (4:50, Spalte Spot = Opener)
   {
     id: 'broseph-set19-holds', slug: 'set-19-holds-opener', set: 19, patch: '19.1b', date: '2026-12-03',
