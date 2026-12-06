@@ -251,7 +251,7 @@ const PLAN = {
   'Fast 9':'Fast-9-Comp: Maximale Econ mit soliden Zwischenboards. Level 8 auf 4-1/4-2, weiter sparen und auf 5-1/5-2 Level 9 für die 5-Koster. Leben ist hier die wichtigste Ressource.',
   'Lose Streak':'Lose-Streak-Comp: Früh bewusst verlieren und Gold sowie Streak-Bonus mitnehmen, dabei Komponenten sammeln. In Phase 4 das Board mit einem großen Rolldown stabilisieren.',
 };
-const TIER_COL = {S:'#ff4655',A:'#ff8a1f',B:'#ffd23f',C:'#8ee63a',X:'#2fe0d0'};
+const TIER_COL = {S:'#ff4655',A:'#ff8a1f',B:'#ffd23f',C:'#8ee63a',D:'#8a9bb0',X:'#2fe0d0'};
 const STICKER = {1:['new','+','Neu in der Tierlist'],2:['up','▲','Steigt'],3:['down','▼','Fällt']};
 const PLANTS = Object.fromEntries(Object.keys(PLANT_IMG).map(n=>[n,1])); // Reihenfolge aus custom-<Set>.js (Builder-Links hängen davon ab)
 let comps = [], mainComps = [], compBySlug = {};
@@ -813,8 +813,8 @@ const holdTile = n => `<button class="tl-ico tl-champ" data-champ="${esc(n)}" da
 function renderHoldTL(){
   const tl = HOLD_TL[holdCost] || {}, pool = champions.filter(c=>c.c===+holdCost).map(c=>c.n);
   const q = $('#holdSearch').value.toLowerCase().trim(), hit = n => !q || n.toLowerCase().includes(q);
-  const rated = new Set(['S','A','B','C'].flatMap(t=>tl[t]||[]));
-  const rows = ['S','A','B','C'].map(t=>{ const list = (tl[t]||[]).filter(n=>champBy[n] && hit(n)); return list.length ? tierRow(t, list.map(holdTile).join('')) : ''; }).join('');
+  const rated = new Set(['S','A','B','C','D'].flatMap(t=>tl[t]||[]));
+  const rows = ['S','A','B','C','D'].map(t=>{ const list = (tl[t]||[]).filter(n=>champBy[n] && hit(n)); return list.length ? tierRow(t, list.map(holdTile).join('')) : ''; }).join('');
   const rest = pool.filter(n=>!rated.has(n) && hit(n)).sort((a,b)=>a.localeCompare(b));
   if(q && !rows && !rest.length){ $('#holdTiers').innerHTML = viSays('Kein Champion gefunden. Versuch es mit einem anderen Namen!'); return; }
   $('#holdTiers').innerHTML = (rows || (q ? '' : viSays(`Die Holds für ${holdCost}-Kosten-Champions werden gerade bewertet. Schau bald wieder rein!`)))
@@ -1988,7 +1988,8 @@ updateTlNote();
 let admTab = 'comps', admTLSel = null, admTLDrag = null, admTLq = '';
 const admTLf = {items:'craftables', alv:'1', ast:'All', hold:'1'};
 const ADM_ITEM_CATS = [['craftables','Kombiniert','craft'],['radiants','Lichtversionen','radiant'],['ornns','Artefakte','artifact'],['emblems','Embleme','emblem']];
-const ADM_TL_ROWS = ['S','A','B','C'];
+const ADM_TL_ROWS = ['S','A','B','C','D'];   // D nur bei Holds (viele Units pro Kosten, CrazYSlayt 6.12.)
+const admTLRows = () => admTab==='holds' ? ADM_TL_ROWS : ADM_TL_ROWS.slice(0, 4);
 // Bewertungen der aktuellen Auswahl (wird bei Bedarf angelegt)
 function admTLObj(){
   admEnsure();
@@ -2025,7 +2026,7 @@ function renderAdminTL(){
   const row = (k, label, ids, col) => `<div class="adm-row" style="--tc:${col}"><div class="adm-lbl"><b>${k}</b><small>${label}</small><em>${ids.length}</em></div><div class="adm-drop adm-tldrop" data-tlrow="${k}">${ids.map(admTLTile).join('') || '<span class="adm-empty">Hierher ziehen</span>'}</div></div>`;
   box.innerHTML = `<div class="toolbar adm-tlbar">${filters}<input class="input" id="admTLSearch" placeholder="Unbewertete suchen…" value="${esc(admTLq)}"></div>
     <p class="note" style="margin:0 0 12px">Ziehen oder antippen und dann eine Reihe antippen. Die Reihenfolge in einer Reihe ist die Reihenfolge auf der Seite. Zurück nach „Nicht bewertet“ entfernt die Bewertung.</p>
-    ${ADM_TL_ROWS.map(t=>row(t, t + '-Tier', (tl[t]||[]).filter(id=>admTLInfo(id)), TIER_COL[t])).join('')}
+    ${admTLRows().map(t=>row(t, t + '-Tier', (tl[t]||[]).filter(id=>admTLInfo(id)), TIER_COL[t])).join('')}
     ${row('–', 'Nicht bewertet', rest, '#4a4d63').replace('data-tlrow="–"', 'data-tlrow="none"')}`;
 }
 // Redaktion: Encounters einschätzen – passende Comps, „egal“ und ein Tipp pro Encounter (encTL)
