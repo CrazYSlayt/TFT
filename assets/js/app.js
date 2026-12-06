@@ -8198,7 +8198,10 @@ function renderFlowcharts(sub, p2, p3){
       match: `<p class="fc-none">${L('Mein Patch-Read zu Patch 19.1 folgt.', 'My patch read for patch 19.1 is coming.')}</p>`,
       items: fcItemPaths(),
       // Player Cards: Bild füllt die Karte, unten Name, „Region - Land“ und Team
-      pro: `<div class="fc-pros">${PROS.map(p=>`<a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(ppTeam(p))}</em>` : ''}</span></a>`).join('')}</div>`
+      // darunter als kleine Liste die letzten 2 Matchpläne des Pros (Titel + Datum · Patch)
+      pro: `<div class="fc-pros">${PROS.map(p=>{ const l = PRO_FC.filter(e=>e.pro === p.slug).slice(0, 2);
+        return `<div class="fc-pro"><a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(ppTeam(p))}</em>` : ''}</span></a>
+        <ul class="fc-pc-l">${l.length ? l.map(e=>`<li><a href="${withLang(pfHref(e))}"><b>${esc(pfL(e.title))}</b><small>${pfMeta(e)}</small></a></li>`).join('') : `<li class="fc-pc-none">${L('Folgt bald', 'Coming soon')}</li>`}</ul></div>`; }).join('')}</div>`
     };
     body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item fc-item"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
       <div class="tc-text"><h3 class="fc-h3">${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
@@ -8291,7 +8294,7 @@ function pfEntryHTML(e){
       <div class="pf-into">${f.into.map(compChip).join('')}</div></div>`).join('')}</div>
     <h2 class="pf-h">${L(`Die TFT Comps von ${pn} im Detail`, `${pn}'s TFT comps in detail`)}</h2>
     <div class="pf-comps">${Object.entries(comps).map(([k, c])=>`<section class="pf-comp" id="pf-${esc(e.id)}-${k}">
-      <div class="pf-top"><b>${esc(pfL(c.name))}</b><span class="pf-tag">${esc(pfL(c.tag))}</span><span class="pf-lvl">Level ${c.lvl}</span>${pfT(e, c.t)}</div>
+      <div class="pf-top"><b>${esc(pfL(c.name))}</b><span class="pf-tag">${esc(pfL(c.tag))}</span>${c.lvl ? `<span class="pf-lvl">Level ${c.lvl}</span>` : ''}${pfT(e, c.t)}</div>
       ${pfUnits(c.units, c.items)}
       ${c.alt ? `<div class="pf-alt"><span>${esc(pfL(c.alt.txt))}</span>${pfUnits(c.alt.units)}</div>` : ''}
       ${c.cap ? `<div class="pf-alt"><span>${L('Cap', 'Cap')}</span>${pfUnits(c.cap)}</div>` : ''}
@@ -8299,8 +8302,10 @@ function pfEntryHTML(e){
     ${e.avoid && e.avoid.length ? `<h2 class="pf-h">${L(`Was ${pn} in TFT meidet`, `What ${pn} avoids in TFT`)}</h2>
     <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b>${pfT(e, a.t)}</div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p>
       ${a.augs ? `<p class="pf-augs">${L('Nur mit', 'Only with')}: ${a.augs.map(n=>{ const g = (TFT_DATA.augments || []).find(x=>x.en === n); return esc(g ? (EN ? g.en : g.de) : n); }).join(', ')}</p>` : ''}</div>`).join('')}</div>` : ''}
+    ${e.holdTL ? `<h2 class="pf-h">${L(`${pn}s TFT Hold-Tierlist für Stage 1 und 2`, `${pn}'s TFT hold tierlist for stage 1 and 2`)}</h2>
+    <div class="pf-tl">${e.holdTL.t != null ? `<div class="pf-top">${pfT(e, e.holdTL.t)}</div>` : ''}${['S','A','B','C','D'].filter(t=>e.holdTL[t] && e.holdTL[t].length).map(t=>`<div class="pf-tlr" style="--tc:${TIER_COL[t]}"><b>${t}</b>${pfUnits(e.holdTL[t])}</div>`).join('')}</div>` : ''}
     ${e.hold && e.hold.length ? `<h2 class="pf-h">${L(`TFT Units, die ${pn} gern hält`, `TFT units ${pn} likes to hold`)}</h2>
-    <div class="pf-grid">${e.hold.map(h=>`<div class="pf-card">${h.t != null ? `<div class="pf-top">${pfT(e, h.t)}</div>` : ''}${pfUnits([h.unit], {[h.unit]: h.items})}<p>${esc(pfL(h.txt))}</p></div>`).join('')}</div>` : ''}
+    <div class="pf-grid">${e.hold.map(h=>{ const us = h.units || [h.unit]; return `<div class="pf-card">${h.t != null ? `<div class="pf-top">${pfT(e, h.t)}</div>` : ''}${pfUnits(us, h.unit ? {[h.unit]: h.items} : null)}<p>${esc(pfL(h.txt))}</p></div>`; }).join('')}</div>` : ''}
   </article>`;
 }
 // Zeitmarke: Video des Eintrags an dieser Stelle starten (lädt YouTube erst jetzt) und hinscrollen

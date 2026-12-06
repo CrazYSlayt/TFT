@@ -11,6 +11,94 @@ window.TFT_PROS = [
 ];
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 window.TFT_PRO_FC = [
+  // Broseph-Coaching (Q&A), Kapitel „Early Holds“ 0:06–5:45: Holds = seine Opener-Tierlist (Tab „Opener Tier List“ bei 4:56), Comps = Tab „19.1 Comp List“ (4:50, Spalte Spot = Opener)
+  {
+    id: 'broseph-set19-holds', slug: 'set-19-holds-opener', set: 19, patch: '19.1b', date: '2026-12-03',
+    pro: 'broseph', title: {de: 'TFT Holds und Opener für Set 19', en: 'TFT holds and openers for set 19'},
+    links: [['YouTube', 'https://www.youtube.com/watch?v=gISglSMsy5E']],
+    video: {id: 'gISglSMsy5E', img: 'assets/img/flowcharts/broseph-set19-holds.webp', title: 'Everything You Need to Know About Patch 19.1b'},
+    sum: {
+      de: ['Er spielt seine Holds eher gierig: Die Opener sind laut ihm nicht ausgeglichen – etwa 80 % deiner Tempo-Opener sollten einer der starken sein.',
+        'Seine Top-Opener: Swiftstriker mit Ashe, Beach Pop, Hyperpop mit Ziggs 2 und Gnar mit Pentakill.',
+        'Hast du keinen davon: verkaufen, langsam spielen und auf etwas Gutes halten – notfalls Econ spielen und Pyke rechtzeitig freischalten.',
+        'Slayer sind der nächstbeste Hold, verlieren aber gegen Swiftstriker und die vielen guten Tanks.'],
+      en: ['He plays his holds rather greedy: according to him the openers are not balanced – about 80% of your tempo openers should be one of the strong ones.',
+        'His top openers: Swiftstriker with Ashe, Beach Pop, Hyperpop with a 2-star Ziggs and Gnar with Pentakill.',
+        'If you have none of them: sell, play slow and hold towards something good – if needed, play econ and unlock Pyke in time.',
+        'Slayers are the next best hold, but they lose to Swiftstrikers and the many good tanks.']
+    },
+    flows: [
+      {opener: {name: {de: 'Swiftstriker mit Ashe', en: 'Swiftstriker with Ashe'}, t: 64, units: ['Ashe', 'Yunara', 'Ziggs', 'Kobuko'],
+        txt: {de: 'Ashe ist für ihn die beste 2-Kosten-Unit mit 1 Stern. Frühe Kämpfe dauern lange – davon profitieren Swiftstriker und Beach Pop besonders, und darauf ist das Spiel gerade nicht ausbalanciert. Mit Ashe hat er schon mehrmals 9 Siege in Folge geholt.',
+          en: 'For him Ashe is the best 1-star 2-cost unit. Early fights are slow – Swiftstriker and Beach Pop get extra value from that, and the game is not balanced around it right now. He has won 9 in a row off Ashe more than once.'}},
+        into: ['vayne', 'graves', 'swgraves', 'jinx']},
+      {opener: {name: {de: 'Beach Pop', en: 'Beach Pop'}, t: 95, units: ['Zoe', 'Taric', 'Ashe'],
+        txt: {de: 'Ganz normale Beach-Pop-Opener wie Zoe und Taric sind stark – wenn du nutzt, was der Trait macht.', en: 'Generic Beach Pop openers like Zoe and Taric are strong – if you leverage what the trait does.'}},
+        into: ['ahri', 'graves']},
+      {opener: {name: {de: 'Hyperpop mit Ziggs 2', en: 'Hyperpop with 2-star Ziggs'}, t: 111, units: ['Ziggs', 'Kobuko'],
+        txt: {de: 'Ziggs auf 2 Sternen mit Kobuko und etwas Frontman – für ihn ein sehr guter Opener.', en: 'A 2-star Ziggs with Kobuko and some Frontman – a very good opener for him.'}},
+        into: ['sera', 'ahri', 'jinx']},
+      {opener: {name: {de: 'Gnar mit Pentakill', en: 'Gnar with Pentakill'}, t: 124, units: ['Gnar', 'Olaf', 'Karthus'],
+        txt: {de: 'Pentakill ist früh richtig stark. Läuft sauber in Vayne, eine der stärkeren Comps des Patches – und eigentlich in alles: AD, AP, mit oder ohne Angriffstempo, jedes Item passt.',
+          en: 'Pentakill is really strong early. Plays smoothly into Vayne, one of the stronger comps of the patch – and into basically everything: AD, AP, attack speed or not, any item works.'}},
+        into: ['vayne']},
+      {opener: {name: {de: 'Katarina- und Renata-Tempo', en: 'Katarina and Renata tempo'}, t: 290, units: ['Katarina', 'Renata Glasc', 'Samira', 'Qiyana'],
+        txt: {de: 'Steht so in seiner Comp-Liste: Katarina, Samira + Qiyana oder Renata als AD- oder AP-Tempo.', en: 'Listed like this in his comp list: Katarina, Samira + Qiyana or Renata as AD or AP tempo.'}},
+        into: ['jhin', 'ahri']},
+      {opener: {name: {de: 'Viego-Box', en: 'Viego box'}, t: 170, units: ['Viego', 'Katarina', 'Kayn'],
+        txt: {de: 'Weitere Option, wenn keiner der Top-Opener kommt. Katarina ist gerade stärker als Kayn.', en: 'Another option if none of the top openers shows up. Katarina is stronger than Kayn right now.'}},
+        into: ['slayer']},
+      {opener: {name: {de: 'Amumu- und Malzahar-Box', en: 'Amumu and Malzahar box'}, t: 176, units: ['Amumu', 'Malzahar', 'Lux', 'Braum', 'Ekko'],
+        txt: {de: 'Mit Amumu kannst du vieles spielen. Lux ist besonders gut, Malzahar ordentlich.', en: 'You can play a variety of stuff with Amumu. Lux is especially good, Malzahar is decent.'}},
+        into: ['malz']},
+      {opener: {name: {de: "Draven- und Kai'Sa-Box", en: "Draven and Kai'Sa box"}, t: 290, units: ['Draven', "Kai'Sa"],
+        txt: {de: 'Aus seiner Comp-Liste. Beide sind S in seiner Opener-Tierlist.', en: 'From his comp list. Both are S in his opener tierlist.'}},
+        into: ['draven']}
+    ],
+    comps: {
+      ahri: {name: {de: 'Ahri Alune', en: 'Ahri Alune'}, t: 290, tag: {de: 'A-Tier', en: 'A-tier'}, units: ['Ahri', 'Alune'],
+        txt: {de: 'Einstieg laut seiner Liste: Ziggs-, Katarina-, Renata- oder Zoe-Tempo mit AP-Items.', en: 'Entry according to his list: Ziggs, Katarina, Renata or Zoe tempo with AP items.'}},
+      jhin: {name: {de: 'Jazz Jhin', en: 'Jazz Jhin'}, t: 290, tag: {de: 'A-Tier', en: 'A-tier'}, units: ['Jhin'],
+        txt: {de: 'Einstieg: Katarina, Samira + Qiyana oder Renata – AD- oder AP-Tempo.', en: 'Entry: Katarina, Samira + Qiyana or Renata – AD or AP tempo.'}},
+      vayne: {name: {de: 'Trickshot Vayne', en: 'Trickshot Vayne'}, t: 290, tag: {de: 'A-Tier', en: 'A-tier'}, units: ['Vayne'],
+        txt: {de: 'Einstieg: Gnar, Yunara oder Ashe mit Wutklinge oder Kraken.', en: 'Entry: Gnar, Yunara or Ashe with Rageblade or Kraken.'}},
+      graves: {name: {de: 'Beach Pop Graves', en: 'Beach Pop Graves'}, t: 290, tag: {de: 'A-Tier', en: 'A-tier'}, units: ['Graves'],
+        txt: {de: 'Einstieg: Ashe oder AD-Tempo mit Schwert-Items. Laut seiner Notiz die beste Emblem-Comp im Spiel: Beach Pop, Illbeats, Frontman, Renegade, Juggernaut, Arcanist, Jazz oder Rock.',
+          en: 'Entry: Ashe or AD tempo with sword items. According to his note the best emblem comp in the game: Beach Pop, Illbeats, Frontman, Renegade, Juggernaut, Arcanist, Jazz or Rock.'}},
+      swgraves: {name: {de: 'Swiftstriker-Emblem Graves', en: 'Swiftstriker emblem Graves'}, t: 290, tag: {de: 'S-Tier', en: 'S-tier'}, units: ['Graves'],
+        txt: {de: 'Mit Swiftstriker-Emblem – in seiner Comp-Liste S-Tier.', en: 'With a Swiftstriker emblem – S-tier in his comp list.'}},
+      jinx: {name: {de: 'Jazz Jinx', en: 'Jazz Jinx'}, t: 290, tag: {de: 'B-Tier', en: 'B-tier'}, units: ['Jinx'],
+        txt: {de: 'Einstieg: Yunara, Ashe oder Ziggs mit Wutklinge oder Kraken.', en: 'Entry: Yunara, Ashe or Ziggs with Rageblade or Kraken.'}},
+      sera: {name: {de: 'Hyperpop Seraphine', en: 'Hyperpop Seraphine'}, t: 290, tag: {de: 'S-Tier', en: 'S-tier'}, units: ['Seraphine', 'Ziggs'],
+        txt: {de: 'Wenn du Ziggs auf 2-1 schon auf 2 Sternen hast.', en: 'When you already have a 2-star Ziggs at 2-1.'}},
+      slayer: {name: {de: 'Viego Slayer', en: 'Viego Slayer'}, t: 290, tag: {de: 'A-Tier', en: 'A-tier'}, units: ['Viego'],
+        txt: {de: 'Aus der Viego-Box (3-Kosten-Comp).', en: 'Out of the Viego box (3-cost comp).'}},
+      malz: {name: {de: 'Malzahar Amumu', en: 'Malzahar Amumu'}, t: 290, tag: {de: 'B-Tier', en: 'B-tier'}, units: ['Malzahar', 'Amumu', 'Braum', 'Ekko'],
+        txt: {de: 'Aus der Malzahar-Box mit Amumu, Braum oder Ekko (3-Kosten-Comp).', en: 'Out of the Malzahar box with Amumu, Braum or Ekko (3-cost comp).'}},
+      draven: {name: {de: "Draven Kai'Sa", en: "Draven Kai'Sa"}, t: 290, tag: {de: 'B-Tier', en: 'B-tier'}, units: ['Draven', "Kai'Sa"],
+        txt: {de: "Aus der Draven- und Kai'Sa-Box (3-Kosten-Comp).", en: "Out of the Draven and Kai'Sa box (3-cost comp)."}}
+    },
+    avoid: [
+      {name: {de: 'Slayer als erste Wahl', en: 'Slayers as first pick'}, t: 229, units: ['Katarina', 'Kayn', 'Viego'],
+        txt: {de: 'Slayer verlieren gegen Swiftstriker und jeden guten Tank – genau das ist gerade Meta. Er hält sie nur, wenn er kein Econ machen kann und nichts Besseres hat.',
+          en: 'Slayers lose to Swiftstrikers and any good tank – exactly what is meta right now. He only holds them when he cannot make econ and has nothing better.'}},
+      {name: {de: 'D-Tier-Opener', en: 'D-tier openers'}, t: 296, units: ['Kennen', 'Illaoi', 'Lucian'],
+        txt: {de: 'Ganz unten in seiner Opener-Tierlist.', en: 'At the very bottom of his opener tierlist.'}}
+    ],
+    // Seine Opener-Tierlist: welche Units er von Stage 1 bis Stage 2 hält
+    holdTL: {t: 296,
+      S: ['Ziggs', 'Yunara', 'Viego', "Kai'Sa", 'Braum', 'Draven', 'Swain', 'Amumu'],
+      A: ['Ekko', 'Galio', 'Briar', 'Katarina', 'Lux', 'Malzahar', 'Gnar', 'Olaf', 'Taric', 'Jax', 'Qiyana', 'Nasus', 'Renekton', 'Renata Glasc', "K'Sante"],
+      B: ['Annie', 'Gragas', 'Karthus', 'Zoe', 'Syndra', 'Kayn', 'Camille', 'Varus'],
+      C: ['Lillia', 'Neeko', 'Ezreal', 'Elise', 'Sett', 'Bard', 'Senna'],
+      D: ['Kennen', 'Illaoi', 'Lucian']},
+    hold: [
+      {unit: 'Ashe', t: 64, txt: {de: 'Fehlt in seiner Liste, ist laut ihm aber „very S“ – die beste 2-Kosten-Unit mit 1 Stern.', en: 'Missing from his list, but “very S” according to him – the best 1-star 2-cost unit.'}},
+      {units: ['Amumu', 'Galio', 'Swain', 'Ekko', 'Braum'], t: 243, txt: {de: 'Gute Tanks, die gerade überall stehen – gegen sie verlieren Slayer.', en: 'Good tanks that are everywhere right now – Slayers lose to them.'}},
+      {units: ['Lux', 'Malzahar'], t: 184, txt: {de: 'Lux ist besonders gut, Malzahar ordentlich.', en: 'Lux is especially good, Malzahar is decent.'}},
+      {unit: 'Katarina', t: 263, txt: {de: 'Stärker als Kayn – wenn Slayer das Beste ist, was du bekommst, spiel es.', en: 'Stronger than Kayn – if Slayers is the best you are given, go for it.'}}
+    ]
+  },
   {
     id: 'wasianiverson-set19-flowchart', slug: 'set-19-flowchart', set: 19, patch: '19.1', date: '2026-12-04',
     pro: 'wasianiverson', title: {de: 'TFT Flowchart für Set 19', en: 'TFT flowchart for set 19'},

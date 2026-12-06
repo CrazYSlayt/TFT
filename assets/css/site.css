@@ -1554,6 +1554,14 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .fc-pc-txt b{font-size:.64rem;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc-pc-txt small{font-size:.56rem;font-weight:700;line-height:1.15;color:var(--accent,#3ee0d0)}
 .fc-pc-txt em{font-style:normal;font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;opacity:.85;line-height:1.15}
+/* Übersicht: unter jeder Player Card die letzten 2 Matchpläne als kleine Liste */
+.fc-pro{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fc-pc-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.fc-pc-l a{display:flex;flex-direction:column;gap:1px;padding:4px 6px;border-radius:7px;border-left:2px solid var(--accent,#3ee0d0);background:rgba(255,255,255,.035);color:inherit;text-decoration:none;transition:background .15s}
+.fc-pc-l a:hover{background:rgba(62,224,208,.1)}
+.fc-pc-l b{font-size:.62rem;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc-pc-l small{font-size:.55rem;line-height:1.25;color:var(--muted,#8aa0b2)}
+.fc-pc-none{padding:4px 6px;font-size:.58rem;color:var(--muted,#8aa0b2);font-style:italic}
 /* Pro-Karten (Auswahl): wie Tool-Kacheln – Name fett, darunter Region und Land */
 .pp-name{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .pp-name>span{font-size:.95rem;font-weight:800;color:var(--accent,#3ee0d0);letter-spacing:.04em}
@@ -1630,6 +1638,12 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pf-alt .pf-us{margin-top:0}
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .pf-no{border-color:rgba(247,22,110,.28)}
+/* Hold-Tierlist eines Pros: je Tier eine Reihe, Buchstabe in Tier-Farbe links */
+.pf-tl{display:flex;flex-direction:column;gap:8px}
+.pf-tl>.pf-top{justify-content:flex-end}
+.pf-tlr{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px 10px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 12%,transparent),rgba(4,16,26,.6) 40%)}
+.pf-tlr>b{display:grid;place-items:center;height:100%;min-height:46px;border-radius:9px;background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc);font:900 italic 1.5rem/1 var(--ff-head,inherit);padding-right:.1em}
+.pf-tlr .pf-us{margin-top:0}
 .pf-augs{font-size:.78rem!important}
 @media (max-width:980px){ .pf-head{grid-template-columns:1fr} .pf-comps{grid-template-columns:1fr} .pf-row{grid-template-columns:1fr} .pf-arr{transform:rotate(90deg);height:28px} }
 @media (max-width:600px){ .tc{height:180px} .tc h3{font-size:1.18rem} .tc-text{width:calc(100% - 190px)} .tc-art{width:200px;right:-8px} .tc-art img{max-height:200px} }
