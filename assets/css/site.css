@@ -1505,6 +1505,7 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
   .fc-grid .fc-art-match{width:250px} .fc-grid .fc-art-match img{height:313px}
   .fc-grid a.tc:has(.fc-art-match) .tc-text{width:calc(100% - 245px)}
 }
+#page-gameplans .page-head #fcLead{max-width:none}   /* Einleitung unter der H1 in einer Zeile (bricht nur auf schmalen Bildschirmen um) */
 /* Übersicht /flowcharts: flachere Boxen (Wunsch CrazYSlayt 6.12.) – Maskottchen schrumpfen mit und schauen weiter oben raus; Pro-Auswahl (pp-grid) bleibt */
 .fc-grid:not(.pp-grid) .tc{min-height:180px}
 .fc-grid:not(.pp-grid) .fc-art-match img{height:204px}
