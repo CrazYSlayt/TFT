@@ -4958,7 +4958,11 @@ function smTip(){
 }
 const smU = (n, cls = '') => `<span class="trc-u c${costOf(n)} ${cls}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}<small>${esc(n)}</small></span>`;
 const smVal = l => l.reduce((a, n)=>a + costOf(n) + 10 * (sm.items[n] || 0) + (sm.lock.includes(n) ? 100 : 0), 0), smGold = l => l.reduce((a, n)=>a + costOf(n), 0);
-const smRank = (a, b) => a.out.length - b.out.length || smVal(a.out) - smVal(b.out) || smGold(a.inn) - smGold(b.inn) || b.act - a.act;
+// Rein kommen zuerst Units, die eh in der Comp sind (Board, Cap, Alternativen), dann die, die man auf Level SM_LV - 1 im Shop am leichtesten findet
+// (Shop-Chance der Kostenstufe / Anzahl Champions darin): man steht lange auf 8 und will auf 9 direkt freischalten – 1-Costs findet man dort kaum (Hinweis CrazYSlayt 7.12.)
+const smCompU = () => { const c = compBySlug[sm.comp], s = c ? JSON.stringify([c.board, c.cap, c.alt, c.units4]) : ''; return new Set(s ? TRC_CH.map(x=>x.n).filter(n=>s.includes('"' + n + '"')) : []); };
+const smFind = l => { const o = SHOP && SHOP.odds[SM_LV - 2]; return o ? l.reduce((a, n)=>{ const c = costOf(n); return a + (o[c - 1] || 0) / Math.max(1, TRC_CH.filter(x=>x.c === c).length); }, 0) : -smGold(l); };
+const smRank = (a, b, cu = smRank.cu || new Set()) => a.out.length - b.out.length || smVal(a.out) - smVal(b.out) || b.inn.filter(n=>cu.has(n)).length - a.inn.filter(n=>cu.has(n)).length || smFind(b.inn) - smFind(a.inn) || b.act - a.act;
 const smSols = (list, emb = '') => { const base = new Set(sm.board); return list.map(x=>{ const us = x.u.map(i=>TRC_CH[i].n); return {us, inn:us.filter(n=>!base.has(n)), out:sm.board.filter(n=>!us.includes(n)), act:x.act, emb}; }); };
 function smCard(s){
   const emb = s.emb ? {...sm.emb, [s.emb]:(sm.emb[s.emb] || 0) + 1} : sm.emb, act = smOn(s.us, emb), was = new Set(smOn(sm.board).map(t=>t.n));
@@ -4976,6 +4980,7 @@ function smShow(){
   const head = `<div class="sm-st">${smU(SM_GOAL.champ, 'goal')}<span><b class="${n >= SM_N ? 'ok' : ''}">${n}/${SM_N} Traits</b><small>${n >= SM_N ? L(`Dein Board schaltet ${G} schon frei.`, `Your board already unlocks ${G}.`) : L(`Dir fehl${SM_N - n === 1 ? 't' : 'en'} ${SM_N - n} Trait${SM_N - n === 1 ? '' : 's'} für ${G}.`, `You need ${SM_N - n} more trait${SM_N - n === 1 ? '' : 's'} for ${G}.`)}</small></span></div>`;
   if(n >= SM_N && sm.board.length){ el.innerHTML = tip + `<div class="trc-idle sm-done">${smRing(act)}<span class="dr-ready">${L('Geschafft', 'Done')}</span><b>${L(`${G} ist frei`, `${G} unlocked`)}</b><span>${L(`Auf Level ${SM_LV} hast du ${n} Traits aktiv – ${G} taucht danach in deinem nächsten Shop auf.`, `On level ${SM_LV} you have ${n} traits active – ${G} then shows up in your next shop.`)}</span></div>`; return; }
   if(!smRes || !sm.on){ el.innerHTML = tip + `<div class="trc-idle sm-idle">${smRing(act)}<span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L(`Wie schaltest du ${G} frei?`, `How do you unlock ${G}?`)}</b><span>${L(`${G} kommt ab Level ${SM_LV} mit ${SM_N} aktiven Traits. Wähl links deine Comp – ich zeige dir, welche Units du dafür tauschst.`, `${G} comes from level ${SM_LV} with ${SM_N} active traits. Pick your comp on the left – I’ll show you which units to swap.`)}</span></div>`; return; }
+  smRank.cu = smCompU();
   const r = smRes, all = smSols(r.list).filter(s=>smOn(s.us).length >= SM_N).sort(smRank);
   if(!all.length){ el.innerHTML = tip + head + `<p class="trc-none"><b>${L('Kein Weg gefunden.', 'No way found.')}</b> ${sm.lock.length ? L('Mach weniger Units fest oder erlaube Unlocks.', 'Lock fewer units or allow unlocks.') : L('Erlaube Unlocks oder nimm ein Emblem dazu.', 'Allow unlocks or add an emblem.')}</p>`; return; }
   const k0 = all[0].out.length, grp = k => all.filter(s=>s.out.length === k);
