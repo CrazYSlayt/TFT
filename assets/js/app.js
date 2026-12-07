@@ -1697,14 +1697,34 @@ function admPickHTML(kind, c){
     const inBox = /^st\d$/.test(admArea) ? admStageUnits(c, +admArea[2]) : admArea === 'core' ? admCoreUnits(c) : [];
     const CO = [...new Set(TFT_DATA.champions.map(x=>x.c))].sort((a, b)=>a - b), tab = CO.map(String).includes(admPickTab) ? admPickTab : 'alle';
     tabs = [['alle', 'Alle', tab === 'alle'], ...CO.map(k=>[String(k), k + ' Gold', String(k) === tab])];
-    cells = TFT_DATA.champions.filter(x=>(tab === 'alle' || String(x.c) === tab) && hit(x.n)).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n)).map(x=>admHexBtn(x.n, `data-a2-champ="${esc(x.n)}"`, inBox.includes(x.n) ? '<i class="adm2-tick">✓</i>' : '')).join('');
+    cells = TFT_DATA.champions.filter(x=>(tab === 'alle' || String(x.c) === tab) && hit(x.n, ...(x.t || []))).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n)).map(x=>admHexBtn(x.n, `data-a2-champ="${esc(x.n)}"`, inBox.includes(x.n) ? '<i class="adm2-tick">✓</i>' : '')).join('');
   }
   return `<div class="adm2-pick"><div class="adm2-ptabs">${tabs.map(([k, l, on])=>`<button type="button" data-a2-tab="${k}" class="${on ? 'on' : ''}">${l}</button>`).join('')}</div>
     <input class="input adm2-q" type="search" placeholder="Suchen …" value="${esc(admPickQ)}" data-a2-q="${kind}">
     <div class="adm2-grid ${kind}" id="adm2Grid">${cells || '<p class="note">Nichts gefunden.</p>'}</div></div>`;
 }
-// Liste mit Reihenfolge (‹ ›) und Entfernen (✕)
-const admList = (arr, kind, cell, max) => arr.length ? `<ol class="adm2-list">${arr.map((v, i)=>`<li class="${max && i >= max ? 'off' : ''}"${max && i >= max ? ' title="Wird auf der Seite nicht angezeigt (nur die ersten ' + max + ')"' : ''}>${cell(v)}<span class="adm2-mv"><button type="button" data-a2-mv="${kind}:${i}:-1" aria-label="Nach vorn"${i ? '' : ' disabled'}>‹</button><button type="button" data-a2-mv="${kind}:${i}:1" aria-label="Nach hinten"${i < arr.length - 1 ? '' : ' disabled'}>›</button><button type="button" data-a2-del="${kind}:${i}" aria-label="Entfernen">✕</button></span></li>`).join('')}</ol>` : '<p class="adm2-none">Noch nichts eingetragen.</p>';
+// Liste mit Reihenfolge per Drag & Drop (Zeile an die richtige Stelle ziehen, Wunsch CrazYSlayt 7.12.) und Entfernen (✕)
+const admList = (arr, kind, cell, max) => arr.length ? `<ol class="adm2-list" data-a2-dnd="${kind}">${arr.map((v, i)=>`<li class="${max && i >= max ? 'off' : ''}"${max && i >= max ? ' title="Wird auf der Seite nicht angezeigt (nur die ersten ' + max + ')"' : ' title="Zum Verschieben ziehen"'}><i class="adm2-grip" aria-hidden="true">⠿</i>${cell(v)}<span class="adm2-mv"><button type="button" data-a2-del="${kind}:${i}" aria-label="Entfernen">✕</button></span></li>`).join('')}</ol>` : '<p class="adm2-none">Noch nichts eingetragen.</p>';
+// Drag & Drop: Zeile mit Maus oder Finger ziehen, die Liste ordnet sich live um; beim Loslassen wird gespeichert
+let admDrag = null;
+document.addEventListener('pointerdown', e=>{
+  const li = e.target.closest && e.target.closest('#admEdit .adm2-list > li'); if(!li || e.button || e.target.closest('button')) return;
+  e.preventDefault(); admDrag = {li, ol:li.parentElement, from:[...li.parentElement.children].indexOf(li)}; li.classList.add('drag');
+  try { li.setPointerCapture(e.pointerId); } catch(x){}
+});
+document.addEventListener('pointermove', e=>{
+  if(!admDrag) return; const {li, ol} = admDrag, el = document.elementFromPoint(e.clientX, e.clientY), over = el && el.closest('li');
+  if(!over || over === li || over.parentElement !== ol) return; const ch = [...ol.children];
+  if(ch.indexOf(over) > ch.indexOf(li)) over.after(li); else over.before(li);
+});
+const admDrop = () => {
+  if(!admDrag) return; const {li, ol, from} = admDrag, to = [...ol.children].indexOf(li), k = ol.dataset.a2Dnd; admDrag = null; li.classList.remove('drag');
+  const c = admBySlug(admSel); if(!c || to === from || to < 0) return;
+  if(/^units\d$/.test(k) && !Array.isArray(c[k])) c[k] = admStageUnits(c, +k[5]);
+  if(k === 'coreUnits' && !admCoreOwn(c)) c.coreUnits = admCoreUnits(c);
+  const a = c[k]; if(!Array.isArray(a)) return; a.splice(to, 0, a.splice(from, 1)[0]); admSave(); admRefresh();
+};
+document.addEventListener('pointerup', admDrop); document.addEventListener('pointercancel', admDrop);
 // Core-Units in der Redaktion: eigene Liste oder (noch) die Automatik; leere eigene Liste = wieder Automatik
 const admCoreOwn = c => Array.isArray(c.coreUnits) && c.coreUnits.length > 0;
 const admCoreUnits = c => cp2Core(c).map(b=>b.u);
@@ -1750,6 +1770,13 @@ function admAreaHTML(c){
   }
   return head;
 }
+// Redaktion: Suche mit genau einem Treffer → Enter wählt ihn, danach ist die Suche leer und bleibt im Fokus für den nächsten
+document.addEventListener('keydown', e=>{
+  const t = e.target; if(e.key !== 'Enter' || e.isComposing || !t.dataset || !t.dataset.a2Q || !t.value.trim()) return;
+  const l = [...document.querySelectorAll('#adm2Grid .adm2-pk, #adm2Grid [data-a2-champ]')]; if(l.length !== 1) return;
+  e.preventDefault(); admPickQ = ''; l[0].click();
+  const q = $('#admEdit .adm2-q'); if(q){ if(q.value){ q.value = ''; admRenderGrid(q.dataset.a2Q); } q.focus({preventScroll:true}); }
+});
 function admRenderGrid(kind){ const c = admBySlug(admSel), g = $('#adm2Grid'); if(!c || !g) return; const tmp = document.createElement('div'); tmp.innerHTML = admPickHTML(kind, c); g.innerHTML = tmp.querySelector('#adm2Grid').innerHTML; }
 // Klicks im Comp-Editor
 document.addEventListener('click', e=>{
@@ -1780,7 +1807,6 @@ document.addEventListener('click', e=>{
     if(l.length) c.coreUnits = l; else delete c.coreUnits; done(); return; }
   if((v = d('a2-units-reset')) != null){ delete c['units' + v]; done(); return; }
   if((v = d('a2-champ')) != null && /^st\d$/.test(admArea)){ const n = +admArea[2], l = admStageUnits(c, n), i = l.indexOf(v); if(i >= 0) l.splice(i, 1); else l.push(v); c['units' + n] = l; done(); return; }
-  if((v = d('a2-mv')) != null){ const [k, i, dir] = v.split(':'), a = c[k], j = +i + +dir; if(j < 0 || j >= a.length) return; [a[+i], a[j]] = [a[j], a[+i]]; done(); return; }
   if((v = d('a2-del')) != null){ const [k, i] = v.split(':'); c[k].splice(+i, 1); if(k === 'coreUnits' && !c[k].length) delete c[k]; done(); return; }
   if((v = d('a2-plan-reset')) != null){ delete c['plan' + v]; done(); return; }
   // Tausch: ersetzte Units an- und abwählen (mehrere möglich) – die Auswahl ist der Schlüssel des Packs („A+B+C“, in Board-Reihenfolge)

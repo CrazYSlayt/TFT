@@ -2354,6 +2354,8 @@ body.nd-mini .nds-fly .nds-soon{display:inline-block}
 .adm2-ta{width:100%;resize:vertical;font-family:inherit;line-height:1.45;margin-bottom:8px}
 .adm2-list{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:5px}
 .adm2-list li{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line-2);font-size:.82rem;font-weight:700}
+.adm2-list li{cursor:grab;touch-action:none;user-select:none}.adm2-list li.drag{cursor:grabbing;border-color:#2ee6d6;box-shadow:0 0 0 1px #2ee6d6,0 6px 18px rgba(0,0,0,.45);background:rgba(46,230,214,.08)}
+.adm2-grip{flex:none;color:var(--muted);font-style:normal;font-size:1rem;line-height:1;opacity:.7}.adm2-list li:hover .adm2-grip{color:#2ee6d6;opacity:1}
 .adm2-list li.off{opacity:.45}.adm2-list .hx{flex:none;width:30px;height:34.6px}
 .adm2-list img{flex:none;width:30px;height:30px;border-radius:6px}
 .adm2-list li>span:not(.adm2-n):not(.adm2-mv){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
