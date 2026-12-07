@@ -5032,34 +5032,55 @@ function ibLoad(){ try { const s = JSON.parse(localStorage.getItem(IB_KEY)); if(
 const ibSave = s => { try { localStorage.setItem(IB_KEY, JSON.stringify(s)); } catch(e){} };
 // Zu viele dB (Stufe verloren): in der Reihenfolge Leben, AD, AP, Gold wieder abziehen – wie im Spiel
 function ibFit(s){ let over = ibUsed(s) - ibDbs()[s.tier]; for(let i = 0; i < 4 && over > 0; i++){ const d = Math.min(s.db[i], over); s.db[i] -= d; over -= d; } return s; }
+// Der Mixer ist das Bild aus dem Spiel (assets/img/set19/illbeats-mixer.webp, 782×527, ohne Griffe/Zahlen/Pegel); darauf liegen an
+// denselben Stellen (Angaben in Bild-Pixeln → %): Prozentwerte, Griffe, dB-Zahlen, Pegel, Reset, Presets mit Lämpchen
+const IB_IMG = {w:782, h:527, cx:[153, 270, 387, 503], trY:[131, 335], meter:[584, 155, 56, 180], pre:[[103, 205, 87], [240, 343, 223], [412, 515, 395], [550, 651, 535]]};
+const ibX = x => (x / IB_IMG.w * 100).toFixed(3) + '%', ibY = y => (y / IB_IMG.h * 100).toFixed(3) + '%';
+const ibFmt1 = v => { const s = String(Math.round(v * 10) / 10); return (EN ? s : s.replace('.', ',')) + '%'; };   // im Bild kurz wie im Spiel
+const ibPreOn = (s, i) => { const [a, c] = IB_PRE[i], max = ibDbs()[s.tier], x = Math.min(10, Math.ceil(max / 2)), y = Math.min(10, max - x); return s.db.every((v, k)=>v === (k === a ? x : k === c ? y : 0)); };
 function ibMixerHTML(s, cs){
-  const max = ibDbs()[s.tier], used = ibUsed(s);
-  const pre = (i, cls) => { const [a, b] = IB_PRE[i]; return `<button type="button" class="ibm-pb ${cls}" data-ibpre="${i}" aria-label="${esc(L(IB_ST[a][1], IB_ST[a][2]) + ' + ' + L(IB_ST[b][1], IB_ST[b][2]))}"><i></i>${ibIc(IB_ST[a][0])}<span>+</span>${ibIc(IB_ST[b][0])}</button>`; };
-  return `<div class="ibm${cs ? ' cs' : ''}${used ? '' : ' idle'}${used >= max ? ' full' : ''}" data-ibm>
-    <p class="ibm-hint">${L('Nutz ein Preset oder stell den Mix mit den Reglern ein.', 'Use a preset, or fine tune the mix with the sliders.')}</p>
+  const max = ibDbs()[s.tier], used = ibUsed(s), I = IB_IMG, [mx, my, mw, mh] = I.meter;
+  return `<div class="ibm${cs ? ' cs' : ''}${used ? '' : ' idle'}" data-ibm>
     <div class="ibm-tier" role="group" aria-label="${L('Deine Illbeats-Stufe', 'Your Illbeats level')}">${ibDbs().map((d, i)=>`<button type="button" class="${i === s.tier ? 'on' : ''}" data-ibt="${i}" aria-pressed="${i === s.tier}"><b>(${i + 2}) Illbeats</b><small>${d} dB</small></button>`).join('')}</div>
-    <div class="ibm-desk">
-      ${IB_ST.map(([k, de, en], i)=>`<label class="ibm-ch"><span class="ibm-pct"><b data-ibp="${i}">${ibFmt(ibPct(i, s.db[i], s.tier))}</b>${ibIc(k)}</span>
-        <span class="ibm-sl"><input type="range" min="0" max="10" step="1" value="${s.db[i]}" style="--f:${s.db[i] * 10}%" data-ibs="${i}" aria-label="${L(de, en)}"></span><span class="ibm-db"><b data-ibd="${i}">${s.db[i]}</b> dB</span></label>`).join('')}
-      <div class="ibm-vu"><button type="button" class="ibm-reset" data-ibr>Reset</button><div class="ibm-seg" data-ibv>${Array.from({length:max}, (_, i)=>`<i${i < max - used ? ' class="on"' : ''}></i>`).join('')}</div><span class="ibm-db"><b data-ibu>${used}/${max}</b> dB</span></div>
+    <div class="ibm-img">
+      <p class="ibm-hint" style="left:${ibX(92)};top:${ibY(71)};height:${ibY(23)}">${L('Nutz ein Preset oder stell den Mix mit den Reglern ein.', 'Use a preset, or fine tune the mix with sliders.')}</p>
+      ${IB_ST.map(([k, de, en], i)=>{ const c = I.cx[i];
+        return `<b class="ibm-pct" style="left:${ibX(c - 66)};top:${ibY(209)};width:${ibX(36)};height:${ibY(21)}" data-ibp="${i}">${ibFmt1(ibPct(i, s.db[i], s.tier))}</b>
+        <span class="ibm-tr" data-ibtr="${i}" style="left:${ibX(c - 24)};top:${ibY(I.trY[0])};width:${ibX(48)};height:${ibY(I.trY[1] - I.trY[0])};--v:${s.db[i]}">
+          <input type="range" min="0" max="10" step="1" value="${s.db[i]}" data-ibs="${i}" aria-label="${L(de, en)} (dB)"><i class="ibm-th"></i></span>
+        <b class="ibm-dbn" style="left:${ibX(c - 40)};top:${ibY(345)};width:${ibX(32)};height:${ibY(20)}" data-ibd="${i}">${s.db[i]}</b>`; }).join('')}
+      <span class="ibm-mt" style="left:${ibX(mx)};top:${ibY(my)};width:${ibX(mw)};height:${ibY(mh)}"><i data-ibv style="height:${(max - used) / 18 * 100}%"></i></span>
+      <b class="ibm-used" style="left:${ibX(556)};top:${ibY(345)};width:${ibX(66)};height:${ibY(20)}" data-ibu>${used}/${max}</b>
+      <button type="button" class="ibm-hit" data-ibr style="left:${ibX(574)};top:${ibY(121)};width:${ibX(78)};height:${ibY(30)}" aria-label="Reset"></button>
+      ${I.pre.map(([x0, x1, led], i)=>{ const [a, b] = IB_PRE[i];
+        return `<i class="ibm-led${ibPreOn(s, i) ? ' on' : ''}" data-ibled="${i}" style="left:${ibX(led - 8)};top:${ibY(418)};width:${ibX(16)};height:${ibY(16)}"></i>
+        <button type="button" class="ibm-hit" data-ibpre="${i}" style="left:${ibX(x0)};top:${ibY(411)};width:${ibX(x1 - x0)};height:${ibY(30)}" aria-label="${esc(L('Preset', 'Preset') + ': ' + L(IB_ST[a][1], IB_ST[a][2]) + ' + ' + L(IB_ST[b][1], IB_ST[b][2]))}"></button>`; }).join('')}
     </div>
-    <div class="ibm-pre"><div><small>${L('Attack-Presets', 'Attack presets')}</small><span>${pre(0, 'atk')}${pre(1, 'atk')}</span></div><div><small>${L('Magic-Presets', 'Magic presets')}</small><span>${pre(2, 'mag')}${pre(3, 'mag')}</span></div></div>
   </div>`;
 }
 function ibDraw(el){
   const s = el._ib, max = ibDbs()[s.tier], used = ibUsed(s);
   el.querySelectorAll('[data-ibt]').forEach(b=>{ const on = +b.dataset.ibt === s.tier; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  s.db.forEach((v, i)=>{ const r = el.querySelector(`[data-ibs="${i}"]`); if(+r.value !== v) r.value = v; r.style.setProperty('--f', v * 10 + '%');
-    el.querySelector(`[data-ibd="${i}"]`).textContent = v; el.querySelector(`[data-ibp="${i}"]`).textContent = ibFmt(ibPct(i, v, s.tier)); });
+  s.db.forEach((v, i)=>{ const r = el.querySelector(`[data-ibs="${i}"]`); if(+r.value !== v) r.value = v; r.parentNode.style.setProperty('--v', v);
+    el.querySelector(`[data-ibd="${i}"]`).textContent = v; el.querySelector(`[data-ibp="${i}"]`).textContent = ibFmt1(ibPct(i, v, s.tier)); });
   el.querySelector('[data-ibu]').textContent = used + '/' + max;
-  el.querySelector('[data-ibv]').innerHTML = Array.from({length:max}, (_, i)=>`<i${i < max - used ? ' class="on"' : ''}></i>`).join('');
-  el.classList.toggle('idle', !used); el.classList.toggle('full', used >= max);
+  el.querySelector('[data-ibv]').style.height = (max - used) / 18 * 100 + '%';
+  el.querySelectorAll('[data-ibled]').forEach(l=>l.classList.toggle('on', !!used && ibPreOn(s, +l.dataset.ibled)));
+  el.classList.toggle('idle', !used);
   if(el.closest('#ibApp')) ibShow(s);
 }
-// Ein Satz Listener für alle Mixer (Tool und Cheatsheet, das Cheatsheet wird als HTML-Text gebaut)
+const ibSetDb = (el, i, v) => { const s = el._ib || (el._ib = ibLoad()), rest = ibDbs()[s.tier] - ibUsed(s) + s.db[i];
+  v = Math.max(0, Math.min(v, 10, rest)); if(v === s.db[i]) return; s.db[i] = v; ibSave(s); ibDraw(el); };
+// Ein Satz Listener für alle Mixer (Tool und Cheatsheet, das Cheatsheet wird als HTML-Text gebaut).
+// Ziehen: eigene Pointer-Logik auf der Röhre (Griff 34 von 204 px, Weg 170 px = 10 dB), Tastatur über das unsichtbare Range-Feld
 document.addEventListener('input', e=>{ const r = e.target.closest && e.target.closest('[data-ibs]'); if(!r) return;
-  const el = r.closest('[data-ibm]'), s = el._ib || (el._ib = ibLoad()), i = +r.dataset.ibs, rest = ibDbs()[s.tier] - ibUsed(s) + s.db[i];
-  s.db[i] = Math.max(0, Math.min(+r.value, 10, rest)); ibSave(s); ibDraw(el); });
+  const el = r.closest('[data-ibm]'); ibSetDb(el, +r.dataset.ibs, +r.value); if(el._ib) r.value = el._ib.db[+r.dataset.ibs]; });
+document.addEventListener('pointerdown', e=>{ const tr = e.target.closest && e.target.closest('[data-ibtr]'); if(!tr) return;
+  e.preventDefault(); const el = tr.closest('[data-ibm]'), i = +tr.dataset.ibtr, inp = tr.querySelector('input');
+  const at = ev=>{ const r = tr.getBoundingClientRect(), f = (r.bottom - ev.clientY - r.height * 17 / 204) / (r.height * 170 / 204); ibSetDb(el, i, Math.round(f * 10)); };
+  tr.setPointerCapture(e.pointerId); tr.classList.add('drag'); at(e); inp.focus({preventScroll:true});
+  const mv = ev=>at(ev), up = ()=>{ tr.classList.remove('drag'); tr.removeEventListener('pointermove', mv); tr.removeEventListener('pointerup', up); tr.removeEventListener('pointercancel', up); };
+  tr.addEventListener('pointermove', mv); tr.addEventListener('pointerup', up); tr.addEventListener('pointercancel', up); });
 document.addEventListener('click', e=>{ const el = e.target.closest && e.target.closest('[data-ibm]'); if(!el) return;
   const s = el._ib || (el._ib = ibLoad()), q = x=>e.target.closest(x); let b;
   if(b = q('[data-ibt]')){ s.tier = +b.dataset.ibt; ibFit(s); }
