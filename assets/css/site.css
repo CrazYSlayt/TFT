@@ -1691,6 +1691,18 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pf-tlr{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px 10px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 12%,transparent),rgba(4,16,26,.6) 40%)}
 .pf-tlr>b{display:grid;place-items:center;height:100%;min-height:46px;border-radius:9px;background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc);font:900 italic 1.5rem/1 var(--ff-head,inherit);padding-right:.1em}
 .pf-tlr .pf-us{margin-top:0}
+/* Comp-Tierlist eines Pros (compTL) und Augments bei Openern */
+.pf-tcs{display:flex;flex-wrap:wrap;gap:8px}
+.pf-tc{padding:6px 12px 6px 6px}
+.pf-tc b{font-size:1rem}
+.pf-tc small{font-size:.8rem}
+.pf-tlp{margin:-4px 0 12px;color:var(--muted)}
+.pf-augl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pf-aug{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.pf-aug img{border-radius:8px}
+.pf-aug b{font-size:.95rem}
+.pf-doc a{display:block;height:100%}
+.pf-doc img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;background:#f8f9fc}
 .pf-augs{font-size:.78rem!important}
 @media (max-width:980px){ .pf-head{grid-template-columns:1fr} .pf-comps{grid-template-columns:1fr} .pf-row{grid-template-columns:1fr} .pf-arr{transform:rotate(90deg);height:28px} }
 @media (max-width:600px){ .tc{height:180px} .tc h3{font-size:1.18rem} .tc-text{width:calc(100% - 190px)} .tc-art{width:200px;right:-8px} .tc-art img{max-height:200px} }

@@ -8227,6 +8227,7 @@ function fcItemArt(){
 const fcRow = (href, thumb, title, meta) => `<a class="fc-row" href="${withLang(href)}">${thumb}<span><b>${esc(title)}</b><small>${meta}</small></span></a>`;
 const fcThumb = src => `<img class="fc-th" src="${src}" alt="" width="96" height="54" loading="lazy">`;
 const pfHref = e => `/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`;
+const pfImg = e => e.img || (e.video ? e.video.img : '');   // Vorschaubild: eigenes Bild (z. B. Dokument) oder Video-Thumbnail
 const pfMeta = e => `${esc(nwDay(e.date))} · Patch ${esc(e.patch)}`;
 // Vorschaubild einer Flowchart-Seite: Screenshot (tools/og-bilder.js flowchartPages – gleiche Regel für den Dateinamen), englisch mit -en
 // /flowcharts → tft-flowcharts, /flowcharts/tft-pro-flowchart/broseph/<slug> → broseph-<slug>
@@ -8342,7 +8343,7 @@ function renderFlowcharts(sub, p2, p3){
       // darunter als kleine Liste die letzten 2 Matchpläne des Pros (Titel + Datum · Patch)
       pro: `<div class="fc-pros">${PROS.map(p=>{ const l = PRO_FC.filter(e=>e.pro === p.slug).slice(0, 2);
         return `<div class="fc-pro"><a class="fc-pc${p.img ? '' : ' no-img'}" href="${withLang('/flowcharts/tft-pro-flowchart/' + p.slug)}">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="fc-pc-ph">${esc(initials(p.name))}</span>`}<span class="fc-pc-txt"><b>${esc(p.name)}</b><small>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.country)) : ''}</small>${p.team ? `<em>${esc(ppTeam(p))}</em>` : ''}</span></a>
-        <ul class="fc-pc-l">${l.length ? l.map(e=>`<li><a href="${withLang(pfHref(e))}"><img src="${e.video.img}" alt="" width="160" height="90" loading="lazy"><b>${esc(pfL(e.title))}</b></a></li>`).join('') : `<li class="fc-pc-none">${L('Folgt bald', 'Coming soon')}</li>`}</ul></div>`; }).join('')}</div>`
+        <ul class="fc-pc-l">${l.length ? l.map(e=>`<li><a href="${withLang(pfHref(e))}"><img src="${pfImg(e)}" alt="" width="160" height="90" loading="lazy"><b>${esc(pfL(e.title))}</b></a></li>`).join('') : `<li class="fc-pc-none">${L('Folgt bald', 'Coming soon')}</li>`}</ul></div>`; }).join('')}</div>`
     };
     body.innerHTML = `<div class="tc-grid fc-grid">${all.map(f=>`<div class="tc-item fc-item"><a class="tc" href="${withLang('/flowcharts/' + f.slug)}">
       <div class="tc-text"><h3 class="fc-h3">${esc(f.name)}</h3><p>${esc(f.p)}</p></div>
@@ -8367,7 +8368,7 @@ const ppLines = p => `<span>${esc(p.region)}${p.country ? ' - ' + esc(pfL(p.coun
 const pfAvatar = p => p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<span class="pp-ph">${esc(initials(p.name))}</span>`;
 function pfProList(p, big){
   const l = PRO_FC.filter(e=>e.pro === p.slug), none = `<p class="fc-none">${L('Noch keine Flowcharts – folgen bald.', 'No flowcharts yet – coming soon.')}</p>`;
-  const rows = x => x.map(e=>fcRow(pfHref(e), fcThumb(e.video.img), pfL(e.title), pfMeta(e))).join('');
+  const rows = x => x.map(e=>fcRow(pfHref(e), fcThumb(pfImg(e)), pfL(e.title), pfMeta(e))).join('');
   if(!big) return l.length ? rows(l) : none;
   // Profil: zwei Spalten – Patch-Matchpläne (ganzer Patch: Opener, Comps, Pivots) und Comp-Matchpläne (eine Comp im Detail, kind:'comp')
   const cols = [['patch', L('Patch-Matchpläne', 'Patch game plans'), L('Was er im ganzen Patch spielt – Opener, Holds und Pivots.', 'What he plays across the patch – openers, holds and pivots.')],
@@ -8411,7 +8412,7 @@ function renderProFc(p2, p3, crumb, fc){
 }
 // Progamer Match Flowchart: Einträge aus data/flowcharts-pro.js (neuester zuerst) – Video, Kurzfassung, Opener → Comps, Comp-Details, Meiden, Halten
 const PRO_FC = (window.TFT_PRO_FC || []).filter(e=>!e.set || e.set === TFT_DATA.set).sort((a, b)=>String(b.date).localeCompare(a.date));
-const pfL = o => o ? (EN ? o.en : o.de) || o.de || '' : '';
+const pfL = o => typeof o === 'string' ? o : o ? (EN ? o.en : o.de) || o.de || '' : '';
 const pfTime = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const pfT = (e, t) => t == null ? '' : `<button type="button" class="pf-t" data-pf="${esc(e.id)}" data-t="${t}" title="${L('Im Video an diese Stelle springen', 'Jump to this point in the video')}">▶ ${pfTime(t)}</button>`;
 // Standard-Tooltips der Seite: data-ttc (Champion) am Bild, data-tti (Item) an jedem Item
@@ -8423,11 +8424,24 @@ function pfUnit(n, items){
 const pfUnits = (l, items) => `<div class="pf-us">${l.map(n=>pfUnit(n, items && items[n])).join('')}</div>`;
 function pfEntryHTML(e){
   const V = e.video, comps = e.comps || {}, P = pfPro(e), pn = esc(P.name);
-  const compChip = k => { const c = comps[k]; if(!c) return ''; const carry = c.units[0];
+  // Comp-Tierlist des Pros (compTL): je Tier Comps aus unserer Tierlist (slug) oder nur ein Champion (u); k = Schlüssel für Opener-Pfeile
+  const TLK = {}; ['S','A','B','C','D'].forEach(t=>((e.compTL || {})[t] || []).forEach(x=>{ TLK[x.k] = Object.assign({tier:t}, x); }));
+  const tlU = x => x.u || ((compBySlug[x.slug] || {}).carry) || '';
+  const tlSub = x => [x.how ? pfL(x.how) : '', x.diff ? L({easy:'Leicht', medium:'Mittel', hard:'Schwer'}[x.diff], {easy:'Easy', medium:'Medium', hard:'Hard'}[x.diff]) : ''].filter(Boolean).join(' · ');
+  const chipIn = (u, name, sub) => `<img src="${champImg(u)}" alt="" data-ttc="${esc(u)}" width="30" height="30" loading="lazy"><span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  const compChip = k => {
+    if(k && typeof k === 'object'){ const u = k.u || ((compBySlug[k.slug] || {}).carry) || ''; const c = compBySlug[k.slug];   // Ziel ohne eigene Karte: Comp aus unserer Tierlist oder nur Champion
+      return c ? `<a class="pf-chip" href="${withLang(compHref(c))}">${chipIn(u, pfL(k.n), L('In der Tierlist', 'In the tierlist'))}</a>` : `<span class="pf-chip">${chipIn(u, pfL(k.n), '')}</span>`; }
+    const c = comps[k];
+    if(!c){ const x = TLK[k]; return x ? `<a class="pf-chip" href="#pf-${esc(e.id)}-${k}" data-pf-go="pf-${esc(e.id)}-${k}">${chipIn(tlU(x), pfL(x.n), x.tier + '-Tier' + (x.how ? ' · ' + pfL(x.how) : ''))}</a>` : ''; }
+    const carry = c.units[0];
     return `<a class="pf-chip" href="#pf-${esc(e.id)}-${k}" data-pf-go="pf-${esc(e.id)}-${k}"><img src="${champImg(carry)}" alt="" data-ttc="${esc(carry)}" width="30" height="30" loading="lazy"><span><b>${esc(pfL(c.name))}</b><small>${esc(pfL(c.tag))}</small></span></a>`; };
+  const pfAugs = l => l && l.length ? `<div class="pf-augl">${l.map(n=>{ const g = (TFT_DATA.augments || []).find(x=>x.en === n), src = g ? augImg(g) : '';
+    return `<span class="pf-aug">${src ? `<img src="${src}" alt="" width="34" height="34" loading="lazy">` : ''}<b>${esc(g ? (EN ? g.en : g.de) : n)}</b></span>`; }).join('')}</div>` : '';
   return `<article class="pf" id="pf-${esc(e.id)}">
     <div class="pf-head">
-      ${V ? `<figure class="pf-vid" data-pf-vid="${esc(e.id)}"><button type="button" class="nw-yt" data-yt="${V.id}" aria-label="${L('Video abspielen', 'Play video')}: ${esc(V.title)}"><img src="${V.img}" alt="${esc(V.title)}" width="1280" height="720" loading="lazy"><i aria-hidden="true"></i></button></figure>` : ''}
+      ${V ? `<figure class="pf-vid" data-pf-vid="${esc(e.id)}"><button type="button" class="nw-yt" data-yt="${V.id}" aria-label="${L('Video abspielen', 'Play video')}: ${esc(V.title)}"><img src="${V.img}" alt="${esc(V.title)}" width="1280" height="720" loading="lazy"><i aria-hidden="true"></i></button></figure>`
+        : e.img ? `<figure class="pf-vid pf-doc"><a href="${e.links[0][1]}" target="_blank" rel="noopener" aria-label="${L('Original öffnen', 'Open the original')}: ${esc(e.links[0][0])}"><img src="${e.img}" alt="${esc(P.name + ': ' + pfL(e.title))}" width="1280" height="720" loading="lazy"></a></figure>` : ''}
       <div class="pf-info">
         <div class="pf-meta"><span>Patch ${esc(e.patch)} · ${esc(nwDay(e.date))}</span></div>
         <a class="pf-who" href="${withLang('/flowcharts/tft-pro-flowchart/' + P.slug)}"><span class="pp-pic sm">${pfAvatar(P)}</span><span><b>${pn}</b><small>${esc(P.region)}${P.country ? ' · ' + esc(pfL(P.country)) : ''} · ${L('alle Flowcharts', 'all flowcharts')} ›</small></span></a>
@@ -8444,10 +8458,16 @@ function pfEntryHTML(e){
     <div class="pf-plan">${e.plan.steps.map(s=>`<div class="pf-step"><span class="pf-st">${esc(pfL(s.stage))}</span><p>${esc(pfL(s.txt))}</p>${pfT(e, s.t)}</div>`).join('')}</div>` : ''}
     ${e.flows ? `<h2 class="pf-h">${L(`${pn}s TFT Opener und wohin er pivotet`, `${pn}'s TFT openers and where he pivots`)}</h2>
     <div class="pf-flows">${e.flows.map(f=>`<div class="pf-row">
-      <div class="pf-op"><div class="pf-top"><b>${esc(pfL(f.opener.name))}</b>${pfT(e, f.opener.t)}</div>${pfUnits(f.opener.units, f.opener.items)}<p>${esc(pfL(f.opener.txt))}</p></div>
+      <div class="pf-op"><div class="pf-top"><b>${esc(pfL(f.opener.name))}</b>${pfT(e, f.opener.t)}</div>${f.opener.units && f.opener.units.length ? pfUnits(f.opener.units, f.opener.items) : ''}${pfAugs(f.opener.augs)}<p>${esc(pfL(f.opener.txt))}</p></div>
       <div class="pf-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
       <div class="pf-into">${f.into.map(compChip).join('')}</div></div>`).join('')}</div>` : ''}
-    <h2 class="pf-h">${e.compsH ? esc(pfL(e.compsH)) : L(`Die TFT Comps von ${pn} im Detail`, `${pn}'s TFT comps in detail`)}</h2>
+    ${e.compTL ? `<h2 class="pf-h">${L(`${pn}s TFT Comp-Tierlist für Patch ${esc(e.patch)}`, `${pn}'s TFT comp tierlist for patch ${esc(e.patch)}`)}</h2>
+    ${e.compTL.txt ? `<p class="pf-tlp">${esc(pfL(e.compTL.txt))}</p>` : ''}
+    <div class="pf-tl">${['S','A','B','C','D'].filter(t=>e.compTL[t] && e.compTL[t].length).map(t=>`<div class="pf-tlr" style="--tc:${TIER_COL[t]}"><b>${t}</b><div class="pf-tcs">${e.compTL[t].map(x=>{ const c = compBySlug[x.slug], id = `pf-${esc(e.id)}-${x.k}`;
+      return c ? `<a class="pf-chip pf-tc" id="${id}" href="${withLang(compHref(c))}">${chipIn(tlU(x), pfL(x.n), tlSub(x))}</a>` : `<span class="pf-chip pf-tc" id="${id}">${chipIn(tlU(x), pfL(x.n), tlSub(x))}</span>`; }).join('')}</div></div>`).join('')}</div>` : ''}
+    ${(e.picks || []).map(p=>`<h2 class="pf-h">${esc(pfL(p.h))}</h2>
+    <div class="pf-card pf-order"><div class="pf-ord">${p.steps.map(s=>`<span class="pf-ord-s">${s.u.map(u=>pfUnit(u)).join('')}${s.s ? `<em>${'★'.repeat(s.s)}</em>` : ''}</span>`).join('')}</div><p>${esc(pfL(p.txt))}</p></div>`).join('')}
+    ${Object.keys(comps).length ? `<h2 class="pf-h">${e.compsH ? esc(pfL(e.compsH)) : L(`Die TFT Comps von ${pn} im Detail`, `${pn}'s TFT comps in detail`)}</h2>` : ''}
     <div class="pf-comps">${Object.entries(comps).map(([k, c])=>`<section class="pf-comp" id="pf-${esc(e.id)}-${k}">
       <div class="pf-top"><b>${esc(pfL(c.name))}</b><span class="pf-tag">${esc(pfL(c.tag))}</span>${c.lvl ? `<span class="pf-lvl">Level ${c.lvl}</span>` : ''}${pfT(e, c.t)}</div>
       ${pfUnits(c.units, c.items)}
