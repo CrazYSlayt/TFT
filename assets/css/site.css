@@ -1450,6 +1450,14 @@ a.tc:hover::before{opacity:1}
 .tc-text{position:relative;z-index:2;width:calc(100% - 222px);hyphens:auto;padding:22px 0 18px 22px;display:flex;flex-direction:column;gap:8px}
 .tc-tag{align-self:flex-start;padding:3px 10px;border-radius:7px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.02em}
 .tc h3{margin:0;font-size:1.3rem;line-height:1.12}
+/* Suche der Tool-Übersicht (oben links, nur für die Tools) */
+.tc-search{position:relative;max-width:380px;margin:0 0 18px}
+.tc-search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.tc-search input{width:100%;padding:12px 14px 12px 42px;border-radius:12px;border:1px solid rgba(46,230,214,.3);background:rgba(3,17,27,.6);color:var(--text);font:inherit;font-size:1rem}
+.tc-search input:focus{outline:none;border-color:#2ee6d6;box-shadow:0 0 0 3px rgba(46,230,214,.18)}
+.tc-none{margin:0 0 18px;color:var(--muted)}
+.tc-grid>.tc-item[hidden]{display:none}
+@media (max-width:600px){.tc-grid .tc h3.fc-h3{font-size:1.4rem!important}}
 .tc p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
 .tc-art{position:absolute;right:-18px;bottom:0;z-index:1;width:244px;height:calc(100% + 52px);display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
 .tc-art img{max-width:100%;max-height:236px;flex:none;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));transition:transform .2s}

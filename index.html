@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=7f7d2b40ca"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=0f7ccf19ec"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=5e0186e8f6" as="script">
-<link rel="preload" href="assets/js/app.js?v=2b0e9d6186" as="script">
+<link rel="preload" href="assets/js/app.js?v=2ee2e50103" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=84dbb47587">
+<link rel="stylesheet" href="assets/css/site.css?v=dc874e3770">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -584,80 +584,84 @@
       </div>
       <!-- Kacheln: Maskottchen-Bild je Tool unter assets/tools/<name>.webp (transparent, ca. 420 × 420 px).
            Fehlt das Bild, erscheint automatisch das Symbol als Platzhalter. -->
+      <!-- Suche nur für die Tools (app.js: tcSearch) -->
+      <div class="tc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="tcQ" placeholder="Tools durchsuchen …" aria-label="Tools durchsuchen" autocomplete="off"></div>
+      <p class="tc-none" id="tcNone" hidden>Kein Tool gefunden.</p>
+      <!-- Reihenfolge: nach Veröffentlichung, neueste zuerst – neue Tools oben einfügen -->
       <div class="tc-grid">
         <div class="tc-item">
-          <a class="tc" href="/tft-team-builder">
-            <div class="tc-text"><span class="tc-tag">Planer</span><h3>Team Builder</h3><p>Plan dein Board, probier Comps aus und teil sie mit Freunden.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/teambuilder.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7.5l4 2.3v4.4L12 16.5l-4-2.3V9.8z"/></svg></span></div>
+          <a class="tc" href="/tools/tft-illbeats-mixer">
+            <div class="tc-text"><h3 class="fc-h3">Illbeats-Mixer</h3><p>Dezibel verteilen wie im Spiel – und sofort sehen, was dein Mix bringt.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="16" y="15" width="4" height="3" rx="1" fill="currentColor"/></svg></span></div>
           </a>
-          <div class="tc-cap"><span>TFT Team Builder</span><span class="tc-st" data-hits="builder">Neu</span></div>
-        </div>
-        <div class="tc-item">
-          <a class="tc" href="/tools/tft-augment-chancen">
-            <div class="tc-text"><span class="tc-tag">Vorhersage</span><h3>Augment-Chancen</h3><p>Silber, Gold oder Prismatisch? Sieh, was als Nächstes kommt.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/augments.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 8v4l3 2"/></svg></span></div>
-          </a>
-          <div class="tc-cap"><span>TFT Augment-Chancen</span><span class="tc-st" data-hits="augments">Neu</span></div>
-        </div>
-        <div class="tc-item">
-          <a class="tc" href="/tools/tft-item-drop-chance">
-            <div class="tc-text"><span class="tc-tag">Chancen</span><h3>Item-Drop-Chance</h3><p>Was droppt als Nächstes? Der Item-Pool verrät es.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/drops.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 8h10l2 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><circle cx="12" cy="14" r="2"/></svg></span></div>
-          </a>
-          <div class="tc-cap"><span>TFT Item-Drop-Chance</span><span class="tc-st" data-hits="drops">Neu</span></div>
-        </div>
-        <div class="tc-item">
-          <a class="tc" href="/tools/tft-dps-rechner">
-            <div class="tc-text"><span class="tc-tag">Vergleich</span><h3>DPS-Rechner</h3><p>Welcher Item-Build macht mehr Schaden? Im Graph verglichen.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/dps.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M16 6h4v4"/></svg></span></div>
-          </a>
-          <div class="tc-cap"><span>TFT DPS-Rechner</span><span class="tc-st" data-hits="dps">Neu</span></div>
-        </div>
-        <div class="tc-item">
-          <a class="tc" href="/tools/tft-rolldown-rechner">
-            <div class="tc-text"><span class="tc-tag">Rechner</span><h3>Rolldown-Rechner</h3><p>Rollen oder leveln? Rechne aus, ob du deine Units triffst.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/rolldown.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></svg></span></div>
-          </a>
-          <div class="tc-cap"><span>TFT Rolldown-Rechner</span><span class="tc-st" data-hits="rolldown">Neu</span></div>
-        </div>
-        <div class="tc-item">
-          <a class="tc" href="/tools/tft-streak-rechner">
-            <div class="tc-text"><span class="tc-tag">Econ</span><h3>Streak-Rechner</h3><p>Zinsen und Streak-Gold bis 4-2 – und was dich ein Bruch kostet.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/streak.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/><path d="M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></span></div>
-          </a>
-          <div class="tc-cap"><span>TFT Streak-Rechner</span><span class="tc-st" data-hits="streak">Neu</span></div>
-        </div>
-        <div class="tc-item">
-          <a class="tc" href="/tools/tft-trait-rechner">
-            <div class="tc-text"><span class="tc-tag">Board</span><h3>Trait-Rechner</h3><p>Level und Traits eingeben – alle passenden Boards sehen.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l4 2.3v4.6l-4 2.3-4-2.3V4.8z"/><path d="M7 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/><path d="M17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/></svg></span></div>
-          </a>
-          <div class="tc-cap"><span>TFT Trait-Rechner</span><span class="tc-st" data-hits="traitcalc">Neu</span></div>
+          <div class="tc-cap"><span>TFT Illbeats-Mixer</span><span class="tc-st" data-hits="illbeats">Neu</span></div>
         </div>
         <div class="tc-item">
           <a class="tc" href="/tools/tft-smeech-rechner">
-            <div class="tc-text"><span class="tc-tag">Unlock</span><h3>Smeech-Rechner</h3><p>Welche Units tauschst du auf Level 9, um Smeech freizuschalten?</p></div>
+            <div class="tc-text"><h3 class="fc-h3">Smeech-Rechner</h3><p>Welche Units tauschst du auf Level 9, um Smeech freizuschalten?</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/smeech.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg></span></div>
           </a>
           <div class="tc-cap"><span>TFT Smeech-Rechner</span><span class="tc-st" data-hits="smeech">Neu</span></div>
         </div>
         <div class="tc-item">
-          <a class="tc" href="/tools/tft-illbeats-mixer">
-            <div class="tc-text"><span class="tc-tag">Trait</span><h3>Illbeats-Mixer</h3><p>Dezibel verteilen wie im Spiel – und sofort sehen, was dein Mix bringt.</p></div>
-            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/illbeats.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="16" y="15" width="4" height="3" rx="1" fill="currentColor"/></svg></span></div>
+          <a class="tc" href="/tools/tft-trait-rechner">
+            <div class="tc-text"><h3 class="fc-h3">Trait-Rechner</h3><p>Level und Traits eingeben – alle passenden Boards sehen.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l4 2.3v4.6l-4 2.3-4-2.3V4.8z"/><path d="M7 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/><path d="M17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/></svg></span></div>
           </a>
-          <div class="tc-cap"><span>TFT Illbeats-Mixer</span><span class="tc-st" data-hits="illbeats">Neu</span></div>
+          <div class="tc-cap"><span>TFT Trait-Rechner</span><span class="tc-st" data-hits="traitcalc">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tools/tft-streak-rechner">
+            <div class="tc-text"><h3 class="fc-h3">Streak-Rechner</h3><p>Zinsen und Streak-Gold bis 4-2 – und was dich ein Bruch kostet.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/streak.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/><path d="M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Streak-Rechner</span><span class="tc-st" data-hits="streak">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tools/tft-dps-rechner">
+            <div class="tc-text"><h3 class="fc-h3">DPS-Rechner</h3><p>Welcher Item-Build macht mehr Schaden? Im Graph verglichen.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/dps.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M16 6h4v4"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT DPS-Rechner</span><span class="tc-st" data-hits="dps">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tools/tft-augment-chancen">
+            <div class="tc-text"><h3 class="fc-h3">Augment-Chancen</h3><p>Silber, Gold oder Prismatisch? Sieh, was als Nächstes kommt.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/augments.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 8v4l3 2"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Augment-Chancen</span><span class="tc-st" data-hits="augments">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tft-team-builder">
+            <div class="tc-text"><h3 class="fc-h3">Team Builder</h3><p>Plan dein Board, probier Comps aus und teil sie mit Freunden.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/teambuilder.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7.5l4 2.3v4.4L12 16.5l-4-2.3V9.8z"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Team Builder</span><span class="tc-st" data-hits="builder">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tools/tft-item-drop-chance">
+            <div class="tc-text"><h3 class="fc-h3">Item-Drop-Chance</h3><p>Was droppt als Nächstes? Der Item-Pool verrät es.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/drops.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 8h10l2 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><circle cx="12" cy="14" r="2"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Item-Drop-Chance</span><span class="tc-st" data-hits="drops">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tools/tft-rolldown-rechner">
+            <div class="tc-text"><h3 class="fc-h3">Rolldown-Rechner</h3><p>Rollen oder leveln? Rechne aus, ob du deine Units triffst.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/rolldown.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Rolldown-Rechner</span><span class="tc-st" data-hits="rolldown">Neu</span></div>
         </div>
         <div class="tc-item">
           <a class="tc" href="/tools/tft-kampf-simulator">
-            <div class="tc-text"><span class="tc-tag">Simulator</span><h3>Kampf-Simulator</h3><p>Zwei Teams, ein Kampf. Wer läuft wohin – und wer gewinnt?</p></div>
+            <div class="tc-text"><h3 class="fc-h3">Kampf-Simulator</h3><p>Zwei Teams, ein Kampf. Wer läuft wohin – und wer gewinnt?</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/simulator.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l9 9M4 4h4M4 4v4"/><path d="M20 4l-9 9M20 4h-4M20 4v4"/><path d="M9 15l-4 4M15 15l4 4M7.5 13.5l3 3M16.5 13.5l-3 3"/></svg></span></div>
           </a>
           <div class="tc-cap"><span>TFT Kampf-Simulator</span><span class="tc-st" data-hits="simulator">Neu</span></div>
         </div>
         <div class="tc-item">
           <a class="tc" href="/tools/tft-tierlist-maker">
-            <div class="tc-text"><span class="tc-tag">Ersteller</span><h3>Tierlist-Maker</h3><p>Deine eigene Tierlist. Sortieren, teilen, diskutieren.</p></div>
+            <div class="tc-text"><h3 class="fc-h3">Tierlist-Maker</h3><p>Deine eigene Tierlist. Sortieren, teilen, diskutieren.</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/tierlist.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="5" height="4" rx="1"/><rect x="3" y="10" width="5" height="4" rx="1"/><rect x="3" y="16" width="5" height="4" rx="1"/><path d="M11 6h10M11 12h7M11 18h4"/></svg></span></div>
           </a>
           <div class="tc-cap"><span>TFT Tierlist-Maker</span><span class="tc-st" data-hits="tierlist">Neu</span></div>
@@ -778,7 +782,7 @@
 
     <!-- Illbeats-Mixer (app.js: ibMount, ibArticle; Werte aus data/custom-<Set>.js traitTables id illbeats) -->
     <div class="tool-view" data-tool="illbeats" hidden>
-      <div class="page-head" data-tool-art="illbeats" data-art-src="assets/img/mascot-heimer-wave.webp" data-art-buddy="builder">
+      <div class="page-head" data-tool-art="traitcalc" data-art-buddy="builder">
         <div class="crumb"><a href="/tools">Tools</a> / Illbeats-Mixer</div>
         <h1 class="tool-h1"><span class="th-key">TFT Illbeats Mixer:</span> Dezibel richtig verteilen</h1>
         <p>Wie viel Leben, Angriffsschaden, Fähigkeitsstärke und Gold-Chance bringt dein Mix? Schieb die Regler wie im Spiel oder nimm ein Preset – die Werte siehst du sofort.</p>
@@ -1476,6 +1480,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=5e0186e8f6"></script>
-<script src="assets/js/app.js?v=2b0e9d6186"></script>
+<script src="assets/js/app.js?v=2ee2e50103"></script>
 </body>
 </html>

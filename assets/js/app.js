@@ -5133,8 +5133,19 @@ function ibArticle(){
     alt:L('TFT Illbeats-Mixer: Dezibel verteilen wie im Spiel – kostenloses Tool von TFTClimb', 'TFT Illbeats mixer: spend decibels like in the game – free tool by TFTClimb'), body,
     sec:{mix:L('Werte pro Dezibel', 'Values per decibel'), presets:L('Presets', 'Presets'), offen:L('Offene Dezibel', 'Unspent decibels')}, faq, tools:['builder', 'dps', 'rolldown']});
 }
+// Suche der Tool-Übersicht: filtert nur die Kacheln (Name, Beschreibung, Unterschrift), Bindestriche/Groß-Klein egal
+let tcSearchOn = false;
+function tcSearch(){
+  const q = $('#tcQ'); if(!q || tcSearchOn) return; tcSearchOn = true;
+  q.placeholder = L('Tools durchsuchen …', 'Search tools …'); q.setAttribute('aria-label', L('Tools durchsuchen', 'Search tools'));
+  const norm = t => t.toLowerCase().replace(/[-–·]/g, ' ').replace(/\s+/g, ' ');
+  q.addEventListener('input', ()=>{ const w = norm(q.value).trim().split(' ').filter(Boolean); let n = 0;
+    document.querySelectorAll('#page-tools .tc-grid > .tc-item').forEach(it=>{ const t = norm(it.textContent); const on = w.every(x=>t.includes(x)); it.hidden = !on; if(on) n++; });
+    $('#tcNone').hidden = n > 0; });
+}
 function renderTools(sub, a, b){
   const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech','illbeats'].includes(sub) ? sub : '';
+  tcSearch();
   if(key==='streak') skMount();
   if(key==='traitcalc') trcMount();
   if(key==='smeech') smMount();
