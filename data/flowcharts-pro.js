@@ -81,7 +81,7 @@ window.TFT_PRO_FC = [
         {k: 'ziggs', n: 'Ziggs Hyperpop', u: 'Ziggs', slug: 'set-19-hyperpop', how: {de: 'Reroll Level 5 & 6', en: 'Reroll level 5 & 6'}, diff: 'easy'},
         {k: 'renekton', n: 'Renekton Lifeguard on Duty', u: 'Renekton', slug: 'set-19-lifeguard-on-duty-renekton', how: {de: 'Reroll Level 6', en: 'Reroll level 6'}, diff: 'easy'}],
       B: [{k: 'qiyana', n: 'Qiyana', u: 'Qiyana', slug: 'set-19-samira-qiyana', how: {de: 'Reroll Level 6', en: 'Reroll level 6'}, diff: 'easy'},
-        {k: 'jax', n: 'Jax Bodyguards', u: 'Jax', slug: 'set-19-renata-guards', how: {de: 'Reroll Level 6', en: 'Reroll level 6'}, diff: 'easy'},
+        {k: 'jax', n: 'Jax Bodyguards', u: 'Jax', slug: 'set-19-jaxdd', how: {de: 'Reroll Level 6', en: 'Reroll level 6'}, diff: 'easy'},
         {k: 'malzahar', n: 'Malzahar', u: 'Malzahar', slug: 'set-19-malzahar-prodigy', how: {de: 'Reroll Level 7 oder Level 9 für Baron', en: 'Reroll level 7 or level 9 for Baron'}, diff: 'medium'},
         {k: 'jinxis', n: 'Jinx Ionic Spark', u: 'Jinx', slug: 'set-19-ionic-spark', how: 'Fast 8', diff: 'easy'},
         {k: 'viego', n: 'Viego', u: 'Viego', slug: 'set-19-slayer-viego', how: {de: 'Reroll Level 7', en: 'Reroll level 7'}, diff: 'medium'},
