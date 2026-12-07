@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=c43965fce9"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=7f7d2b40ca"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=5e0186e8f6" as="script">
-<link rel="preload" href="assets/js/app.js?v=f723bba6e8" as="script">
+<link rel="preload" href="assets/js/app.js?v=7c93f76f88" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=26d8efc725">
+<link rel="stylesheet" href="assets/css/site.css?v=65c8a5f0ae">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -642,6 +642,13 @@
           <div class="tc-cap"><span>TFT Smeech-Rechner</span><span class="tc-st" data-hits="smeech">Neu</span></div>
         </div>
         <div class="tc-item">
+          <a class="tc" href="/tools/tft-illbeats-mixer">
+            <div class="tc-text"><span class="tc-tag">Trait</span><h3>Illbeats-Mixer</h3><p>Dezibel verteilen wie im Spiel – und sofort sehen, was dein Mix bringt.</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/illbeats.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="16" y="15" width="4" height="3" rx="1" fill="currentColor"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Illbeats-Mixer</span><span class="tc-st" data-hits="illbeats">Neu</span></div>
+        </div>
+        <div class="tc-item">
           <a class="tc" href="/tools/tft-kampf-simulator">
             <div class="tc-text"><span class="tc-tag">Simulator</span><h3>Kampf-Simulator</h3><p>Zwei Teams, ein Kampf. Wer läuft wohin – und wer gewinnt?</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/simulator.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l9 9M4 4h4M4 4v4"/><path d="M20 4l-9 9M20 4h-4M20 4v4"/><path d="M9 15l-4 4M15 15l4 4M7.5 13.5l3 3M16.5 13.5l-3 3"/></svg></span></div>
@@ -666,6 +673,7 @@
             <li><a href="/tools/tft-streak-rechner">Streak-Rechner</a><span>Wie viel Gold bringen Zinsen, Win Streak und Lose Streak bis 4-2 – und was kostet dich ein Streak-Bruch?</span></li>
             <li><a href="/tools/tft-trait-rechner">Trait-Rechner</a><span>Welche Units bringen dir auf deinem Level möglichst viele Traits? Alle passenden Boards auf einen Blick.</span></li>
             <li><a href="/tools/tft-smeech-rechner">Smeech-Rechner</a><span>Wähl eine Comp aus der Tierlist und sieh, mit welchen Tauschen du auf Level 9 Smeech freischaltest.</span></li>
+            <li><a href="/tools/tft-illbeats-mixer">Illbeats-Mixer</a><span>Schieb die Regler wie im Spiel und sieh, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.</span></li>
             <li><a href="/tools/tft-dps-rechner">DPS-Rechner</a><span>Vergleich bis zu vier Item-Builds eines Champions und sieh im Graph, welcher am meisten Schaden macht.</span></li>
             <li><a href="/tools/tft-item-drop-chance">Item-Drop-Chance</a><span>Welche Komponente kommt als Nächstes aus dem Item-Pool? Trag deine Drops ein und plan deine Items.</span></li>
             <li><a href="/tools/tft-tierlist-maker">Tierlist-Maker</a><span>Deine eigene Tierlist für Champions, Items, Artefakte, Embleme und Augments – per Link teilbar.</span></li>
@@ -766,6 +774,18 @@
       <div id="smApp"></div>
       <div class="tio-trust-wrap" data-pre="smeech-trust" data-noi18n></div>
       <section class="tool-seo ag-art" aria-labelledby="ts-smeech" data-pre="smeech" data-noi18n></section>
+    </div>
+
+    <!-- Illbeats-Mixer (app.js: ibMount, ibArticle; Werte aus data/custom-<Set>.js traitTables id illbeats) -->
+    <div class="tool-view" data-tool="illbeats" hidden>
+      <div class="page-head" data-tool-art="illbeats" data-art-src="assets/img/mascot-heimer-wave.webp" data-art-buddy="builder">
+        <div class="crumb"><a href="/tools">Tools</a> / Illbeats-Mixer</div>
+        <h1 class="tool-h1"><span class="th-key">TFT Illbeats Mixer:</span> Dezibel richtig verteilen</h1>
+        <p>Wie viel Leben, Angriffsschaden, Fähigkeitsstärke und Gold-Chance bringt dein Mix? Schieb die Regler wie im Spiel oder nimm ein Preset – die Werte siehst du sofort.</p>
+      </div>
+      <div id="ibApp"></div>
+      <div class="tio-trust-wrap" data-pre="illbeats-trust" data-noi18n></div>
+      <section class="tool-seo ag-art" aria-labelledby="ts-illbeats" data-pre="illbeats" data-noi18n></section>
     </div>
 
     <!-- Augment-Chancen (Aufbau „Deine Angaben“ → „Dein Ergebnis“, Vorlage für die anderen Tools) -->
@@ -1456,6 +1476,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=5e0186e8f6"></script>
-<script src="assets/js/app.js?v=f723bba6e8"></script>
+<script src="assets/js/app.js?v=7c93f76f88"></script>
 </body>
 </html>

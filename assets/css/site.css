@@ -3287,6 +3287,70 @@ a.cs-side-h:hover{color:var(--accent-2)}
 .cib td b{display:block;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
 .cib td small{display:block;color:#ff9f43;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
 .cib td.cib-db{font-weight:900;color:#5eead4;font-size:1.05rem}
+/* Illbeats-Mixer (Tool + kompakt im Cheatsheet): Aufbau wie im Spiel, Seiten-Design */
+.ib{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.ibm{display:flex;flex-direction:column;gap:12px}
+.ibm-hint{margin:0;padding:8px 12px;border-radius:10px;border:1px solid rgba(46,230,214,.25);background:rgba(46,230,214,.06);font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7ff7ec}
+.ibm-tier{display:flex;gap:8px}
+.ibm-tier button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.ibm-tier button b{font-size:.86rem}.ibm-tier button small{font-size:.72rem;color:var(--muted);font-weight:700}
+.ibm-tier button:hover{border-color:var(--cy,#2ee6d6)}
+.ibm-tier button.on{border-color:rgba(46,230,214,.7);background:rgba(46,230,214,.16)}.ibm-tier button.on small{color:#7ff7ec}
+.ibm-desk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 76px;gap:8px;padding:14px 10px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(3,14,20,.75),rgba(8,30,40,.6))}
+.ibm-ch{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.ibm-pct{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;padding:6px 6px 5px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
+.ibm-pct b{font-size:.92rem;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ibm-pct .cax-si{width:20px;height:20px}
+.ibm-sl{display:flex;justify-content:center;height:170px;width:100%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.12) 0 1px,transparent 1px 16.9px) center/34px 100% no-repeat}
+.ibm-sl input{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:none;appearance:none;width:26px;height:100%;margin:0;background:transparent;cursor:pointer}
+.ibm-sl input::-webkit-slider-runnable-track{width:12px;border-radius:8px;background:linear-gradient(0deg,#2ee6d6 0 var(--f),#0a2733 var(--f) 100%);border:1px solid rgba(46,230,214,.35);box-shadow:inset 0 0 6px rgba(0,0,0,.6)}
+.ibm-sl input::-moz-range-track{width:12px;border-radius:8px;background:#0a2733;border:1px solid rgba(46,230,214,.35)}
+.ibm-sl input::-moz-range-progress{width:12px;border-radius:8px;background:#2ee6d6}
+.ibm-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:18px;margin-left:-10px;border-radius:7px;border:2px solid #7ff7ec;background:linear-gradient(180deg,#e6fffb,#8fded6);box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.ibm-sl input::-moz-range-thumb{width:28px;height:16px;border-radius:7px;border:2px solid #7ff7ec;background:linear-gradient(180deg,#e6fffb,#8fded6)}
+.ibm.idle .ibm-sl input::-webkit-slider-thumb{animation:ibPulse 1.6s ease-in-out infinite}
+.ibm.idle .ibm-sl input::-moz-range-thumb{animation:ibPulse 1.6s ease-in-out infinite}
+@keyframes ibPulse{0%,100%{box-shadow:0 0 0 0 rgba(46,230,214,0),0 3px 10px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 5px rgba(46,230,214,.35),0 3px 10px rgba(0,0,0,.5)}}
+.ibm-sl input:focus-visible{outline:2px solid #2ee6d6;outline-offset:2px;border-radius:8px}
+.ibm-db{font-size:.78rem;font-weight:800;color:#f5b82e;white-space:nowrap}
+.ibm-db b{font-size:1rem;color:#fff;font-variant-numeric:tabular-nums}
+.ibm-vu{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ibm-reset{font:inherit;font-size:.74rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,159,67,.7);background:linear-gradient(180deg,#ff9f43,#e3660f);color:#fff;cursor:pointer}
+.ibm-reset:hover{filter:brightness(1.1)}
+.ibm-seg{flex:1;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:3px;width:46px;min-height:170px;padding:4px;border-radius:8px;background:rgba(0,0,0,.45)}
+.ibm-seg i{flex:1;max-height:12px;border-radius:3px;background:#1a1d22;transition:background .2s,box-shadow .2s}
+.ibm-seg i.on{background:linear-gradient(180deg,#ffd76a,#f5b82e);box-shadow:0 0 6px rgba(245,184,46,.45)}
+.ibm.full .ibm-seg{box-shadow:inset 0 0 0 1px rgba(46,230,214,.45)}
+.ibm-pre{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ibm-pre>div{display:flex;flex-direction:column;gap:6px}
+.ibm-pre small{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.ibm-pre span{display:flex;gap:6px}
+.ibm-pb{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:900;cursor:pointer;transition:border-color .2s,transform .15s}
+.ibm-pb i{width:8px;height:8px;border-radius:50%;background:#1a1d22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.ibm-pb:hover{border-color:var(--cy,#2ee6d6);transform:translateY(-1px)}
+.ibm-pb.mag:hover{border-color:#a78bfa}
+.ibm-csw{margin:16px 0 6px;padding:16px;border-radius:16px;border:1px solid rgba(46,230,214,.2);background:linear-gradient(180deg,#0d2a34,#071a23);max-width:560px}
+.ibm-go{display:inline-block;margin-top:10px;font-weight:800;color:#5eead4}
+.ib-idle{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.ib-idle>b{font:900 italic 1.4rem/1.15 var(--ff-head);padding-right:.15em}
+.ib-idle>span:last-child{font-size:.9rem;color:var(--muted)}
+.ib-eq{display:flex;align-items:flex-end;gap:6px;height:90px;width:100%;padding:0 4px}
+.ib-eq i{flex:1;max-width:26px;height:30%;border-radius:4px;background:linear-gradient(0deg,#2ee6d6,#f5b82e);opacity:.85;animation:ibEq 1.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes ibEq{0%,100%{height:22%}50%{height:95%}}
+.ib-sub{margin:0 0 10px;font-size:.9rem;color:var(--muted)}
+.ib-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ib-card{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i s" "v v" "d d";align-items:center;gap:2px 8px;padding:8px 12px;border-radius:12px;border:1px solid rgba(46,230,214,.35);background:rgba(46,230,214,.08)}
+.ib-card .cax-si{grid-area:i;width:22px;height:22px}
+.ib-card small{grid-area:s;font-size:.76rem;font-weight:800;color:var(--muted)}
+.ib-card b{grid-area:v;font:900 italic 1.55rem/1 var(--ff-head);color:#fff;padding-right:.15em;font-variant-numeric:tabular-nums}
+.ib-card span{grid-area:d;font-size:.76rem;font-weight:800;color:#f5b82e}
+.ib-card.off{opacity:.45;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.ib-note{margin:8px 0 0;font-size:.84rem;color:var(--muted)}
+.ib-open{margin:8px 0 0;padding:8px 12px;border-radius:10px;border:1px solid rgba(245,184,46,.45);background:rgba(245,184,46,.08);font-size:.84rem;color:var(--muted)}
+.ib-open b{color:#f5b82e}
+.ib-res .tio-sec{margin-top:10px}
+@media (max-width:900px){.ib{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.ibm-desk{grid-template-columns:repeat(4,minmax(0,1fr)) 52px;gap:4px;padding:12px 6px 8px}.ibm-pct{min-width:0;width:100%;padding:5px 2px}.ibm-pct b{font-size:.78rem}.ibm-seg{width:36px}.ibm-pre{grid-template-columns:1fr}.ib-card b{font-size:1.5rem}}
 .ctr-fae .no{color:var(--faint);font-weight:700}
 .ctr-fae .th{font:800 1.1rem/1 var(--ff-head);color:#fff;font-variant-numeric:tabular-nums}
 .ctr-fae .emb{background:rgba(242,193,78,.06)}

@@ -291,6 +291,8 @@ function toolPages(){
       en: {file: 'tft-trait-calculator', a: 'TFT Trait ', b: 'Calculator', sub: 'Which units fit together?', chips: ['Level', 'Traits', 'Units', 'Emblems']}},
     {img: 'smeech', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-smeech-rechner', a: 'TFT Smeech ', b: 'freischalten', sub: '9 Traits auf Level 9', chips: ['Tierlist-Comps', 'Tausche', 'Embleme']},
       en: {file: 'tft-smeech-unlock-calculator', a: 'TFT Smeech ', b: 'Unlock', sub: '9 traits on level 9', chips: ['Tierlist comps', 'Swaps', 'Emblems']}},
+    {img: 'illbeats', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-illbeats-mixer', a: 'TFT Illbeats ', b: 'Mixer', sub: 'Dezibel richtig verteilen', chips: ['Leben', 'AD', 'AP', 'Gold-Chance']},
+      en: {file: 'tft-illbeats-mixer-en', a: 'TFT Illbeats ', b: 'Mixer', sub: 'Spend your decibels right', chips: ['Health', 'AD', 'AP', 'Gold chance']}},
     {img: 'tierlist', de: {file: 'tft-tierlist-maker', a: 'TFT Tierlist ', b: 'erstellen', sub: 'Deine eigene Tierlist', chips: ['Champions', 'Items', 'Augments', 'Link teilen']},
       en: {file: 'tft-tierlist-maker-en', a: 'TFT Tierlist ', b: 'Maker', sub: 'Your own tierlist', chips: ['Champions', 'Items', 'Augments', 'Share link']}},
     {img: 'simulator', de: {file: 'tft-kampf-simulator', a: 'TFT Kampf-', b: 'Simulator', sub: 'Welches Board gewinnt?', chips: ['Schritt für Schritt', 'Siegchance', 'Items & Sterne']},

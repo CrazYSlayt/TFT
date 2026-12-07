@@ -11,7 +11,7 @@ const rawPath = () => (FILE_MODE ? location.hash.replace(/^#/, '') : location.pa
 const curPath = () => { const p = rawPath(); return fromEn(EN ? (p.replace(/^\/en(?=\/|$)/, '') || '/') : p); };
 // Sprechende Adressen für Google: das Keyword steht in der Adresse (/tools/tft-item-drop-chance), intern bleiben die kurzen Schlüssel (drops).
 // Alte Adressen leiten weiter – online per 301 (vercel.json), in der Seite über seoPath(). Gleiche Listen in api/sitemap.js
-const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', smeech:'tft-smeech-rechner'};
+const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', smeech:'tft-smeech-rechner', illbeats:'tft-illbeats-mixer'};
 const CS_SLUG = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests', 'beach-pop':'tft-beach-pop-instrumente'};   // sonst „tft-“ + Schlüssel
@@ -20,7 +20,7 @@ const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
 // Englische Seite: eigene englische Adressen mit englischem Keyword (/en/tools/tft-rolldown-calculator, /en/library …).
 // toEn() macht aus einem internen (deutschen) Pfad den englischen, fromEn() umgekehrt
-const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', smeech:'tft-smeech-unlock-calculator'};
+const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', smeech:'tft-smeech-unlock-calculator', illbeats:'tft-illbeats-mixer'};
 const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
@@ -5016,11 +5016,108 @@ function smArticle(){
   return artFrame({id:'ts-smeech', h2:L(`TFT ${G} freischalten: ${SM_N} Traits auf Level ${SM_LV}`, `TFT ${G} unlock: ${SM_N} traits on level ${SM_LV}`), og:L('tft-smeech-rechner', 'tft-smeech-unlock-calculator'),
     alt:L(`TFT ${G} freischalten: Welche Units tauschst du? – kostenloses Tool von TFTClimb`, `TFT ${G} unlock: which units do you swap? – free tool by TFTClimb`), body, sec, faq, tools:['builder', 'rolldown', 'simulator']});
 }
+/* ================= ILLBEATS-MIXER (/tools/tft-illbeats-mixer, kompakt auch im Illbeats-Cheatsheet) ================= */
+// Aufbau wie der Mixer im Spiel: 4 Regler (je 0–10 dB), rechts der Pegel (leuchtend = noch offene dB), unten 4 Presets.
+// Werte pro Dezibel aus data/custom-<Set>.js traitTables (id illbeats: mix = Zeilen [dB, Leben, AD, AP, Gold], mult = Faktor bei 4 Illbeats),
+// Dezibel je Stufe (2/3/4 Illbeats) aus dbs. Stand wird geteilt (Tool + Cheatsheet), gespeichert in localStorage.
+const IB_ST = [['hp', 'Leben', 'Health'], ['ad', 'Angriffsschaden', 'Attack Damage'], ['ap', 'Fähigkeitsstärke', 'Ability Power'], ['gold', 'Gold-Chance pro Kill', 'Gold Chance on Kill']];
+const IB_PRE = [[1, 0], [1, 3], [2, 0], [2, 3]];   // Attack: AD + Leben, AD + Gold · Magic: AP + Leben, AP + Gold
+const IB_KEY = 'tftfreaks_illbeats';
+const ibT = () => csTrt('illbeats'), ibDbs = () => ibT().dbs || [10, 15, 18];
+const ibPct = (k, db, tier) => { const t = ibT(); return db > 0 && t.mix ? t.mix[db - 1][k + 1] * (tier === 2 ? t.mult || 1.65 : 1) : 0; };
+const ibFmt = v => { const s = String(Math.round(v * 1000) / 1000); return (EN ? s : s.replace('.', ',')) + L(' %', '%'); };
+const ibIc = k => k === 'gold' ? `<img class="cax-si" src="${TI('gold')}" alt="${L('Gold', 'Gold')}" width="18" height="18">` : csSt(k);
+const ibUsed = s => s.db.reduce((a, b)=>a + b, 0);
+function ibLoad(){ try { const s = JSON.parse(localStorage.getItem(IB_KEY)); if(s && [0, 1, 2].includes(s.tier) && Array.isArray(s.db) && s.db.length === 4) return s; } catch(e){} return {tier:0, db:[0, 0, 0, 0]}; }
+const ibSave = s => { try { localStorage.setItem(IB_KEY, JSON.stringify(s)); } catch(e){} };
+// Zu viele dB (Stufe verloren): in der Reihenfolge Leben, AD, AP, Gold wieder abziehen – wie im Spiel
+function ibFit(s){ let over = ibUsed(s) - ibDbs()[s.tier]; for(let i = 0; i < 4 && over > 0; i++){ const d = Math.min(s.db[i], over); s.db[i] -= d; over -= d; } return s; }
+function ibMixerHTML(s, cs){
+  const max = ibDbs()[s.tier], used = ibUsed(s);
+  const pre = (i, cls) => { const [a, b] = IB_PRE[i]; return `<button type="button" class="ibm-pb ${cls}" data-ibpre="${i}" aria-label="${esc(L(IB_ST[a][1], IB_ST[a][2]) + ' + ' + L(IB_ST[b][1], IB_ST[b][2]))}"><i></i>${ibIc(IB_ST[a][0])}<span>+</span>${ibIc(IB_ST[b][0])}</button>`; };
+  return `<div class="ibm${cs ? ' cs' : ''}${used ? '' : ' idle'}${used >= max ? ' full' : ''}" data-ibm>
+    <p class="ibm-hint">${L('Nutz ein Preset oder stell den Mix mit den Reglern ein.', 'Use a preset, or fine tune the mix with the sliders.')}</p>
+    <div class="ibm-tier" role="group" aria-label="${L('Deine Illbeats-Stufe', 'Your Illbeats level')}">${ibDbs().map((d, i)=>`<button type="button" class="${i === s.tier ? 'on' : ''}" data-ibt="${i}" aria-pressed="${i === s.tier}"><b>(${i + 2}) Illbeats</b><small>${d} dB</small></button>`).join('')}</div>
+    <div class="ibm-desk">
+      ${IB_ST.map(([k, de, en], i)=>`<label class="ibm-ch"><span class="ibm-pct"><b data-ibp="${i}">${ibFmt(ibPct(i, s.db[i], s.tier))}</b>${ibIc(k)}</span>
+        <span class="ibm-sl"><input type="range" min="0" max="10" step="1" value="${s.db[i]}" style="--f:${s.db[i] * 10}%" data-ibs="${i}" aria-label="${L(de, en)}"></span><span class="ibm-db"><b data-ibd="${i}">${s.db[i]}</b> dB</span></label>`).join('')}
+      <div class="ibm-vu"><button type="button" class="ibm-reset" data-ibr>Reset</button><div class="ibm-seg" data-ibv>${Array.from({length:max}, (_, i)=>`<i${i < max - used ? ' class="on"' : ''}></i>`).join('')}</div><span class="ibm-db"><b data-ibu>${used}/${max}</b> dB</span></div>
+    </div>
+    <div class="ibm-pre"><div><small>${L('Attack-Presets', 'Attack presets')}</small><span>${pre(0, 'atk')}${pre(1, 'atk')}</span></div><div><small>${L('Magic-Presets', 'Magic presets')}</small><span>${pre(2, 'mag')}${pre(3, 'mag')}</span></div></div>
+  </div>`;
+}
+function ibDraw(el){
+  const s = el._ib, max = ibDbs()[s.tier], used = ibUsed(s);
+  el.querySelectorAll('[data-ibt]').forEach(b=>{ const on = +b.dataset.ibt === s.tier; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  s.db.forEach((v, i)=>{ const r = el.querySelector(`[data-ibs="${i}"]`); if(+r.value !== v) r.value = v; r.style.setProperty('--f', v * 10 + '%');
+    el.querySelector(`[data-ibd="${i}"]`).textContent = v; el.querySelector(`[data-ibp="${i}"]`).textContent = ibFmt(ibPct(i, v, s.tier)); });
+  el.querySelector('[data-ibu]').textContent = used + '/' + max;
+  el.querySelector('[data-ibv]').innerHTML = Array.from({length:max}, (_, i)=>`<i${i < max - used ? ' class="on"' : ''}></i>`).join('');
+  el.classList.toggle('idle', !used); el.classList.toggle('full', used >= max);
+  if(el.closest('#ibApp')) ibShow(s);
+}
+// Ein Satz Listener für alle Mixer (Tool und Cheatsheet, das Cheatsheet wird als HTML-Text gebaut)
+document.addEventListener('input', e=>{ const r = e.target.closest && e.target.closest('[data-ibs]'); if(!r) return;
+  const el = r.closest('[data-ibm]'), s = el._ib || (el._ib = ibLoad()), i = +r.dataset.ibs, rest = ibDbs()[s.tier] - ibUsed(s) + s.db[i];
+  s.db[i] = Math.max(0, Math.min(+r.value, 10, rest)); ibSave(s); ibDraw(el); });
+document.addEventListener('click', e=>{ const el = e.target.closest && e.target.closest('[data-ibm]'); if(!el) return;
+  const s = el._ib || (el._ib = ibLoad()), q = x=>e.target.closest(x); let b;
+  if(b = q('[data-ibt]')){ s.tier = +b.dataset.ibt; ibFit(s); }
+  else if(b = q('[data-ibpre]')){ const [a, c] = IB_PRE[+b.dataset.ibpre], max = ibDbs()[s.tier]; s.db = [0, 0, 0, 0]; s.db[a] = Math.min(10, Math.ceil(max / 2)); s.db[c] = Math.min(10, max - s.db[a]); }
+  else if(q('[data-ibr]')) s.db = [0, 0, 0, 0];
+  else return;
+  ibSave(s); ibDraw(el); });
+const ibTable = t => `<div class="cs-wrap"><table class="cs-table cib"><thead><tr><th>dB</th>${IB_ST.map(([k, de, en])=>`<th><span class="cib-h">${ibIc(k)}${L(de, en)}</span></th>`).join('')}</tr></thead><tbody>
+  ${t.mix.map(([db, ...v])=>`<tr><td class="cib-db">${db}</td>${v.map(x=>`<td><b>${ibFmt(x)}</b><small>${ibFmt(x * t.mult)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const ibLeg = () => `<div class="cib-leg"><span><i></i>${L('(2) und (3) Illbeats', '(2) and (3) Illbeats')}</span><span class="o"><i></i>(4) Illbeats</span></div>`;
+function ibShow(s){
+  const el = $('#ibList'); if(!el) return;
+  const max = ibDbs()[s.tier], used = ibUsed(s), open = max - used;
+  if(!used){ el.innerHTML = `<div class="ib-idle"><div class="ib-eq" aria-hidden="true">${Array.from({length:9}, (_, i)=>`<i style="--d:${(i * .13).toFixed(2)}s"></i>`).join('')}</div>
+    <span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L('Was bringt dein Mix?', 'What does your mix give?')}</b><span>${L(`Schieb links die Regler oder nimm ein Preset – du hast ${max} dB mit ${s.tier + 2} Illbeats.`, `Move the sliders on the left or pick a preset – you have ${max} dB with ${s.tier + 2} Illbeats.`)}</span></div>`; return; }
+  el.innerHTML = `<p class="ib-sub">${L(`Deine Illbeats-Champions mit ${s.tier + 2} Illbeats bekommen:`, `Your Illbeats champions with ${s.tier + 2} Illbeats get:`)}</p>
+    <div class="ib-cards">${IB_ST.map(([k, de, en], i)=>`<div class="ib-card${s.db[i] ? '' : ' off'}">${ibIc(k)}<small>${L(de, en)}</small><b>+${ibFmt(ibPct(i, s.db[i], s.tier))}</b><span>${s.db[i]} dB</span></div>`).join('')}</div>
+    <p class="ib-note">${L('Deine anderen Champions bekommen die Hälfte davon.', 'Your other champions get half of it.')}</p>
+    ${open ? `<p class="ib-open"><b>${open} dB ${L('offen', 'left')}</b> ${L('– verteilt das Spiel bei Kampfbeginn: erst Leben, dann AD, AP und Gold-Chance.', '– the game spends them at combat start: health first, then AD, AP and gold chance.')}</p>` : ''}`;
+}
+let ibMounted = false;
+function ibMount(){
+  if(ibMounted) return; ibMounted = true;
+  const app = $('#ibApp'), t = ibT(); if(!app || !t.mix) return;
+  const art = document.querySelector('[data-pre="illbeats"]'), trust = document.querySelector('[data-pre="illbeats-trust"]');
+  if(trust) trust.innerHTML = tioTrust(L('Wir halten unsere Tools für euren Climb aktuell: Die Werte pro Dezibel prüfen wir nach jedem Patch.', 'We keep our tools up to date for your climb: we check the values per decibel after every patch.'));
+  const s = ibLoad(), gold = (t.tables || [])[0];
+  app.innerHTML = `<div class="ib">
+    <section class="card ib-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">${tioHead(false)}${ibMixerHTML(s)}</section>
+    <section class="card ib-res tio-out" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true)}<div id="ibList" aria-live="polite"></div>
+      ${tioSec(`<span class="tio-sic">${csSt('ad')}</span>`, L('Alle Werte pro Dezibel', 'Every value per decibel'), L('Weiß: 2 oder 3 Illbeats · Orange: 4 Illbeats', 'White: 2 or 3 Illbeats · orange: 4 Illbeats'), ibLeg() + ibTable(t))}
+      ${gold ? tioSec(`<span class="tio-sic">${ibIc('gold')}</span>`, L('Gold pro Drop', 'Gold per drop'), L('Hängt von der Stage ab', 'Depends on the stage'), csTableHTML(gold)) : ''}</section>
+  </div>`;
+  $('#ibApp [data-ibm]')._ib = s; ibShow(s);
+  if(art) setTimeout(()=>{ art.innerHTML = gdTok(ibArticle()); enHrefs(art); artToc(art); }, 0);
+}
+function ibArticle(){
+  const S = TFT_DATA.set, t = ibT(), d = ibDbs(), top = t.mix[t.mix.length - 1];
+  const body = `<p>${L(`Illbeats gibt dir in TFT Set ${S} einen Mixer: Du verteilst Dezibel auf Leben, Angriffsschaden, Fähigkeitsstärke und die Chance, dass Kills Gold droppen. Mit ${d[0]} dB bei 2 Illbeats, ${d[1]} bei 3 und ${d[2]} bei 4 musst du dich entscheiden – der Illbeats-Mixer zeigt dir sofort, was dein Mix bringt.`, `Illbeats gives you a mixer in TFT Set ${S}: you spread decibels over health, attack damage, ability power and the chance that kills drop gold. With ${d[0]} dB at 2 Illbeats, ${d[1]} at 3 and ${d[2]} at 4 you have to choose – the Illbeats mixer shows you instantly what your mix gives.`)}</p>
+    <h3 id="art-mix">${L('Wie viel bringt ein Dezibel bei TFT Illbeats?', 'How much does one decibel give with TFT Illbeats?')}</h3>
+    <p>${L(`Pro Wert gehen höchstens 10 Dezibel. Voll ausgebaut sind das mit 2 oder 3 Illbeats ${ibFmt(top[1])} Leben, ${ibFmt(top[2])} Angriffsschaden, ${ibFmt(top[3])} Fähigkeitsstärke oder ${ibFmt(top[4])} Gold-Chance. Mit 4 Illbeats ist der ganze Mix 65 % stärker. Deine Illbeats-Champions bekommen den vollen Mix, alle anderen die Hälfte. Alle Werte stehen auch im ${artA(csHref('illbeats'), 'Illbeats-Cheatsheet')}.`, `Each stat takes at most 10 decibels. Maxed out with 2 or 3 Illbeats that is ${ibFmt(top[1])} health, ${ibFmt(top[2])} attack damage, ${ibFmt(top[3])} ability power or ${ibFmt(top[4])} gold chance. With 4 Illbeats the whole mix is 65% stronger. Your Illbeats champions get the full mix, everyone else half. Every value is also in the ${artA(csHref('illbeats'), 'Illbeats cheatsheet')}.`)}</p>
+    <h3 id="art-presets">${L('Welches Illbeats-Preset passt zu deiner Comp?', 'Which Illbeats preset fits your comp?')}</h3>
+    <p>${L('Die Attack-Presets mischen Angriffsschaden mit Leben oder Gold-Chance, die Magic-Presets dasselbe mit Fähigkeitsstärke. Spielst du einen AD-Carry, nimmst du Attack, bei einem AP-Carry Magic. Früh im Spiel lohnt sich die Gold-Chance, weil jedes Gold Zinsen bringt – ab Stage 4 braucht dein Board die Werte.', 'The attack presets mix attack damage with health or gold chance, the magic presets do the same with ability power. With an AD carry you pick attack, with an AP carry magic. Early in the game the gold chance pays off because every gold earns interest – from stage 4 your board needs the stats.')}</p>
+    <h3 id="art-offen">${L('Was passiert mit offenen Dezibel bei Illbeats?', 'What happens to unspent decibels with Illbeats?')}</h3>
+    <p>${L('Den Mixer stellst du nur in der Planungsphase ein. Offene Dezibel verteilt das Spiel bei Kampfbeginn selbst: erst Leben, dann Angriffsschaden, Fähigkeitsstärke und Gold-Chance, je bis 10 dB. Verlierst du eine Illbeats-Stufe, werden die Dezibel in derselben Reihenfolge wieder abgezogen.', 'You can only set the mixer during planning. The game spends open decibels at combat start: health first, then attack damage, ability power and gold chance, up to 10 dB each. If you lose an Illbeats breakpoint, the decibels are removed in the same order.')}</p>`;
+  const faq = [[L('Wie viele Dezibel gibt Illbeats?', 'How many decibels does Illbeats give?'), L(`${d[0]} dB bei 2 Illbeats, ${d[1]} bei 3 und ${d[2]} bei 4. Pro Wert gehen höchstens 10 dB.`, `${d[0]} dB at 2 Illbeats, ${d[1]} at 3 and ${d[2]} at 4. Each stat takes at most 10 dB.`)],
+    [L('Bekommt mein ganzes Team den Illbeats-Mix?', 'Does my whole team get the Illbeats mix?'), L('Ja, aber nur zur Hälfte. Den vollen Mix bekommen nur die Illbeats-Champions.', 'Yes, but only half of it. Only Illbeats champions get the full mix.')],
+    [L('Wann droppt bei Illbeats Gold?', 'When does Illbeats drop gold?'), L('Nur in Spielerkämpfen. Kills deiner Illbeats-Champions droppen mit der Gold-Chance aus dem Mix, alle anderen mit der halben Chance.', 'Only in player combat. Kills by your Illbeats champions drop gold at the mix chance, all others at half the chance.')]];
+  return artFrame({id:'ts-illbeats', h2:L(`TFT Illbeats in Set ${S}: Dezibel richtig verteilen`, `TFT Illbeats in Set ${S}: how to spend your decibels`), og:L('tft-illbeats-mixer', 'tft-illbeats-mixer-en'),
+    alt:L('TFT Illbeats-Mixer: Dezibel verteilen wie im Spiel – kostenloses Tool von TFTClimb', 'TFT Illbeats mixer: spend decibels like in the game – free tool by TFTClimb'), body,
+    sec:{mix:L('Werte pro Dezibel', 'Values per decibel'), presets:L('Presets', 'Presets'), offen:L('Offene Dezibel', 'Unspent decibels')}, faq, tools:['builder', 'dps', 'rolldown']});
+}
 function renderTools(sub, a, b){
-  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech'].includes(sub) ? sub : '';
+  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech','illbeats'].includes(sub) ? sub : '';
   if(key==='streak') skMount();
   if(key==='traitcalc') trcMount();
   if(key==='smeech') smMount();
+  if(key==='illbeats') ibMount();
   const views = [...document.querySelectorAll('#page-tools .tool-view')];
   if(!key || !(views.find(v=>!v.hidden) || {}).dataset.tool) slideDir = 0;   // Übersicht ↔ Tool ohne Wischen
   const to = views.find(v=>v.dataset.tool===key);
@@ -7033,15 +7130,9 @@ function csTraitBody(t){
       <ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>${t.note ? `<p class="cs-note cs-after">${csTL(t.note)}</p>` : ''}`;
   }
   // Illbeats: Dezibel-Tabelle – je Zelle oben (weiß) 2 oder 3 Illbeats, darunter (orange) 4 Illbeats = Mix × mult
-  if(t.type==='illbeats'){
-    const n3 = v => { const s = String(Math.round(v * 1000) / 1000); return (EN ? s : s.replace('.', ',')) + L(' %', '%'); };
-    const ic = k => k === 'gold' ? `<img class="cax-si" src="${TI('gold')}" alt="" width="18" height="18">` : csSt(k);
-    const cols = [['hp', 'Leben', 'Health'], ['ad', 'Angriffsschaden', 'Attack Damage'], ['ap', 'Fähigkeitsstärke', 'Ability Power'], ['gold', 'Gold-Chance pro Kill', 'Gold Chance on Kill']];
-    const leg = `<div class="cib-leg"><span><i></i>${L('(2) und (3) Illbeats', '(2) and (3) Illbeats')}</span><span class="o"><i></i>${L('(4) Illbeats', '(4) Illbeats')}</span></div>`;
-    const tab = `<div class="cs-wrap"><table class="cs-table cib"><thead><tr><th>dB</th>${cols.map(([k, de, en])=>`<th><span class="cib-h">${ic(k)}${L(de, en)}</span></th>`).join('')}</tr></thead><tbody>
-      ${t.mix.map(([db, ...v])=>`<tr><td class="cib-db">${db}</td>${v.map(x=>`<td><b>${n3(x)}</b><small>${n3(x * t.mult)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div><ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>${leg}${tab}${(t.tables || []).map(csTableHTML).join('')}`;
-  }
+  // Illbeats: kompakter Mixer (Regler zum Schieben, Code beim Illbeats-Mixer-Tool), darunter die Dezibel-Tabelle (ibTable)
+  if(t.type==='illbeats') return `<div class="ctr-tiers">${traitTiersHTML(t.trait)}</div><ul class="art-list ctr-notes">${t.notes.map(x=>`<li>${csTL(x)}</li>`).join('')}</ul>
+    <div class="ibm-csw">${ibMixerHTML(ibLoad(), true)}<a class="ibm-go" href="${toolHref('illbeats')}">${L('Im Illbeats-Mixer öffnen', 'Open in the Illbeats mixer')} →</a></div>${ibLeg()}${ibTable(t)}${(t.tables || []).map(csTableHTML).join('')}`;
   if(t.type==='info') return csInfoCards(t.rows);
   if(t.type==='lux') return `<div class="ctr-lux">${csChTile('Lux', 56)}<div><b>Lux · ${L('Grundeffekt', 'Base')}</b>${t.base.map(x=>`<p>${csTL(x)}</p>`).join('')}</div></div>
     <div class="ctr-lt">${t.rows.filter(([n])=>traitBy[n]).map(([n, fx])=>`<div class="ctr-ltr">${csTrIc(n, 44)}<div><b>${esc(n)}</b><p>${csTL(fx)}</p></div></div>`).join('')}</div>`;
@@ -8890,6 +8981,9 @@ function pageMeta(page, sub){
       // Keyword DE: „Smeech freischalten“, EN: „Smeech unlock“
       if(sub==='smeech') return [L(`TFT Smeech freischalten – Unlock-Rechner ${S}`, `TFT Smeech Unlock Calculator ${S} – Level 9`), L('TFT Smeech freischalten: Wähl deine Comp auf Level 9 und sieh, mit welchen kleinen Tauschen du 9 Traits und Smeech bekommst.',
         'TFT Smeech unlock calculator: pick your comp on level 9 and see which small swaps get you 9 traits and unlock Smeech.')];
+      // Keyword: „Illbeats Mixer“ (DE und EN gleich gesucht)
+      if(sub==='illbeats') return [`TFT Illbeats Mixer ${S} – Dezibel-Rechner`.replace('Dezibel-Rechner', L('Dezibel-Rechner', 'Decibel Calculator')), L('TFT Illbeats Mixer: Schieb die Regler wie im Spiel und sieh sofort, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.',
+        'TFT Illbeats mixer: move the sliders like in the game and instantly see how much health, AD, AP and gold chance your decibels give.')];
       if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – die meisten Traits`, `TFT Trait Calculator ${S} – Most Traits`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
         `TFT trait calculator for ${S}: enter your level and number of traits and see every board that fits – with your units and emblems.`)];
       if(sub==='drops') return [L(`TFT Item-Drop-Chance ${S} – nächste Komponente`, `TFT Item Drop Odds ${S} – Next Component`), L(`TFT Item-Drop-Chance für ${S}: Trag deine Drops aus den Creep-Runden ein und sieh, welche Komponente als Nächstes kommt.`,
@@ -8937,7 +9031,7 @@ function setMeta(page, sub){
   if(FILE_MODE) return;
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
-  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
+  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
   const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='gameplans' ? (FC_CUR && FC_CUR.p || '/flowcharts') : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
@@ -8954,7 +9048,7 @@ function setMeta(page, sub){
   const chImg = chN && (champImg(chN) || champFallback(chN));
   // Tools mit eigenem Vorschaubild (tools/og-bilder.js, 1200 × 630 PNG) – große Vorschau-Karte bei Google Discover, Discord, X
   const OG_TOOL = Object.fromEntries(Object.entries({augments:['tft-augment-chancen', 'tft-augment-odds'], rolldown:['tft-rolldown-rechner', 'tft-rolldown-calculator'], builder:['tft-team-builder', 'tft-team-builder-en'],
-    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
+    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], illbeats:['tft-illbeats-mixer', 'tft-illbeats-mixer-en'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
   // Cheatsheets: eigenes Bild je Seite und Sprache (tools/og-bilder.js → assets/og/cs/<adresse>.jpg, englisch en-<adresse>.jpg)
   const csOg = page==='cheatsheet' && (!sub || csList().some(s=>s[0]===sub)) ? csOgImg(sub) : '';
   const nsOg = page==='nextset' ? `assets/og/tft-set-${sub}.jpg` : '';   // tools/og-bilder.js
@@ -9125,7 +9219,7 @@ function route(){
   const pageEl = $('#page-' + pageId); if(pageEl && pageId !== 'tools') toolArtLoad(pageEl);   // Tools: nur das geöffnete Tool (renderTools)
   tnUpdate(isSim ? 'simulator' : page === 'tools' ? sub : '');
   // Seitenbreite: Übersichtsseiten breit wie das Dashboard, Unterseiten (einzelnes Tool, Cheatsheet, Champion, Patch, Rang, Profil, Rechtliches) schmaler
-  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
+  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
   document.body.dataset.lvl = ['champion','comp','builder','apply','impressum','datenschutz','bedingungen','countdown','setnews'].includes(page) || (subOk && subOk.includes(sub)) ? 'sub' : 'top';
   toolHit(page==='builder' ? 'builder' : page==='tools' && subOk.includes(sub) ? sub : '');
   if(page==='tools' && !sub) tcHits();
