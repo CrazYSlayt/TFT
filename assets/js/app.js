@@ -1761,7 +1761,7 @@ function admAreaHTML(c){
     const packs = c.cap.map((b, i)=>({b, i, l:String((b.lv || [])[0] || '')})).filter(x=>x.l), lv = /^\d+$/;
     const groups = {}; packs.forEach(x=>{ (groups[x.l] = groups[x.l] || []).push(x); });
     // Tausch-Packs: Schlüssel „A+B+C“ = diese Units werden zusammen ersetzt (Klick auf die ersetzten Units eines Packs = Pack bearbeiten)
-    const list = Object.entries(groups).sort((a, b)=>lv.test(a[0]) - lv.test(b[0]) || a[0].localeCompare(b[0], 'de', {numeric:true})).map(([l, xs])=>`<div class="adm2-pack"><span class="adm2-pl">${lv.test(l) ? `<b class="adm2-lv">Lv ${l}</b><i>+</i>` : `<button type="button" class="adm2-pout" data-a2-fpack="${esc(l)}" title="Pack bearbeiten">${l.split('+').map(u=>hexHTML(u)).join('')}</button><i>⇄</i>`}</span>${xs.map(x=>`<span class="adm2-pu" title="${esc(x.b.u)}">${hexHTML(x.b.u)}<button type="button" data-a2-cap-del="${x.i}" aria-label="Entfernen">✕</button></span>`).join('')}</div>`).join('');
+    const list = Object.entries(groups).sort((a, b)=>lv.test(a[0]) - lv.test(b[0]) || a[0].localeCompare(b[0], 'de', {numeric:true})).map(([l, xs])=>`<div class="adm2-pack"><span class="adm2-pl">${lv.test(l) ? `<b class="adm2-lv">Lv ${l}</b><i>+</i>` : `<span class="adm2-pout">${l.split('+').map(u=>`<button type="button" class="adm2-po${units.includes(u) ? '' : ' gone'}" data-a2-fpdel="${esc(l)}|${esc(u)}" title="${esc(u)} aus dem Tausch nehmen${units.includes(u) ? '' : ' (nicht mehr in der Aufstellung)'}">${hexHTML(u)}<em>✕</em></button>`).join('')}</span><button type="button" class="adm2-pedit" data-a2-fpack="${esc(l)}" title="Pack bearbeiten">⇄</button>`}</span>${xs.map(x=>`<span class="adm2-pu" title="${esc(x.b.u)}">${hexHTML(x.b.u)}<button type="button" data-a2-cap-del="${x.i}" aria-label="Entfernen">✕</button></span>`).join('')}</div>`).join('');
     const mode = admFlex || {}, outs = mode.outs || [];
     return head + (list || '<p class="adm2-none">Noch keine flexiblen Units.</p>')
       + `<h5>Neu: Tausch – welche Units werden ersetzt? (eine oder mehrere antippen)</h5><div class="adm2-hexes sm">${units.map(u=>admHexBtn(u, `data-a2-fout="${esc(u)}"`, outs.includes(u) ? '<i class="adm2-tick">✓</i>' : '')).join('')}</div>
@@ -1819,6 +1819,12 @@ document.addEventListener('click', e=>{
     const i = c.cap.findIndex(b=>b.u === v && String((b.lv || [])[0]) === l); if(i >= 0) c.cap.splice(i, 1); else c.cap.push({u:v, lv:[l]});
     done(); return; }
   if((v = d('a2-cap-del')) != null){ c.cap.splice(+v, 1); done(); return; }
+  // Ersetzte Unit eines Tausch-Packs antippen = aus dem Tausch nehmen (z. B. nicht mehr in der Aufstellung); ohne ersetzte Units fällt der Pack weg
+  if((v = d('a2-fpdel')) != null){ const [l, u] = v.split('|'), order = c.board.map(b=>b.u), nl = l.split('+').filter(x=>x !== u).sort((a, b)=>order.indexOf(a) - order.indexOf(b)).join('+');
+    c.cap = c.cap.filter(b=>String((b.lv || [])[0]) !== l || nl).map(b=>String((b.lv || [])[0]) === l ? {...b, lv:[nl, ...(b.lv || []).slice(1)]} : b)
+      .filter((b, i, a)=>a.findIndex(x=>x.u === b.u && String((x.lv || [])[0]) === String((b.lv || [])[0])) === i);
+    if(admFlex && admFlex.outs && admFlex.outs.join('+') === l) admFlex = nl ? {outs:nl.split('+')} : null;
+    done(`${u} aus dem Tausch genommen`); return; }
 }, true);
 document.addEventListener('input', e=>{
   const t = e.target; if(!t.closest || !t.closest('#admEdit')) return;
@@ -6897,8 +6903,9 @@ function csSections(){
       <p class="cs-note cs-after">${L('Mindestens ein prismatisches Augment pro Partie', 'At least one prismatic per game')}: <b>${csPct(prism)}</b> · ${L('Für deine Partie:', 'For your game:')} <a href="/tools/tft-augment-chancen">${L('Augment-Chancen', 'Augment odds')} →</a></p>` + csSrc(CS.augments.src)]);
   }
   if(ENCS.length){
-    const rows = [...ENCS].sort((a,b)=>b.w - a.w).map(e=>{ const src = e.ch ? csChampPic(e.ch) : TI('stage-encounter');
-      return `<div class="cse"><b class="cse-p">${encPctTxt(e.w / ENC_W * 100)}</b><span class="cse-img"${e.ch ? ` title="${esc(e.ch)}"` : ''}>${src ? `<img src="${src}" alt="" width="44" height="44" loading="lazy" onerror="this.remove()">` : ''}</span><span class="cse-t"><b>${esc(e.n)}</b><small>${esc(EN ? e.en : e.de)}</small></span></div>`; }).join('');
+    const extra = (TFT_CUSTOM_SET.encExtra || []).filter(x=>!ENCS.some(e=>e.id === x.id)).map(x=>({...x, ch:encCh(x.id, ''), w:null}));   // ohne bekanntes Gewicht: Chance „?“
+    const rows = [...[...ENCS].sort((a,b)=>b.w - a.w), ...extra].map(e=>{ const src = e.ch ? csChampPic(e.ch) : TI('stage-encounter');
+      return `<div class="cse"><b class="cse-p">${e.w === null ? '?' : encPctTxt(e.w / ENC_W * 100)}</b><span class="cse-img"${e.ch ? ` title="${esc(e.ch)}"` : ''}>${src ? `<img src="${src}" alt="" width="44" height="44" loading="lazy" onerror="this.remove()">` : ''}</span><span class="cse-t"><b>${esc(e.n)}</b><small>${esc(EN ? e.en : e.de)}</small></span></div>`; }).join('');
     out.push(['encounters', L('Encounter-Chancen', 'Encounter odds'), `<div class="cse-grid">${rows}</div>`]);
   }
   if(CS.carousel && CS_SHOW_CAROUSEL){   // vorerst aus: Little Buddy Bot hat keine Karussell-Tabelle

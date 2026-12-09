@@ -66,6 +66,8 @@ window.TFT_CUSTOM = {
   summons: {'Infernal Idol': {trait: 'Rock', min: 3, img: 'assets/img/set19/infernal-idol.webp', de: 'Infernalischer Götze'}},
   // Encounters (Beginn jeder Partie). Gewichte 8/6/5/4/3 (Summe 129) aus TFT Academy „Encounter Odds“ (Link von CrazYSlayt 1.12.2026: 6,2/4,65/3,88/3,1/2,33 %, gilt für Partien mit Encounter; Reroll Subscription steht dort nicht, gibt es laut CrazYSlayt aber weiter – Cheatsheet am 5.12. wieder drin, Champion Teemo laut CrazYSlayt 5.12. → encChamps, Gewicht offen, darum nicht in der Liste);Item Forge und Lucky Treasure: die Runde nennt der Encounter in jedem Spiel neu (CrazYSlayt 2.12.).
   encChamps: {'reroll-subscription': 'Teemo'},   // Encounter ohne bekanntes Gewicht: nur der Champion (Cheatsheet-Texte via encCh)
+  // … und im Encounter-Cheatsheet trotzdem als Zeile, Chance „?“ (Wunsch CrazYSlayt 9.12.)
+  encExtra: [{id:'reroll-subscription', n:'Reroll Subscription', cat:'econ', de:'Zu Beginn jeder Stage bekommst du kostenlose Shop-Rerolls.', en:'You get free shop rerolls at the start of every stage.'}],
   encounters: [
     {id:"completed-item-anvil", n:"Completed Item Anvil", ch:"Ekko", cat:"items", w:6, de:"Du startest mit einem Amboss für ein fertiges Item.", en:"You start with a completed item anvil."},
     {id:"component-anvils", n:"Component Anvils", ch:"Jinx", cat:"items", w:6, de:"Du startest mit 2 Komponenten-Ambossen.", en:"You start with 2 component anvils."},

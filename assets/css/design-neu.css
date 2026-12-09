@@ -2398,6 +2398,10 @@ button.adm2-aty.has{opacity:.35}.adm2-atys.slot{margin-bottom:10px}.adm2-atys.sl
 /* ersetzte Units eines Tausch-Packs (eine oder mehrere) – anklicken = Pack bearbeiten */
 .adm2-pout{display:flex;gap:3px;padding:2px;border:1px dashed transparent;border-radius:8px;background:none;cursor:pointer}
 .adm2-pout:hover{border-color:#e879f9}
+.adm2-po{position:relative;padding:0;border:0;background:none;cursor:pointer}.adm2-po .hx{width:34px;height:39.3px}
+.adm2-po em{position:absolute;top:-4px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ff4655;color:#fff;font-size:.6rem;font-style:normal;font-weight:900;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.adm2-po:hover em,.adm2-po.gone em{opacity:1}.adm2-po.gone .hx{opacity:.45;filter:grayscale(1)}
+.adm2-pedit{width:26px;height:26px;border-radius:7px;border:1px solid var(--line-2);background:transparent;color:#e879f9;font-weight:900;cursor:pointer}.adm2-pedit:hover{border-color:#e879f9}
 .adm2-lv{padding:3px 9px;border-radius:99px;background:rgba(167,139,250,.2);font-size:.76rem}
 .adm2-pu{position:relative}
 .adm2-pu button{position:absolute;top:-4px;right:-6px;width:17px;height:17px;border-radius:50%;border:0;background:#ff4655;color:#fff;font-size:.6rem;font-weight:900;cursor:pointer;display:grid;place-items:center}
