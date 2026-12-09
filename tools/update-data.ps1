@@ -448,10 +448,14 @@ function PatchChanges([string]$url) {
   $html = (Invoke-WebRequest $url -UseBasicParsing -UserAgent $UA -TimeoutSec 60).Content
   # Neues Riot-Layout (ab 19.1): Abschnitte als Blöcke (data-testid="title" = Gruppe, p.character-ability-title = Abschnitt),
   # Namen als <p>Name</p> direkt vor ihrer Liste und Pfeil "→" statt "⇒" – vor dem Lesen ins bekannte Format bringen
-  $html = $html -replace '→', '⇒'
+  $html = $html -replace '→', '⇒' -replace '&gt;&gt;&gt;|>>>', '⇒'   # B-Patch 19.1b schreibt „1.240 >>> 1.160“
+  # Patch-Aktualisierungen (B-/C-Patch): je Datum ein Block, darin <h2>ATTRIBUTE</h2>, <h2>2-GOLD-EINHEITEN</h2> … = Abschnitte dieses Datums (19.1b/c)
+  $html = [regex]::Replace($html, '<h2>([^<]*)</h2>', '<h3>$1</h3>')
   $html = [regex]::Replace($html, '<div[^>]*data-testid="title"[^>]*>([^<]*)</div>', '<h2>$1</h2>')
-  # Titel in Großbuchstaben (AUGMENTIERUNGEN, GEGENSTÄNDE …) sind eigene Gruppen, die übrigen Abschnitte darin
-  $html = [regex]::Replace($html, '<p[^>]*class="character-ability-title"[^>]*>([^<]*)</p>', { param($m) $x = $m.Groups[1].Value; if ($x -cmatch '^[^a-zäöü]{4,}$') { "<h2>$x</h2><h3>$x</h3>" } else { "<h3>$x</h3>" } })
+  # Titel in Großbuchstaben (AUGMENTIERUNGEN, GEGENSTÄNDE …) sind eigene Gruppen, die übrigen Abschnitte darin; ein Datum ("8. DEZEMBER", "DECEMBER 8TH") = Aktualisierung der Gruppe
+  $html = [regex]::Replace($html, '<p[^>]*class="character-ability-title"[^>]*>([^<]*)</p>', { param($m) $x = $m.Groups[1].Value.Trim()
+    if ($x -match '^\d{1,2}\.\s+\S+$' -or $x -match '^(?i)(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(st|nd|rd|th)?$') { "<h4>$x</h4>" }
+    elseif ($x -cmatch '^[^a-zäöü]{4,}$') { "<h2>$x</h2><h3>$x</h3>" } else { "<h3>$x</h3>" } })
   $html = [regex]::Replace($html, '(?s)<p>(?:<span[^>]*>)?([^<]{1,60}?)(?:</span>)?</p>\s*<ul([^>]*)>(.*?)</ul>', '<ul><li>$1<ul$2>$3</ul></li></ul>')
   $secs = New-Object 'System.Collections.Generic.List[object]'; $cur = $null
   $stack = New-Object 'System.Collections.Generic.List[object]'
@@ -491,10 +495,10 @@ function PatchChanges([string]$url) {
     if ($line -notmatch '⇒') {
       # Änderung ohne Pfeil unter einem Namen ("Kruggs" > "Now a Summoner", "Teemo" > "Shrooms are now larger!") – als Textzeile übernehmen (18.7)
       $anc0 = @($stack | ForEach-Object { ($_.lead -replace '\s*[–:].*$', '').Trim() } | Where-Object { $_ })
-      $skipSec = [string]$cur['sec'] -match '(?i)BUG|FEHLER|PERFORMANCE|LEISTUNG|COSMETIC|KOSMETIK|FOLLOW THE FIX'
+      $skipSec = [string]$cur['sec'] -match '(?i)BUG|FEHLER|PERFORMANCE|LEISTUNG|COSMETIC|KOSMETIK|FOLLOW THE FIX|KNOWN ISSUE'
       if (-not $skipSec -and $line) {
         # Name = oberster Punkt; ein Oberpunkt mit Unterliste zählt nur als Text, wenn er ein Satz ist ("Now a Summoner"), nicht bei Namen wie "Phoenix"
-        if ($anc0.Count -and (-not $it.lead -or @($line -split '\s+').Count -ge 3)) { $cur['ch'].Add([object[]]@($anc0[0], '', '', $line)); continue }
+        if ($anc0.Count -and (-not $it.lead -or (@($line -split '\s+').Count -ge 3 -and $line -notmatch ':\s*$'))) { $cur['ch'].Add([object[]]@($anc0[0], '', '', $line)); continue }
         # oberste Ebene "Name: Text" ohne Pfeil ("Expected Unexpectedness: Shortened delay between dice rolls")
         $tm = [regex]::Match($line, '^(?<s>[^:]{2,40}):\s+(?<t>.+)$')
         if (-not $anc0.Count -and -not $it.lead -and $tm.Success) { $cur['ch'].Add([object[]]@($tm.Groups['s'].Value.Trim(), '', '', $tm.Groups['t'].Value.Trim())); continue }

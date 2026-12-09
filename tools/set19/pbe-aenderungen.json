@@ -989,11 +989,318 @@
    "quelle": "https://teamfighttactics.leagueoflegends.com/en-gb/news/game-updates/teamfight-tactics-patch-19-1/",
    "_info": "B-Patch aus Riots 19.1-Notes (Abschnitt BALANCE CHANGES). Ohne Wert in den Daten: Collab-Belohnungen Stage 3/4/5 (keine Zahlen), Yone 50 % → 60 % Schläge aufs Hauptziel (steht nicht im Text), Sona Gesamt-Mana 220 → 240 (Sona hat noch keine Grundwerte)",
    "werte": {
-    "Seraphine": {"v_550_825_1240": [550, 825, 1160]},
-    "Ahri": {"v_28_42_400": [27, 40, 400]},
-    "Kayle": {"v_42_63_480": [45, 68, 480]},
-    "Yone": {"v_40_60_350": [42, 63, 350], "v_185_280_1500": [200, 300, 1500]},
-    "Sona": {"v_31_31_101": [22, 22, 101]}
+    "Seraphine": {
+     "v_550_825_1240": [
+      550,
+      825,
+      1160
+     ]
+    },
+    "Ahri": {
+     "v_28_42_400": [
+      27,
+      40,
+      400
+     ]
+    },
+    "Kayle": {
+     "v_42_63_480": [
+      45,
+      68,
+      480
+     ]
+    },
+    "Yone": {
+     "v_40_60_350": [
+      42,
+      63,
+      350
+     ],
+     "v_185_280_1500": [
+      200,
+      300,
+      1500
+     ]
+    },
+    "Sona": {
+     "v_31_31_101": [
+      22,
+      22,
+      101
+     ]
+    }
+   }
+  },
+  {
+   "tag": "2026-12-08 (Patch 19.1c)",
+   "quelle": "https://teamfighttactics.leagueoflegends.com/de-de/news/game-updates/teamfight-tactics-patch-19-1/",
+   "_info": "C-Patch aus Riots 19.1-Notes (Patch-Aktualisierungen, 8. Dezember). Riots alte Werte weichen teils von unseren ab (Kai’Sa, Wukong, Smeech-Flächenschaden) – eingetragen sind Riots neue Werte. Ohne Wert in den Daten: Lee Sin 3. Treffer 250 % → 225 % (über die Werte gerechnet), Twisted Fate Vierling (Cheatsheet), Rettungsschwimmer im Dienst AD pro Sekunde 12 % → 9 % (steht nicht im Text), Heartsteel-Quest (Cheatsheet), Goldsammler + Wunderkind-Emblem (items-19.json)",
+   "werte": {
+    "Kai'Sa": {
+     "v_39_59_95": [
+      35,
+      53,
+      85
+     ]
+    },
+    "Wukong": {
+     "v_483_558_2108": [
+      400,
+      500,
+      2108
+     ]
+    },
+    "Yone": {
+     "v_185_280_1500": [
+      235,
+      350,
+      1500
+     ]
+    },
+    "Akali (True Damage)": {
+     "v_520_780_9999": [
+      550,
+      835,
+      9999
+     ]
+    },
+    "Aphelios": {
+     "v_7_10_200": [
+      9,
+      14,
+      200
+     ]
+    },
+    "Gwen": {
+     "v_830_1300_8000": [
+      870,
+      1375,
+      8000
+     ]
+    },
+    "Lee Sin": {
+     "v_190_300_10560": [
+      200,
+      320,
+      10560
+     ],
+     "v_256p5_405_14256": [
+      270,
+      432,
+      14256
+     ],
+     "v_475_750_26400": [
+      450,
+      720,
+      23760
+     ]
+    },
+    "Mordekaiser": {
+     "v_300_480_3000": [
+      315,
+      500,
+      3000
+     ]
+    },
+    "Smeech": {
+     "v_100_150_4000": [
+      225,
+      350,
+      4000
+     ],
+     "v_215_325_2600": [
+      200,
+      300,
+      2600
+     ]
+    }
+   },
+   "stats": {
+    "Aphelios": {
+     "mana0": 50
+    },
+    "Lee Sin": {
+     "hp": 1300
+    },
+    "Mordekaiser": {
+     "hp": 1250
+    }
+   },
+   "texte": {
+    "Illaoi": {
+     "de": [
+      [
+       "erhält Illaoi 2 Ruhm",
+       "erhält Illaoi 3 Ruhm"
+      ],
+      [
+       "Bei 185 Ruhm",
+       "Bei 175 Ruhm"
+      ],
+      [
+       "(Aktueller Ruhm: 0/185)",
+       "(Aktueller Ruhm: 0/175)"
+      ]
+     ],
+     "en": [
+      [
+       "Illaoi gains 2 Fame",
+       "Illaoi gains 3 Fame"
+      ],
+      [
+       "At 185 Fame",
+       "At 175 Fame"
+      ],
+      [
+       "(Current Fame: 0/185)",
+       "(Current Fame: 0/175)"
+      ]
+     ]
+    },
+    "Vayne": {
+     "de": [
+      [
+       "%i:scaleAP% 50% Durchhaltevermögen",
+       "%i:scaleAP% 40% Durchhaltevermögen"
+      ]
+     ],
+     "en": [
+      [
+       "%i:scaleAP% 50% Durability",
+       "%i:scaleAP% 40% Durability"
+      ]
+     ]
+    },
+    "Yone": {
+     "de": [
+      [
+       "ignorieren 25%25% der Rüstung",
+       "ignorieren 30% der Rüstung"
+      ]
+     ],
+     "en": [
+      [
+       "ignore 25%25% of Armor",
+       "ignore 30% of Armor"
+      ]
+     ]
+    },
+    "Akali (True Damage)": {
+     "de": [
+      [
+       "erhältst du 25% Durchhaltevermögen",
+       "erhältst du 30% Durchhaltevermögen"
+      ]
+     ],
+     "en": [
+      [
+       "gain 25% Durability",
+       "gain 30% Durability"
+      ]
+     ]
+    },
+    "Zeri": {
+     "de": [
+      [
+       "ignorieren 40% ihrer Rüstung",
+       "ignorieren 35% ihrer Rüstung"
+      ]
+     ],
+     "en": [
+      [
+       "ignoring 40% of their Armor",
+       "ignoring 35% of their Armor"
+      ]
+     ]
+    }
+   },
+   "traits": {
+    "Illbeats": {
+     "de": [
+      [
+       "<row>(3) 15 Dezibel</row>",
+       "<row>(3) 16 Dezibel</row>"
+      ],
+      [
+       "Der Mix ist 65% stärker",
+       "Der Mix ist 50% stärker"
+      ]
+     ],
+     "en": [
+      [
+       "<row>(3) 15 Decibels</row>",
+       "<row>(3) 16 Decibels</row>"
+      ],
+      [
+       "The mix is 65% stronger",
+       "The mix is 50% stronger"
+      ]
+     ]
+    },
+    "Ionic Spark": {
+     "de": [
+      [
+       "%i:scaleAD% 22% oder %i:scaleAP% 22%",
+       "%i:scaleAD% 25% oder %i:scaleAP% 25%"
+      ]
+     ],
+     "en": [
+      [
+       "%i:scaleAD% 22% or %i:scaleAP% 22%",
+       "%i:scaleAD% 25% or %i:scaleAP% 25%"
+      ]
+     ]
+    },
+    "K/DA": {
+     "de": [
+      [
+       "Fähigkeiten kosten 10% weniger Mana",
+       "Fähigkeiten kosten 8% weniger Mana"
+      ]
+     ],
+     "en": [
+      [
+       "Abilities cost 10% less Mana",
+       "Abilities cost 8% less Mana"
+      ]
+     ]
+    },
+    "Pentakill": {
+     "de": [
+      [
+       "(5) 30% %i:scaleAD%",
+       "(5) 35% %i:scaleAD%"
+      ],
+      [
+       "(7) 35% %i:scaleAD%",
+       "(7) 40% %i:scaleAD%"
+      ]
+     ],
+     "en": [
+      [
+       "(5) 30% %i:scaleAD%",
+       "(5) 35% %i:scaleAD%"
+      ],
+      [
+       "(7) 35% %i:scaleAD%",
+       "(7) 40% %i:scaleAD%"
+      ]
+     ]
+    },
+    "Synthwave": {
+     "de": [
+      [
+       "für 6 Sekunden einen Schild in Höhe von 50%",
+       "für 4 Sekunden einen Schild in Höhe von 40%"
+      ]
+     ],
+     "en": [
+      [
+       "Shield for 6 seconds equal to 50%",
+       "Shield for 4 seconds equal to 40%"
+      ]
+     ]
+    }
    }
   }
  ]

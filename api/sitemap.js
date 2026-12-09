@@ -90,13 +90,23 @@ const PAGES = [
   '/impressum', '/datenschutz', '/bedingungen',
 ];
 
-// Patch-Seiten aus data/patches.js (wird vom Update-Skript gepflegt)
+// Patch-Seiten aus data/patches.js (wird vom Update-Skript gepflegt) – dazu je Patch-Aktualisierung eine eigene Seite (19.1b, 19.1c …) wie in app.js (PATCH_SUBS)
+const MON = {jan: 1, feb: 2, 'mär': 3, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dez: 12, dec: 12};
+const dayKey = d => { const m = String(d).match(/(\d{1,2})\.?\s+(\S+)/) || String(d).match(/(\S+)\s+(\d{1,2})/), [day, mon] = m ? (/^\d/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]]) : [0, ''];
+  return (MON[String(mon).toLowerCase().slice(0, 3)] || 0) * 100 + +day; };
+function patchSubs(p){
+  const keys = new Set();
+  (p.notes || []).filter(s => /PATCH-AKTUALISIERUNG|MID-PATCH/i.test(s.grp || '') && (s.ch || []).length).forEach(s => String(s.grp).split('·').slice(1).forEach(d => { const k = dayKey(d.trim()); if (k) keys.add(k); }));
+  const y = +String(p.date).slice(0, 4), pm = +String(p.date).slice(5, 7);
+  return [...keys].sort((a, b) => a - b).map((k, i) => ({path: '/patches/' + String(p.id).replace('.', '-') + String.fromCharCode(98 + i),
+    date: `${Math.floor(k / 100) < pm ? y + 1 : y}-${String(Math.floor(k / 100)).padStart(2, '0')}-${String(k % 100).padStart(2, '0')}`}));
+}
+function patchList(){
+  const txt = fs.readFileSync(path.join(process.cwd(), 'data', 'patches.js'), 'utf8');
+  return JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
+}
 function patches(){
-  try {
-    const txt = fs.readFileSync(path.join(process.cwd(), 'data', 'patches.js'), 'utf8');
-    const list = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
-    return list.map(p => '/patches/' + String(p.id).replace('.', '-'));
-  } catch (e) { return []; }
+  try { return patchList().flatMap(p => ['/patches/' + String(p.id).replace('.', '-'), ...patchSubs(p).map(x => x.path)]); } catch (e) { return []; }
 }
 
 // Champion-Seiten des Live-Sets (data/sets.js → data/tft-data-<Set>.js), Adresse wie in app.js (champSlug)
@@ -177,8 +187,8 @@ function lastmods(){
     const sets = fs.readFileSync(path.join(process.cwd(), 'data', 'sets.js'), 'utf8');
     const live = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)).find(s => s.status === 'live');
     if (live && live.generated) out.data = live.generated;
-    const txt = fs.readFileSync(path.join(process.cwd(), 'data', 'patches.js'), 'utf8');
-    JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1)).forEach(p => { if (p.date) out['/patches/' + String(p.id).replace('.', '-')] = p.date; });
+    // Haupt-Patch: Datum der letzten Patch-Aktualisierung (die steht mit auf der Seite)
+    patchList().forEach(p => { const subs = patchSubs(p); if (p.date) out['/patches/' + String(p.id).replace('.', '-')] = subs.length ? subs[subs.length - 1].date : p.date; subs.forEach(x => { out[x.path] = x.date; }); });
   } catch (e) {}
   return out;
 }

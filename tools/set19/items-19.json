@@ -126,10 +126,10 @@
   "de": "Goldsammler",
   "icon": "assets/img/set19/items/artifact_goldcollector.webp",
   "comp": [],
-  "desc": "Angriffe und Fähigkeiten exekutieren Gegner, die über weniger als <bright>12%</bright> ihres maximalen Lebens verfügen. Exekutionen von Champions haben eine Chance von <bright>33%</bright>, 1 Gold zu hinterlassen.<br><br>Gold gesammelt: ?<br><br><rules>[Einzigartig – Nur 1 pro Champion]</rules>",
+  "desc": "Angriffe und Fähigkeiten exekutieren Gegner, die über weniger als <bright>12%</bright> ihres maximalen Lebens verfügen. Exekutionen von Champions haben eine Chance von <bright>25%</bright>, 1 Gold zu hinterlassen.<br><br>Gold gesammelt: ?<br><br><rules>[Einzigartig – Nur 1 pro Champion]</rules>",
   "fx": {},
   "cat": "artifact",
-  "en_desc": "Attacks and Abilities execute enemies below <bright>12%</bright> of their maximum Health. Executions on champions have a <bright>33%</bright> chance to drop 1 gold.<br><br>Gold collected: ?<br><br><rules>Unique - only 1 per champion</rules>"
+  "en_desc": "Attacks and Abilities execute enemies below <bright>12%</bright> of their maximum Health. Executions on champions have a <bright>25%</bright> chance to drop 1 gold.<br><br>Gold collected: ?<br><br><rules>Unique - only 1 per champion</rules>"
  },
  {
   "id": "DA_Artifact_HellfireHatchet",
@@ -580,10 +580,10 @@
    "DA_Component_FryingPan",
    "DA_Component_TearOfTheGoddess"
   ],
-  "desc": "Der Träger erhält das Attribut „Wunderkind“.<br><br>Gewährt bei Aktivierung <bright>1%</bright> % maximales Leben pro <bright>10</bright> verbrauchtem Mana.",
+  "desc": "Der Träger erhält das Attribut „Wunderkind“.<br><br>Gewährt bei Aktivierung <bright>1%</bright> % maximales Leben pro <bright>15</bright> verbrauchtem Mana.",
   "fx": {},
   "cat": "emblem",
-  "en_desc": "The holder gains the Prodigy trait.<br><br>On cast, gain <bright>1%</bright> max Health for every <bright>10</bright> Mana spent."
+  "en_desc": "The holder gains the Prodigy trait.<br><br>On cast, gain <bright>1%</bright> max Health for every <bright>15</bright> Mana spent."
  },
  {
   "id": "DA_Renegade19_Emblem",

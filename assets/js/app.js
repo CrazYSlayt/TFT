@@ -5062,8 +5062,8 @@ function smArticle(){
 const IB_ST = [['hp', 'Leben', 'Health'], ['ad', 'Angriffsschaden', 'Attack Damage'], ['ap', 'Fähigkeitsstärke', 'Ability Power'], ['gold', 'Gold-Chance pro Kill', 'Gold Chance on Kill']];
 const IB_PRE = [[1, 0], [1, 3], [2, 0], [2, 3]];   // Attack: AD + Leben, AD + Gold · Magic: AP + Leben, AP + Gold
 const IB_KEY = 'tftfreaks_illbeats';
-const ibT = () => csTrt('illbeats'), ibDbs = () => ibT().dbs || [10, 15, 18];
-const ibPct = (k, db, tier) => { const t = ibT(); return db > 0 && t.mix ? t.mix[db - 1][k + 1] * (tier === 2 ? t.mult || 1.65 : 1) : 0; };
+const ibT = () => csTrt('illbeats'), ibDbs = () => ibT().dbs || [10, 16, 18];
+const ibPct = (k, db, tier) => { const t = ibT(); return db > 0 && t.mix ? t.mix[db - 1][k + 1] * (tier === 2 ? t.mult || 1.5 : 1) : 0; };
 const ibFmt = v => { const s = String(Math.round(v * 1000) / 1000); return (EN ? s : s.replace('.', ',')) + L(' %', '%'); };
 const ibIc = k => k === 'gold' ? `<img class="cax-si" src="${TI('gold')}" alt="${L('Gold', 'Gold')}" width="18" height="18">` : csSt(k);
 const ibUsed = s => s.db.reduce((a, b)=>a + b, 0);
@@ -5160,7 +5160,7 @@ function ibArticle(){
   const S = TFT_DATA.set, t = ibT(), d = ibDbs(), top = t.mix[t.mix.length - 1];
   const body = `<p>${L(`Illbeats gibt dir in TFT Set ${S} einen Mixer: Du verteilst Dezibel auf Leben, Angriffsschaden, Fähigkeitsstärke und die Chance, dass Kills Gold droppen. Mit ${d[0]} dB bei 2 Illbeats, ${d[1]} bei 3 und ${d[2]} bei 4 musst du dich entscheiden – der Illbeats-Mixer zeigt dir sofort, was dein Mix bringt.`, `Illbeats gives you a mixer in TFT Set ${S}: you spread decibels over health, attack damage, ability power and the chance that kills drop gold. With ${d[0]} dB at 2 Illbeats, ${d[1]} at 3 and ${d[2]} at 4 you have to choose – the Illbeats mixer shows you instantly what your mix gives.`)}</p>
     <h3 id="art-mix">${L('Wie viel bringt ein Dezibel bei TFT Illbeats?', 'How much does one decibel give with TFT Illbeats?')}</h3>
-    <p>${L(`Pro Wert gehen höchstens 10 Dezibel. Voll ausgebaut sind das mit 2 oder 3 Illbeats ${ibFmt(top[1])} Leben, ${ibFmt(top[2])} Angriffsschaden, ${ibFmt(top[3])} Fähigkeitsstärke oder ${ibFmt(top[4])} Gold-Chance. Mit 4 Illbeats ist der ganze Mix 65 % stärker. Deine Illbeats-Champions bekommen den vollen Mix, alle anderen die Hälfte. Alle Werte stehen auch im ${artA(csHref('illbeats'), 'Illbeats-Cheatsheet')}.`, `Each stat takes at most 10 decibels. Maxed out with 2 or 3 Illbeats that is ${ibFmt(top[1])} health, ${ibFmt(top[2])} attack damage, ${ibFmt(top[3])} ability power or ${ibFmt(top[4])} gold chance. With 4 Illbeats the whole mix is 65% stronger. Your Illbeats champions get the full mix, everyone else half. Every value is also in the ${artA(csHref('illbeats'), 'Illbeats cheatsheet')}.`)}</p>
+    <p>${L(`Pro Wert gehen höchstens 10 Dezibel. Voll ausgebaut sind das mit 2 oder 3 Illbeats ${ibFmt(top[1])} Leben, ${ibFmt(top[2])} Angriffsschaden, ${ibFmt(top[3])} Fähigkeitsstärke oder ${ibFmt(top[4])} Gold-Chance. Mit 4 Illbeats ist der ganze Mix 50 % stärker. Deine Illbeats-Champions bekommen den vollen Mix, alle anderen die Hälfte. Alle Werte stehen auch im ${artA(csHref('illbeats'), 'Illbeats-Cheatsheet')}.`, `Each stat takes at most 10 decibels. Maxed out with 2 or 3 Illbeats that is ${ibFmt(top[1])} health, ${ibFmt(top[2])} attack damage, ${ibFmt(top[3])} ability power or ${ibFmt(top[4])} gold chance. With 4 Illbeats the whole mix is 50% stronger. Your Illbeats champions get the full mix, everyone else half. Every value is also in the ${artA(csHref('illbeats'), 'Illbeats cheatsheet')}.`)}</p>
     <h3 id="art-presets">${L('Welches Illbeats-Preset passt zu deiner Comp?', 'Which Illbeats preset fits your comp?')}</h3>
     <p>${L('Die Attack-Presets mischen Angriffsschaden mit Leben oder Gold-Chance, die Magic-Presets dasselbe mit Fähigkeitsstärke. Spielst du einen AD-Carry, nimmst du Attack, bei einem AP-Carry Magic. Früh im Spiel lohnt sich die Gold-Chance, weil jedes Gold Zinsen bringt – ab Stage 4 braucht dein Board die Werte.', 'The attack presets mix attack damage with health or gold chance, the magic presets do the same with ability power. With an AD carry you pick attack, with an AP carry magic. Early in the game the gold chance pays off because every gold earns interest – from stage 4 your board needs the stats.')}</p>
     <h3 id="art-offen">${L('Was passiert mit offenen Dezibel bei Illbeats?', 'What happens to unspent decibels with Illbeats?')}</h3>
@@ -6523,6 +6523,23 @@ const grpLabel = (g, p) => { const s = String(g||'');
     return (ls.length > 1 ? ls.slice(0, -1).join('-, ') + '- & ' + ls[ls.length - 1] + '-Patch' : (ls[0] || 'B') + '-Patch') + (ds.length ? ' · ' + ds.join(' · ') : ''); }
   return secLabel(s).replace(/\bGrosse\b/g, 'Große'); };
 const secLabel = s => String(s||'').toLowerCase().replace(/(^|[\s\-–(„"])(\S)/g, (m,a,b)=>a + b.toUpperCase());
+// B-/C-Patch als eigene Seite (/patches/19-1b, /patches/19-1c) – für die Suche nach „TFT Patch Notes 19.1c“ (Wunsch CrazYSlayt 9.12.).
+// Inhalt = die Patch-Aktualisierung dieses Datums aus dem Haupt-Patch; nicht in PATCHES (Übersicht, aktueller Patch), nur als Adresse
+const patchMidIso = (p, k) => { const y = +String(p.date).slice(0, 4), m = Math.floor(k / 100), pm = +String(p.date).slice(5, 7);
+  return `${m && m < pm ? y + 1 : y}-${String(m || pm).padStart(2, '0')}-${String(k % 100).padStart(2, '0')}`; };
+const PATCH_SUBS = PATCHES.filter(p=>!p.pbe).flatMap(p=>patchMids(p).map((m, i, all)=>({id:p.id + m.letter.toLowerCase(), set:p.set, url:p.url, img:p.img, teaser:p.teaser,
+  date:patchMidIso(p, m.k), parent:p, letter:m.letter, d:m.d, last:i === all.length - 1,
+  notes:(p.notes || []).filter(s=>PATCH_MID.test(s.grp || '') && grpDates(s.grp).some(x=>patchDayKey(x) === m.k))})).filter(x=>x.notes.length));
+PATCH_SUBS.forEach(x=>{ patchBySlug[patchSlug(x.id)] = x; });
+const patchSubsOf = p => PATCH_SUBS.filter(x=>x.parent === p);
+// Überschrift einer Patch-Aktualisierung: auf der Haupt-Seite „TFT Patch Notes 19.1c – 8. Dezember“ mit Link, auf der eigenen Seite ohne Link
+function patchGrpHead(g, p){
+  if(!PATCH_MID.test(g || '')) return esc(grpLabel(g, p));
+  const ds = grpDates(g), sub = ds.length === 1 && PATCH_SUBS.find(x=>(x.parent === p || x === p) && patchDayKey(x.d) === patchDayKey(ds[0]));
+  if(!sub) return esc(grpLabel(g, p));
+  if(sub === p) return esc(L(`TFT ${p.id}: alle Änderungen vom ${p.d}`, `TFT ${p.id}: every change from ${p.d}`));
+  return `<a href="/patches/${patchSlug(sub.id)}">TFT Patch Notes ${esc(sub.id)}</a> – ${esc(sub.d)}`;
+}
 function patchRowHTML(r){
   const [s, l, o, n] = r;
   return `<li class="pn-row">${patchIcon(s) || '<span class="pn-ic pn-dot"></span>'}<div class="pn-txt">${s ? `<b>${esc(s)}</b>` : ''}${l ? `<span class="pn-l">${esc(l)}</span>` : ''}<span class="pn-v">${o ? `<span class="pn-old">${esc(o)}</span><span class="pn-arr">⇒</span>` : ''}<span class="pn-new">${esc(n)}</span></span></div></li>`;
@@ -6530,11 +6547,12 @@ function patchRowHTML(r){
 // Kopf der Patch-Seite: Patch-Nummer groß, rechts eine Nachricht von CrazYSlayt an die Besucher (Foto + Sprechblase, Klick auf Foto/Name → Profil)
 const PATCH_AUTHOR = {img:'assets/img/team-claudio.jpg', href:'/about/crazyslayt'};
 // Anfang der Ansage = Meta-Beschreibung der Patch-Seite (mit Keyword „TFT Patch Notes 18.5“), danach ggf. der Hinweis auf B-Patches
-const patchIntro = p => p.intro ? p.intro : p===CURRENT_PATCH ? L(`Hey Leute, die TFT Patch Notes ${p.id} sind da! Ich hab sie für euch übersichtlich aufbereitet – alle Änderungen auf einen Blick.`, `Hey everyone, the TFT patch notes ${p.id} are out! I've neatly prepared them for you – every change at a glance.`)
+const patchIntro = p => p.intro ? p.intro : p.parent ? L(`Hey Leute, die TFT Patch Notes ${p.id} vom ${p.d} sind da! Alle Änderungen des ${p.letter}-Patches für euch übersichtlich aufbereitet.`, `Hey everyone, the TFT patch notes ${p.id} from ${p.d} are out! Every change of the ${p.letter}-patch neatly prepared for you.`)
+  : p===CURRENT_PATCH ? L(`Hey Leute, die TFT Patch Notes ${p.id} sind da! Ich hab sie für euch übersichtlich aufbereitet – alle Änderungen auf einen Blick.`, `Hey everyone, the TFT patch notes ${p.id} are out! I've neatly prepared them for you – every change at a glance.`)
   : L(`Hey Leute, hier sind die TFT Patch Notes ${p.id}! Ich hab sie für euch übersichtlich aufbereitet – alle Änderungen auf einen Blick.`, `Hey everyone, here are the TFT patch notes ${p.id}! I've neatly prepared them for you – every change at a glance.`);
 function patchHero(p){
   // Patch-Aktualisierungen in zeitlicher Reihenfolge: „Der B-Patch vom 22. Oktober und der C-Patch vom 27. Oktober sind schon mit drin.“
-  const bp = (p.notes || []).some(s=>PATCH_MID.test(s.grp || '')), mids = patchMids(p);
+  const bp = !p.parent && (p.notes || []).some(s=>PATCH_MID.test(s.grp || '')), mids = p.parent ? [] : patchMids(p);
   const list = mids.map(m=>L(`der ${m.letter}-Patch vom ${m.d}`, `the ${m.letter}-patch from ${m.d}`)), joined = list.length > 1 ? list.slice(0, -1).join(', ') + L(' und ', ' and ') + list[list.length - 1] : list[0];
   const msg = patchIntro(p)
     + (!bp ? '' : ' ' + (list.length ? joined.charAt(0).toUpperCase() + joined.slice(1) + (list.length > 1 ? L(' sind schon mit drin.', ' are already included.') : L(' ist schon mit drin.', ' is already included.'))
@@ -6542,7 +6560,7 @@ function patchHero(p){
   // eigenes Bild (PBE-Seite, „assets/…“) absolut angeben – sonst löst das Stylesheet den Pfad relativ zu assets/css/ auf
   const img = p.img && !/^(https?:)?\//.test(p.img) ? '/' + p.img : p.img;
   return `<section class="pde"${img ? ` style="--img:url('${esc(img)}?w=1280&fm=webp');--pos:${esc(patchFocus(p))}"` : ''}>
-    <div class="pde-kick"><span>Set ${esc(p.set)}</span>${p===CURRENT_PATCH ? `<span class="live">${L('Aktueller Patch', 'Current patch')}</span>` : ''}</div>
+    <div class="pde-kick"><span>Set ${esc(p.set)}</span>${p.parent ? `<span>${esc(p.letter)}-Patch</span>` : ''}${p===CURRENT_PATCH || (p.parent === CURRENT_PATCH && p.last) ? `<span class="live">${L('Aktueller Patch', 'Current patch')}</span>` : ''}</div>
     <h1 class="pde-h1">TFT Patch Notes <span>${esc(p.id)}</span></h1>
     <a class="pde-by" href="${PATCH_AUTHOR.href}">
       <span class="pde-av"><img src="${PATCH_AUTHOR.img}" alt="Claudio „CrazYSlayt“" width="50" height="50"><img class="pde-emb" src="${rankImg(rankBy.challenger)}" alt="" width="22" height="22"></span>
@@ -6566,7 +6584,7 @@ function renderPatches(sub){
         return `<a class="pt-card${cur?' cur':''}" href="/patches/${patchSlug(x.id)}">
           <div class="pt-img"${x.img ? ` style="background-image:url('${esc(x.img)}?w=640&fm=webp');background-position:${esc(patchFocus(x))}"` : ''}>${cur ? '<span class="pill">Aktuell</span>' : ''}</div>
           <div class="pt-body"><small>${fmtDate(x.date)}</small><h3>Patch Notes ${esc(x.id)}</h3><p>${esc(x.teaser || '')}</p>
-          <div class="pt-meta">${cnt ? `<span>${cnt} Änderungen</span>` : ''}${note ? '<span class="hl">mit Einschätzung</span>' : ''}${x.lang==='en' && !EN ? '<span>vorerst auf Englisch</span>' : ''}</div></div></a>`;
+          <div class="pt-meta">${cnt ? `<span>${cnt} Änderungen</span>` : ''}${patchSubsOf(x).length ? `<span>${L('mit', 'incl.')} ${patchSubsOf(x).map(y=>esc(y.id)).join(' · ')}</span>` : ''}${note ? '<span class="hl">mit Einschätzung</span>' : ''}${x.lang==='en' && !EN ? '<span>vorerst auf Englisch</span>' : ''}</div></div></a>`;
       }).join('')}</div></div>`).join('')
       + `<p class="note">${L('Quelle: offizielle Patch Notes von Riot Games, für euch übersichtlich aufbereitet.', 'Source: official patch notes by Riot Games, neatly prepared for you.')}</p>`;
     seoMount('pt');
@@ -6577,16 +6595,19 @@ function renderPatches(sub){
     app.innerHTML = `<div class="page-head"><div class="crumb"><a href="/patches">Patches</a> / ${esc(p.id)}</div></div>`;
     nsData(p.set).then(D=>{ PATCH_D = D || {set:p.set}; renderPatches(sub); }); return; }
   if(!p.set || p.set === TFT_DATA.set) PATCH_D = null;
-  const i = PATCHES.indexOf(p), newer = PATCHES[i-1], older = PATCHES[i+1];
+  let i = PATCHES.indexOf(p), newer = PATCHES[i-1], older = PATCHES[i+1];
+  // B-/C-Patch: zurück zum Patch davor (Haupt-Patch oder B-Patch), weiter zum nächsten Patch-Aktualisierung bzw. zum nächsten Patch
+  if(p.parent){ const sib = patchSubsOf(p.parent), k = sib.indexOf(p); i = PATCHES.indexOf(p.parent); older = sib[k - 1] || p.parent; newer = sib[k + 1] || PATCHES[i - 1]; }
+  else if(patchSubsOf(p).length) newer = patchSubsOf(p)[0];
   const grps = []; (p.notes || []).forEach(s=>{ let g = grps.find(x=>x.g===s.grp); if(!g){ g = {g:s.grp, secs:[]}; grps.push(g); } g.secs.push(s); });
   const note = PATCH_NOTES[p.id];
-  app.innerHTML = `<div class="page-head"><div class="crumb"><a href="/patches">Patches</a> / ${esc(p.id)}</div></div>
+  app.innerHTML = `<div class="page-head"><div class="crumb"><a href="/patches">Patches</a> / ${p.parent ? `<a href="/patches/${patchSlug(p.parent.id)}">${esc(p.parent.id)}</a> / ` : ''}${esc(p.id)}</div></div>
     ${patchHero(p)}
     ${p.lang==='en' && !EN ? '<p class="pd-lang">Riot hat die deutschen Patchnotes noch nicht veröffentlicht – bis dahin siehst du hier die englische Fassung.</p>' : ''}
     ${note ? `<div class="card pd-note"><h3>Einschätzung von TFTClimb</h3>${String(note).split(/\n{2,}/).map(t=>`<p>${esc(t).replace(/\n/g,'<br>')}</p>`).join('')}</div>` : ''}
     ${grps.length ? `<input class="input pd-search" id="pdSearch" placeholder="Champion, Trait, Item oder Augment suchen …" aria-label="Änderungen durchsuchen">
     ${p.pbe ? `<div class="pd-tabs" role="tablist" aria-label="${L('PBE-Updates', 'PBE updates')}">${grps.map((g, i)=>`<button type="button" role="tab" data-pbe-tab="${i}" class="${i ? '' : 'on'}" aria-selected="${!i}">${esc(g.g)}${i ? '' : `<em>${L('Neu', 'New')}</em>`}</button>`).join('')}</div>` : ''}
-    <div id="pdList">${grps.map((g, gi)=>`<section class="pd-grp${p.pbe && gi ? ' pd-off' : ''}" data-gi="${gi}">${g.g && !p.pbe ? `<h2>${esc(grpLabel(g.g, p))}</h2>` : ''}${g.secs.map(s=>`<div class="card pd-sec">${s.sec ? `<h3>${esc(secLabel(s.sec))}</h3>` : ''}${s.en ? `<p class="pd-en">${L('Riot hat diese Aktualisierung bisher nur auf Englisch veröffentlicht – die deutsche Fassung folgt automatisch.', 'Riot has only published this update in English so far.')}</p>` : ''}<ul>${s.ch.map(patchRowHTML).join('')}</ul></div>`).join('')}</section>`).join('')}</div>`
+    <div id="pdList">${grps.map((g, gi)=>`<section class="pd-grp${p.pbe && gi ? ' pd-off' : ''}" data-gi="${gi}">${g.g && !p.pbe ? `<h2>${patchGrpHead(g.g, p)}</h2>` : ''}${g.secs.map(s=>`<div class="card pd-sec">${s.sec ? `<h3>${esc(secLabel(s.sec))}</h3>` : ''}${s.en ? `<p class="pd-en">${L('Riot hat diese Aktualisierung bisher nur auf Englisch veröffentlicht – die deutsche Fassung folgt automatisch.', 'Riot has only published this update in English so far.')}</p>` : ''}<ul>${s.ch.map(patchRowHTML).join('')}</ul></div>`).join('')}</section>`).join('')}</div>`
       : viSays('Für diesen Patch habe ich keine einzelnen Änderungen gefunden – schau direkt in die Patchnotes bei Riot.')}
     <div class="pd-nav">${older ? `<a class="btn btn-ghost" href="/patches/${patchSlug(older.id)}">← Patch Notes ${esc(older.id)}</a>` : '<span></span>'}${newer ? `<a class="btn btn-ghost" href="/patches/${patchSlug(newer.id)}">Patch Notes ${esc(newer.id)} →</a>` : ''}</div>
     ${p.pbe ? `<p class="note">${L('Quellen: die PBE-Patch-Notes von Riots TFT-Team, für euch übersichtlich aufbereitet und übersetzt.', 'Sources: the PBE patch notes by Riot\'s TFT team, neatly prepared for you.')} ${(p.sources || []).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.d)}: ${esc(s.t)}</a>`).join(' · ')}</p>`
@@ -7344,9 +7365,9 @@ function csLinks(keys){
 const CS_ART = {
   illbeats: S=>{ const t = csTrt('illbeats'); if(!t.mix) return null;
     return {h:L(`Illbeats in TFT Set ${S}: Dezibel richtig verteilen`, `Illbeats in TFT Set ${S}: how to spend your decibels`),
-    i:L('Illbeats gibt dir einen Mixer: Du verteilst Dezibel auf Leben, Angriffsschaden, Fähigkeitsstärke und die Chance, dass Kills Gold droppen. Die Tabelle zeigt, was jedes Dezibel bringt – einmal mit 2 oder 3 Illbeats und einmal mit 4, wo der Mix 65 % stärker ist.', 'Illbeats gives you a mixer: you spread decibels over health, attack damage, ability power and the chance that kills drop gold. The table shows what each decibel gives – once with 2 or 3 Illbeats and once with 4, where the mix is 65% stronger.'),
-    st:[['10 / 15 / 18', L('Dezibel bei 2 / 3 / 4 Illbeats', 'decibels at 2 / 3 / 4 Illbeats')], ['+65 %', L('stärkerer Mix bei 4 Illbeats', 'stronger mix at 4 Illbeats'), 'g'], ['50 %', L('des Mix für dein restliches Team', 'of the mix for the rest of your team')]],
-    s:[['mix', L('Wie viel bringt ein Dezibel bei Illbeats?', 'How much does one decibel give with Illbeats?'), csPs(L('Pro Wert gehen höchstens 10 Dezibel. Voll ausgebaut sind das mit 2 oder 3 Illbeats 16 % Leben, 28 % Angriffsschaden, 26 % Fähigkeitsstärke oder 18 % Gold-Chance – mit 4 Illbeats jeweils das 1,65-Fache. Dein restliches Team bekommt die Hälfte.', 'Each stat takes at most 10 decibels. Maxed out with 2 or 3 Illbeats that is 16% health, 28% attack damage, 26% ability power or 18% gold chance – with 4 Illbeats 1.65 times as much. The rest of your team gets half.'))],
+    i:L('Illbeats gibt dir einen Mixer: Du verteilst Dezibel auf Leben, Angriffsschaden, Fähigkeitsstärke und die Chance, dass Kills Gold droppen. Die Tabelle zeigt, was jedes Dezibel bringt – einmal mit 2 oder 3 Illbeats und einmal mit 4, wo der Mix 50 % stärker ist.', 'Illbeats gives you a mixer: you spread decibels over health, attack damage, ability power and the chance that kills drop gold. The table shows what each decibel gives – once with 2 or 3 Illbeats and once with 4, where the mix is 50% stronger.'),
+    st:[['10 / 16 / 18', L('Dezibel bei 2 / 3 / 4 Illbeats', 'decibels at 2 / 3 / 4 Illbeats')], ['+50 %', L('stärkerer Mix bei 4 Illbeats', 'stronger mix at 4 Illbeats'), 'g'], ['50 %', L('des Mix für dein restliches Team', 'of the mix for the rest of your team')]],
+    s:[['mix', L('Wie viel bringt ein Dezibel bei Illbeats?', 'How much does one decibel give with Illbeats?'), csPs(L('Pro Wert gehen höchstens 10 Dezibel. Voll ausgebaut sind das mit 2 oder 3 Illbeats 16 % Leben, 28 % Angriffsschaden, 26 % Fähigkeitsstärke oder 18 % Gold-Chance – mit 4 Illbeats jeweils das 1,5-Fache. Dein restliches Team bekommt die Hälfte.', 'Each stat takes at most 10 decibels. Maxed out with 2 or 3 Illbeats that is 16% health, 28% attack damage, 26% ability power or 18% gold chance – with 4 Illbeats 1.5 times as much. The rest of your team gets half.'))],
       ['gold', L('Wie viel Gold gibt Illbeats pro Kill?', 'How much gold does Illbeats give per kill?'), csPs(L('Gold droppt nur in Spielerkämpfen. Wie viel ein Drop wert ist, hängt von der Stage ab: 1 Gold bis Stage 3, 2 Gold in Stage 4 und 5, danach 3, 4 und ab Stage 8 6 Gold. Kills deiner Illbeats-Champions nutzen die volle Chance aus dem Mix, alle anderen die halbe.', 'Gold only drops in player combat. How much one drop is worth depends on the stage: 1 gold up to stage 3, 2 gold in stages 4 and 5, then 3, 4 and from stage 8 6 gold. Kills by your Illbeats champions use the full chance from the mix, all others half.'))]],
     tip:[L('Gold früh, Werte spät', 'Gold early, stats late'), csPs(L('Früh im Spiel lohnt sich die Gold-Chance, weil jedes Gold Zinsen bringt. Ab Stage 4 brauchst du die Werte für dein Board – stell den Mixer dann auf Leben und den Schaden deines Carrys um.', 'Early in the game the gold chance pays off because every gold earns interest. From stage 4 your board needs the stats – switch the mixer to health and your carry\'s damage stat.'))],
     q:[[L('Was passiert mit nicht verteilten Dezibel?', 'What happens to unspent decibels?'), L('Sie werden bei Kampfbeginn automatisch verteilt: erst Leben, dann Angriffsschaden, Fähigkeitsstärke und Gold-Chance, je bis 10 Dezibel.', 'They are spent automatically at combat start: health first, then attack damage, ability power and gold chance, up to 10 decibels each.')],
