@@ -1158,7 +1158,7 @@ if(ND) renderRankHex();
 const BUILDER_KEY = 'tftfreaks_builder_v1_' + TFT_DATA.set, BUILDER_ENEMY_KEY = 'tftfreaks_builder_enemy';
 const B_UNITS = [...champions.map(c=>c.n), ...Object.keys(PLANTS)]; // feste Reihenfolge für Teil-Links
 const B_ITEM_CATS = ['component','craft','radiant','artifact','support','emblem'];
-let bBoard = {}, bAugs = [], bAlt = [null, null, null];   // bAlt: alternative Builds {u, i:[itemIds]}; dein Board: Hex-Index (0–27) -> {u, s, i:[itemIds]}
+let bBoard = {}, bAugs = [], bAlt = [null, null];   // bAlt: alternative Builds {u, i:[itemIds]}; dein Board: Hex-Index (0–27) -> {u, s, i:[itemIds]}
 let eBoard = {}, eAugs = [];                         // Gegner-Board (eigene Koordinaten, Anzeige um 180° gedreht)
 let bEnemy = false, bActive = 'm', bNamesOn = false, bAugSide = 'm';
 let bSel = null;            // {type:'item', id} oder {type:'hex', side, id}
@@ -1209,7 +1209,7 @@ function bEncode(){
 function bDecode(code){
   const [b, a, alt, eb, ea] = String(code||'').split('~');
   const al = String(alt||'').split(',').map(x=>{ const [u, ...its] = x.split('.'), name = u ? B_UNITS[parseInt(u,36)] : null; return name ? {u:name, i:its.map(k=>ITEMS[parseInt(k,36)]).filter(Boolean).map(k=>k.id).slice(0,3)} : null; });
-  return {board:decBoard(b), augs:decAugs(a), alt:[al[0]||null, al[1]||null, al[2]||null], eboard:decBoard(eb), eaugs:decAugs(ea)};
+  return {board:decBoard(b), augs:decAugs(a), alt:[al[0]||null, al[1]||null], eboard:decBoard(eb), eaugs:decAugs(ea)};
 }
 function bApplyState(st){
   bBoard = st.board; bAugs = st.augs; bAlt = st.alt; eBoard = st.eboard || {}; eAugs = st.eaugs || [];
@@ -1367,7 +1367,7 @@ function openInBuilder(c, ctx){
   bBoard = {};
   (c.board||[]).forEach(b=>{ if(b.h==null || b.h<0 || b.h>27) return; bBoard[b.h] = {u:b.u, s:b.s||1, i:(b.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)}; });
   bAugs = (c.augs||[]).filter(id=>augById[id]).slice(0,3);
-  bAlt = [0, 1, 2].map(k=>{ const a = (c.alt||[])[k]; return a ? {u:a.u, i:(a.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)} : null; });
+  bAlt = [0, 1].map(k=>{ const a = (c.alt||[])[k]; return a ? {u:a.u, i:(a.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)} : null; });
   bActive = 'm'; bCtx = ctx || null; bLoaded = true; bResetHistory();
   if(curPath()==='/tft-team-builder') builderRoute(); else go('/tft-team-builder');
 }
@@ -1449,7 +1449,7 @@ document.addEventListener('click', e=>{
   const btn = t.closest('button'); const id = btn && btn.id;
   if(id==='bUndo'){ bUndo(); return; }
   if(id==='bRedo'){ bRedoStep(); return; }
-  if(id==='bClear'){ bBoard = {}; bAugs = []; bAlt = [null,null,null]; eBoard = {}; eAugs = []; bSel = null; renderBuilder(); bHint('Brett geleert.'); return; }
+  if(id==='bClear'){ bBoard = {}; bAugs = []; bAlt = [null,null]; eBoard = {}; eAugs = []; bSel = null; renderBuilder(); bHint('Brett geleert.'); return; }
   if(id==='bShare'){ bCopy(siteUrl(bBase() + '/' + TFT_DATA.set + '/' + bEncode()), 'Link kopiert!'); return; }
   if(id==='bCopyCode'){ bCopy(bEncode() || '(leer)', 'Team-Code kopiert!'); return; }
   if(id==='bImport'){
@@ -1883,7 +1883,7 @@ function bApplyToComp(){
   admEnsure(); const c = bCtx && admBySlug(bCtx.slug); if(!c){ bCtx = null; return; }
   c.board = Object.entries(bBoard).map(([h,b])=>{ const o = {u:b.u, h:+h}; if(b.i.length) o.i = [...b.i]; if(b.s>1) o.s = b.s; return o; });
   c.augs = [...new Set([...bAugs, ...(c.augs||[]).filter(id=>augById[id]).slice(3)])];   // der Team Builder zeigt nur 3 – die übrigen Vorschläge bleiben
-  c.alt = [...bAlt.filter(Boolean).map(a=>a.i.length ? {u:a.u, i:[...a.i]} : {u:a.u}), ...(c.alt||[]).slice(3)];
+  c.alt = [...bAlt.filter(Boolean).map(a=>a.i.length ? {u:a.u, i:[...a.i]} : {u:a.u}), ...(c.alt||[]).slice(2)];
   if(!c.board.some(b=>b.u===c.carry)){ const best = c.board.filter(b=>!PLANTS[b.u]).sort((a,b)=>(b.i||[]).length-(a.i||[]).length)[0]; c.carry = best ? best.u : ''; }
   admSel = c.slug; bCtx = null; admSave('Aufstellung übernommen'); go('/admin'); setTimeout(admReveal, 300);
 }
