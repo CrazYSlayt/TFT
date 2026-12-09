@@ -4552,3 +4552,4 @@ figure.nw-hero.er-hero img{display:block;width:100%;height:auto;border-radius:16
 @media (max-width:560px){.sm-board{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.sm-ring>span{animation:none}}
 @media (max-width:600px){.trc-bar{min-width:0}.trc-bar>i{display:none}.trc-tu{gap:4px}.ag-art .art-table .trc-tu .trc-u.sm{width:32px}.trc .tio-hd .tio-seg button{padding:5px 8px;font-size:.76rem}}
+.b-altits img[draggable="true"],.b-althx[draggable="true"]{cursor:grab}

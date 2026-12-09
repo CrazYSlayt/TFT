@@ -1158,7 +1158,7 @@ if(ND) renderRankHex();
 const BUILDER_KEY = 'tftfreaks_builder_v1_' + TFT_DATA.set, BUILDER_ENEMY_KEY = 'tftfreaks_builder_enemy';
 const B_UNITS = [...champions.map(c=>c.n), ...Object.keys(PLANTS)]; // feste Reihenfolge für Teil-Links
 const B_ITEM_CATS = ['component','craft','radiant','artifact','support','emblem'];
-let bBoard = {}, bAugs = [], bAlt = [null, null];   // bAlt: alternative Builds {u, i:[itemIds]}; dein Board: Hex-Index (0–27) -> {u, s, i:[itemIds]}
+let bBoard = {}, bAugs = [], bAlt = [null, null, null];   // bAlt: alternative Builds {u, i:[itemIds]}; dein Board: Hex-Index (0–27) -> {u, s, i:[itemIds]}
 let eBoard = {}, eAugs = [];                         // Gegner-Board (eigene Koordinaten, Anzeige um 180° gedreht)
 let bEnemy = false, bActive = 'm', bNamesOn = false, bAugSide = 'm';
 let bSel = null;            // {type:'item', id} oder {type:'hex', side, id}
@@ -1202,14 +1202,14 @@ function decBoard(str){
 const decAugs = str => String(str||'').split(',').filter(Boolean).map(x=>AUGS[parseInt(x,36)]).filter(Boolean).map(a=>a.id).slice(0,3);
 function bEncode(){
   const alt = bAlt.map(a=>a ? [B_UNITS.indexOf(a.u), ...a.i.map(id=>ITEMS.findIndex(x=>x.id===id)).filter(x=>x>=0)].map(x=>x.toString(36)).join('.') : '').join(',');   // Unit.Item.Item, Unit …
-  const segs = [encBoard(bBoard), encAugs(bAugs), alt===',' ? '' : alt, encBoard(eBoard), encAugs(eAugs)];
+  const segs = [encBoard(bBoard), encAugs(bAugs), /^,*$/.test(alt) ? '' : alt, encBoard(eBoard), encAugs(eAugs)];
   while(segs.length>1 && !segs[segs.length-1]) segs.pop();
   return segs.join('~');
 }
 function bDecode(code){
   const [b, a, alt, eb, ea] = String(code||'').split('~');
   const al = String(alt||'').split(',').map(x=>{ const [u, ...its] = x.split('.'), name = u ? B_UNITS[parseInt(u,36)] : null; return name ? {u:name, i:its.map(k=>ITEMS[parseInt(k,36)]).filter(Boolean).map(k=>k.id).slice(0,3)} : null; });
-  return {board:decBoard(b), augs:decAugs(a), alt:[al[0]||null, al[1]||null], eboard:decBoard(eb), eaugs:decAugs(ea)};
+  return {board:decBoard(b), augs:decAugs(a), alt:[al[0]||null, al[1]||null, al[2]||null], eboard:decBoard(eb), eaugs:decAugs(ea)};
 }
 function bApplyState(st){
   bBoard = st.board; bAugs = st.augs; bAlt = st.alt; eBoard = st.eboard || {}; eAugs = st.eaugs || [];
@@ -1304,7 +1304,7 @@ function renderBuilder(){
   $('#bEnemy').checked = bEnemy;
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('active', bEnemy && p.dataset.panel===bActive));
   renderSide('m'); if(bEnemy) renderSide('e');
-  $('#bAlt').innerHTML = bAlt.map((a,i)=>{ const u = a && a.u; return `<div class="b-altslot${u?' filled':''}" data-alt="${i}" title="${u?esc(u)+' – Item hierher ziehen · Klick entfernt die Unit':'Unit hierher ziehen'}"><div class="b-althx"${u && champBy[u] ? ` data-ttc="${esc(u)}"` : ''}>${u?hexHTML(u):'<div class="hx b-emptyhx"><div class="hx-in"></div></div>'}</div>${u ? `<div class="b-altits">${a.i.map((id,n)=>{ const it = findItem(id); return it ? `<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt" data-tti="${it.id}" data-altun="${i}:${n}" draggable="false">` : ''; }).join('')}${a.i.length < 3 ? '<i></i>'.repeat(3 - a.i.length) : ''}</div>` : ''}</div>`; }).join('');
+  $('#bAlt').innerHTML = bAlt.map((a,i)=>{ const u = a && a.u; return `<div class="b-altslot${u?' filled':''}" data-alt="${i}" title="${u?esc(u)+' – Item hierher ziehen · Klick entfernt die Unit':'Unit hierher ziehen'}"><div class="b-althx"${u && champBy[u] ? ` data-ttc="${esc(u)}"` : ''}${u ? ' draggable="true" data-altu="' + i + '"' : ''}>${u?hexHTML(u):'<div class="hx b-emptyhx"><div class="hx-in"></div></div>'}</div>${u ? `<div class="b-altits">${a.i.map((id,n)=>{ const it = findItem(id); return it ? `<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt, Ziehen verschiebt" data-tti="${it.id}" data-altun="${i}:${n}" draggable="true">` : ''; }).join('')}${a.i.length < 3 ? '<i></i>'.repeat(3 - a.i.length) : ''}</div>` : ''}</div>`; }).join('');
   $('#bUndo').disabled = !bHist.length; $('#bRedo').disabled = !bRedo.length;
   try { localStorage.setItem(bKey(), bEncode()); if(bMode==='builder') localStorage.setItem(BUILDER_ENEMY_KEY, bEnemy ? '1' : '0'); } catch(e){}
   if(bMode==='sim') simOnEdit();
@@ -1367,7 +1367,7 @@ function openInBuilder(c, ctx){
   bBoard = {};
   (c.board||[]).forEach(b=>{ if(b.h==null || b.h<0 || b.h>27) return; bBoard[b.h] = {u:b.u, s:b.s||1, i:(b.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)}; });
   bAugs = (c.augs||[]).filter(id=>augById[id]).slice(0,3);
-  bAlt = [0, 1].map(k=>{ const a = (c.alt||[])[k]; return a ? {u:a.u, i:(a.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)} : null; });
+  bAlt = [0, 1, 2].map(k=>{ const a = (c.alt||[])[k]; return a ? {u:a.u, i:(a.i||[]).map(id=>(findItem(id)||{}).id).filter(Boolean).slice(0,3)} : null; });
   bActive = 'm'; bCtx = ctx || null; bLoaded = true; bResetHistory();
   if(curPath()==='/tft-team-builder') builderRoute(); else go('/tft-team-builder');
 }
@@ -1449,7 +1449,7 @@ document.addEventListener('click', e=>{
   const btn = t.closest('button'); const id = btn && btn.id;
   if(id==='bUndo'){ bUndo(); return; }
   if(id==='bRedo'){ bRedoStep(); return; }
-  if(id==='bClear'){ bBoard = {}; bAugs = []; bAlt = [null,null]; eBoard = {}; eAugs = []; bSel = null; renderBuilder(); bHint('Brett geleert.'); return; }
+  if(id==='bClear'){ bBoard = {}; bAugs = []; bAlt = [null,null,null]; eBoard = {}; eAugs = []; bSel = null; renderBuilder(); bHint('Brett geleert.'); return; }
   if(id==='bShare'){ bCopy(siteUrl(bBase() + '/' + TFT_DATA.set + '/' + bEncode()), 'Link kopiert!'); return; }
   if(id==='bCopyCode'){ bCopy(bEncode() || '(leer)', 'Team-Code kopiert!'); return; }
   if(id==='bImport'){
@@ -1486,7 +1486,9 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
 document.addEventListener('dragstart', e=>{
   if(!e.target.closest) return;
   const eq = e.target.closest('[data-unequip]'), u = e.target.closest('[data-bunit]'), it = e.target.closest('[data-bitem]'), hx = e.target.closest('.bboard .hex.filled');
-  const d = eq ? 'eq:'+eq.dataset.unequip : u ? 'unit:'+u.dataset.bunit : it ? 'item:'+it.dataset.bitem : (hx && hx.closest('#page-builder')) ? 'hex:'+hx.dataset.side+':'+hx.dataset.hex : null;
+  // Alt-Builds: Item (alteq:Build:Platz) oder ganze Unit samt Items (altu:Build) ziehen
+  const ae = e.target.closest('[data-altun]'), au = !ae && e.target.closest('[data-altu]');
+  const d = ae ? 'alteq:'+ae.dataset.altun : au ? 'altu:'+au.dataset.altu : eq ? 'eq:'+eq.dataset.unequip : u ? 'unit:'+u.dataset.bunit : it ? 'item:'+it.dataset.bitem : (hx && hx.closest('#page-builder')) ? 'hex:'+hx.dataset.side+':'+hx.dataset.hex : null;
   if(!d) return;
   bDrag = d; e.dataTransfer.setData('text/plain', d); e.dataTransfer.effectAllowed = 'move';
   if(d.startsWith('hex:') || d.startsWith('eq:')) $('#bPool').classList.add('drop-hint');
@@ -1494,7 +1496,8 @@ document.addEventListener('dragstart', e=>{
 document.addEventListener('dragover', e=>{
   if(!bDrag || !e.target.closest) return;
   const hx = e.target.closest('#page-builder .bboard .hex'), pool = e.target.closest('#bPool'), alt = e.target.closest('[data-alt]');
-  if(!hx && !pool && !(alt && /^(unit|item|eq|hex):/.test(bDrag))) return;
+  if(/^alt/.test(bDrag) && !alt && !pool) return;
+  if(!hx && !pool && !(alt && /^(unit|item|eq|hex|alteq|altu):/.test(bDrag))) return;
   e.preventDefault();
   document.querySelectorAll('.bboard .hex.over,.b-altslot.over').forEach(x=>{ if(x!==hx && x!==alt) x.classList.remove('over'); });
   (hx || alt) && (hx || alt).classList.add('over');
@@ -1503,10 +1506,18 @@ document.addEventListener('drop', e=>{
   if(!bDrag || !e.target.closest) return;
   const hx = e.target.closest('#page-builder .bboard .hex'), pool = e.target.closest('#bPool'), alt = e.target.closest('[data-alt]');
   if(!hx && !pool && !alt) return;
+  if(/^alt/.test(bDrag) && hx) return;
   e.preventDefault();
   const kind = bDrag.slice(0, bDrag.indexOf(':')), rest = bDrag.slice(bDrag.indexOf(':')+1);
   if(alt){ const i = +alt.dataset.alt;   // Unit aus der Liste, Unit samt Items vom Brett (Kopie), Item aus der Liste oder von einer Unit (Kopie)
-    if(kind==='unit') bAlt[i] = {u:rest, i:bAlt[i] && bAlt[i].u===rest ? bAlt[i].i : []};
+    // Item eines Alt-Builds: auf ein Item = tauschen (auch zwischen Builds), auf einen Build = ans Ende bzw. hinüber
+    if(kind==='alteq'){ const [si, n] = rest.split(':').map(Number), src = bAlt[si], id = src && src.i[n], ti = e.target.closest('[data-altun]');
+      if(id && ti){ const [di, m] = ti.dataset.altun.split(':').map(Number), dst = bAlt[di]; if(dst){ src.i[n] = dst.i[m]; dst.i[m] = id; } }
+      else if(id && si === i){ src.i.splice(n, 1); src.i.push(id); }
+      else if(id && bEquipAlt(i, id)) src.i.splice(n, 1); }
+    // ganze Unit eines Alt-Builds auf einen anderen Platz = Plätze tauschen
+    else if(kind==='altu'){ const si = +rest; [bAlt[si], bAlt[i]] = [bAlt[i], bAlt[si]]; }
+    else if(kind==='unit') bAlt[i] = {u:rest, i:bAlt[i] && bAlt[i].u===rest ? bAlt[i].i : []};
     else if(kind==='hex'){ const [s,a] = splitKey(rest), b = sideBoard(s)[a]; if(b) bAlt[i] = {u:b.u, i:[...b.i]}; }
     else if(kind==='item') bEquipAlt(i, rest);
     else if(kind==='eq'){ const [s,a,n] = splitKey(rest), src = sideBoard(s)[a]; if(src && src.i[n]) bEquipAlt(i, src.i[n]); } }
@@ -1530,6 +1541,8 @@ document.addEventListener('drop', e=>{
   } else if(pool){
     if(kind==='hex'){ const [s,a] = splitKey(rest); delete sideBoard(s)[a]; }
     if(kind==='eq'){ const [s,a,n] = splitKey(rest), src = sideBoard(s)[a]; if(src) src.i.splice(n,1); }
+    if(kind==='alteq'){ const [si, n] = rest.split(':').map(Number); if(bAlt[si]) bAlt[si].i.splice(n, 1); }   // in die Liste gezogen = entfernen
+    if(kind==='altu'){ bAlt[+rest] = null; }
   }
   bDrag = null; bSel = null; renderBuilder();
 });
@@ -1870,7 +1883,7 @@ function bApplyToComp(){
   admEnsure(); const c = bCtx && admBySlug(bCtx.slug); if(!c){ bCtx = null; return; }
   c.board = Object.entries(bBoard).map(([h,b])=>{ const o = {u:b.u, h:+h}; if(b.i.length) o.i = [...b.i]; if(b.s>1) o.s = b.s; return o; });
   c.augs = [...new Set([...bAugs, ...(c.augs||[]).filter(id=>augById[id]).slice(3)])];   // der Team Builder zeigt nur 3 – die übrigen Vorschläge bleiben
-  c.alt = [...bAlt.filter(Boolean).map(a=>a.i.length ? {u:a.u, i:[...a.i]} : {u:a.u}), ...(c.alt||[]).slice(2)];
+  c.alt = [...bAlt.filter(Boolean).map(a=>a.i.length ? {u:a.u, i:[...a.i]} : {u:a.u}), ...(c.alt||[]).slice(3)];
   if(!c.board.some(b=>b.u===c.carry)){ const best = c.board.filter(b=>!PLANTS[b.u]).sort((a,b)=>(b.i||[]).length-(a.i||[]).length)[0]; c.carry = best ? best.u : ''; }
   admSel = c.slug; bCtx = null; admSave('Aufstellung übernommen'); go('/admin'); setTimeout(admReveal, 300);
 }
