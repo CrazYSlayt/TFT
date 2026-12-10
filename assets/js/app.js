@@ -1700,9 +1700,9 @@ function admPickHTML(kind, c){
   const q = admPickQ.trim().toLowerCase(), hit = (...n) => !q || n.some(x=>String(x || '').toLowerCase().includes(q));
   let tabs = [], cells = '';
   if(kind === 'item'){
-    const CAT = [['craft', 'Fertige Items'], ['radiant', 'Strahlend'], ['artifact', 'Artefakte'], ['support', 'Support'], ['emblem', 'Embleme']].filter(([k])=>ITEMS.some(i=>i.cat === k));
+    const CAT = [['craft', 'Fertige Items'], ['component', 'Komponenten'], ['radiant', 'Strahlend'], ['artifact', 'Artefakte'], ['support', 'Support'], ['emblem', 'Embleme']].filter(([k])=>ITEMS.some(i=>i.cat === k));
     const tab = CAT.some(([k])=>k === admPickTab) ? admPickTab : 'craft'; tabs = CAT.map(([k, l])=>[k, l, k === tab]);
-    cells = ITEMS.filter(i=>(q ? B_ITEM_CATS.includes(i.cat) && i.cat !== 'component' : i.cat === tab) && hit(i.de, i.en)).map(i=>`<button type="button" class="adm2-pk${c.carousel.includes(i.id) ? ' has' : ''}" data-a2-item="${i.id}" title="${esc(admItemName(i))}"><img src="${i.img}" alt="" loading="lazy"><small>${esc(admItemName(i))}</small></button>`).join('');
+    cells = ITEMS.filter(i=>(q ? B_ITEM_CATS.includes(i.cat) : i.cat === tab) && hit(i.de, i.en)).map(i=>`<button type="button" class="adm2-pk${c.carousel.includes(i.id) ? ' has' : ''}" data-a2-item="${i.id}" title="${esc(admItemName(i))}"><img src="${i.img}" alt="" loading="lazy"><small>${esc(admItemName(i))}</small></button>`).join('');
   } else if(kind === 'aug'){
     const LV = [['1', 'Silber'], ['2', 'Gold'], ['3', 'Prismatisch']], tab = LV.some(([k])=>k === admPickTab) ? admPickTab : '2'; tabs = LV.map(([k, l])=>[k, l, k === tab]);
     cells = AUGS.filter(a=>(q || String(a.lv) === tab) && hit(a.de, a.en)).sort((a, b)=>admAugName(a).localeCompare(admAugName(b))).map(a=>`<button type="button" class="adm2-pk aug l${a.lv}${c.augs.includes(a.id) ? ' has' : ''}" data-a2-aug="${a.id}" title="${esc(admAugName(a))}"><img src="${augImg(a)}" alt="" loading="lazy"><small>${esc(admAugName(a))}</small></button>`).join('');
