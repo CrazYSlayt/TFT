@@ -9590,7 +9590,7 @@ function ndStats(){
   // neue Live-Werte: vom zuletzt gezeigten Wert zum neuen hochzählen
   el.querySelectorAll('b[data-to]').forEach(b=>{ const k = b.dataset.key, to = +b.dataset.to, from = ndLpShown[k]; if(from != null && from !== to) numUp(b, from, to, ' LP'); ndLpShown[k] = to; });
 }
-// Twitch-Knopf links neben den LP-Grenzen (wie bei TFT-Esports): live = roter pulsierender Punkt + Zuschauer, sonst grau „Offline“.
+// Twitch-Knopf links neben den LP-Grenzen (wie bei TFT-Esports): live = grüner pulsierender Punkt + Zuschauer, sonst grau „Offline“.
 // Status von /api/live (holt ihn bei TFT-Esports), alle 2 Minuten neu; unbekannt (null) = Knopf ohne Status
 var ND_TWITCH = 'https://www.twitch.tv/crazyslayt', ndLive = null;   // var/function: ndStats läuft schon beim Start, bevor diese Zeilen erreicht sind
 function ndLiveHTML(){ const on = !!(ndLive && ndLive.live), off = ndLive && ndLive.live === false;
