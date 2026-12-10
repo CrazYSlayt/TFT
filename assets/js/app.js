@@ -9585,11 +9585,20 @@ function ndStats(){
   const cut = stCut('euw'), p = ST_PATCH ? String(ST_PATCH) + tlPatchVar() : '';
   // grüner Punkt (pulsiert) = Live-Daten von /api/cutoffs, grau = gespeicherter Stand
   const lp = (v, t) => v ? `<a class="nd-lp" href="/ranks/${t.k}" title="${esc(t.n)} · EUW · ${ST_CUT_LIVE ? 'Live' : L('Gespeicherter Stand', 'Saved data')}"><img src="${rankImg(t)}" alt="" width="56" height="56"><i class="tl-dot${ST_CUT_LIVE ? '' : ' off'}"></i><b data-noi18n data-key="${t.k}" data-to="${v}">${Number(ndLpShown[t.k] ?? v).toLocaleString(LOC)} LP</b></a>` : '';
-  el.innerHTML = (cut ? lp(cut.ch, rankBy.challenger) + lp(cut.gm, rankBy.grandmaster) : '')
+  el.innerHTML = ndLiveHTML() + (cut ? lp(cut.ch, rankBy.challenger) + lp(cut.gm, rankBy.grandmaster) : '')
     + (p ? `<a class="nd-patch" href="${COUNTDOWN_PATH}" title="${L('Nächster Patch', 'Next patch')}: ${esc(stNextLabel())}"><i class="tl-dot"></i><b>Patch ${esc(p)}</b><span>${L('Nächster in', 'Next in')} <em data-countdown>${stCountdown()}</em></span></a>` : '');
   // neue Live-Werte: vom zuletzt gezeigten Wert zum neuen hochzählen
   el.querySelectorAll('b[data-to]').forEach(b=>{ const k = b.dataset.key, to = +b.dataset.to, from = ndLpShown[k]; if(from != null && from !== to) numUp(b, from, to, ' LP'); ndLpShown[k] = to; });
 }
+// Twitch-Knopf links neben den LP-Grenzen (wie bei TFT-Esports): live = roter pulsierender Punkt + Zuschauer, sonst grau „Offline“.
+// Status von /api/live (holt ihn bei TFT-Esports), alle 2 Minuten neu; unbekannt (null) = Knopf ohne Status
+var ND_TWITCH = 'https://www.twitch.tv/crazyslayt', ndLive = null;   // var/function: ndStats läuft schon beim Start, bevor diese Zeilen erreicht sind
+function ndLiveHTML(){ const on = !!(ndLive && ndLive.live), off = ndLive && ndLive.live === false;
+  return `<a class="nd-live${on ? ' on' : ''}" href="${ND_TWITCH}" target="_blank" rel="noopener" title="${esc(on && ndLive.title ? ndLive.title : L('CrazYSlayt auf Twitch', 'CrazYSlayt on Twitch'))}" aria-label="${L('CrazYSlayt auf Twitch', 'CrazYSlayt on Twitch')}${on ? ' – live' : off ? ' – offline' : ''}">
+    <span class="nd-tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.3 3 3 6.4v13.1h4.5V22h2.5l2.5-2.5h3.7l5-5V3H4.3Zm15.2 10.6-2.8 2.8h-4.5l-2.5 2.5v-2.5H5.9V4.7h13.6v8.9ZM16.5 7.4h-1.7v5h1.7v-5Zm-4.6 0h-1.7v5h1.7v-5Z"/></svg></span>
+    <span class="nd-lt"><b>CrazYSlayt</b><small><i class="nd-ld"></i>${on ? `Live${ndLive.viewers ? ` · ${Number(ndLive.viewers).toLocaleString(LOC)} ${L('Zuschauer', 'viewers')}` : ''}` : off ? L('Offline auf Twitch', 'Offline on Twitch') : 'Twitch'}</small></span></a>`; }
+const ndLiveLoad = () => fetch('/api/live', {cache:'no-store'}).then(r=>r.ok ? r.json() : null).then(d=>{ if(d && d.live !== undefined && JSON.stringify(d) !== JSON.stringify(ndLive)){ ndLive = d; ndStats(); } }).catch(()=>{});
+setTimeout(ndLiveLoad, 400); setInterval(()=>{ if(!document.hidden) ndLiveLoad(); }, 120000);
 // Zahl weich hochzählen (Format wie auf der Seite: 1.002 LP); bei „Bewegung reduzieren“ sofort der Endwert
 const ndLpShown = {};
 function numUp(el, from, to, suf = '', delay = 0, dur = 1300){
