@@ -1,4 +1,4 @@
-/* TFTClimb – Styles (früher direkt in index.html) */
+﻿/* TFTClimb – Styles (früher direkt in index.html) */
 :root{
   --ff-head:'Barlow Condensed',Impact,sans-serif; --ff-body:Barlow,system-ui,sans-serif;
   --bg:#121219; --bg-2:#16161f; --panel:#1b1b26; --panel-2:#20202d; --panel-3:#272738;
@@ -4562,6 +4562,13 @@ figure.nw-hero.er-hero img{display:block;width:100%;height:auto;border-radius:16
 .fp-pre button:hover{border-color:var(--cy,#2ee6d6)}
 .fp-pre button.on{border-color:rgba(46,230,214,.65);background:rgba(46,230,214,.14)}
 .fp-pre button.pulse{animation:skPulse 1.6s ease-in-out infinite}
+/* Econ-Augments im Fast-8/9-Planer: antippen = ab jetzt mitrechnen */
+.fp-augs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 6px}
+.fp-aug{--ac:#c9d3df;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--text);font:700 .9rem/1.2 var(--ff-body);text-align:left;cursor:pointer;opacity:.75;transition:border-color .2s,background .2s,opacity .2s}
+.fp-aug.l2{--ac:#f5c84b}.fp-aug.l3{--ac:#e879f9}
+.fp-aug img{flex:none;width:28px;height:28px;border-radius:6px}
+.fp-aug:hover{opacity:1;border-color:var(--ac)}
+.fp-aug.on{opacity:1;border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--ac) 25%,transparent)}
 .sk-endsel.fp-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fp .sk-endsel+.fp-lvls{margin-top:12px}
 .fp-lvls{grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:10px}

@@ -5236,36 +5236,59 @@ const FP_KEY = 'tftfreaks_fastplan';
 const FP_PRE = [[8, '4-2', 'Fast 8'], [9, '5-1', 'Fast 9']];
 const FP_R = SK_ALL.filter(x=>x.t !== 'car').map(x=>x.r);   // wählbare Runden (Ziel und Stand)
 const fpNeed = l => (SHOP.xp || [])[l - 1] || 0;   // XP von Level l auf l+1
-const fpDef = () => ({mode:'easy', tl:0, tr:'4-2', cur:'3-2', lv:6, xp:2, gold:50, st:'w', sn:0, res:{}});
+const fpDef = () => ({mode:'easy', tl:0, tr:'4-2', cur:'3-2', lv:6, xp:2, gold:50, st:'w', sn:0, res:{}, aug:[]});
+// Skalierende Econ-Augments (Wunsch CrazYSlayt 12.12.): Gold/XP pro Runde, Zinsen. Werte aus den Augment-Texten des Sets – bei neuem Set prüfen.
+// g = Gold jede Runde, gp = Gold zu Beginn jeder PvP-Runde, xs = XP zu Beginn von PvP-Runden, xa = XP nach jeder PvP-Runde ([Sieg, Niederlage]),
+// noInt = keine Zinsen, cap = Zins-Höchstwert, capAdd = Zins-Höchstwert +n, buy = XP extra pro XP-Kauf. Bedingte Augments (Bank leer/voll …) zählen, als ob die Bedingung erfüllt ist
+const FP_AUGS = [['DA_MoneyMonsoon', {g:7}], ['DA_Royalties', {g:2}], ['DA_GoingLong', {noInt:1, xa:[4, 4]}], ['DA_HedgeFund', {cap:10}], ['DA_InvestmentStrategy', {capAdd:2}], ['DA_LevelUp', {buy:2}],
+  ['DA_Hustler', {noInt:1, gp:3}], ['DA_LateGameScaling', {xs:2}], ['DA_PatientStudy', {xa:[2, 3]}], ['DA_ClearMind', {xa:[3, 3]}], ['DA_ClutteredMind', {xa:[3, 3]}], ['DA_Slammin', {xa:[2, 2]}]];
+const fpAugList = () => FP_AUGS.map(([id, fx])=>({a:augById[id], fx})).filter(x=>x.a);
 let fp = fpDef();
-try { const s = JSON.parse(localStorage.getItem(FP_KEY)); if(s && typeof s === 'object') fp = Object.assign(fpDef(), s, {res:s.res && typeof s.res === 'object' ? s.res : {}}); } catch(e){}
+try { const s = JSON.parse(localStorage.getItem(FP_KEY)); if(s && typeof s === 'object') fp = Object.assign(fpDef(), s, {res:s.res && typeof s.res === 'object' ? s.res : {}, aug:Array.isArray(s.aug) ? s.aug : []}); } catch(e){}
 if(!FP_R.includes(fp.cur)) fp.cur = '3-2'; if(!FP_R.includes(fp.tr)) fp.tr = '4-2';
 const fpSave = () => { try { localStorage.setItem(FP_KEY, JSON.stringify(fp)); } catch(e){} };
 const fpLvUp = s => { while(s.lv < 10 && fpNeed(s.lv) && s.xp >= fpNeed(s.lv)){ s.xp -= fpNeed(s.lv); s.lv++; } };
 const fpToGo = (lv, xp, tl) => { let n = -xp; for(let l = lv; l < tl; l++) n += fpNeed(l); return Math.max(0, n); };   // XP bis zum Ziel-Level
+// Kaufregel (CrazYSlayt 12.12.): zwischendurch XP nur kaufen, wenn du damit sofort levelst oder die freien XP bis zur nächsten Runde das Level bringen –
+// und nur mit Gold über der Zinsstufe. In der Zielrunde kaufst du den Rest.
 function fpRun(o, tr){
   const E = SK_ECON(), pro = o.mode === 'pro', i0 = SK_ALL.findIndex(x=>x.r === o.cur), i1 = SK_ALL.findIndex(x=>x.r === tr);
   if(i0 < 0 || i1 < i0) return null;
-  const s = {lv:o.lv, xp:Math.min(o.xp, Math.max(0, fpNeed(o.lv) - 1)), gold:o.gold}, rows = [], sum = {it:0, base:0, sg:0, win:0, buys:0};
+  const A = fpAugList().filter(x=>(o.aug || []).includes(x.a.id)).map(x=>x.fx), sumA = k => A.reduce((n, f)=>n + (f[k] || 0), 0);
+  const noInt = A.some(f=>f.noInt), cap = (A.some(f=>f.cap) ? Math.max(...A.map(f=>f.cap || 0)) : E.cap) + sumA('capAdd'), per = 4 + sumA('buy');
+  const gEach = sumA('g'), gPvp = sumA('gp'), xStart = sumA('xs');
+  const resOf = r => pro ? (o.res[r] || o.st || 'w') : 'w';
+  const xAfter = r => A.reduce((n, f)=>n + (f.xa ? f.xa[resOf(r) === 'w' ? 0 : 1] : 0), 0);   // XP nach dem PvP-Kampf (Einfach: wie ein Sieg)
+  const xRound = x => x.t === 'car' ? 0 : 2 + (x.t === 'pvp' ? xStart : 0);   // freie XP zu Rundenbeginn
+  const s = {lv:o.lv, xp:Math.min(o.xp, Math.max(0, fpNeed(o.lv) - 1)), gold:o.gold}, rows = [], sum = {it:0, base:0, sg:0, win:0, buys:0, aug:0};
   let type = pro && o.sn ? o.st : '', streak = pro ? o.sn : 0;
   for(let i = i0; i <= i1; i++){
-    const x = SK_ALL[i], last = i === i1, row = {r:x.r, t:x.t, it:0, base:0, sg:0, buys:0, up:0};
+    const x = SK_ALL[i], last = i === i1, row = {r:x.r, t:x.t, it:0, base:0, sg:0, ag:0, buys:0, up:0};
     if(i > i0){
       if(x.t === 'car'){ Object.assign(row, {lv:s.lv, xp:s.xp, gold:s.gold}); rows.push(row); continue; }
-      const it = Math.min(E.cap, Math.floor(s.gold / E.per)), sg = pro ? skStreakGold(streak) : 0;
-      s.gold += it + E.base + sg; Object.assign(row, {it, base:E.base, sg}); sum.it += it; sum.base += E.base; sum.sg += sg;
-      const l0 = s.lv; s.xp += 2; fpLvUp(s); row.up = s.lv - l0;
+      const it = noInt ? 0 : Math.min(cap, Math.floor(s.gold / E.per)), sg = pro ? skStreakGold(streak) : 0, ag = gEach + (x.t === 'pvp' ? gPvp : 0);
+      s.gold += it + E.base + sg + ag; Object.assign(row, {it, base:E.base, sg, ag}); sum.it += it; sum.base += E.base; sum.sg += sg; sum.aug += ag;
+      const l0 = s.lv; s.xp += xRound(x); fpLvUp(s); row.up = s.lv - l0;
     }
-    const go = fpToGo(s.lv, s.xp, o.tl);
-    let buys = last ? Math.ceil(go / 4) : 0;
-    if(!last && go > 0){ const keep = Math.min(E.cap * E.per, Math.floor(s.gold / E.per) * E.per); buys = Math.max(0, Math.min(Math.floor((s.gold - keep) / 4), Math.ceil(go / 4))); }
-    if(last && buys * 4 > s.gold) return {ok:false, miss:buys * 4 - s.gold, rows, sum};
-    if(buys){ const l0 = s.lv; s.gold -= buys * 4; s.xp += buys * 4; fpLvUp(s); row.buys = buys; row.up += s.lv - l0; sum.buys += buys; }
+    let buys = 0;
+    if(last){ buys = Math.ceil(fpToGo(s.lv, s.xp, o.tl) / per); if(buys * 4 > s.gold) return {ok:false, miss:buys * 4 - s.gold, rows, sum}; }
+    else {
+      // freie XP bis zur nächsten Kaufgelegenheit: nach dem Kampf dieser Runde + Beginn der nächsten Runde (ohne Karussell)
+      const nx = SK_ALL.slice(i + 1, i1 + 1).find(y=>y.t !== 'car'), free = (x.t === 'pvp' ? xAfter(x.r) : 0) + (nx ? xRound(nx) : 0);
+      const keep = noInt ? 0 : Math.min(cap * E.per, Math.floor(s.gold / E.per) * E.per), t = {...s};
+      // Level für Level: so wenig kaufen, dass du jetzt levelst oder die freien XP es in der nächsten Runde schaffen
+      while(t.lv < o.tl){ const k = Math.ceil(Math.max(0, fpNeed(t.lv) - free - t.xp) / per); if(!k || s.gold - (buys + k) * 4 < keep) break;
+        buys += k; t.xp += k * per; const l0 = t.lv; fpLvUp(t); if(t.lv === l0) break; }
+    }
+    if(buys){ const l0 = s.lv; s.gold -= buys * 4; s.xp += buys * per; fpLvUp(s); row.buys = buys; row.up += s.lv - l0; sum.buys += buys; }
     Object.assign(row, {lv:s.lv, xp:s.xp, gold:s.gold});
-    // Kampf der Runde (nicht in der Zielrunde – dort wird gerollt): Sieg-Gold und Serie
-    if(pro && x.t === 'pvp' && !last){ const res = o.res[x.r] || o.st || 'w'; row.res = res;
-      if(res === type) streak++; else { type = res; streak = 1; }
-      if(res === 'w'){ s.gold += E.win; sum.win += E.win; row.win = E.win; row.gold = s.gold; } }
+    // Kampf der Runde (nicht in der Zielrunde – dort wird gerollt): Sieg-Gold, Serie und XP aus Augments
+    if(x.t === 'pvp' && !last){
+      if(pro){ const res = resOf(x.r); row.res = res;
+        if(res === type) streak++; else { type = res; streak = 1; }
+        if(res === 'w'){ s.gold += E.win; sum.win += E.win; row.win = E.win; row.gold = s.gold; } }
+      const xa = xAfter(x.r); if(xa){ const l0 = s.lv; s.xp += xa; fpLvUp(s); row.xa = xa; row.up += s.lv - l0; Object.assign(row, {lv:s.lv, xp:s.xp}); }
+    }
     rows.push(row);
   }
   return {ok:true, roll:s.gold, rows, sum};
@@ -5291,6 +5314,9 @@ function fpMount(){
         <div class="rd-lvls fp-lvls" role="group" aria-label="${L('Dein Level', 'Your level')}">${[3, 4, 5, 6, 7, 8, 9].map(l=>`<button type="button" class="rd-lv" data-fplv="${l}"><b>${l}</b><small>Level</small></button>`).join('')}</div>
         <label class="rd-f"><span>XP</span><b id="fpXpV"></b><input type="range" id="fpXp" min="0" max="10" step="1" aria-label="${L('XP in deinem Level', 'XP in your level')}"></label>
         <label class="rd-f"><span>Gold</span><b id="fpGoldV"></b><input type="range" id="fpGold" min="0" max="100" step="1" aria-label="${L('Dein Gold', 'Your gold')}"></label></section>
+      <section><h3 class="rd-h">${L('Dein Econ-Augment', 'Your econ augment')}</h3>
+        <div class="fp-augs" role="group" aria-label="${L('Econ-Augments', 'Econ augments')}">${fpAugList().map(({a, fx})=>`<button type="button" class="fp-aug l${a.lv}" data-fpaug="${a.id}" aria-pressed="false" title="${esc(String(a.desc || '').replace(/<[^>]+>/g, '').split('\n')[0])}"><img src="${augImg(a)}" alt="" width="28" height="28" loading="lazy"><span>${esc(L(a.de || a.en, a.en))}</span></button>`).join('')}</div>
+        <p class="rd-hint">${L('Hast du ein Augment, das pro Runde Gold oder XP gibt? Antippen – der Plan rechnet es ab jetzt mit.', 'Got an augment that gives gold or XP every round? Tap it – the plan counts it from now on.')}</p></section>
       <section id="fpPro" hidden><h3 class="rd-h">${L('Deine Serie', 'Your streak')}</h3>
         <div class="fp-strk"><div class="tio-seg" role="group" aria-label="${L('Serie', 'Streak')}"><button type="button" data-fpst="w">Win Streak</button><button type="button" data-fpst="l">Lose Streak</button></div>
           <label class="rd-f"><span>${L('in Folge', 'in a row')}</span><b id="fpSnV"></b><input type="range" id="fpSn" min="0" max="10" step="1" aria-label="${L('Serie in Folge', 'Streak in a row')}"></label></div>
@@ -5307,6 +5333,7 @@ function fpMount(){
     else if(b = q('[data-fplv]')){ fp.lv = +b.dataset.fplv; fp.xp = Math.min(fp.xp, Math.max(0, fpNeed(fp.lv) - 1)); }
     else if(b = q('[data-fpst]')){ fp.st = b.dataset.fpst; if(!fp.sn) fp.sn = 1; }
     else if(b = q('[data-fpr]')){ const r = b.dataset.fpr; fp.res[r] = (fp.res[r] || fp.st || 'w') === 'w' ? 'l' : 'w'; }
+    else if(b = q('[data-fpaug]')){ const id = b.dataset.fpaug; fp.aug = fp.aug.includes(id) ? fp.aug.filter(x=>x !== id) : [...fp.aug, id]; }
     else if(q('#fpReset')) fp = fpDef();
     else return;
     fpSave(); fpUpdate(); });
@@ -5326,6 +5353,7 @@ function fpUpdate(){
   const rsel = (id, v) => { $('#' + id + 'S').value = v[0]; const r = $('#' + id + 'R'); r.innerHTML = FP_R.filter(x=>x[0] === v[0]).map(x=>`<option value="${x}">${x.split('-')[1]}</option>`).join(''); r.value = v; };
   $('#fpTl').value = fp.tl; rsel('fpT', fp.tr); rsel('fpC', fp.cur);
   document.querySelectorAll('#fpApp [data-fplv]').forEach(b=>b.classList.toggle('on', +b.dataset.fplv === fp.lv));
+  document.querySelectorAll('#fpApp [data-fpaug]').forEach(b=>{ const on = fp.aug.includes(b.dataset.fpaug); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const xs = $('#fpXp'); xs.max = Math.max(0, need - 1); xs.value = fp.xp = Math.min(fp.xp, Math.max(0, need - 1)); xs.disabled = !need;
   $('#fpXpV').textContent = need ? `${fp.xp} / ${need} XP` : '–'; $('#fpGold').value = fp.gold; $('#fpGoldV').textContent = fp.gold + ' Gold';
   $('#fpPro').hidden = !pro;
@@ -5344,8 +5372,8 @@ function fpUpdate(){
   if(i1 < i0) return msg(L(`Deine Zielrunde ${fp.tr} liegt vor deiner Runde ${fp.cur}.`, `Your target round ${fp.tr} is before your round ${fp.cur}.`));
   const r = fpRun(fp, fp.tr);
   const steps = r.rows.filter(x=>x.buys || x.up).map(x=>`<li><b>${x.r}</b><span>${x.buys ? L(`${x.buys}× XP kaufen (${x.buys * 4} Gold)`, `buy XP ${x.buys}× (${x.buys * 4} gold)`) : L('XP pro Runde', 'XP per round')}${x.up ? ` → <em>Level ${x.lv}</em>` : ''}</span></li>`).join('');
-  const chips = [[L('XP kaufen', 'Buy XP'), `${r.sum.buys}×`], [L('Zinsen', 'Interest'), '+' + r.sum.it], ...(pro ? [['Streak-Gold', '+' + r.sum.sg], [L('Sieg-Gold', 'Win gold'), '+' + r.sum.win]] : [[L('Grundgold', 'Base income'), '+' + r.sum.base]])];
-  const note = `<p class="sk-note">${L(`So rechnet der Plan: XP kaufst du nur mit dem Gold über deiner Zinsstufe – so verlierst du keine Zinsen. Den Rest kaufst du in der Zielrunde. 4 Gold = 4 XP, dazu 2 XP pro Runde (im Karussell keine). Ohne Units, Rerolls und Gold aus Augments, Encountern oder Beute${pro ? '' : ', ohne Serie und Siege'}.`, `How the plan works: you only buy XP with the gold above your interest step – so you lose no interest. The rest you buy in the target round. 4 gold = 4 XP, plus 2 XP per round (none on the carousel). Without units, rerolls and gold from augments, encounters or loot${pro ? '' : ', without streaks and wins'}.`)}</p>`;
+  const chips = [[L('XP kaufen', 'Buy XP'), `${r.sum.buys}×`], [L('Zinsen', 'Interest'), '+' + r.sum.it], ...(pro ? [['Streak-Gold', '+' + r.sum.sg], [L('Sieg-Gold', 'Win gold'), '+' + r.sum.win]] : [[L('Grundgold', 'Base income'), '+' + r.sum.base]]), ...(r.sum.aug ? [['Augment', '+' + r.sum.aug]] : [])];
+  const note = `<p class="sk-note">${L(`So rechnet der Plan: Zwischendurch kaufst du XP nur, wenn du damit sofort levelst oder die freien XP der nächsten Runde dir das Level bringen – und nur mit dem Gold über deiner Zinsstufe. Den Rest kaufst du in der Zielrunde. 4 Gold = 4 XP, dazu 2 XP pro Runde (im Karussell keine). Ohne Units, Rerolls, Encounter und Beute${fp.aug.length ? '' : ', ohne Augments'}${pro ? '' : ', ohne Serie und Siege'}.`, `How the plan works: in between you only buy XP if it levels you right away or next round's free XP gets you the level – and only with the gold above your interest step. The rest you buy in the target round. 4 gold = 4 XP, plus 2 XP per round (none on the carousel). Without units, rerolls, encounters and loot${fp.aug.length ? '' : ', without augments'}${pro ? '' : ', without streaks and wins'}.`)}</p>`;
   if(r.ok){
     res.innerHTML = `<div class="sk-big"><small>${L(`Gold zum Rollen auf ${fp.tr}`, `Gold to roll on ${fp.tr}`)}</small><b id="fpGoldR">${r.roll}</b><span>${L(`nachdem du auf Level ${fp.tl} gegangen bist`, `after levelling to ${fp.tl}`)}</span></div>
       <div class="sk-sum">${chips.map(([t, v])=>`<span><small>${t}</small><b>${v}</b></span>`).join('')}</div>
@@ -5359,25 +5387,27 @@ function fpUpdate(){
   }
   tab.innerHTML = `<div class="art-tw"><table class="art-table sk-tb"><thead><tr><th>${L('Runde', 'Round')}</th><th>${L('Einkommen', 'Income')}</th><th>${L('XP kaufen', 'Buy XP')}</th><th>Level</th><th>Gold</th></tr></thead><tbody>${r.rows.map(x=>x.t === 'car'
     ? `<tr class="car"><td>${x.r}</td><td colspan="3">${L('Karussell – kein Gold, keine XP', 'Carousel – no gold, no XP')}</td><td>${x.gold}</td></tr>`
-    : `<tr><td>${x.r}</td><td>${x.base ? '+' + (x.it + x.base + x.sg) : '–'}${x.win ? ` <small>(+${x.win} ${L('Sieg', 'win')})</small>` : ''}</td><td>${x.buys ? x.buys + '×' : '–'}</td><td>${fpLvTxt(x.lv, x.xp)}</td><td><b>${x.gold}</b></td></tr>`).join('')}</tbody></table></div>`;
+    : `<tr><td>${x.r}</td><td>${x.base ? '+' + (x.it + x.base + x.sg + x.ag) : '–'}${x.win ? ` <small>(+${x.win} ${L('Sieg', 'win')})</small>` : ''}${x.xa ? ` <small>(+${x.xa} XP)</small>` : ''}</td><td>${x.buys ? x.buys + '×' : '–'}</td><td>${fpLvTxt(x.lv, x.xp)}</td><td><b>${x.gold}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 function fpArticle(){
   const S = TFT_DATA.set, E = SK_ECON(), xp = SHOP.xp || [], to8 = csSum(xp.slice(0, 7)), to9 = csSum(xp.slice(0, 8));
-  const body = `<p>${L(`Bei Fast 8 und Fast 9 entscheidet dein Timing: Gehst du zu früh hoch, fehlen dir Zinsen – zu spät, und dein Board ist zu schwach. Der Fast-8-Planer rechnet rückwärts von deinem Ziel, zum Beispiel Level 8 auf 4-2, und zeigt dir Runde für Runde, wann du XP kaufst und wie viel Gold dir danach zum Rollen bleibt.`, `With fast 8 and fast 9 your timing decides: level too early and you miss interest – too late and your board is too weak. The fast 8 planner counts backwards from your goal, for example level 8 on 4-2, and shows round by round when to buy XP and how much gold is left to roll.`)}</p>
+  const body = `<p>${L(`Bei Fast 8 und Fast 9 entscheidet dein Timing: Gehst du zu früh hoch, fehlen dir Zinsen – zu spät, und dein Board ist zu schwach. Der Fast-8- und Fast-9-Planer rechnet rückwärts von deinem Ziel, zum Beispiel Level 8 auf 4-2, und zeigt dir Runde für Runde, wann du XP kaufst und wie viel Gold dir danach zum Rollen bleibt.`, `With fast 8 and fast 9 your timing decides: level too early and you miss interest – too late and your board is too weak. The fast 8 and fast 9 planner counts backwards from your goal, for example level 8 on 4-2, and shows round by round when to buy XP and how much gold is left to roll.`)}</p>
     <h3 id="art-xp">${L(`Wie viel XP brauchst du in TFT Set ${S} für jedes Level?`, `How much XP do you need for each level in TFT Set ${S}?`)}</h3>
     ${artTw([L('Level', 'Level'), L('XP bis zum nächsten', 'XP to the next'), L('Gold, wenn du alles kaufst', 'Gold if you buy it all')], xp.slice(2).map((x, i)=>`<tr><td>${i + 3} → ${i + 4}</td><td><b>${x}</b></td><td>${Math.ceil(x / 4) * 4}</td></tr>`))}
     <p>${L(`XP kaufst du in 4er-Schritten: 4 Gold geben 4 XP. Dazu bekommst du in jeder Runde 2 XP geschenkt, nur im Karussell nicht. Alle Shop-Chancen pro Level stehen im ${artA(csHref('shop'), 'Shop-Odds-Cheatsheet')}.`, `You buy XP in steps of 4: 4 gold gives 4 XP. On top you get 2 free XP every round, except on the carousel. Every shop chance per level is in the ${artA(csHref('shop'), 'shop odds cheatsheet')}.`)}</p>
     <h3 id="art-timing">${L('Wann gehst du bei Fast 8 und Fast 9 hoch?', 'When do you level for fast 8 and fast 9?')}</h3>
     <p>${L(`Der Standard bei Fast 8 ist Level 8 auf 4-2: Du gehst hoch, rollst und wertest deine Units auf, und den Rest triffst du ein, zwei Runden später auf 4-5. Mit viel Econ geht das schon auf 3-7, mit wenig Gold erst auf 4-5. Bei Fast 9 sparst du weiter und gehst auf 5-1 auf Level 9, um deine 5-Koster zu finden. Wie viel Gold du dafür brauchst, zeigt der ${artA(toolHref('rolldown'), 'Rolldown-Rechner')}.`, `The standard for fast 8 is level 8 on 4-2: you level, roll and upgrade your units, and hit the rest one or two rounds later on 4-5. With lots of econ that works on 3-7 already, with little gold only on 4-5. For fast 9 you keep saving and go level 9 on 5-1 to find your 5-costs. How much gold you need for that is in the ${artA(toolHref('rolldown'), 'rolldown calculator')}.`)}</p>
-    <h3 id="art-zinsen">${L('Warum kauft der Planer XP nur über deiner Zinsstufe?', 'Why does the planner only buy XP above your interest step?')}</h3>
-    <p>${L(`Zinsen gibt es für je ${E.per} Gold, höchstens ${E.cap} pro Runde. Hast du 47 Gold, bringen dir die letzten 7 keine Zinsen – dafür kannst du ohne Verlust 4 XP kaufen. Genau so plant das Tool: Bis zur Zielrunde levelst du nur mit dem Gold über deiner Stufe, in der Zielrunde kaufst du den Rest. Wie viel Gold Zinsen und Serien bis dahin bringen, rechnet der ${artA(toolHref('streak'), 'Streak-Rechner')} genauer aus.`, `You get interest for every ${E.per} gold, at most ${E.cap} per round. With 47 gold the last 7 earn you no interest – so you can buy 4 XP for free. That is exactly how the tool plans: until the target round you only level with the gold above your step, in the target round you buy the rest. How much gold interest and streaks bring until then is worked out in detail by the ${artA(toolHref('streak'), 'streak calculator')}.`)}</p>`;
+    <h3 id="art-zinsen">${L('Wann kaufst du bei Fast 8 zwischendurch XP?', 'When do you buy XP in between for fast 8?')}</h3>
+    <p>${L(`Nur, wenn du damit sofort levelst – oder so viel, dass dir die 2 XP der nächsten Runde das Level bringen. Alles andere ist Gold, das bis zur Zielrunde nichts bringt. Und auch dann nur mit dem Gold über deiner Zinsstufe: Zinsen gibt es für je ${E.per} Gold, höchstens ${E.cap} pro Runde. Hast du 47 Gold, bringen dir die letzten 7 keine Zinsen. Genau so plant das Tool, in der Zielrunde kaufst du den Rest. Wie viel Gold Zinsen und Serien bis dahin bringen, rechnet der ${artA(toolHref('streak'), 'Streak-Rechner')} genauer aus.`, `Only if it levels you right away – or enough that next round's 2 XP gets you the level. Anything else is gold that does nothing until your target round. And even then only with the gold above your interest step: you get interest for every ${E.per} gold, at most ${E.cap} per round. With 47 gold the last 7 earn you no interest. That is exactly how the tool plans, in the target round you buy the rest. How much gold interest and streaks bring until then is worked out in detail by the ${artA(toolHref('streak'), 'streak calculator')}.`)}</p>
+    <h3 id="art-augs">${L('Welche Econ-Augments helfen bei Fast 8 und Fast 9?', 'Which econ augments help with fast 8 and fast 9?')}</h3>
+    <p>${L(`Alle, die dir jede Runde Gold oder XP geben – im Planer kannst du sie antippen: ${fpAugList().map(x=>x.a.de || x.a.en).join(', ')}. Augments ohne Zinsen wie Gauner oder Auf lange Sicht rechnet der Planer ohne Zinsen, Stufenaufstieg! mit 6 XP pro Kauf. Bei Augments mit Bedingung, etwa leere oder volle Bank, nimmt er an, dass du sie erfüllst. Welche Augments du wann bekommst, zeigen die ${artA(toolHref('augments'), 'Augment-Chancen')}.`, `Every augment that gives you gold or XP each round – you can tap them in the planner: ${fpAugList().map(x=>x.a.en).join(', ')}. Augments without interest like Hustler or Going Long are planned without interest, Level Up! with 6 XP per buy. For augments with a condition, like an empty or full bench, it assumes you meet it. Which augments you get when is in the ${artA(toolHref('augments'), 'augment odds')}.`)}</p>`;
   const faq = [[L('Wie viel XP brauche ich für Level 8 in TFT?', 'How much XP do I need for level 8 in TFT?'), L(`Von Level 7 auf 8 brauchst du ${xp[6]} XP, von Level 1 bis 8 insgesamt ${to8} XP. Für Level 9 sind es ${to9} XP insgesamt.`, `From level 7 to 8 you need ${xp[6]} XP, from level 1 to 8 ${to8} XP in total. Level 9 takes ${to9} XP in total.`)],
     [L('Wie viel XP gibt es pro Runde?', 'How much XP do you get per round?'), L('2 XP in jeder Runde, auch in Monster-Runden. Nur im Karussell gibt es keine.', '2 XP every round, monster rounds included. Only the carousel gives none.')],
     [L('Was kostet XP in TFT?', 'How much does XP cost in TFT?'), L('4 Gold für 4 XP. Du kaufst immer in diesem Schritt.', '4 gold for 4 XP. You always buy in that step.')],
     [L('Wann gehe ich bei Fast 9 auf Level 9?', 'When do I go level 9 for fast 9?'), L('Meist auf 5-1. Bis dahin hältst du deine Zinsen hoch und levelst nur mit dem Gold darüber.', 'Usually on 5-1. Until then you keep your interest high and only level with the gold above it.')]];
   return artFrame({id:'ts-fast8', h2:L(`TFT Fast 8 und Fast 9 in Set ${S}: Wann du levelst`, `TFT fast 8 and fast 9 in Set ${S}: when to level`), og:L('tft-fast-8-planer', 'tft-fast-8-planner'),
-    alt:L('TFT Fast-8-Planer: Wann du XP kaufst und wie viel Gold zum Rollen bleibt – kostenloses Tool von TFTClimb', 'TFT fast 8 planner: when to buy XP and how much gold is left to roll – free tool by TFTClimb'), body,
-    sec:{xp:L('XP pro Level', 'XP per level'), timing:L('Timing', 'Timing'), zinsen:L('Zinsen behalten', 'Keep your interest')}, faq, tools:['streak', 'rolldown', 'augments'], src:E.src});
+    alt:L('TFT Fast 8 & Fast 9 Planer: Wann du XP kaufst und wie viel Gold zum Rollen bleibt – kostenloses Tool von TFTClimb', 'TFT fast 8 & fast 9 planner: when to buy XP and how much gold is left to roll – free tool by TFTClimb'), body,
+    sec:{xp:L('XP pro Level', 'XP per level'), timing:L('Timing', 'Timing'), zinsen:L('XP zwischendurch', 'XP in between'), augs:L('Econ-Augments', 'Econ augments')}, faq, tools:['streak', 'rolldown', 'augments'], src:E.src});
 }
 
 /* ================= HEARTSTEEL-RECHNER (/tools/tft-heartsteel-rechner) ================= */
@@ -5617,7 +5647,7 @@ const ART_TOOLS = () => ({
   tierlist:['/tools/tft-tierlist-maker', 'tierlist', L('Tierlist-Maker', 'Tierlist maker'), L('Deine eigene Tierlist erstellen', 'Create your own tierlist')],
   simulator:['/tools/tft-kampf-simulator', 'simulator', L('Kampf-Simulator', 'Battle simulator'), L('Welches Board gewinnt?', 'Which board wins?')],
   streak:['/tools/tft-streak-rechner', 'streak', L('Streak-Rechner', 'Streak calculator'), L('Was kostet ein Streak-Bruch?', 'What does a broken streak cost?')],
-  fast8:['/tools/tft-fast-8-planer', 'streak', L('Fast-8-Planer', 'Fast 8 planner'), L('Wann kaufst du XP?', 'When do you buy XP?')],
+  fast8:['/tools/tft-fast-8-planer', 'streak', L('Fast 8 & Fast 9 Planer', 'Fast 8 & fast 9 planner'), L('Wann kaufst du XP?', 'When do you buy XP?')],
   heartsteel:['/tools/tft-heartsteel-rechner', 'traitcalc', L('Heartsteel-Rechner', 'Heartsteel calculator'), L('Was bringen deine Heartsteel-Boni?', 'What do your Heartsteel bonuses give?')]});
 const artTools = keys => `<div class="art-links">${keys.map(k=>{ const t = ART_TOOLS()[k]; return t ? artCard(t[0], `<img src="${toolArtSrc(t[1], true)}" alt="" width="40" height="40">`, t[2], t[3]) : ''; }).join('')}</div>`;
 // Kopf des Profi-Tipps: kleines Foto, „Profi-Tipp“ und Claudio „CrazYSlayt“
@@ -9435,7 +9465,7 @@ function pageMeta(page, sub){
         'TFT Smeech unlock calculator: pick your comp on level 9 and see which small swaps get you 9 traits and unlock Smeech.')];
       // Keyword: „Illbeats Mixer“ (DE und EN gleich gesucht)
       // Keywords: „TFT Fast 8“ und „Heartsteel“
-  if(sub==='fast8') return [L(`TFT Fast 8 Planer ${S} – Wann du levelst`, `TFT Fast 8 Planner ${S} – When to Level`), L('TFT Fast 8 und Fast 9 planen: Ziel wählen, Stand eintragen – und sehen, wann du XP kaufst und wie viel Gold zum Rollen bleibt.', 'Plan TFT fast 8 and fast 9: pick your goal, enter where you are – and see when to buy XP and how much gold is left to roll.')];
+  if(sub==='fast8') return [L(`TFT Fast 8 & Fast 9 Planer ${S} – Wann du levelst`, `TFT Fast 8 & Fast 9 Planner ${S} – When to Level`), L('TFT Fast 8 und Fast 9 planen: Ziel wählen, Stand eintragen – und sehen, wann du XP kaufst und wie viel Gold zum Rollen bleibt.', 'Plan TFT fast 8 and fast 9: pick your goal, enter where you are – and see when to buy XP and how much gold is left to roll.')];
   if(sub==='heartsteel') return [L(`TFT Heartsteel Rechner ${S} – Boni & Bias`, `TFT Heartsteel Calculator ${S} – Bonuses & Bias`), L('TFT Heartsteel-Rechner: Champions antippen und sofort die Boni für dein Team sehen – dazu Heartsteel 7 und jeden Bias.', 'TFT Heartsteel calculator: tap your champions and instantly see your team bonuses – plus Heartsteel 7 and every bias.')];
   if(sub==='illbeats') return [`TFT Illbeats Mixer ${S} – Dezibel-Rechner`.replace('Dezibel-Rechner', L('Dezibel-Rechner', 'Decibel Calculator')), L('TFT Illbeats Mixer: Schieb die Regler wie im Spiel und sieh sofort, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.',
         'TFT Illbeats mixer: move the sliders like in the game and instantly see how much health, AD, AP and gold chance your decibels give.')];
