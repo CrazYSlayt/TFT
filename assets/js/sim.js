@@ -594,22 +594,42 @@ const SIM_AUGS = {
 
 /* ---------- Aufbau und Ablauf ---------- */
 function sNewUnit(S, b, side, h, label){
-  const d = CH_DATA[b.u], st = (d && d.st) || {}, star = Math.min(3, Math.max(1, b.s||1)), plant = !d;
-  const u = {id:S.units.length, side, n:b.u, label, star, cost:d ? d.c : 1, tr:d ? d.t.slice() : [], plant, spec:plant ? simSpec('') : simSpec(b.u),
-    cell:simCell(side, h), row:Math.floor(h/7), col:h%7, items:[], hp0:(st.hp || (plant ? 650 : 700)) * SIM_STAR_HP[star-1], ad0:(st.ad || (plant ? 0 : 45)) * SIM_STAR_AD[star-1],
+  // Beschworene Unit mit Kampfwerten (Infernal Idol): Werte gelten schon für ihre Sternstufe, Fähigkeit siehe sIdol()
+  const sm = !CH_DATA[b.u] && SUMMONS[b.u] && SUMMONS[b.u].sim;
+  const d = CH_DATA[b.u], st = sm || (d && d.st) || {}, star = sm ? sm.star || 1 : Math.min(3, Math.max(1, b.s||1)), plant = !d && !sm, sf = sm ? [1, 1] : [SIM_STAR_HP[star-1], SIM_STAR_AD[star-1]];
+  const u = {id:S.units.length, side, n:b.u, label:sm ? plantName(b.u) : label, star, cost:d ? d.c : 1, tr:d ? d.t.slice() : [], plant, summon:!!sm, spec:sm ? Object.assign({}, simSpec(''), {name:plantName(b.u), dmg:true, dt:'magic', noCast:false, val:[0]}) : plant ? simSpec('') : simSpec(b.u),
+    cell:simCell(side, h), row:Math.floor(h/7), col:h%7, items:[], hp0:(st.hp || (plant ? 650 : 700)) * sf[0], ad0:(st.ad || (plant ? 0 : 45)) * sf[1],
     as0:st.as || 0.7, ar:st.ar || 30, mr:st.mr || 30, range:plant ? 0 : (st.range || 1), mana:st.mana0 || 0, maxMana:st.mana || 0,
     hpF:0, hpP:0, adP:0, ap:100, asP:0, crit:st.crit != null ? st.crit : 0.25, critD:1.4, omni:0, amp:0, dr:[], regen:0, prec:false, manaOnAtk:0, atkTaken:1,
     alive:true, hp:0, maxHp:0, shields:[], buffs:[], debs:[], on:{start:[], tick:[], atk:[], hit:[], hurt:[], cast:[], kill:[], low:[], amp:[]},
     atkCD:0, tgt:null, tgtSince:0, path:null, from:null, mvT0:0, mvT1:0, jump:false, castEnd:0, stunEnd:0, untarget:0, invuln:0, ccImm:0, manaLock:0, taunt:null, tauntEnd:0,
     attacks:0, casts:0, emp:0, empD:0, kills:0, deathT:null, st:'idle', dealt:{phys:0, magic:0, true:0}, taken:0, healed:0, shielded:0};
   (b.i||[]).forEach(id=>{ const it = findItem(id); if(it) u.items.push(it); });
-  u.role = plant ? '' : simCombatRole(b.u); u.manaAtk = SIM_ROLE_MANA[u.role] || 10;
+  u.role = plant ? '' : sm ? sm.role || 'tank' : simCombatRole(b.u); u.manaAtk = SIM_ROLE_MANA[u.role] || 10;
   if(u.role === 'caster') u.regen += 2;   // Caster: 2 Mana pro Sekunde
   u.omni += u.spec.omni || 0;
   if(u.spec.regen) sEvery(u, 1, ()=>sHeal(u, u, u.maxHp*0.015));
   if(u.spec.aura) sEvery(u, 1, ()=>sEnemiesNear(u, u.cell, 1).forEach(e=>sDamage(u, e, simPow(u)*0.1, 'magic', {noHooks:true})));
   S.units.push(u); S.occ[u.cell] = u.id;
   return u;
+}
+// Infernal Idol (Rock): Fähigkeit = Schaden × AP aufs Ziel + Selbstheilung × AP, ab 5 Rock dazu ein Stoß × AD durch die meisten Gegner (Linie).
+// 4 Rock: heilt sich um einen Teil des Schadens der Rock-Champions; 7 Rock: alle 3 s 2 Bolzen auf nahe Gegner mit einem Teil dieses Schadens als magischer Schaden
+function sIdol(u, traits, fighters){
+  const sm = SUMMONS[u.n].sim, t = traits.find(x=>x.n === SUMMONS[u.n].trait), k = t ? t.k : 0;
+  const tv = Object.entries(sm.tiers || {}).filter(([m])=>k >= +m).sort((a, b)=>b[0] - a[0])[0]; if(!tv) return;
+  const v = tv[1]; u.spec.val = [v.dmg || 0]; u.rockPool = 0;
+  u.on.cast.push(()=>{
+    sHeal(u, u, (v.heal || 0) * sAP(u) / 100);
+    if(!v.blast) return; const en = sAlive(1 - u.side).filter(sTargetable), c = sCluster(u, en, 1) || u.tgt; if(!c) return;
+    const sum = {v:0}, hit = sLine(u, c, en); hit.forEach(e=>sDamage(u, e, v.blast * sAD(u), 'phys', {ab:true, sum}));
+    sLog('cast', {s:u.id, d:c.id, hits:hit.map(e=>e.id), r:0, c:c.cell, v:Math.round(sum.v), txt:L(`${sName(u)} feuert einen gewaltigen Stoß durch ${hit.length} Gegner – ${Math.round(sum.v)} Schaden`, `${sName(u)} fires a massive blast through ${hit.length} enemies – ${Math.round(sum.v)} damage`)});
+  });
+  // Schaden der Rock-Champions: Heilung (ab 4) und Vorrat für die Bolzen (ab 7)
+  fighters.filter(f=>f !== u && f.tr.includes(SUMMONS[u.n].trait)).forEach(f=>f.on.hit.push((tg, dmg)=>{ if(!u.alive) return; if(k >= 4) sHeal(u, u, dmg * (sm.heal4 || 0)); u.rockPool += dmg; }));
+  if(k >= 7) sEvery(u, 3, ()=>{ if(!u.alive) return; const pool = u.rockPool; u.rockPool = 0; if(!pool) return;
+    const near = sByKey(sAlive(1 - u.side).filter(sTargetable), e=>SIM_GRID.D[u.cell][e.cell]).slice(0, 2);
+    near.forEach(e=>sDamage(u, e, pool * (sm.bolts7 || 0), 'magic', {noHooks:true, ab:true})); });
 }
 function sSetup(S, side, board, augs){
   const all = Object.entries(board).map(([h, b])=>[+h, b]).sort((a,b)=>a[0]-b[0]);
@@ -635,6 +655,7 @@ function sSetup(S, side, board, augs){
     const base = it.cat==='radiant' ? (radiantBase(it) || it) : it, key = normN(base.en);
     if(SIM_ITEMS[key]) SIM_ITEMS[key](u, it.fx || {});
   }));
+  units.filter(u=>u.summon).forEach(u=>sIdol(u, traits, fighters));
   const ctx = {traits, team:S.team[side], side};
   (augs||[]).forEach(id=>{
     const a = augById[id]; if(!a) return;
@@ -743,8 +764,8 @@ function sFrame(S, step){
 let simView = 'edit';   // 'edit' = Aufstellung (ein gemeinsames Brett), 'fight' = Kampf-Ansicht – nie beides gleichzeitig
 let simRes = null, simT = 0, simPlaying = false, simSpeedV = 1, simRaf = 0, simSel = null, simSeed = 7, simLastFrame = -1, simMC = null, simMeterTab = 'd', simLogAtk = false, simPrevTs = 0, simW = 60;
 const simFmt = v => fmtNum(Math.round(v*10)/10);
-// ohne beschworene Units (Infernal Idol): für sie gibt es keine Kampfwerte
-const simNoSummons = b => Object.fromEntries(Object.entries(b).filter(([, x])=>!SUMMONS[x.u]));
+// beschworene Units kämpfen nur mit, wenn es Kampfwerte gibt (summons.sim, z. B. Infernal Idol ab 5 Rock)
+const simNoSummons = b => Object.fromEntries(Object.entries(b).filter(([, x])=>!SUMMONS[x.u] || SUMMONS[x.u].sim));
 function simBoards(){ return [{board:simNoSummons(bBoard), augs:bAugs}, {board:simNoSummons(eBoard), augs:eAugs}]; }
 function simMount(){
   const p = $('#simPanel'); if(!p) return;
@@ -871,7 +892,7 @@ function simBuildArena(){
   let cells = '';
   for(let i=0;i<56;i++) cells += `<div class="sa-hex${i < 28 ? ' e' : ''}" data-c="${i}"></div>`;
   const toks = simRes.units.map(u=>{
-    const img = PLANTS[u.n] ? `url('${PLANT_IMG[u.n]}')` : champBg(u.n);
+    const img = PLANT_IMG[u.n] ? `url('${PLANT_IMG[u.n]}')` : champBg(u.n);
     return `<button type="button" class="su s${u.side} c${u.cost}${u.plant ? ' plant' : ''}" data-su="${u.id}" title="${esc(u.label)}"><span class="su-img" style="background-image:${img}"></span>`
       + `<span class="su-star">${'★'.repeat(u.star)}</span><span class="su-bars"><i class="su-hp"></i><i class="su-sh"></i></span><span class="su-mana"><i></i></span><span class="su-st"></span></button>`;
   }).join('');
@@ -965,6 +986,7 @@ const simTxt = s => String(s).replace(/\u0001(\d+)\u0002/g, (m, id)=>simNameHTML
 const SIM_ST = {move:'läuft', atk:'greift an', cast:'wirkt Fähigkeit', stun:'betäubt', jump:'springt', idle:'wartet', dead:'besiegt'};
 function simLastStats(i, fi){ for(let j = fi; j >= 0; j--){ const s = simRes.frames[j][i].s; if(s) return s; } return null; }
 function simAbilityText(u){
+  if(u.summon) return L(`Beschworen durch Rock: Fähigkeit mit ${Math.round(u.spec.val[0])} AP magischem Schaden und Selbstheilung, dazu ein gewaltiger Stoß durch die meisten Gegner. Heilt sich ab 4 Rock über den Schaden der Rock-Champions, ab 7 Rock Bolzen alle 3 Sekunden.`, `Summoned by Rock: ability with ${Math.round(u.spec.val[0])} AP magic damage and a self-heal, plus a massive blast through the most enemies. Heals from Rock champions' damage at 4 Rock, bolts every 3 seconds at 7 Rock.`);
   const sp = u.spec; if(u.plant) return L('Pflanze: steht im Weg und fängt Angriffe ab, greift selbst nicht an.', 'Plant: blocks the way and absorbs attacks, doesn\'t attack itself.');
   const bits = [];
   if(sp.counter) bits.push(L(`jeder ${sp.counter}. Angriff ist verstärkt`, `every ${sp.counter}rd attack is empowered`));

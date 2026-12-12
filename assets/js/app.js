@@ -328,10 +328,11 @@ function unitHex(b, o={}){
 // Platz für neue Units: Reihe 0 zeigt zum Gegner, jeweils von der Mitte nach außen
 const boardOrder = front => (front ? [0,1,2,3] : [3,2,1,0]).flatMap(r=>[3,2,4,1,5,0,6].map(c=>r*7 + c));
 // Brett {Feld: Unit} mit seinen beschworenen Units abgleichen: fehlende vorne einsetzen, nicht mehr aktive entfernen
-function syncSummons(at){
+// sim = Simulator: nur beschworene Units mit Kampfwerten (summons.sim), ab deren Stufe
+function syncSummons(at, sim){
   const list = Object.keys(SUMMONS); if(!list.length) return at;
   const tr = compTraits({board:Object.values(at)});
-  list.forEach(n=>{ const s = SUMMONS[n], on = tr.some(t=>t.n === s.trait && t.k >= s.min), own = Object.keys(at).filter(h=>at[h].u === n);
+  list.forEach(n=>{ const s = SUMMONS[n], min = sim ? (s.sim ? s.sim.min : 99) : s.min, on = tr.some(t=>t.n === s.trait && t.k >= min), own = Object.keys(at).filter(h=>at[h].u === n);
     own.slice(on ? 1 : 0).forEach(h=>{ delete at[h]; });
     if(on && !own.length){ const h = boardOrder(true).find(x=>!at[x]); if(h !== undefined) at[h] = {u:n, s:1, i:[]}; } });
   return at;
@@ -1295,7 +1296,7 @@ function renderSide(side){
   $('#bComps'+S).innerHTML = comps.length ? comps.map(([id,n])=>{ const it = itemById[id]; return it ? `<span class="b-comp" title="${esc(it.en)}" data-tti="${it.id}"><img src="${it.img}" alt="${esc(it.en)}"><b>×${n}</b></span>` : ''; }).join('') : '<p class="b-empty">Items ausrüsten, dann siehst du hier die Komponenten.</p>';
 }
 function renderBuilder(){
-  if(bMode==='sim'){ bEnemy = true; [bBoard, eBoard].forEach(b=>Object.keys(b).forEach(h=>{ if(SUMMONS[b[h].u]) delete b[h]; })); }   // Simulator: beschworene Units kämpfen nicht mit (keine Werte)
+  if(bMode==='sim'){ bEnemy = true; syncSummons(bBoard, true); syncSummons(eBoard, true); }   // Simulator: beschworene Units nur mit Kampfwerten (Infernal Idol ab 5 Rock)
   else { syncSummons(bBoard); syncSummons(eBoard); }
   bTrack();
   if(!bEnemy && bActive==='e') bActive = 'm';
