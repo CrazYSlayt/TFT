@@ -2404,6 +2404,8 @@ b.adm2-aty{cursor:default;padding:3px 12px}
 button.adm2-aty.has{opacity:.35}.adm2-atys.slot{margin-bottom:10px}.adm2-atys.slot button.adm2-aty{opacity:.5}.adm2-atys.slot button.adm2-aty:hover{opacity:.8}.adm2-atys.slot button.adm2-aty.on{opacity:1;background:color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 40%,transparent)}button.adm2-aty:disabled,.adm2-atys.slot button.adm2-aty:disabled{opacity:.2;cursor:default}
 .adm2-pack{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line-2);margin-bottom:6px}
 .adm2-pl{display:flex;align-items:center;gap:6px}
+.adm2-pu{cursor:grab;touch-action:none;user-select:none;border-radius:8px}.adm2-pu.drag{cursor:grabbing;outline:2px solid #2ee6d6;background:rgba(46,230,214,.12)}
+.adm2-pgrip{cursor:grab;touch-action:none;user-select:none}.adm2-pack.drag{border-color:#2ee6d6;box-shadow:0 0 0 1px #2ee6d6,0 6px 18px rgba(0,0,0,.45)}
 .adm2-pl .hx,.adm2-pu .hx{width:34px;height:39.3px}
 .adm2-pl i{font-style:normal;font-weight:900;color:#e879f9}
 /* ersetzte Units eines Tausch-Packs (eine oder mehrere) – anklicken = Pack bearbeiten */

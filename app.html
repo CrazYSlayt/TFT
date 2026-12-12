@@ -573,6 +573,20 @@
       <!-- Reihenfolge: nach Veröffentlichung, neueste zuerst – neue Tools oben einfügen -->
       <div class="tc-grid">
         <div class="tc-item">
+          <a class="tc" href="/tools/tft-fast-8-planer">
+            <div class="tc-text"><h3 class="fc-h3">Fast-8-Planer</h3><p>Wann kaufst du XP – und wie viel Gold bleibt dir zum Rollen?</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/streak.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h16"/><path d="M6 16l4-4 3 3 5-6"/><path d="M15 9h3v3"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Fast-8-Planer</span><span class="tc-st" data-hits="fast8">Neu</span></div>
+        </div>
+        <div class="tc-item">
+          <a class="tc" href="/tools/tft-heartsteel-rechner">
+            <div class="tc-text"><h3 class="fc-h3">Heartsteel-Rechner</h3><p>Welche Boni bekommt dein Team – und welchen Bias wählst du?</p></div>
+            <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div>
+          </a>
+          <div class="tc-cap"><span>TFT Heartsteel-Rechner</span><span class="tc-st" data-hits="heartsteel">Neu</span></div>
+        </div>
+        <div class="tc-item">
           <a class="tc" href="/tools/tft-illbeats-mixer">
             <div class="tc-text"><h3 class="fc-h3">Illbeats-Mixer</h3><p>Dezibel verteilen wie im Spiel – und sofort sehen, was dein Mix bringt.</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="16" y="15" width="4" height="3" rx="1" fill="currentColor"/></svg></span></div>
@@ -660,6 +674,8 @@
             <li><a href="/tools/tft-streak-rechner">Streak-Rechner</a><span>Wie viel Gold bringen Zinsen, Win Streak und Lose Streak bis 4-2 – und was kostet dich ein Streak-Bruch?</span></li>
             <li><a href="/tools/tft-trait-rechner">Trait-Rechner</a><span>Welche Units bringen dir auf deinem Level möglichst viele Traits? Alle passenden Boards auf einen Blick.</span></li>
             <li><a href="/tools/tft-smeech-rechner">Smeech-Rechner</a><span>Wähl eine Comp aus der Tierlist und sieh, mit welchen Tauschen du auf Level 9 Smeech freischaltest.</span></li>
+            <li><a href="/tools/tft-fast-8-planer">Fast-8-Planer</a><span>Wähl dein Ziel wie Level 8 auf 4-2 und sieh Runde für Runde, wann du XP kaufst und wie viel Gold zum Rollen bleibt.</span></li>
+            <li><a href="/tools/tft-heartsteel-rechner">Heartsteel-Rechner</a><span>Tipp deine Heartsteel-Champions an und sieh die Boni für dein Team, Heartsteel 7 und jeden Bias.</span></li>
             <li><a href="/tools/tft-illbeats-mixer">Illbeats-Mixer</a><span>Schieb die Regler wie im Spiel und sieh, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.</span></li>
             <li><a href="/tools/tft-dps-rechner">DPS-Rechner</a><span>Vergleich bis zu vier Item-Builds eines Champions und sieh im Graph, welcher am meisten Schaden macht.</span></li>
             <li><a href="/tools/tft-item-drop-chance">Item-Drop-Chance</a><span>Welche Komponente kommt als Nächstes aus dem Item-Pool? Trag deine Drops ein und plan deine Items.</span></li>
@@ -773,6 +789,30 @@
       <div id="ibApp"></div>
       <div class="tio-trust-wrap" data-pre="illbeats-trust" data-noi18n></div>
       <section class="tool-seo ag-art" aria-labelledby="ts-illbeats" data-pre="illbeats" data-noi18n></section>
+    </div>
+
+    <!-- Fast-8-Planer (app.js: fpMount, fpArticle; XP aus data/custom-<Set>.js shop.xp, Gold-Regeln cheats.econ) -->
+    <div class="tool-view" data-tool="fast8" hidden>
+      <div class="page-head" data-tool-art="streak" data-art-buddy="builder">
+        <div class="crumb"><a href="/tools">Tools</a> / Fast-8-Planer</div>
+        <h1 class="tool-h1"><span class="th-key">TFT Fast 8 Planer:</span> Wann du levelst</h1>
+        <p>Wähl dein Ziel – Level 8 auf 4-2 oder Level 9 auf 5-1 – und trag deinen Stand ein. Der Planer zeigt dir Runde für Runde, wann du XP kaufst und wie viel Gold zum Rollen bleibt.</p>
+      </div>
+      <div id="fpApp"></div>
+      <div class="tio-trust-wrap" data-pre="fast8-trust" data-noi18n></div>
+      <section class="tool-seo ag-art" aria-labelledby="ts-fast8" data-pre="fast8" data-noi18n></section>
+    </div>
+
+    <!-- Heartsteel-Rechner (app.js: hsMount, hsArticle; Boni aus data/custom-<Set>.js traitTables id heartsteel) -->
+    <div class="tool-view" data-tool="heartsteel" hidden>
+      <div class="page-head" data-tool-art="traitcalc" data-art-buddy="builder">
+        <div class="crumb"><a href="/tools">Tools</a> / Heartsteel-Rechner</div>
+        <h1 class="tool-h1"><span class="th-key">TFT Heartsteel Rechner:</span> Boni und Bias</h1>
+        <p>Welche Boni bekommt dein Team von deinen Heartsteel-Champions, was bringt Heartsteel 7 und welchen Bias kannst du wählen? Tipp deine Champions an – die Werte siehst du sofort.</p>
+      </div>
+      <div id="hsApp"></div>
+      <div class="tio-trust-wrap" data-pre="heartsteel-trust" data-noi18n></div>
+      <section class="tool-seo ag-art" aria-labelledby="ts-heartsteel" data-pre="heartsteel" data-noi18n></section>
     </div>
 
     <!-- Augment-Chancen (Aufbau „Deine Angaben“ → „Dein Ergebnis“, Vorlage für die anderen Tools) -->

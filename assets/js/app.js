@@ -11,8 +11,8 @@ const rawPath = () => (FILE_MODE ? location.hash.replace(/^#/, '') : location.pa
 const curPath = () => { const p = rawPath(); return fromEn(EN ? (p.replace(/^\/en(?=\/|$)/, '') || '/') : p); };
 // Sprechende Adressen für Google: das Keyword steht in der Adresse (/tools/tft-item-drop-chance), intern bleiben die kurzen Schlüssel (drops).
 // Alte Adressen leiten weiter – online per 301 (vercel.json), in der Seite über seoPath(). Gleiche Listen in api/sitemap.js
-const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', smeech:'tft-smeech-rechner', illbeats:'tft-illbeats-mixer'};
-const CS_SLUG = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
+const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', smeech:'tft-smeech-rechner', illbeats:'tft-illbeats-mixer', fast8:'tft-fast-8-planer', heartsteel:'tft-heartsteel-rechner'};
+const CS_SLUG = {roles:'tft-rollen-mana', shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests', 'beach-pop':'tft-beach-pop-instrumente'};   // sonst „tft-“ + Schlüssel
 const GUIDE_SLUG = {encounters:'tft-encounters', anfaenger:'tft-anfaenger-guide', ...Object.fromEntries((window.TFT_GUIDES || []).map(g=>[g.key, g.slug]))};   // dazu die Guides aus data/guides.js
@@ -20,8 +20,8 @@ const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
 // Englische Seite: eigene englische Adressen mit englischem Keyword (/en/tools/tft-rolldown-calculator, /en/library …).
 // toEn() macht aus einem internen (deutschen) Pfad den englischen, fromEn() umgekehrt
-const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', smeech:'tft-smeech-unlock-calculator', illbeats:'tft-illbeats-mixer'};
-const CS_SLUG_EN = {shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
+const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', smeech:'tft-smeech-unlock-calculator', illbeats:'tft-illbeats-mixer', fast8:'tft-fast-8-planner', heartsteel:'tft-heartsteel-calculator'};
+const CS_SLUG_EN = {roles:'tft-roles-mana', shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
 const PAGE_EN = {'tft-erklaert':'tft-explained', bibliothek:'library', impressum:'legal-notice', datenschutz:'privacy-policy', bedingungen:'terms', 'tft-patch-countdown':'tft-next-patch-countdown'};
@@ -1690,11 +1690,23 @@ function admMarkAreas(){
 // Vorschau in Originalbreite (1120 px) bauen und auf die verfügbare Breite verkleinern – sieht so aus wie auf der Tierlist
 function admZoom(){ const p = $('#adm2Prev'), s = p && p.firstElementChild; if(s) s.style.zoom = Math.min(1, p.clientWidth / 1120).toFixed(4); }
 window.addEventListener('resize', ()=>{ if($('#adm2Prev')){ if($('#admEdit').offsetParent) admPlaceEdit(); admZoom(); } });
+// Nach jeder Änderung bleiben Seite und Editor-Spalte genau dort stehen, wo sie waren (Wunsch CrazYSlayt 12.12.: mehrere 5-Cost nacheinander antippen ohne neu zu scrollen)
+function admHold(fn){
+  // Vorschau behält kurz ihre Höhe, bis die neuen Bilder geladen sind – sonst wird die Seite einen Moment kürzer und der Browser springt nach oben
+  const ed = $('#adm2Ed'), st = ed ? ed.scrollTop : 0, y = window.scrollY, p = $('#adm2Prev');
+  if(p){ p.style.minHeight = p.offsetHeight + 'px'; clearTimeout(admHold.t); admHold.t = setTimeout(()=>{ p.style.minHeight = ''; }, 1200); }
+  fn();
+  const fix = () => { const e2 = $('#adm2Ed'); if(e2) e2.scrollTop = st; if(window.scrollY !== y) window.scrollTo({top:y, behavior:'instant'}); };
+  fix(); requestAnimationFrame(fix);
+}
 function admRefresh(keepEd){
   const c = admBySlug(admSel); if(!c) return;
-  const p = $('#adm2Prev'); if(p){ p.firstElementChild.innerHTML = panel2HTML(c); admMarkAreas(); }
-  if(!keepEd){ const ed = $('#adm2Ed'); if(ed) ed.innerHTML = admAreaHTML(c); }
+  admHold(()=>{
+    const p = $('#adm2Prev'); if(p){ p.firstElementChild.innerHTML = panel2HTML(c); admMarkAreas(); }
+    if(!keepEd){ const ed = $('#adm2Ed'); if(ed) ed.innerHTML = admAreaHTML(c); }
+  });
 }
+const admEdRedraw = c => admHold(()=>{ $('#adm2Ed').innerHTML = admAreaHTML(c); });
 // Auswahlraster (Items, Augments, Champions) mit Reitern und Suche
 function admPickHTML(kind, c){
   const q = admPickQ.trim().toLowerCase(), hit = (...n) => !q || n.some(x=>String(x || '').toLowerCase().includes(q));
@@ -1721,17 +1733,41 @@ const admList = (arr, kind, cell, max) => arr.length ? `<ol class="adm2-list" da
 // Drag & Drop: Zeile mit Maus oder Finger ziehen, die Liste ordnet sich live um; beim Loslassen wird gespeichert
 let admDrag = null;
 document.addEventListener('pointerdown', e=>{
-  const li = e.target.closest && e.target.closest('#admEdit .adm2-list > li'); if(!li || e.button || e.target.closest('button')) return;
-  e.preventDefault(); admDrag = {li, ol:li.parentElement, from:[...li.parentElement.children].indexOf(li)}; li.classList.add('drag');
-  try { li.setPointerCapture(e.pointerId); } catch(x){}
+  if(!e.target.closest || e.button || !e.target.closest('#admEdit') || e.target.closest('button')) return;
+  // Flex: einzelne Unit (.adm2-pu) oder ganzer Tausch-Pack (am Griff ⠿)
+  const pu = e.target.closest('.adm2-packs .adm2-pu'), pk = !pu && e.target.closest('.adm2-pgrip') && e.target.closest('.adm2-pack');
+  const li = !pu && !pk && e.target.closest('.adm2-list > li'), el = pu || pk || li; if(!el) return;
+  e.preventDefault(); admDrag = pu ? {flex:'u', li:pu} : pk ? {flex:'p', li:pk} : {li, ol:li.parentElement, from:[...li.parentElement.children].indexOf(li)}; el.classList.add('drag');
+  try { el.setPointerCapture(e.pointerId); } catch(x){}
 });
 document.addEventListener('pointermove', e=>{
-  if(!admDrag) return; const {li, ol} = admDrag, el = document.elementFromPoint(e.clientX, e.clientY), over = el && el.closest('li');
+  if(!admDrag) return; const {li, ol} = admDrag, el = document.elementFromPoint(e.clientX, e.clientY);
+  if(admDrag.flex === 'u'){   // Unit: vor/hinter eine andere Unit oder ans Ende eines Packs
+    const u = el && el.closest('.adm2-packs .adm2-pu'), p = el && el.closest('.adm2-packs .adm2-pack'); if(u === li) return;
+    if(u){ const r = u.getBoundingClientRect(); if(e.clientX > r.left + r.width / 2) u.after(li); else u.before(li); } else if(p && li.parentElement !== p) p.appendChild(li);
+    return; }
+  if(admDrag.flex === 'p'){   // Tausch-Pack: über/unter einen anderen Tausch-Pack
+    const p = el && el.closest('.adm2-packs .adm2-pack.sw'); if(!p || p === li) return; const ch = [...li.parentElement.children];
+    if(ch.indexOf(p) > ch.indexOf(li)) p.after(li); else p.before(li); return; }
+  const over = el && el.closest('li');
   if(!over || over === li || over.parentElement !== ol) return; const ch = [...ol.children];
   if(ch.indexOf(over) > ch.indexOf(li)) over.after(li); else over.before(li);
 });
+// Flex nach dem Ziehen: Reihenfolge und Pack jeder Unit aus der Anzeige übernehmen (gleiche Unit zweimal im selben Pack fällt weg)
+function admCapDrop(){
+  const c = admBySlug(admSel), box = $('#admEdit .adm2-packs'); if(!c || !box) return;
+  const seen = new Set(), used = new Set(), out = [];
+  box.querySelectorAll('.adm2-pack').forEach(p=>p.querySelectorAll('.adm2-pu').forEach(u=>{
+    const i = +u.dataset.i, b = c.cap[i]; if(!b) return; used.add(i); const k = b.u + '|' + p.dataset.l; if(seen.has(k)) return; seen.add(k);
+    out.push({...b, lv:[p.dataset.l, ...(b.lv || []).slice(1)]}); }));
+  c.cap.forEach((b, i)=>{ if(!used.has(i)) out.push(b); });
+  if(JSON.stringify(out) !== JSON.stringify(c.cap)){ c.cap = out; admSave(); }
+  admRefresh();
+}
 const admDrop = () => {
-  if(!admDrag) return; const {li, ol, from} = admDrag, to = [...ol.children].indexOf(li), k = ol.dataset.a2Dnd; admDrag = null; li.classList.remove('drag');
+  if(!admDrag) return;
+  if(admDrag.flex){ admDrag.li.classList.remove('drag'); admDrag = null; admCapDrop(); return; }
+  const {li, ol, from} = admDrag, to = [...ol.children].indexOf(li), k = ol.dataset.a2Dnd; admDrag = null; li.classList.remove('drag');
   const c = admBySlug(admSel); if(!c || to === from || to < 0) return;
   if(/^units\d$/.test(k) && !Array.isArray(c[k])) c[k] = admStageUnits(c, +k[5]);
   if(k === 'coreUnits' && !admCoreOwn(c)) c.coreUnits = admCoreUnits(c);
@@ -1774,9 +1810,10 @@ function admAreaHTML(c){
     const packs = c.cap.map((b, i)=>({b, i, l:String((b.lv || [])[0] || '')})).filter(x=>x.l), lv = /^\d+$/;
     const groups = {}; packs.forEach(x=>{ (groups[x.l] = groups[x.l] || []).push(x); });
     // Tausch-Packs: Schlüssel „A+B+C“ = diese Units werden zusammen ersetzt (Klick auf die ersetzten Units eines Packs = Pack bearbeiten)
-    const list = Object.entries(groups).sort((a, b)=>lv.test(a[0]) - lv.test(b[0]) || a[0].localeCompare(b[0], 'de', {numeric:true})).map(([l, xs])=>`<div class="adm2-pack"><span class="adm2-pl">${lv.test(l) ? `<b class="adm2-lv">Lv ${l}</b><i>+</i>` : `<span class="adm2-pout">${l.split('+').map(u=>`<button type="button" class="adm2-po${units.includes(u) ? '' : ' gone'}" data-a2-fpdel="${esc(l)}|${esc(u)}" title="${esc(u)} aus dem Tausch nehmen${units.includes(u) ? '' : ' (nicht mehr in der Aufstellung)'}">${hexHTML(u)}<em>✕</em></button>`).join('')}</span><button type="button" class="adm2-pedit" data-a2-fpack="${esc(l)}" title="Pack bearbeiten">⇄</button>`}</span>${xs.map(x=>`<span class="adm2-pu" title="${esc(x.b.u)}">${hexHTML(x.b.u)}<button type="button" data-a2-cap-del="${x.i}" aria-label="Entfernen">✕</button></span>`).join('')}</div>`).join('');
+    // Reihenfolge wie auf der Seite: Tausch-Packs in Daten-Reihenfolge (per Ziehen änderbar), Level-Packs aufsteigend; Units per Ziehen umsortieren oder in einen anderen Pack schieben
+    const list = Object.entries(groups).sort((a, b)=>lv.test(a[0]) - lv.test(b[0]) || (lv.test(a[0]) ? a[0] - b[0] : 0)).map(([l, xs])=>`<div class="adm2-pack${lv.test(l) ? '' : ' sw'}" data-l="${esc(l)}">${lv.test(l) ? '' : '<i class="adm2-grip adm2-pgrip" title="Pack verschieben" aria-hidden="true">⠿</i>'}<span class="adm2-pl">${lv.test(l) ? `<b class="adm2-lv">Lv ${l}</b><i>+</i>` : `<span class="adm2-pout">${l.split('+').map(u=>`<button type="button" class="adm2-po${units.includes(u) ? '' : ' gone'}" data-a2-fpdel="${esc(l)}|${esc(u)}" title="${esc(u)} aus dem Tausch nehmen${units.includes(u) ? '' : ' (nicht mehr in der Aufstellung)'}">${hexHTML(u)}<em>✕</em></button>`).join('')}</span><button type="button" class="adm2-pedit" data-a2-fpack="${esc(l)}" title="Pack bearbeiten">⇄</button>`}</span>${xs.map(x=>`<span class="adm2-pu" data-i="${x.i}" title="${esc(x.b.u)} – zum Verschieben ziehen">${hexHTML(x.b.u)}<button type="button" data-a2-cap-del="${x.i}" aria-label="Entfernen">✕</button></span>`).join('')}</div>`).join('');
     const mode = admFlex || {}, outs = mode.outs || [];
-    return head + (list || '<p class="adm2-none">Noch keine flexiblen Units.</p>')
+    return head + (list ? `<div class="adm2-packs">${list}</div>` : '<p class="adm2-none">Noch keine flexiblen Units.</p>')
       + `<h5>Neu: Tausch – welche Units werden ersetzt? (eine oder mehrere antippen)</h5><div class="adm2-hexes sm">${units.map(u=>admHexBtn(u, `data-a2-fout="${esc(u)}"`, outs.includes(u) ? '<i class="adm2-tick">✓</i>' : '')).join('')}</div>
       <h5>oder: ab Level</h5><div class="adm2-seg">${['6', '7', '8', '9', '10'].map(l=>`<button type="button" data-a2-flv="${l}" class="${mode.l === l ? 'on' : ''}">Lv ${l}</button>`).join('')}</div>`
       + (outs.length || mode.l ? `<h5>${outs.length ? `Ersatz für ${esc(outs.join(', '))} antippen${outs.length > 1 ? ' – eine oder mehrere Units' : ''}` : `Units für Level ${mode.l} antippen`}</h5>` + admPickHTML('champ', c) : '');
@@ -1806,7 +1843,7 @@ document.addEventListener('click', e=>{
     c[f] = f === 'sticker' ? +val : val;
     if(f === 'tier'){ if(c.tier !== 'X') c.sub = ''; else if(!c.sub) c.sub = 'B'; }
     admSave(); admKeepView('#admEdit', ()=>{ renderAdminRows(); renderAdminEdit(); }); return; }
-  if((v = d('a2-tab')) != null){ admPickTab = v; const ed2 = $('#adm2Ed'); ed2.innerHTML = admAreaHTML(c); return; }
+  if((v = d('a2-tab')) != null){ admPickTab = v; admEdRedraw(c); return; }
   if((v = d('a2-carry')) != null){ c.carry = v; done('Carry: ' + v); renderAdminRows(); return; }
   if((v = d('a2-item')) != null){ const i = c.carousel.indexOf(v); if(i >= 0) c.carousel.splice(i, 1); else c.carousel.push(v); done(); return; }
   if((v = d('a2-aug')) != null){ const i = c.augs.indexOf(v); if(i >= 0) c.augs.splice(i, 1); else c.augs.push(v); done(); return; }
@@ -1825,9 +1862,9 @@ document.addEventListener('click', e=>{
   // Tausch: ersetzte Units an- und abwählen (mehrere möglich) – die Auswahl ist der Schlüssel des Packs („A+B+C“, in Board-Reihenfolge)
   if((v = d('a2-fout')) != null){ const was = admFlex && admFlex.outs ? admFlex.outs : [], order = c.board.map(b=>b.u);
     const outs = (was.includes(v) ? was.filter(u=>u !== v) : [...was, v]).sort((a, b)=>order.indexOf(a) - order.indexOf(b));
-    admFlex = outs.length ? {outs} : null; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
-  if((v = d('a2-fpack')) != null){ admFlex = admFlex && admFlex.outs && admFlex.outs.join('+') === v ? null : {outs:v.split('+')}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
-  if((v = d('a2-flv')) != null){ admFlex = admFlex && admFlex.l === v ? null : {l:v}; admPickQ = ''; $('#adm2Ed').innerHTML = admAreaHTML(c); return; }
+    admFlex = outs.length ? {outs} : null; admPickQ = ''; admEdRedraw(c); return; }
+  if((v = d('a2-fpack')) != null){ admFlex = admFlex && admFlex.outs && admFlex.outs.join('+') === v ? null : {outs:v.split('+')}; admPickQ = ''; admEdRedraw(c); return; }
+  if((v = d('a2-flv')) != null){ admFlex = admFlex && admFlex.l === v ? null : {l:v}; admPickQ = ''; admEdRedraw(c); return; }
   if((v = d('a2-champ')) != null && admFlex){ const l = admFlex.outs ? admFlex.outs.join('+') : admFlex.l;
     const i = c.cap.findIndex(b=>b.u === v && String((b.lv || [])[0]) === l); if(i >= 0) c.cap.splice(i, 1); else c.cap.push({u:v, lv:[l]});
     done(); return; }
@@ -5191,6 +5228,240 @@ function ibArticle(){
     alt:L('TFT Illbeats-Mixer: Dezibel verteilen wie im Spiel – kostenloses Tool von TFTClimb', 'TFT Illbeats mixer: spend decibels like in the game – free tool by TFTClimb'), body,
     sec:{mix:L('Werte pro Dezibel', 'Values per decibel'), presets:L('Presets', 'Presets'), offen:L('Offene Dezibel', 'Unspent decibels')}, faq, tools:['builder', 'dps', 'rolldown']});
 }
+/* ================= FAST-8/FAST-9-PLANER (/tools/tft-fast-8-planer) ================= */
+// Ziel rückwärts (Wunsch CrazYSlayt 11.12.): Ziel (Level + Runde) und Stand jetzt (Runde, Level, XP, Gold) → Plan Runde für Runde und Gold zum Rollen.
+// XP kauft der Plan nur mit Gold über der Zinsstufe (keine Zinsen verlieren), den Rest in der Zielrunde. 2 XP pro Runde, im Karussell keine.
+// XP je Level aus SHOP.xp (data/custom-<Set>.js shop.xp: [1→2, 2→3, …]), Gold-Regeln wie im Streak-Rechner (SK_ECON). Einfach: ohne Serie und Sieg-Gold
+const FP_KEY = 'tftfreaks_fastplan';
+const FP_PRE = [[8, '4-2', 'Fast 8'], [9, '5-1', 'Fast 9']];
+const FP_R = SK_ALL.filter(x=>x.t !== 'car').map(x=>x.r);   // wählbare Runden (Ziel und Stand)
+const fpNeed = l => (SHOP.xp || [])[l - 1] || 0;   // XP von Level l auf l+1
+const fpDef = () => ({mode:'easy', tl:0, tr:'4-2', cur:'3-2', lv:6, xp:2, gold:50, st:'w', sn:0, res:{}});
+let fp = fpDef();
+try { const s = JSON.parse(localStorage.getItem(FP_KEY)); if(s && typeof s === 'object') fp = Object.assign(fpDef(), s, {res:s.res && typeof s.res === 'object' ? s.res : {}}); } catch(e){}
+if(!FP_R.includes(fp.cur)) fp.cur = '3-2'; if(!FP_R.includes(fp.tr)) fp.tr = '4-2';
+const fpSave = () => { try { localStorage.setItem(FP_KEY, JSON.stringify(fp)); } catch(e){} };
+const fpLvUp = s => { while(s.lv < 10 && fpNeed(s.lv) && s.xp >= fpNeed(s.lv)){ s.xp -= fpNeed(s.lv); s.lv++; } };
+const fpToGo = (lv, xp, tl) => { let n = -xp; for(let l = lv; l < tl; l++) n += fpNeed(l); return Math.max(0, n); };   // XP bis zum Ziel-Level
+function fpRun(o, tr){
+  const E = SK_ECON(), pro = o.mode === 'pro', i0 = SK_ALL.findIndex(x=>x.r === o.cur), i1 = SK_ALL.findIndex(x=>x.r === tr);
+  if(i0 < 0 || i1 < i0) return null;
+  const s = {lv:o.lv, xp:Math.min(o.xp, Math.max(0, fpNeed(o.lv) - 1)), gold:o.gold}, rows = [], sum = {it:0, base:0, sg:0, win:0, buys:0};
+  let type = pro && o.sn ? o.st : '', streak = pro ? o.sn : 0;
+  for(let i = i0; i <= i1; i++){
+    const x = SK_ALL[i], last = i === i1, row = {r:x.r, t:x.t, it:0, base:0, sg:0, buys:0, up:0};
+    if(i > i0){
+      if(x.t === 'car'){ Object.assign(row, {lv:s.lv, xp:s.xp, gold:s.gold}); rows.push(row); continue; }
+      const it = Math.min(E.cap, Math.floor(s.gold / E.per)), sg = pro ? skStreakGold(streak) : 0;
+      s.gold += it + E.base + sg; Object.assign(row, {it, base:E.base, sg}); sum.it += it; sum.base += E.base; sum.sg += sg;
+      const l0 = s.lv; s.xp += 2; fpLvUp(s); row.up = s.lv - l0;
+    }
+    const go = fpToGo(s.lv, s.xp, o.tl);
+    let buys = last ? Math.ceil(go / 4) : 0;
+    if(!last && go > 0){ const keep = Math.min(E.cap * E.per, Math.floor(s.gold / E.per) * E.per); buys = Math.max(0, Math.min(Math.floor((s.gold - keep) / 4), Math.ceil(go / 4))); }
+    if(last && buys * 4 > s.gold) return {ok:false, miss:buys * 4 - s.gold, rows, sum};
+    if(buys){ const l0 = s.lv; s.gold -= buys * 4; s.xp += buys * 4; fpLvUp(s); row.buys = buys; row.up += s.lv - l0; sum.buys += buys; }
+    Object.assign(row, {lv:s.lv, xp:s.xp, gold:s.gold});
+    // Kampf der Runde (nicht in der Zielrunde – dort wird gerollt): Sieg-Gold und Serie
+    if(pro && x.t === 'pvp' && !last){ const res = o.res[x.r] || o.st || 'w'; row.res = res;
+      if(res === type) streak++; else { type = res; streak = 1; }
+      if(res === 'w'){ s.gold += E.win; sum.win += E.win; row.win = E.win; row.gold = s.gold; } }
+    rows.push(row);
+  }
+  return {ok:true, roll:s.gold, rows, sum};
+}
+const fpEarliest = o => { for(let i = SK_ALL.findIndex(x=>x.r === o.cur); i >= 0 && i < SK_ALL.length; i++){ const x = SK_ALL[i]; if(x.t === 'car') continue; const r = fpRun(o, x.r); if(r && r.ok) return {r:x.r, roll:r.roll}; } return null; };
+const fpLvTxt = (lv, xp) => lv >= 10 ? 'Level 10' : `Level ${lv} <small>${xp}/${fpNeed(lv)} XP</small>`;
+let fpMounted = false, fpShown = null;
+function fpMount(){
+  if(fpMounted) return; fpMounted = true;
+  const app = $('#fpApp'); if(!app) return;
+  const art = document.querySelector('[data-pre="fast8"]'), trust = document.querySelector('[data-pre="fast8-trust"]');
+  if(trust) trust.innerHTML = tioTrust(L('Wir halten unsere Tools für euren Climb aktuell: XP-Kosten und Gold-Regeln prüfen wir mit jedem Set.', 'We keep our tools up to date for your climb: we check XP costs and gold rules with every set.'));
+  const sel = (id, lab) => `<label><span>Stage</span><select class="input" id="${id}S" aria-label="${lab}: Stage">${[...new Set(FP_R.map(r=>r[0]))].map(s=>`<option value="${s}">Stage ${s}</option>`).join('')}</select></label><label><span>${L('Runde', 'Round')}</span><select class="input" id="${id}R" aria-label="${lab}: ${L('Runde', 'Round')}"></select></label>`;
+  app.innerHTML = `<div class="sk fp">
+    <section class="card sk-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
+      ${tioHead(false, `<div class="tio-seg" id="fpMode" role="group" aria-label="${L('Ansicht', 'View')}"><button type="button" data-fpmode="easy" title="${L('Grundgold und Zinsen', 'Base income and interest')}">${L('Einfach', 'Simple')}</button><button type="button" data-fpmode="pro" title="${L('Dazu Serie und Siege', 'Also streak and wins')}">${L('Detailliert', 'Detailed')}</button></div>${tioReset('id="fpReset"')}`,
+        L('Wähl dein Ziel und trag deinen Stand ein – der Plan rechnet sofort mit.', 'Pick your goal and enter where you are – the plan updates instantly.'))}
+      <section><h3 class="rd-h">${L('Dein Ziel', 'Your goal')}</h3>
+        <div class="fp-pre">${FP_PRE.map(([l, r, n])=>`<button type="button" data-fppre="${l}|${r}"><b>${n}</b><small>Level ${l} · ${r}</small></button>`).join('')}</div>
+        <div class="sk-endsel fp-3"><label><span>Level</span><select class="input" id="fpTl" aria-label="${L('Ziel-Level', 'Target level')}"><option value="0">–</option>${[6, 7, 8, 9, 10].map(l=>`<option value="${l}">Level ${l}</option>`).join('')}</select></label>${sel('fpT', L('Zielrunde', 'Target round'))}</div></section>
+      <section><h3 class="rd-h">${L('Dein Stand jetzt', 'Where you are now')}</h3>
+        <div class="sk-endsel">${sel('fpC', L('Deine Runde', 'Your round'))}</div>
+        <div class="rd-lvls fp-lvls" role="group" aria-label="${L('Dein Level', 'Your level')}">${[3, 4, 5, 6, 7, 8, 9].map(l=>`<button type="button" class="rd-lv" data-fplv="${l}"><b>${l}</b><small>Level</small></button>`).join('')}</div>
+        <label class="rd-f"><span>XP</span><b id="fpXpV"></b><input type="range" id="fpXp" min="0" max="10" step="1" aria-label="${L('XP in deinem Level', 'XP in your level')}"></label>
+        <label class="rd-f"><span>Gold</span><b id="fpGoldV"></b><input type="range" id="fpGold" min="0" max="100" step="1" aria-label="${L('Dein Gold', 'Your gold')}"></label></section>
+      <section id="fpPro" hidden><h3 class="rd-h">${L('Deine Serie', 'Your streak')}</h3>
+        <div class="fp-strk"><div class="tio-seg" role="group" aria-label="${L('Serie', 'Streak')}"><button type="button" data-fpst="w">Win Streak</button><button type="button" data-fpst="l">Lose Streak</button></div>
+          <label class="rd-f"><span>${L('in Folge', 'in a row')}</span><b id="fpSnV"></b><input type="range" id="fpSn" min="0" max="10" step="1" aria-label="${L('Serie in Folge', 'Streak in a row')}"></label></div>
+        <div id="fpRounds"></div>
+        <p class="rd-hint">${L('Klick auf eine Runde, um zwischen Sieg und Niederlage zu wechseln.', 'Click a round to switch between win and loss.')}</p></section>
+    </section>
+    <section class="card sk-res tio-out" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true)}<div id="fpRes" aria-live="polite"></div>
+      ${tioSec(`<span class="tio-sic"><img src="assets/icons/tft/xp.png" alt="" width="22" height="22"></span>`, L('Runde für Runde', 'Round by round'), L('Einkommen, XP-Käufe und Level', 'Income, XP buys and level'), '<div id="fpTable"></div>')}</section>
+  </div>`;
+  const stageSet = (id, cur, set) => { const s = $('#' + id + 'S').value, n = cur.split('-')[1], ok = FP_R.filter(r=>r[0] === s); set(ok.includes(s + '-' + n) ? s + '-' + n : ok[0]); };
+  app.addEventListener('click', e=>{ const q = s => e.target.closest(s); let b;
+    if(b = q('[data-fpmode]')) fp.mode = b.dataset.fpmode;
+    else if(b = q('[data-fppre]')){ const [l, r] = b.dataset.fppre.split('|'); fp.tl = +l; fp.tr = r; }
+    else if(b = q('[data-fplv]')){ fp.lv = +b.dataset.fplv; fp.xp = Math.min(fp.xp, Math.max(0, fpNeed(fp.lv) - 1)); }
+    else if(b = q('[data-fpst]')){ fp.st = b.dataset.fpst; if(!fp.sn) fp.sn = 1; }
+    else if(b = q('[data-fpr]')){ const r = b.dataset.fpr; fp.res[r] = (fp.res[r] || fp.st || 'w') === 'w' ? 'l' : 'w'; }
+    else if(q('#fpReset')) fp = fpDef();
+    else return;
+    fpSave(); fpUpdate(); });
+  [['#fpXp', 'xp'], ['#fpGold', 'gold'], ['#fpSn', 'sn']].forEach(([id, k])=>$(id).addEventListener('input', e=>{ fp[k] = +e.target.value; fpSave(); fpUpdate(); }));
+  $('#fpTl').addEventListener('change', e=>{ fp.tl = +e.target.value; fpSave(); fpUpdate(); });
+  $('#fpTS').addEventListener('change', ()=>stageSet('fpT', fp.tr, r=>{ fp.tr = r; fpSave(); fpUpdate(); }));
+  $('#fpTR').addEventListener('change', e=>{ fp.tr = e.target.value; fpSave(); fpUpdate(); });
+  $('#fpCS').addEventListener('change', ()=>stageSet('fpC', fp.cur, r=>{ fp.cur = r; fpSave(); fpUpdate(); }));
+  $('#fpCR').addEventListener('change', e=>{ fp.cur = e.target.value; fpSave(); fpUpdate(); });
+  fpUpdate();
+  if(art) setTimeout(()=>{ art.innerHTML = gdTok(fpArticle()); enHrefs(art); artToc(art); }, 0);
+}
+function fpUpdate(){
+  const pro = fp.mode === 'pro', need = fpNeed(fp.lv), E = SK_ECON();
+  document.querySelectorAll('#fpApp [data-fpmode]').forEach(b=>b.classList.toggle('on', b.dataset.fpmode === fp.mode));
+  document.querySelectorAll('#fpApp [data-fppre]').forEach(b=>{ b.classList.toggle('on', b.dataset.fppre === fp.tl + '|' + fp.tr); b.classList.toggle('pulse', !fp.tl); });
+  const rsel = (id, v) => { $('#' + id + 'S').value = v[0]; const r = $('#' + id + 'R'); r.innerHTML = FP_R.filter(x=>x[0] === v[0]).map(x=>`<option value="${x}">${x.split('-')[1]}</option>`).join(''); r.value = v; };
+  $('#fpTl').value = fp.tl; rsel('fpT', fp.tr); rsel('fpC', fp.cur);
+  document.querySelectorAll('#fpApp [data-fplv]').forEach(b=>b.classList.toggle('on', +b.dataset.fplv === fp.lv));
+  const xs = $('#fpXp'); xs.max = Math.max(0, need - 1); xs.value = fp.xp = Math.min(fp.xp, Math.max(0, need - 1)); xs.disabled = !need;
+  $('#fpXpV').textContent = need ? `${fp.xp} / ${need} XP` : '–'; $('#fpGold').value = fp.gold; $('#fpGoldV').textContent = fp.gold + ' Gold';
+  $('#fpPro').hidden = !pro;
+  const i0 = SK_ALL.findIndex(x=>x.r === fp.cur), i1 = SK_ALL.findIndex(x=>x.r === fp.tr), res = $('#fpRes');
+  if(pro){
+    document.querySelectorAll('#fpApp [data-fpst]').forEach(b=>b.classList.toggle('on', b.dataset.fpst === fp.st && fp.sn > 0));
+    $('#fpSn').value = fp.sn; $('#fpSnV').textContent = fp.sn ? `${fp.sn}× ${fp.st === 'w' ? L('Sieg', 'win') : L('Niederlage', 'loss')}` : L('keine Serie', 'no streak');
+    const R = i1 > i0 ? SK_ALL.slice(i0, i1) : [];
+    $('#fpRounds').innerHTML = R.length ? [...new Set(R.map(x=>x.r[0]))].map(s=>`<div class="sk-st"><span class="sk-sn">Stage ${s}</span><div class="sk-rr">${R.filter(x=>x.r[0] === s).map(x=>{ if(x.t !== 'pvp') return `<span class="sk-r sk-${x.t}"><b>${x.r}</b><i>${x.t === 'car' ? L('Karussell', 'Carousel') : 'Monster'}</i></span>`;
+      const v = fp.res[x.r] || fp.st || 'w'; return `<button type="button" class="sk-r ${v}" data-fpr="${x.r}"><b>${x.r}</b><i>${v === 'w' ? L('Sieg', 'Win') : L('Niederl.', 'Loss')}</i></button>`; }).join('')}</div></div>`).join('') : '';
+  }
+  const tab = $('#fpTable');
+  if(!fp.tl){ res.innerHTML = `<div class="sk-idle fp-idle"><span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L('Wann gehst du auf Level 8?', 'When do you hit level 8?')}</b><span>${L('Wähl links Fast 8 oder Fast 9 – oder dein eigenes Ziel. Der Plan zeigt dir, wann du XP kaufst und wie viel Gold zum Rollen bleibt.', 'Pick fast 8 or fast 9 on the left – or your own goal. The plan shows when to buy XP and how much gold is left to roll.')}</span></div>`; tab.innerHTML = ''; fpShown = null; return; }
+  const msg = t => { res.innerHTML = `<div class="sk-idle fp-idle"><b>${t}</b></div>`; tab.innerHTML = ''; fpShown = null; };
+  if(fp.tl <= fp.lv) return msg(L(`Du bist schon auf Level ${fp.lv} – wähl ein höheres Ziel.`, `You're already level ${fp.lv} – pick a higher goal.`));
+  if(i1 < i0) return msg(L(`Deine Zielrunde ${fp.tr} liegt vor deiner Runde ${fp.cur}.`, `Your target round ${fp.tr} is before your round ${fp.cur}.`));
+  const r = fpRun(fp, fp.tr);
+  const steps = r.rows.filter(x=>x.buys || x.up).map(x=>`<li><b>${x.r}</b><span>${x.buys ? L(`${x.buys}× XP kaufen (${x.buys * 4} Gold)`, `buy XP ${x.buys}× (${x.buys * 4} gold)`) : L('XP pro Runde', 'XP per round')}${x.up ? ` → <em>Level ${x.lv}</em>` : ''}</span></li>`).join('');
+  const chips = [[L('XP kaufen', 'Buy XP'), `${r.sum.buys}×`], [L('Zinsen', 'Interest'), '+' + r.sum.it], ...(pro ? [['Streak-Gold', '+' + r.sum.sg], [L('Sieg-Gold', 'Win gold'), '+' + r.sum.win]] : [[L('Grundgold', 'Base income'), '+' + r.sum.base]])];
+  const note = `<p class="sk-note">${L(`So rechnet der Plan: XP kaufst du nur mit dem Gold über deiner Zinsstufe – so verlierst du keine Zinsen. Den Rest kaufst du in der Zielrunde. 4 Gold = 4 XP, dazu 2 XP pro Runde (im Karussell keine). Ohne Units, Rerolls und Gold aus Augments, Encountern oder Beute${pro ? '' : ', ohne Serie und Siege'}.`, `How the plan works: you only buy XP with the gold above your interest step – so you lose no interest. The rest you buy in the target round. 4 gold = 4 XP, plus 2 XP per round (none on the carousel). Without units, rerolls and gold from augments, encounters or loot${pro ? '' : ', without streaks and wins'}.`)}</p>`;
+  if(r.ok){
+    res.innerHTML = `<div class="sk-big"><small>${L(`Gold zum Rollen auf ${fp.tr}`, `Gold to roll on ${fp.tr}`)}</small><b id="fpGoldR">${r.roll}</b><span>${L(`nachdem du auf Level ${fp.tl} gegangen bist`, `after levelling to ${fp.tl}`)}</span></div>
+      <div class="sk-sum">${chips.map(([t, v])=>`<span><small>${t}</small><b>${v}</b></span>`).join('')}</div>
+      ${steps ? `<ol class="fp-steps">${steps}</ol>` : ''}${note}`;
+    const el = $('#fpGoldR'); if(fpShown != null && fpShown !== r.roll) numUp(el, fpShown, r.roll, '', 0, 600); fpShown = r.roll;
+  } else {
+    const e = fpEarliest(fp);
+    res.innerHTML = `<div class="sk-loss"><b>−${r.miss} Gold</b><span>${L(`fehlen dir für Level ${fp.tl} auf ${fp.tr}.`, `short for level ${fp.tl} on ${fp.tr}.`)}</span></div>
+      ${e ? `<div class="sk-loss ok"><b>${e.r}</b><span>${L(`schaffst du Level ${fp.tl} frühestens – mit ${e.roll} Gold zum Rollen.`, `is the earliest you hit level ${fp.tl} – with ${e.roll} gold to roll.`)}</span></div>` : `<div class="sk-loss"><b>5-7</b><span>${L(`Bis dahin reicht dein Gold nicht für Level ${fp.tl}.`, `Your gold isn't enough for level ${fp.tl} by then.`)}</span></div>`}${note}`;
+    fpShown = null;
+  }
+  tab.innerHTML = `<div class="art-tw"><table class="art-table sk-tb"><thead><tr><th>${L('Runde', 'Round')}</th><th>${L('Einkommen', 'Income')}</th><th>${L('XP kaufen', 'Buy XP')}</th><th>Level</th><th>Gold</th></tr></thead><tbody>${r.rows.map(x=>x.t === 'car'
+    ? `<tr class="car"><td>${x.r}</td><td colspan="3">${L('Karussell – kein Gold, keine XP', 'Carousel – no gold, no XP')}</td><td>${x.gold}</td></tr>`
+    : `<tr><td>${x.r}</td><td>${x.base ? '+' + (x.it + x.base + x.sg) : '–'}${x.win ? ` <small>(+${x.win} ${L('Sieg', 'win')})</small>` : ''}</td><td>${x.buys ? x.buys + '×' : '–'}</td><td>${fpLvTxt(x.lv, x.xp)}</td><td><b>${x.gold}</b></td></tr>`).join('')}</tbody></table></div>`;
+}
+function fpArticle(){
+  const S = TFT_DATA.set, E = SK_ECON(), xp = SHOP.xp || [], to8 = csSum(xp.slice(0, 7)), to9 = csSum(xp.slice(0, 8));
+  const body = `<p>${L(`Bei Fast 8 und Fast 9 entscheidet dein Timing: Gehst du zu früh hoch, fehlen dir Zinsen – zu spät, und dein Board ist zu schwach. Der Fast-8-Planer rechnet rückwärts von deinem Ziel, zum Beispiel Level 8 auf 4-2, und zeigt dir Runde für Runde, wann du XP kaufst und wie viel Gold dir danach zum Rollen bleibt.`, `With fast 8 and fast 9 your timing decides: level too early and you miss interest – too late and your board is too weak. The fast 8 planner counts backwards from your goal, for example level 8 on 4-2, and shows round by round when to buy XP and how much gold is left to roll.`)}</p>
+    <h3 id="art-xp">${L(`Wie viel XP brauchst du in TFT Set ${S} für jedes Level?`, `How much XP do you need for each level in TFT Set ${S}?`)}</h3>
+    ${artTw([L('Level', 'Level'), L('XP bis zum nächsten', 'XP to the next'), L('Gold, wenn du alles kaufst', 'Gold if you buy it all')], xp.slice(2).map((x, i)=>`<tr><td>${i + 3} → ${i + 4}</td><td><b>${x}</b></td><td>${Math.ceil(x / 4) * 4}</td></tr>`))}
+    <p>${L(`XP kaufst du in 4er-Schritten: 4 Gold geben 4 XP. Dazu bekommst du in jeder Runde 2 XP geschenkt, nur im Karussell nicht. Alle Shop-Chancen pro Level stehen im ${artA(csHref('shop'), 'Shop-Odds-Cheatsheet')}.`, `You buy XP in steps of 4: 4 gold gives 4 XP. On top you get 2 free XP every round, except on the carousel. Every shop chance per level is in the ${artA(csHref('shop'), 'shop odds cheatsheet')}.`)}</p>
+    <h3 id="art-timing">${L('Wann gehst du bei Fast 8 und Fast 9 hoch?', 'When do you level for fast 8 and fast 9?')}</h3>
+    <p>${L(`Der Standard bei Fast 8 ist Level 8 auf 4-2: Du gehst hoch, rollst und wertest deine Units auf, und den Rest triffst du ein, zwei Runden später auf 4-5. Mit viel Econ geht das schon auf 3-7, mit wenig Gold erst auf 4-5. Bei Fast 9 sparst du weiter und gehst auf 5-1 auf Level 9, um deine 5-Koster zu finden. Wie viel Gold du dafür brauchst, zeigt der ${artA(toolHref('rolldown'), 'Rolldown-Rechner')}.`, `The standard for fast 8 is level 8 on 4-2: you level, roll and upgrade your units, and hit the rest one or two rounds later on 4-5. With lots of econ that works on 3-7 already, with little gold only on 4-5. For fast 9 you keep saving and go level 9 on 5-1 to find your 5-costs. How much gold you need for that is in the ${artA(toolHref('rolldown'), 'rolldown calculator')}.`)}</p>
+    <h3 id="art-zinsen">${L('Warum kauft der Planer XP nur über deiner Zinsstufe?', 'Why does the planner only buy XP above your interest step?')}</h3>
+    <p>${L(`Zinsen gibt es für je ${E.per} Gold, höchstens ${E.cap} pro Runde. Hast du 47 Gold, bringen dir die letzten 7 keine Zinsen – dafür kannst du ohne Verlust 4 XP kaufen. Genau so plant das Tool: Bis zur Zielrunde levelst du nur mit dem Gold über deiner Stufe, in der Zielrunde kaufst du den Rest. Wie viel Gold Zinsen und Serien bis dahin bringen, rechnet der ${artA(toolHref('streak'), 'Streak-Rechner')} genauer aus.`, `You get interest for every ${E.per} gold, at most ${E.cap} per round. With 47 gold the last 7 earn you no interest – so you can buy 4 XP for free. That is exactly how the tool plans: until the target round you only level with the gold above your step, in the target round you buy the rest. How much gold interest and streaks bring until then is worked out in detail by the ${artA(toolHref('streak'), 'streak calculator')}.`)}</p>`;
+  const faq = [[L('Wie viel XP brauche ich für Level 8 in TFT?', 'How much XP do I need for level 8 in TFT?'), L(`Von Level 7 auf 8 brauchst du ${xp[6]} XP, von Level 1 bis 8 insgesamt ${to8} XP. Für Level 9 sind es ${to9} XP insgesamt.`, `From level 7 to 8 you need ${xp[6]} XP, from level 1 to 8 ${to8} XP in total. Level 9 takes ${to9} XP in total.`)],
+    [L('Wie viel XP gibt es pro Runde?', 'How much XP do you get per round?'), L('2 XP in jeder Runde, auch in Monster-Runden. Nur im Karussell gibt es keine.', '2 XP every round, monster rounds included. Only the carousel gives none.')],
+    [L('Was kostet XP in TFT?', 'How much does XP cost in TFT?'), L('4 Gold für 4 XP. Du kaufst immer in diesem Schritt.', '4 gold for 4 XP. You always buy in that step.')],
+    [L('Wann gehe ich bei Fast 9 auf Level 9?', 'When do I go level 9 for fast 9?'), L('Meist auf 5-1. Bis dahin hältst du deine Zinsen hoch und levelst nur mit dem Gold darüber.', 'Usually on 5-1. Until then you keep your interest high and only level with the gold above it.')]];
+  return artFrame({id:'ts-fast8', h2:L(`TFT Fast 8 und Fast 9 in Set ${S}: Wann du levelst`, `TFT fast 8 and fast 9 in Set ${S}: when to level`), og:L('tft-fast-8-planer', 'tft-fast-8-planner'),
+    alt:L('TFT Fast-8-Planer: Wann du XP kaufst und wie viel Gold zum Rollen bleibt – kostenloses Tool von TFTClimb', 'TFT fast 8 planner: when to buy XP and how much gold is left to roll – free tool by TFTClimb'), body,
+    sec:{xp:L('XP pro Level', 'XP per level'), timing:L('Timing', 'Timing'), zinsen:L('Zinsen behalten', 'Keep your interest')}, faq, tools:['streak', 'rolldown', 'augments'], src:E.src});
+}
+
+/* ================= HEARTSTEEL-RECHNER (/tools/tft-heartsteel-rechner) ================= */
+// Mitglieder + Embleme → Stufe, Team-Boni (feste Werte, keine Sterne – CrazYSlayt 11.12.), ab 7 +120 % für Heartsteel-Champions, Bias-Upgrades aus den Fähigkeiten.
+// Boni aus data/custom-<Set>.js traitTables (id heartsteel, rows [Champion, Werte-Symbol, Wert, Text de, en]); Sona zählt, wenn sie als Producer Heartsteel als Band wählt
+const HS_KEY = 'tftfreaks_heartsteel';
+const hsT = () => csTrt('heartsteel'), hsTr = () => TFT_DATA.traits.find(t=>t.n === 'Heartsteel') || {bp:[1, 3, 5, 7]};
+const hsRows = () => (hsT().rows || []).filter(r=>!/^emblem:/.test(r[0]) && champBy[r[0]]).sort((a, b)=>champBy[a[0]].c - champBy[b[0]].c);
+const hsEmbRow = () => (hsT().rows || []).find(r=>/^emblem:/.test(r[0]));
+const hsDef = () => ({u:[], emb:0, bias:[]});
+let hs = hsDef();
+try { const s = JSON.parse(localStorage.getItem(HS_KEY)); if(s && Array.isArray(s.u)) hs = Object.assign(hsDef(), s); } catch(e){}
+const hsSave = () => { try { localStorage.setItem(HS_KEY, JSON.stringify(hs)); } catch(e){} };
+const hsCount = () => hs.u.length + hs.emb, hsTier = n => hsTr().bp.filter(b=>n >= b).pop() || 0, hsBiasMax = n => n >= 5 ? 2 : n >= 3 ? 1 : 0;
+const hsUp = n => { const p = abilityHTML(n).split(/HEARTSTEEL[- ](?:Upgrade|Aufwertung)\s*:\s*/i); return p.length > 1 ? p[1].split('<br>')[0] : ''; };
+const hsNum = v => parseFloat(String(v).replace(',', '.')) || 0, hsPct = v => /%/.test(String(v));
+const hsFmt = (x, pct) => fmtNum(Math.round(x * 10) / 10) + (pct ? ' %' : '');
+const hsIc = (st, n) => st ? csSt(st) : `<img class="cax-si" src="${champImg(n) || champFallback(n)}" alt="" width="18" height="18">`;
+const hsStat = (st, de, en) => st ? csStName(st) : L(de, en);
+let hsMounted = false;
+function hsMount(){
+  if(hsMounted) return; hsMounted = true;
+  const app = $('#hsApp'); if(!app || !hsRows().length) return;
+  const art = document.querySelector('[data-pre="heartsteel"]'), trust = document.querySelector('[data-pre="heartsteel-trust"]');
+  if(trust) trust.innerHTML = tioTrust(L('Wir halten unsere Tools für euren Climb aktuell: Die Heartsteel-Boni prüfen wir nach jedem Patch.', 'We keep our tools up to date for your climb: we check the Heartsteel bonuses after every patch.'));
+  const er = hsEmbRow();
+  app.innerHTML = `<div class="sk hs">
+    <section class="card sk-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
+      ${tioHead(false, tioReset('id="hsReset"'), L('Tipp deine Heartsteel-Champions an – die Boni rechnen sofort mit.', 'Tap your Heartsteel champions – the bonuses update instantly.'))}
+      <section><h3 class="rd-h">${L('Deine Heartsteel-Champions', 'Your Heartsteel champions')}</h3>
+        <div class="hs-units">${hsRows().map(([n, st, v, de, en])=>`<button type="button" class="hs-u" data-hsu="${esc(n)}">${hexHTML(n)}<b>${esc(n)}</b><small>${hsIc(st, n)}${esc(v)}${st ? '' : ' ' + esc(L(de, en))}</small>${champBy[n].t.includes('Heartsteel') ? '' : `<em>${L('als Producer', 'as Producer')}</em>`}</button>`).join('')}</div></section>
+      ${er ? `<section><h3 class="rd-h">${L('Heartsteel-Embleme', 'Heartsteel emblems')}</h3>
+        <div class="hs-emb">${csEmbImg('Heartsteel', 44)}<span>${L(`Jedes Emblem zählt +1 und gibt ${er[2]} ${csStName(er[1])}.`, `Each emblem counts +1 and gives ${er[2]} ${csStName(er[1])}.`)}</span>
+          <div class="hs-cnt"><button type="button" data-hse="-1" aria-label="${L('Ein Emblem weniger', 'One emblem less')}">−</button><b id="hsEmbV">0</b><button type="button" data-hse="1" aria-label="${L('Ein Emblem mehr', 'One emblem more')}">+</button></div></div></section>` : ''}
+    </section>
+    <section class="card sk-res tio-out" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true)}<div id="hsRes" aria-live="polite"></div></section>
+  </div>`;
+  app.addEventListener('click', e=>{ const q = s => e.target.closest(s); let b;
+    if(b = q('[data-hsu]')){ const n = b.dataset.hsu, i = hs.u.indexOf(n); if(i >= 0) hs.u.splice(i, 1); else hs.u.push(n); }
+    else if(b = q('[data-hse]')) hs.emb = Math.max(0, Math.min(3, hs.emb + +b.dataset.hse));
+    else if(b = q('[data-hsb]')){ const n = b.dataset.hsb, i = hs.bias.indexOf(n); if(i >= 0) hs.bias.splice(i, 1); else { hs.bias.push(n); while(hs.bias.length > hsBiasMax(hsCount())) hs.bias.shift(); } }
+    else if(q('#hsReset')) hs = hsDef();
+    else return;
+    hsSave(); hsUpdate(); });
+  hsUpdate();
+  if(art) setTimeout(()=>{ art.innerHTML = gdTok(hsArticle()); enHrefs(art); artToc(art); }, 0);
+}
+function hsUpdate(){
+  const n = hsCount(), tier = hsTier(n), bmax = hsBiasMax(n), seven = n >= 7, bp = hsTr().bp, er = hsEmbRow(), res = $('#hsRes');
+  hs.bias = hs.bias.filter(b=>hs.u.includes(b) && hsUp(b)).slice(-bmax || 0); if(!bmax) hs.bias = [];
+  document.querySelectorAll('#hsApp [data-hsu]').forEach(b=>{ b.classList.toggle('on', hs.u.includes(b.dataset.hsu)); b.classList.toggle('pulse', !n); });
+  const ev = $('#hsEmbV'); if(ev) ev.textContent = hs.emb;
+  if(!n){ res.innerHTML = `<div class="sk-idle"><span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L('Was bringt dir Heartsteel?', 'What does Heartsteel give you?')}</b><span>${L('Tipp links deine Heartsteel-Champions an. Du siehst sofort die Boni für dein Team und welchen Bias du wählen kannst.', 'Tap your Heartsteel champions on the left. You instantly see the bonuses for your team and which bias you can pick.')}</span></div>`; return; }
+  const cards = hsRows().filter(r=>hs.u.includes(r[0])).map(([u, st, v, de, en])=>[u, st, hsNum(v), hsPct(v), de, en]);
+  if(er && hs.emb) cards.push(['emblem', er[1], hsNum(er[2]) * hs.emb, hsPct(er[2])]);
+  const qst = ((csTrt('prismatic-quests').rows) || []).find(r=>r[0] === 'Heartsteel');
+  res.innerHTML = `<div class="hs-tiers">${bp.map(b=>`<span class="${n >= b ? 'on' : ''}${b === tier ? ' cur' : ''}">${b}</span>`).join('')}<b>${n} Heartsteel</b></div>
+    <p class="ib-sub">${L('Dein ganzes Team bekommt:', 'Your whole team gets:')}</p>
+    <div class="ib-cards">${cards.map(([u, st, x, pct, de, en])=>`<div class="ib-card">${u === 'emblem' ? csSt(st) : hsIc(st, u)}<small>${esc(hsStat(st, de, en))}</small><b>+${hsFmt(x, pct)}</b><span>${seven ? L(`Heartsteel: +${hsFmt(x * 2.2, pct)}`, `Heartsteel: +${hsFmt(x * 2.2, pct)}`) : u === 'emblem' ? L(`${hs.emb}× Emblem`, `${hs.emb}× emblem`) : esc(u)}</span></div>`).join('')}</div>
+    <p class="ib-note">${seven ? L('Ab 7 bekommen deine Heartsteel-Champions zusätzlich 120 % aller Boni – zusammen das 2,2-Fache.', 'From 7 your Heartsteel champions gain an extra 120% of all bonuses – 2.2 times in total.') : L(`Ab 7 Heartsteel bekommen deine Heartsteel-Champions zusätzlich 120 % aller Boni. Dir fehlen noch ${7 - n}.`, `From 7 Heartsteel your Heartsteel champions gain an extra 120% of all bonuses. You need ${7 - n} more.`)}</p>
+    ${tioSec(`<span class="tio-sic"><img src="${traitImg('Heartsteel')}" alt="" width="22" height="22"></span>`, bmax ? L(`Dein Bias (${hs.bias.length} von ${bmax})`, `Your bias (${hs.bias.length} of ${bmax})`) : L('Bias ab 3 Heartsteel', 'Bias from 3 Heartsteel'),
+      bmax ? L('Verstärkt die Fähigkeit – antippen zum Wählen', 'Empowers the ability – tap to pick') : L(`Dir fehlen noch ${3 - n}`, `You need ${3 - n} more`),
+      `<div class="hs-bias">${hs.u.filter(u=>hsUp(u)).map(u=>`<button type="button" class="hs-b${hs.bias.includes(u) ? ' on' : ''}" data-hsb="${esc(u)}"${bmax ? '' : ' disabled'}>${avatar(u, 40)}<span><b>${esc(u)}</b><small>${hsUp(u)}</small></span></button>`).join('') || `<p class="ib-note">${L('Deine gewählten Champions haben kein Bias-Upgrade.', 'Your picked champions have no bias upgrade.')}</p>`}</div>`, true)}
+    ${qst ? tioSec(`<span class="tio-sic"><img src="${traitImg('Heartsteel')}" alt="" width="22" height="22"></span>`, L('Prismatische Quest', 'Prismatic quest'), seven ? L('Bei 7 Heartsteel aktiv', 'Active at 7 Heartsteel') : L('Ab 7 Heartsteel', 'From 7 Heartsteel'),
+      `<p class="hs-q"><b>${L('Aufgabe', 'Quest')}</b> ${csTL(qst[1])}</p><p class="hs-q"><b>${L('Belohnung', 'Reward')}</b> ${csTL(qst[2])}</p>`, seven) : ''}`;
+}
+function hsArticle(){
+  const S = TFT_DATA.set, rows = hsRows(), er = hsEmbRow(), bp = hsTr().bp;
+  const body = `<p>${L(`Heartsteel ist in TFT Set ${S} ein Trait für dein ganzes Team: Jedes Mitglied gibt allen deinen Champions einen festen Bonus. Ab ${bp[1]} wählst du einen Bias, der die Fähigkeit eines Mitglieds verstärkt, ab ${bp[2]} einen zweiten, und ab ${bp[3]} bekommen Heartsteel-Champions alle Boni noch einmal mit 120 % obendrauf. Der Heartsteel-Rechner zeigt dir sofort, was deine Aufstellung bringt.`, `Heartsteel is a team-wide trait in TFT Set ${S}: every member gives all your champions a fixed bonus. At ${bp[1]} you choose a bias that empowers one member's ability, at ${bp[2]} a second one, and at ${bp[3]} Heartsteel champions get all bonuses again with an extra 120% on top. The Heartsteel calculator instantly shows what your board gives you.`)}</p>
+    <h3 id="art-boni">${L(`Welche Boni gibt Heartsteel in TFT Set ${S}?`, `Which bonuses does Heartsteel give in TFT Set ${S}?`)}</h3>
+    ${artTw(['Champion', L('Bonus für dein Team', 'Bonus for your team'), L('Ab 7 für Heartsteel', 'From 7 for Heartsteel')], [...rows, ...(er ? [er] : [])].map(([u, st, v, de, en])=>{ const em = /^emblem:/.test(u); return `<tr><td>${em ? L('Emblem', 'Emblem') : esc(u)}</td><td>${st ? csSt(st) + ' ' : ''}<b>${esc(v)}</b> ${esc(st ? csStName(st) : L(de, en))}</td><td>${hsFmt(hsNum(v) * 2.2, hsPct(v))}</td></tr>`; }))}
+    <p>${L(`Die Werte sind fest: Ein Mitglied auf 2 Sternen gibt denselben Bonus wie auf 1 Stern. Sona zählt mit, wenn sie als Producer Heartsteel als Band wählt. Alle Boni stehen auch im ${artA(csHref('heartsteel'), 'Heartsteel-Cheatsheet')}.`, `The values are fixed: a member at 2 stars gives the same bonus as at 1 star. Sona counts when she picks Heartsteel as her band as Producer. Every bonus is also in the ${artA(csHref('heartsteel'), 'Heartsteel cheatsheet')}.`)}</p>
+    <h3 id="art-bias">${L('Was macht der Heartsteel-Bias?', 'What does the Heartsteel bias do?')}</h3>
+    <p>${L(`Der Bias verstärkt die Fähigkeit eines Heartsteel-Mitglieds – bei ${bp[1]} Heartsteel einen, ab ${bp[2]} zwei. Im Rechner tippst du deine Champions an und siehst bei jedem, was sein Upgrade macht. Am meisten bringt der Bias meist auf dem Champion, der deine Items trägt.`, `The bias empowers one Heartsteel member's ability – one at ${bp[1]} Heartsteel, two from ${bp[2]}. In the calculator you tap your champions and see what each upgrade does. The bias usually pays off most on the champion holding your items.`)}</p>
+    <h3 id="art-sieben">${L('Was bringt Heartsteel 7?', 'What does Heartsteel 7 give?')}</h3>
+    <p>${L(`Mit ${bp[3]} Heartsteel bekommen deine Heartsteel-Champions zusätzlich 120 % aller aktiven Boni – zusammen also das 2,2-Fache. Der Rest deines Teams behält die normalen Boni. Dazu startet die prismatische Quest: Schaffst du sie, wird Heartsteel noch stärker.`, `With ${bp[3]} Heartsteel your Heartsteel champions gain an extra 120% of all active bonuses – 2.2 times in total. The rest of your team keeps the normal bonuses. On top, the prismatic quest starts: complete it and Heartsteel gets even stronger.`)}</p>`;
+  const faq = [[L('Skalieren die Heartsteel-Boni mit den Sternen?', 'Do the Heartsteel bonuses scale with stars?'), L('Nein. Jedes Mitglied gibt immer denselben Bonus, egal auf wie vielen Sternen.', 'No. Every member always gives the same bonus, no matter how many stars.')],
+    [L('Wie viele Bias gibt es bei Heartsteel?', 'How many biases does Heartsteel give?'), L(`Einen ab ${bp[1]} Heartsteel und einen zweiten ab ${bp[2]}.`, `One from ${bp[1]} Heartsteel and a second one from ${bp[2]}.`)],
+    [L('Zählt Sona für Heartsteel?', 'Does Sona count for Heartsteel?'), L('Ja, wenn sie als Producer Heartsteel als Band wählt. Sie gibt deinem Team dann mehr Heilung und Schilde.', 'Yes, if she picks Heartsteel as her band as Producer. She then gives your team more healing and shielding.')],
+    [L('Bekommt mein ganzes Team die Heartsteel-Boni?', 'Does my whole team get the Heartsteel bonuses?'), L('Ja. Ab 7 bekommen die Heartsteel-Champions selbst zusätzlich 120 % obendrauf.', 'Yes. From 7 the Heartsteel champions themselves get an extra 120% on top.')]];
+  return artFrame({id:'ts-heartsteel', h2:L(`TFT Heartsteel in Set ${S}: Boni, Bias und Heartsteel 7`, `TFT Heartsteel in Set ${S}: bonuses, bias and Heartsteel 7`), og:L('tft-heartsteel-rechner', 'tft-heartsteel-calculator'),
+    alt:L('TFT Heartsteel-Rechner: Boni und Bias deiner Heartsteel-Champions – kostenloses Tool von TFTClimb', 'TFT Heartsteel calculator: bonuses and bias of your Heartsteel champions – free tool by TFTClimb'), body,
+    sec:{boni:L('Alle Boni', 'Every bonus'), bias:'Bias', sieben:'Heartsteel 7'}, faq, tools:['builder', 'dps', 'simulator']});
+}
 // Suche der Tool-Übersicht: filtert nur die Kacheln (Name, Beschreibung, Unterschrift), Bindestriche/Groß-Klein egal
 let tcSearchOn = false;
 function tcSearch(){
@@ -5202,12 +5473,14 @@ function tcSearch(){
     $('#tcNone').hidden = n > 0; });
 }
 function renderTools(sub, a, b){
-  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech','illbeats'].includes(sub) ? sub : '';
+  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'].includes(sub) ? sub : '';
   tcSearch();
   if(key==='streak') skMount();
   if(key==='traitcalc') trcMount();
   if(key==='smeech') smMount();
   if(key==='illbeats') ibMount();
+  if(key==='fast8') fpMount();
+  if(key==='heartsteel') hsMount();
   const views = [...document.querySelectorAll('#page-tools .tool-view')];
   if(!key || !(views.find(v=>!v.hidden) || {}).dataset.tool) slideDir = 0;   // Übersicht ↔ Tool ohne Wischen
   const to = views.find(v=>v.dataset.tool===key);
@@ -5342,7 +5615,10 @@ const ART_TOOLS = () => ({
   drops:['/tools/tft-item-drop-chance', 'drops', L('Item-Drop-Chance', 'Item drop odds'), L('Welche Komponente kommt als Nächstes?', 'Which component comes next?')],
   builder:['/tft-team-builder', 'teambuilder', 'Team Builder', L('Board planen und teilen', 'Plan and share your board')],
   tierlist:['/tools/tft-tierlist-maker', 'tierlist', L('Tierlist-Maker', 'Tierlist maker'), L('Deine eigene Tierlist erstellen', 'Create your own tierlist')],
-  simulator:['/tools/tft-kampf-simulator', 'simulator', L('Kampf-Simulator', 'Battle simulator'), L('Welches Board gewinnt?', 'Which board wins?')]});
+  simulator:['/tools/tft-kampf-simulator', 'simulator', L('Kampf-Simulator', 'Battle simulator'), L('Welches Board gewinnt?', 'Which board wins?')],
+  streak:['/tools/tft-streak-rechner', 'streak', L('Streak-Rechner', 'Streak calculator'), L('Was kostet ein Streak-Bruch?', 'What does a broken streak cost?')],
+  fast8:['/tools/tft-fast-8-planer', 'streak', L('Fast-8-Planer', 'Fast 8 planner'), L('Wann kaufst du XP?', 'When do you buy XP?')],
+  heartsteel:['/tools/tft-heartsteel-rechner', 'traitcalc', L('Heartsteel-Rechner', 'Heartsteel calculator'), L('Was bringen deine Heartsteel-Boni?', 'What do your Heartsteel bonuses give?')]});
 const artTools = keys => `<div class="art-links">${keys.map(k=>{ const t = ART_TOOLS()[k]; return t ? artCard(t[0], `<img src="${toolArtSrc(t[1], true)}" alt="" width="40" height="40">`, t[2], t[3]) : ''; }).join('')}</div>`;
 // Kopf des Profi-Tipps: kleines Foto, „Profi-Tipp“ und Claudio „CrazYSlayt“
 const artTipHead = () => `<div class="art-tiph"><a href="${PATCH_AUTHOR.href}" class="at-img"><img src="${PATCH_AUTHOR.img}" alt="" width="40" height="40" loading="lazy"></a><span><b class="art-bh">${L('Profi-Tipp', 'Pro tip')}</b><a href="${PATCH_AUTHOR.href}" class="at-name">Claudio „CrazYSlayt“</a></span></div>`;
@@ -7028,6 +7304,17 @@ function csSections(){
         <div class="ihf-row">${[1, 2, 3, 4, 5].map(col).join('<i class="ihf-arr" aria-hidden="true">›</i>')}</div></section>`; }).join('');
     out.push(['item-holder', L('Item-Holder: früh slammen, später weitertragen', 'Item holders: slam early, carry on later'), `<p class="cs-note">${L('Entwurf – Text folgt.', 'Draft – text to follow.')}</p><div class="ihf-wrap">${flows}</div>`]);
   }
+  // Rollen & Mana (Wunsch CrazYSlayt 11.12.): Riots Kampf-Rollen aus dem Client (data/rollen-<Set>.js), Mana-Regeln wie im Kampf-Simulator (SIM_ROLE_MANA)
+  const RL = csRoles();
+  if(RL.length){
+    const card = r => `<div class="crl-c"><div class="crl-h"><img src="${r.icon}" alt="" width="44" height="44" loading="lazy"><div><b>${r.n}</b><span>${r.mana}</span></div></div>
+      ${r.aim ? `<p class="crl-aim">${r.aim}</p>` : ''}
+      ${r.vars.map(v=>`<div class="crl-v"><div class="crl-vh"><img src="${v.icon}" alt="" width="22" height="22" loading="lazy"><b>${v.dmg}</b>${v.tag ? `<em>${v.tag}</em>` : ''}</div>
+        <div class="crl-ch">${v.champs.map(x=>csChTile(x, 40)).join('')}</div>
+        ${v.items.length ? `<div class="crl-it"><small>${L('Riots Items', "Riot's items")}</small>${v.items.map(it=>`<img src="${it.img}" alt="${esc(L(it.de, it.en))}" title="${esc(L(it.de, it.en))}" width="28" height="28" loading="lazy">`).join('')}</div>` : ''}</div>`).join('')}</div>`;
+    out.push(['roles', L('Rollen & Mana: so laden Champions ihre Fähigkeit', 'Roles & mana: how champions charge their ability'), `<p class="cs-note">${L('Jeder Champion hat eine Rolle aus dem Spiel. Sie bestimmt, wie viel Mana er pro Angriff bekommt und wen Gegner zuerst angreifen. Attack heißt: skaliert mit AD, Magic: mit AP, Hybrid: mit beidem.', 'Every champion has a role from the game. It decides how much mana they gain per attack and who enemies hit first. Attack means it scales with AD, magic with AP, hybrid with both.')}</p>
+      <div class="crl">${RL.map(card).join('')}</div>`]);
+  }
   // Unlocks: alle freischaltbaren Champions mit ihrer Bedingung, nach Kosten aufsteigend (1 → 7)
   const UL = TFT_DATA.champions.filter(c=>c.unlock).sort((a, b)=>a.c - b.c || a.n.localeCompare(b.n));
   if(UL.length){
@@ -7322,12 +7609,30 @@ if(CS_META['avatar-lux'] && champBy.Lux){ const im = champImg('Lux') || champFal
 CS_META['patch-schedule'] = {s:['Patch-Plan', 'Patch schedule'], h:['Wann welcher Patch kommt.', 'When each patch lands.'], d:['Termine aller Patches des Sets', 'dates of every patch this set'], img:TI('tft-logo-game'), rio:1, ic:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
 // Gruppen: [Kurzname DE/EN (Seitenleiste), Überschrift DE/EN und Unterzeile DE/EN (Übersicht)], Tabellen – Reihenfolge wie bei Little Buddy Bot
 const CS_GROUPS = [
-  [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', 'shop', 'unlocks', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription']],
+  [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', 'shop', 'unlocks', 'roles', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription']],
   [['Items', 'Items', 'Item-Tabellen', 'Item tables', 'Welche Items deine Carrys und Tanks bekommen und wie du Embleme baust.', 'Which items your carries and tanks get and how to build emblems.'], ['emblems', 'item-builds-1', 'item-builds-2', 'item-builds-3', 'item-builds-4', 'item-builds-5', ...(/vorschau/.test(location.search) ? ['item-holder'] : [])]],
   [['Augments', 'Augments', 'Augment-Tabellen', 'Augment tables', 'Was einzelne Augments wirklich geben – mit allen Chancen.', 'What single augments really give – with every chance.'], [...(CS.setTables ? ['crowns', 'hero-augments'] : []), ...(CS.augTables ? CS.augTables.list.map(t=>t.id) : [])]],
   [['Attribute', 'Traits', 'Attribut-Tabellen', 'Trait tables', 'Was Attribute wirklich geben – Beute, Shop-Chancen und Boni.', 'What traits really give – loot, shop odds and bonuses.'], CS.traitTables ? CS.traitTables.list.map(t=>t.id) : []],
   [['Sonstiges', 'Other', 'Sonstiges', 'Other', 'Patch-Plan und Stage 1 allein schaffen.', 'Patch schedule and winning Stage 1 solo.'], ['patch-schedule', 'solo']]
 ];
+// Rollen: Riots Rollen-Schlüssel (z. B. MagicTank_Manaless) → Grundrolle, Schadensart, Zusatz; Champions nach Kosten
+const CS_ROLE_ORD = ['Tank', 'Fighter', 'Assassin', 'Marksman', 'Caster', 'Specialist'];
+function csRoles(){
+  const TR = window.TFT_ROLES || {roles:{}, champions:{}}, RM = typeof SIM_ROLE_MANA !== 'undefined' ? SIM_ROLE_MANA : {tank:5, fighter:10, assassin:10, marksman:10, caster:7, specialist:10}, by = {};
+  Object.entries(TR.champions || {}).forEach(([ch, k])=>{ const m = /^(Attack|Magic|Hybrid)(Tank|Fighter|Assassin|Marksman|Caster|Specialist)(?:_(\w+))?$/.exec(k); if(!m || !champBy[ch]) return;
+    const r = by[m[2]] || (by[m[2]] = {}), v = r[k] || (r[k] = {k, dmg:m[1], tag:m[3] === 'Manaless' ? L('ohne Mana', 'no mana') : m[3] || '', icon:(TR.roles[k] || {}).icon || '', champs:[], items:((TR.roles[k] || {}).items || []).slice(0, 4).map(id=>itemById[id]).filter(Boolean)});
+    v.champs.push(ch); });
+  const MANA = {Tank:L(`${RM.tank} Mana pro Angriff + Mana aus erlittenem Schaden`, `${RM.tank} mana per attack + mana from damage taken`), Caster:L(`${RM.caster} Mana pro Angriff + 2 Mana pro Sekunde`, `${RM.caster} mana per attack + 2 mana per second`),
+    Specialist:L('Eigene Regeln – stehen in der Fähigkeit', 'Own rules – listed in the ability')};
+  const AIM = {Tank:L('Werden bei gleichem Abstand zuerst angegriffen.', 'Get attacked first at equal distance.'), Assassin:L('Werden bei gleichem Abstand zuletzt angegriffen.', 'Get attacked last at equal distance.')};
+  return CS_ROLE_ORD.filter(r=>by[r]).map(r=>({n:r, icon:Object.values(by[r])[0].icon, mana:MANA[r] || L(`${RM[r.toLowerCase()]} Mana pro Angriff`, `${RM[r.toLowerCase()]} mana per attack`), aim:AIM[r] || '',
+    vars:Object.values(by[r]).sort((a, b)=>['Attack', 'Magic', 'Hybrid'].indexOf(a.dmg) - ['Attack', 'Magic', 'Hybrid'].indexOf(b.dmg) || a.tag.localeCompare(b.tag))
+      .map(v=>Object.assign(v, {champs:v.champs.sort((a, b)=>champBy[a].c - champBy[b].c || a.localeCompare(b))}))}));
+}
+CS_META.roles = {s:['Rollen & Mana', 'Roles & mana'], h1:['TFT Rollen & Mana: so laden Champions ihre Fähigkeit', 'TFT Roles & Mana: How Champions Charge Their Ability'], h:['Wie viel Mana jede Rolle bekommt.', 'How much mana each role gets.'],
+  d:['Mana, Zielwahl und Champions je Rolle', 'Mana, targeting and champions per role'], img:'assets/icons/tft/roles/magic-caster.png', rio:1,
+  seo:['TFT Rollen & Mana {S} – alle Rollen', 'TFT Roles & Mana {S} – Every Role', 'TFT Rollen & Mana für {S}: wie viel Mana jede Rolle pro Angriff bekommt, wen Gegner zuerst angreifen und alle Champions je Rolle.', 'TFT roles & mana for {S}: how much mana each role gains per attack, who enemies hit first and every champion per role.'],
+  tip:()=>L('Caster bekommen pro Angriff weniger Mana, dafür 2 Mana pro Sekunde – auch wenn sie gerade nicht angreifen.', 'Casters gain less mana per attack, but 2 mana per second – even when they are not attacking.')};
 CS_META.unlocks = {s:['Unlocks', 'Unlocks'], h1:['TFT Unlocks: alle Champions freischalten', 'TFT Unlocks: How to Unlock Every Champion'], h:['Wie du jeden freischaltbaren Champion bekommst.', 'How to get every unlockable champion.'],
   d:['Alle freischaltbaren Champions mit Bedingung', 'Every unlockable champion and its condition'], img:'assets/img/set19/schloss.svg',
   tip:()=>L('Die Bedingungen gelten pro Partie – sobald du sie erfüllst, taucht der Champion in deinem Shop auf.', 'Conditions count per game – once you meet one, the champion shows up in your shop.')};
@@ -7566,6 +7871,21 @@ const CS_ART = {
       [L('Bekommen alle Spieler gleich viel Gold?', 'Do all players get the same gold?'), L('Ja, die ausgeloste Zeile gilt für alle Spieler der Lobby.', 'Yes, the rolled row applies to every player in the lobby.')],
       [L('Wann wird ausgelost, wie viel Gold du bekommst?', 'When is the gold amount decided?'), L('Zu Beginn der Partie. Die ausgeloste Zeile gilt dann für alle Stages.', 'At the start of the game. The rolled row then applies to every stage.')]],
     ln:['encounters', 'reroll-subscription', 'rolldown', 'all']}; },
+  roles: S=>{ const RL = csRoles(); if(!RL.length) return null; const RM = typeof SIM_ROLE_MANA !== 'undefined' ? SIM_ROLE_MANA : {tank:5, fighter:10, assassin:10, marksman:10, caster:7, specialist:10};
+    const cnt = r => r.vars.reduce((s, v)=>s + v.champs.length, 0);
+    return {h:L(`Rollen in TFT Set ${S}: Mana, Zielwahl und Items`, `Roles in TFT Set ${S}: mana, targeting and items`),
+    i:L(`In TFT hat jeder Champion eine von ${RL.length} Rollen: ${RL.map(r=>r.n).join(', ')}. Die Rolle entscheidet, wie schnell ein Champion seine Fähigkeit lädt und wen die Gegner zuerst angreifen. Hier siehst du alle Champions von Set ${S} nach Rolle – mit den Items, die Riot im Spiel für die Rolle empfiehlt.`,
+      `In TFT every champion has one of ${RL.length} roles: ${RL.map(r=>r.n).join(', ')}. The role decides how fast a champion charges their ability and who enemies attack first. Here you see every champion of Set ${S} by role – with the items Riot recommends in the game for that role.`),
+    st:[[RM.fighter, L('Mana pro Angriff für Fighter, Assassins und Marksmen', 'mana per attack for fighters, assassins and marksmen')], [RM.caster + ' + 2', L('Mana pro Angriff und pro Sekunde für Caster', 'mana per attack and per second for casters'), 'g'], [RM.tank, L('Mana pro Angriff für Tanks, dazu aus Schaden', 'mana per attack for tanks, plus from damage')]],
+    s:[['mana', L('Wie viel Mana bekommt jede Rolle in TFT?', 'How much mana does each role get in TFT?'), csTw([L('Rolle', 'Role'), 'Mana', 'Champions'], RL.map(r=>[`<b>${r.n}</b>`, r.mana, cnt(r)]))
+        + csPs(L('Caster laden ihre Fähigkeit auch, wenn sie nicht angreifen. Tanks bekommen pro Angriff am wenigsten, laden aber über den Schaden, den sie einstecken. Specialists haben eigene Regeln, die direkt in ihrer Fähigkeit stehen.', 'Casters charge their ability even when they are not attacking. Tanks gain the least per attack but charge from the damage they take. Specialists have their own rules, listed right in their ability.'))],
+      ['ziel', L('Wen greifen Gegner in TFT zuerst an?', 'Who do enemies attack first in TFT?'), csPs(L('Gegner greifen zuerst den nächsten Champion an. Stehen mehrere gleich weit weg, sind Tanks zuerst dran und Assassins zuletzt. Deshalb gehören Tanks nach vorn – und deine Carrys dahinter.', 'Enemies attack the closest champion first. If several are equally far away, tanks come first and assassins last. That is why tanks belong in front – and your carries behind them.'))],
+      ['arten', L('Was heißen Attack, Magic und Hybrid?', 'What do attack, magic and hybrid mean?'), csPs(L(`Attack-Champions skalieren mit Angriffsschaden, Magic-Champions mit Fähigkeitsstärke, Hybrid mit beidem. Danach richten sich auch Riots Item-Empfehlungen pro Rolle. Welche Items wir für jeden Champion empfehlen, steht in den Cheatsheets zu den ${artA(csHref('item-builds-4'), 'besten Items')}.`, `Attack champions scale with attack damage, magic champions with ability power, hybrid with both. Riot's item recommendations per role follow that too. Which items we recommend for every champion is in the ${artA(csHref('item-builds-4'), 'best items')} cheatsheets.`))]],
+    tip:[L('Tanks nach vorn stellen', 'Put your tanks in front'), csPs(L('Tanks laden ihre Fähigkeit über erlittenen Schaden. Stehen sie vorn, werden sie zuerst getroffen und kommen schneller an ihr Mana – deine Carrys dahinter haben so mehr Zeit.', 'Tanks charge their ability from damage taken. In front they get hit first and reach their mana faster – which buys your carries behind them more time.'))],
+    q:[[L('Wie viel Mana bekommen Caster in TFT?', 'How much mana do casters get in TFT?'), L(`${RM.caster} Mana pro Angriff und dazu 2 Mana pro Sekunde.`, `${RM.caster} mana per attack plus 2 mana per second.`)],
+      [L('Bekommen nur Tanks Mana aus Schaden?', 'Do only tanks gain mana from damage?'), L('Ja. Alle anderen Rollen laden nur über Angriffe, Caster zusätzlich über Zeit.', 'Yes. All other roles only charge through attacks, casters also over time.')],
+      [L('Was ist ein Specialist in TFT?', 'What is a specialist in TFT?'), L('Ein Champion mit eigenen Regeln für sein Mana oder seine Angriffe. Was genau gilt, steht in seiner Fähigkeit.', 'A champion with their own rules for mana or attacks. What exactly applies is in their ability.')]],
+    ln:['item-builds-4', 'shop', 'simulator', 'all']}; },
   'reroll-subscription': S=>{ const r = CS.rerollSub.rows, tot = csSum(r.map(x=>x[1])), cum = i => csSum(r.slice(0, i + 1).map(x=>x[1]));
     const gs = CS.goldSub, gExp = gs ? Math.round(csSum(gs.rows.map(x=>x[0] * csSum(x[1].slice(gs.from - 1, gs.to)))) / csSum(gs.rows.map(x=>x[0]))) : 0;
     return {h:L(`Reroll Subscription in TFT Set ${S}: alle kostenlosen Rerolls`, `Reroll Subscription in TFT Set ${S}: every free reroll`),
@@ -9114,7 +9434,10 @@ function pageMeta(page, sub){
       if(sub==='smeech') return [L(`TFT Smeech freischalten – Unlock-Rechner ${S}`, `TFT Smeech Unlock Calculator ${S} – Level 9`), L('TFT Smeech freischalten: Wähl deine Comp auf Level 9 und sieh, mit welchen kleinen Tauschen du 9 Traits und Smeech bekommst.',
         'TFT Smeech unlock calculator: pick your comp on level 9 and see which small swaps get you 9 traits and unlock Smeech.')];
       // Keyword: „Illbeats Mixer“ (DE und EN gleich gesucht)
-      if(sub==='illbeats') return [`TFT Illbeats Mixer ${S} – Dezibel-Rechner`.replace('Dezibel-Rechner', L('Dezibel-Rechner', 'Decibel Calculator')), L('TFT Illbeats Mixer: Schieb die Regler wie im Spiel und sieh sofort, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.',
+      // Keywords: „TFT Fast 8“ und „Heartsteel“
+  if(sub==='fast8') return [L(`TFT Fast 8 Planer ${S} – Wann du levelst`, `TFT Fast 8 Planner ${S} – When to Level`), L('TFT Fast 8 und Fast 9 planen: Ziel wählen, Stand eintragen – und sehen, wann du XP kaufst und wie viel Gold zum Rollen bleibt.', 'Plan TFT fast 8 and fast 9: pick your goal, enter where you are – and see when to buy XP and how much gold is left to roll.')];
+  if(sub==='heartsteel') return [L(`TFT Heartsteel Rechner ${S} – Boni & Bias`, `TFT Heartsteel Calculator ${S} – Bonuses & Bias`), L('TFT Heartsteel-Rechner: Champions antippen und sofort die Boni für dein Team sehen – dazu Heartsteel 7 und jeden Bias.', 'TFT Heartsteel calculator: tap your champions and instantly see your team bonuses – plus Heartsteel 7 and every bias.')];
+  if(sub==='illbeats') return [`TFT Illbeats Mixer ${S} – Dezibel-Rechner`.replace('Dezibel-Rechner', L('Dezibel-Rechner', 'Decibel Calculator')), L('TFT Illbeats Mixer: Schieb die Regler wie im Spiel und sieh sofort, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.',
         'TFT Illbeats mixer: move the sliders like in the game and instantly see how much health, AD, AP and gold chance your decibels give.')];
       if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – die meisten Traits`, `TFT Trait Calculator ${S} – Most Traits`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
         `TFT trait calculator for ${S}: enter your level and number of traits and see every board that fits – with your units and emblems.`)];
@@ -9163,7 +9486,7 @@ function setMeta(page, sub){
   if(FILE_MODE) return;
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
-  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
+  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
   const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='gameplans' ? (FC_CUR && FC_CUR.p || '/flowcharts') : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
@@ -9180,7 +9503,7 @@ function setMeta(page, sub){
   const chImg = chN && (champImg(chN) || champFallback(chN));
   // Tools mit eigenem Vorschaubild (tools/og-bilder.js, 1200 × 630 PNG) – große Vorschau-Karte bei Google Discover, Discord, X
   const OG_TOOL = Object.fromEntries(Object.entries({augments:['tft-augment-chancen', 'tft-augment-odds'], rolldown:['tft-rolldown-rechner', 'tft-rolldown-calculator'], builder:['tft-team-builder', 'tft-team-builder-en'],
-    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], illbeats:['tft-illbeats-mixer', 'tft-illbeats-mixer-en'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
+    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], illbeats:['tft-illbeats-mixer', 'tft-illbeats-mixer-en'], fast8:['tft-fast-8-planer', 'tft-fast-8-planner'], heartsteel:['tft-heartsteel-rechner', 'tft-heartsteel-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
   // Cheatsheets: eigenes Bild je Seite und Sprache (tools/og-bilder.js → assets/og/cs/<adresse>.jpg, englisch en-<adresse>.jpg)
   const csOg = page==='cheatsheet' && (!sub || csList().some(s=>s[0]===sub)) ? csOgImg(sub) : '';
   const nsOg = page==='nextset' ? `assets/og/tft-set-${sub}.jpg` : '';   // tools/og-bilder.js
@@ -9351,7 +9674,7 @@ function route(){
   const pageEl = $('#page-' + pageId); if(pageEl && pageId !== 'tools') toolArtLoad(pageEl);   // Tools: nur das geöffnete Tool (renderTools)
   tnUpdate(isSim ? 'simulator' : page === 'tools' ? sub : '');
   // Seitenbreite: Übersichtsseiten breit wie das Dashboard, Unterseiten (einzelnes Tool, Cheatsheet, Champion, Patch, Rang, Profil, Rechtliches) schmaler
-  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
+  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
   document.body.dataset.lvl = ['champion','comp','builder','apply','impressum','datenschutz','bedingungen','countdown','setnews'].includes(page) || (subOk && subOk.includes(sub)) ? 'sub' : 'top';
   toolHit(page==='builder' ? 'builder' : page==='tools' && subOk.includes(sub) ? sub : '');
   if(page==='tools' && !sub) tcHits();

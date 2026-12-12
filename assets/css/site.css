@@ -4553,3 +4553,72 @@ figure.nw-hero.er-hero img{display:block;width:100%;height:auto;border-radius:16
 @media (prefers-reduced-motion:reduce){.sm-ring>span{animation:none}}
 @media (max-width:600px){.trc-bar{min-width:0}.trc-bar>i{display:none}.trc-tu{gap:4px}.ag-art .art-table .trc-tu .trc-u.sm{width:32px}.trc .tio-hd .tio-seg button{padding:5px 8px;font-size:.76rem}}
 .b-altits img[draggable="true"],.b-althx[draggable="true"]{cursor:grab}
+
+/* Fast-8-Planer (app.js fpMount): nutzt die Bausteine des Streak-Rechners (.sk-*) */
+.fp-pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.fp-pre button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:inherit;cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.fp-pre button b{font:900 italic 1.25rem/1.1 var(--ff-head);padding-right:.15em}
+.fp-pre button small{font-size:.8rem;color:var(--muted);font-weight:700}
+.fp-pre button:hover{border-color:var(--cy,#2ee6d6)}
+.fp-pre button.on{border-color:rgba(46,230,214,.65);background:rgba(46,230,214,.14)}
+.fp-pre button.pulse{animation:skPulse 1.6s ease-in-out infinite}
+.sk-endsel.fp-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fp .sk-endsel+.fp-lvls{margin-top:12px}
+.fp-lvls{grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:10px}
+.fp-strk{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:10px}
+.fp-strk .rd-f{flex:1;min-width:200px;margin:0}
+.fp-steps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fp-steps li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:1rem}
+.fp-steps li>b{min-width:42px;font:900 italic 1.05rem/1 var(--ff-head);color:#7ff7ec;padding-right:.15em}
+.fp-steps em{font-style:normal;font-weight:800;color:#f5b82e}
+.fp .sk-tb small{color:var(--muted);font-size:.78rem}
+@media (max-width:560px){.sk-endsel.fp-3{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-endsel.fp-3>label:first-child{grid-column:1/-1}.fp-lvls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Heartsteel-Rechner (app.js hsMount) */
+.hs-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.hs-u{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.hs-u .hx{width:54px;height:62px}
+.hs-u>b{font-size:.92rem}
+.hs-u>small{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;color:var(--muted);text-align:center}
+.hs-u>em{font-style:normal;font-size:.7rem;color:#f5b82e;font-weight:700}
+.hs-u:hover{border-color:var(--cy,#2ee6d6)}
+.hs-u.on{border-color:rgba(255,92,140,.7);background:rgba(255,92,140,.14)}
+.hs-u.on>small{color:#ffd0dd}
+.hs-u.pulse{animation:skPulse 1.6s ease-in-out infinite}
+.hs-emb{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hs-emb>span{flex:1;min-width:160px;font-size:.92rem;color:var(--muted)}
+.hs-cnt{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(3,17,27,.5)}
+.hs-cnt button{width:34px;height:34px;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:#fff;font:800 1.15rem/1 inherit;cursor:pointer}
+.hs-cnt button:hover{background:rgba(46,230,214,.18)}
+.hs-cnt b{min-width:28px;text-align:center;font:900 1.15rem/1 var(--ff-head)}
+.hs-tiers{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.hs-tiers span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.14);color:var(--muted);font:900 1rem/1 var(--ff-head)}
+.hs-tiers span.on{color:#fff;border-color:rgba(255,92,140,.55);background:rgba(255,92,140,.14)}
+.hs-tiers span.cur{background:rgba(255,92,140,.38);box-shadow:0 0 12px rgba(255,92,140,.35)}
+.hs-tiers b{margin-left:8px;font:900 italic 1.25rem/1 var(--ff-head);padding-right:.15em}
+.hs-bias{display:flex;flex-direction:column;gap:8px}
+.hs-b{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.hs-b:disabled{cursor:default;opacity:.7}
+.hs-b>span{display:flex;flex-direction:column;gap:3px}
+.hs-b small{font-size:1rem;line-height:1.45;color:var(--muted)}
+.hs-b:not(:disabled):hover{border-color:var(--cy,#2ee6d6)}
+.hs-b.on{border-color:rgba(245,184,46,.7);background:rgba(245,184,46,.1)}
+.hs-b.on b::after{content:" · Bias";color:#f5b82e}
+.hs-q{margin:0 0 8px;font-size:1rem;line-height:1.5}
+.hs-q b{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* Cheatsheet Rollen & Mana (app.js csRoles): eine Karte je Riot-Rolle, darin Attack/Magic/Hybrid mit Champions und Riots Items */
+.crl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.crl-c{padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.crl-h{display:flex;align-items:center;gap:12px}
+.crl-h b{display:block;font:900 italic 1.35rem/1.1 var(--ff-head);padding-right:.15em}
+.crl-h span{display:block;font-size:1rem;color:#7ff7ec;font-weight:700}
+.crl-aim{margin:8px 0 0;font-size:1rem;color:var(--muted)}
+.crl-v{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+.crl-vh{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.crl-vh b{font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
+.crl-vh em{font-style:normal;font-size:.75rem;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(245,184,46,.14);color:#f5b82e}
+.crl-ch{display:flex;flex-wrap:wrap;gap:5px}
+.crl-it{display:flex;align-items:center;gap:5px;margin-top:8px}
+.crl-it small{font-size:.74rem;color:var(--muted);font-weight:700;margin-right:3px}
+.crl-it img{border-radius:6px}
