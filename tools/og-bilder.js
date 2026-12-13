@@ -59,13 +59,16 @@ const CHP_SHOT = `(async () => {
 // Vorschaubild = echter Screenshot der Seite (Wunsch CrazYSlayt 6.12.: kein eigenes Design, man soll sehen, was einen erwartet), je Sprache.
 // Seiten und Dateinamen wie FC_OG/fcOgFile in app.js: Übersicht, Item-Holder, Pro-Auswahl, Pro-Profile ab 2 Flowcharts, jeder Pro-Flowchart
 // → assets/og/flowcharts/<name>.jpg, englisch <name>-en.jpg. Nach jedem neuen Pro-Flowchart: node tools/og-bilder.js flowcharts/
+// Match-Flowchart wie mfPages in app.js: Profil, je Patch-Gruppe /patch-19-1, je Pro-Vergleich /pro-comparison-patch-19-1c
+const matchPages = l => l.length ? ['/flowcharts/tft-match-flowchart', ...[...new Set(l.map(e => String(e.patch).replace(/[a-z]$/i, '')))].map(g => '/flowcharts/tft-match-flowchart/patch-' + g.replace(/\./g, '-')),
+  ...l.filter(e => e.vs).map(e => '/flowcharts/tft-match-flowchart/pro-comparison-patch-' + String(e.patch).replace(/\./g, '-'))] : [];
 function flowchartPages(){
   const vm = require('vm'), ctx = {window: {}}; vm.createContext(ctx);
   const sets = fs.readFileSync(path.join(ROOT, 'data', 'sets.js'), 'utf8'), list = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)), S = (list.find(s => s.status === 'live') || list[0]).set;
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', 'flowcharts-pro.js'), 'utf8'), ctx);
   const fc = (ctx.window.TFT_PRO_FC || []).filter(e => !e.set || e.set === S), pros = ctx.window.TFT_PROS || [];
   const file = p => { const r = p.replace(/^\/flowcharts\/?/, '').replace(/^tft-pro-flowchart\/(?=.)/, '').replace(/\//g, '-'); return 'flowcharts/' + (r || 'tft-flowcharts'); };
-  const pages = ['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart', ...((ctx.window.TFT_MATCH_FC || []).some(e => !e.set || e.set === S) ? ['/flowcharts/tft-match-flowchart'] : []),
+  const pages = ['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart', ...matchPages((ctx.window.TFT_MATCH_FC || []).filter(e => !e.set || e.set === S)),
     ...pros.filter(p => fc.filter(e => e.pro === p.slug).length >= 2).map(p => '/flowcharts/tft-pro-flowchart/' + p.slug),
     ...fc.map(e => `/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`)];
   return pages.flatMap(p => [{file: file(p), fcp: p}, {file: file(p) + '-en', fcp: '/en' + p}]);

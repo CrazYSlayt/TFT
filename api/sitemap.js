@@ -160,7 +160,9 @@ function flowcharts(){
     const live = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)).find(s => s.status === 'live');
     const w = {}; new Function('window', fs.readFileSync(path.join(process.cwd(), 'data', 'flowcharts-pro.js'), 'utf8'))(w);
     const fc = (w.TFT_PRO_FC || []).filter(e => !e.set || !live || e.set === live.set), pros = new Set((w.TFT_PROS || []).map(p => p.slug));
-    if ((w.TFT_MATCH_FC || []).some(e => !e.set || !live || e.set === live.set)) out.push('/flowcharts/tft-match-flowchart');   // mein Patch-Read, sobald einer da ist
+    const mf = (w.TFT_MATCH_FC || []).filter(e => !e.set || !live || e.set === live.set);   // mein Profil, je Patch-Gruppe der Patchplan, je Pro-Vergleich eine Seite (wie mfPages in app.js)
+    if (mf.length) out.push('/flowcharts/tft-match-flowchart', ...[...new Set(mf.map(e => String(e.patch).replace(/[a-z]$/i, '')))].map(g => '/flowcharts/tft-match-flowchart/patch-' + g.replace(/\./g, '-')),
+      ...mf.filter(e => e.vs).map(e => '/flowcharts/tft-match-flowchart/pro-comparison-patch-' + String(e.patch).replace(/\./g, '-')));
     [...new Set(fc.map(e => e.pro))].filter(p => pros.has(p)).forEach(p => { const l = fc.filter(e => e.pro === p);
       out.push(...(l.length >= 2 ? ['/flowcharts/tft-pro-flowchart/' + p] : []), ...l.map(e => `/flowcharts/tft-pro-flowchart/${p}/${e.slug}`)); });
   } catch (e) {}

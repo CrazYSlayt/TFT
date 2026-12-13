@@ -1744,9 +1744,8 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .mf-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font:700 .95rem var(--ff-body,inherit);cursor:pointer}
 .mf-tab.on{border-color:var(--accent,#3ee0d0);color:#fff;background:rgba(46,230,214,.12)}
-.mf-wtabs{margin:18px 0 6px}
 /* Pro-Vergleich: je Entscheidung meine Sicht + die Pros (Rand = Markierung), darunter meine Meinung */
-.mfx-srcs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.mfx-srcs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .mfx-src .pp-pic{flex:none}
 .mfx{display:flex;flex-direction:column;gap:16px}
 .mfx-r{padding:14px;border-radius:16px;border:1px solid rgba(94,234,212,.16);background:rgba(4,16,26,.45)}

@@ -48,7 +48,7 @@ window.TFT_MATCH_FC = [
     ],
     // Reiter „Pro-Vergleich“: ich bin der Bezugspunkt. src = Pro-Flowcharts (ids aus TFT_PRO_FC), rows = Entscheidungen,
     // je Pro: u = Units, t = was er sagt, v = ok (sehe ich genauso) / part (teils) / no (sehe ich anders) / none (keine Aussage); take = meine Meinung.
-    // tl = meine Comp-Tierlist (wie Broseph, Amumu-Comps auf C), was = wo Broseph sie hat
+    // Unten auf der Seite: die Comps, die ich spiele = S- und A-Tier unserer Tierlist (kommt live aus der Redaktion)
     vs: {
       src: ['broseph-patch-19-1c', 'sologesang-patch-19-1c-gameplan', 'wasianiverson-set19-flowchart'],
       txt: {de: 'Drei Pros, drei Patch-Reads – und meine Meinung dazu. Ich bin hier mein eigener Bezugspunkt: Die Markierung zeigt, ob ich die Aussage des Pros genauso sehe.',
@@ -90,15 +90,7 @@ window.TFT_MATCH_FC = [
             broseph: {u: ['Ziggs', 'Neeko', 'Jax', 'Qiyana'], t: {de: 'Hyperpop, K/DA und Jax im A-Tier, Qiyana im B-Tier.', en: 'Hyperpop, K/DA and Jax in A-tier, Qiyana in B-tier.'}, v: 'ok'},
             sologesang: {u: ['Neeko', 'Ziggs', 'Jax', 'Qiyana'], t: {de: 'Nur mit vielen Kopien, Reroll-Augment oder Encounter.', en: 'Only with lots of copies, a reroll augment or an encounter.'}, v: 'ok'},
             wasianiverson: {u: ['Qiyana', 'Neeko'], t: {de: 'Qiyana unterschätzt, K/DA nur mit Augment.', en: 'Qiyana underrated, K/DA only with an augment.'}, v: 'part'}}}
-      ],
-      tl: {
-        A: [{n: {de: 'Vayne Trickshots / Graves', en: 'Vayne Trickshots / Graves'}, u: 'Vayne', slug: 'set-19-ad-juggs-vayne'}, {n: 'Kayle Locke', u: 'Kayle', slug: 'tftf-mxg6q7rf'},
-          {n: 'Aurora Locke', u: 'Aurora', slug: 'set-19-backstage-access'}, {n: 'Ahri Alune', u: 'Ahri', slug: 'tftf-mx7ju0jh'}, {n: 'Jhin', u: 'Jhin', slug: 'set-19-jazz-jhin-flex'},
-          {n: 'Hyperpop Seraphine', u: 'Seraphine', slug: 'set-19-hyperpop'}, {n: 'K/DA Seraphine', u: 'Seraphine', slug: 'set-19-k-da'}, {n: 'Bodyguard Jax', u: 'Jax', slug: 'set-19-jaxdd'}],
-        B: [{n: 'Qiyana Gragas', u: 'Qiyana', slug: 'tftf-mx933hae'}],
-        C: [{n: {de: 'Malzahar-Amumu', en: 'Malzahar Amumu'}, u: 'Amumu', slug: 'set-19-malzahar-prodigy', was: 'B'}, {n: {de: 'Trickshot-Amumu', en: 'Trickshot Amumu'}, u: 'Amumu', was: 'B'},
-          {n: {de: 'Slayer-Amumu', en: 'Slayer Amumu'}, u: 'Amumu', slug: 'set-19-slayer-viego'}, {n: {de: 'Senna-Amumu', en: 'Senna Amumu'}, u: 'Amumu', slug: 'set-19-senna-steel'}]
-      }
+      ]
     },
     // Comps: slug = Comp aus unserer Tierlist (Name, Tier, Board und Link kommen von dort), txt = Anmerkungen, var = Variante, cap = [{u, s, t}]
     comps: {
