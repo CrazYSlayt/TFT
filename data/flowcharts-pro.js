@@ -71,13 +71,13 @@ window.TFT_MATCH_FC = [
           take: {de: 'Mit Brosephs Tabelle stimme ich so weit wie möglich überein. Aurora sehe ich höher als Sologesang.',
             en: 'I agree with Broseph\'s table as far as possible. I rate Aurora higher than Sologesang does.'}},
         {q: {de: 'Wie gut sind die Amumu-Comps in TFT?', en: 'How good are the Amumu comps in TFT?'},
-          me: {u: ['Amumu'], t: {de: 'Alle Amumu-Comps auf C.', en: 'All Amumu comps on C.'}},
+          me: {u: ['Viego', 'Amumu'], t: {de: 'Viego-Amumu B, die anderen drei Amumu-Comps C.', en: 'Viego Amumu B, the other three Amumu comps C.'}},
           pros: {
-            broseph: {u: ['Malzahar', 'Amumu', 'Viego', 'Senna'], t: {de: 'Malzahar- und Trickshot-Amumu B, Slayer- und Senna-Amumu C.', en: 'Malzahar and Trickshot Amumu B, Slayer and Senna Amumu C.'}, v: 'part'},
+            broseph: {u: ['Malzahar', 'Amumu', 'Viego', 'Senna'], t: {de: 'Malzahar- und Trickshot-Amumu B, Slayer- und Senna-Amumu C.', en: 'Malzahar and Trickshot Amumu B, Slayer and Senna Amumu C.'}, v: 'no'},
             sologesang: {u: ['Malzahar', 'Amumu'], t: {de: 'Mit Prodigy-Emblem: Malzahar und Amumu auf 3 Sterne.', en: 'With a Prodigy emblem: 3-star Malzahar and Amumu.'}, v: 'part'},
             wasianiverson: {u: [], t: {de: 'Spielt keine Amumu-Comp.', en: 'Plays no Amumu comp.'}, v: 'none'}},
-          take: {de: 'Malzahar- und Trickshot-Amumu würde ich auf C einordnen – auch weil mir die Spielweise nicht so liegt.',
-            en: 'I would put Malzahar and Trickshot Amumu on C – also because the playstyle does not suit me that much.'}},
+          take: {de: 'Viego ist für mich eine der besseren 3-Cost-Reroll-Comps – die sehe ich eher im B-Tier als die anderen drei. Malzahar- und Trickshot-Amumu würde ich auf C einordnen, auch weil mir die Spielweise nicht so liegt.',
+            en: 'For me Viego is one of the better 3-cost reroll comps – I see it in B-tier rather than the other three. I would put Malzahar and Trickshot Amumu on C, also because the playstyle does not suit me that much.'}},
         {q: {de: 'Was entscheidet in TFT, welche Comp du spielst?', en: 'What decides which comp you play in TFT?'},
           me: {u: ['Ziggs', 'Jax', 'Gnar', 'Lux'], t: {de: 'Der Opener: Ziggs → Hyperpop, Jax → Jax, Gnar mit Wutklinge → Vayne, Prodigy → Ahri.', en: 'The opener: Ziggs → Hyperpop, Jax → Jax, Gnar with Rageblade → Vayne, Prodigy → Ahri.'}},
           pros: {
