@@ -51,15 +51,15 @@ window.TFT_MATCH_FC = [
     // Unten auf der Seite: die Comps, die ich spiele = S- und A-Tier unserer Tierlist (kommt live aus der Redaktion)
     vs: {
       src: ['broseph-patch-19-1c', 'sologesang-patch-19-1c-gameplan', 'wasianiverson-set19-flowchart'],
-      txt: {de: 'Drei Pros, drei Patch-Reads – und meine Meinung dazu. Ich bin hier mein eigener Bezugspunkt: Die Markierung zeigt, ob ich die Aussage des Pros genauso sehe.',
-        en: 'Three pros, three patch reads – and my take on them. I am my own reference point here: the mark shows whether I see the pro\'s call the same way.'},
+      txt: {de: 'Drei Pros, drei Patch-Reads – und meine Meinung dazu. Ich bin hier mein eigener Bezugspunkt: Die Markierung zeigt, ob ich die Aussage des Pros genauso sehe. Wasianiverson hat zu 19.1c nichts gemacht – bei ihm steht bewusst sein Read zu 19.1, der gerade nicht aktuell ist.',
+        en: 'Three pros, three patch reads – and my take on them. I am my own reference point here: the mark shows whether I see the pro\'s call the same way. Wasianiverson has not done a 19.1c read – his 19.1 read is shown on purpose and is not current right now.'},
       rows: [
         {q: {de: 'Welche TFT Comp aus der Lose-Streak?', en: 'Which TFT comp from a lose streak?'},
           me: {u: ['Aurora'], t: {de: 'Aurora – mit Tränen die Items dafür sammeln.', en: 'Aurora – collect the items for it with Tears.'}},
           pros: {
             broseph: {u: ['Aurora'], t: {de: 'Aurora im A-Tier, erstes Karussell Träne – eine eigene Lose-Streak-Wahl nennt seine Tabelle nicht.', en: 'Aurora in A-tier, first carousel Tear – his table names no separate lose-streak pick.'}, v: 'none'},
             sologesang: {u: ['Vayne', 'Ahri'], t: {de: 'AD: Vayne. AP: Ahri.', en: 'AD: Vayne. AP: Ahri.'}, v: 'part'},
-            wasianiverson: {u: ['Ahri'], t: {de: 'Ahri mit Alune als erste Wahl.', en: 'Ahri with Alune as first pick.'}, v: 'no'}},
+            wasianiverson: {u: ['Ahri'], t: {de: 'Ahri mit Alune als erste Wahl – in 19.1. Seitdem wurde Ahri generft.', en: 'Ahri with Alune as first pick – in 19.1. Ahri has been nerfed since.'}, v: 'no'}},
           take: {de: 'Für mich ist Aurora die beste Comp im Spiel, wahrscheinlich zusammen mit Vayne. Aus der Lose-Streak spiele ich deshalb lieber Aurora als Ahri und sammle die Items dafür.',
             en: 'For me Aurora is the best comp in the game, probably together with Vayne. That is why I would rather play Aurora than Ahri from a lose streak and collect the items for it.'}},
         {q: {de: 'Welche TFT Comps sind gerade am stärksten?', en: 'Which TFT comps are the strongest right now?'},
@@ -67,7 +67,7 @@ window.TFT_MATCH_FC = [
           pros: {
             broseph: {u: ['Vayne', 'Kayle', 'Aurora', 'Ahri', 'Jhin', 'Seraphine', 'Jax'], t: {de: '8 Comps im A-Tier: fünf 4-Cost-Comps, Hyperpop, K/DA und Jax.', en: '8 comps in A-tier: five 4-cost comps, Hyperpop, K/DA and Jax.'}, v: 'ok'},
             sologesang: {u: ['Vayne', 'Jax', 'Kayle', 'Ahri', 'Qiyana'], t: {de: 'Ohne Richtung: Vayne, Jax 3, Kayle, Ahri, Qiyana 3. Aurora ist bei ihm die letzte AP-Wahl.', en: 'Without direction: Vayne, Jax 3, Kayle, Ahri, Qiyana 3. Aurora is his last AP pick.'}, v: 'part'},
-            wasianiverson: {u: ['Ahri', 'Jinx', 'Vayne', 'Graves'], t: {de: 'Ahri am stärksten, Jinx, Vayne und Graves sichere Top 4 (Patch 19.1).', en: 'Ahri strongest, Jinx, Vayne and Graves safe top 4 (patch 19.1).'}, v: 'part'}},
+            wasianiverson: {u: ['Ahri', 'Jinx', 'Vayne', 'Graves'], t: {de: 'In 19.1: Ahri am stärksten, Jinx, Vayne und Graves sichere Top 4. In 19.1c ist Ahri generft und nicht mehr die stärkste Comp.', en: 'In 19.1: Ahri strongest, Jinx, Vayne and Graves safe top 4. In 19.1c Ahri is nerfed and no longer the strongest comp.'}, v: 'part'}},
           take: {de: 'Mit Brosephs Tabelle stimme ich so weit wie möglich überein. Aurora sehe ich höher als Sologesang.',
             en: 'I agree with Broseph\'s table as far as possible. I rate Aurora higher than Sologesang does.'}},
         {q: {de: 'Wie gut sind die Amumu-Comps in TFT?', en: 'How good are the Amumu comps in TFT?'},

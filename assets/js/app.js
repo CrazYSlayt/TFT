@@ -8889,7 +8889,7 @@ function mfVsHTML(e){
       <div class="pf-meta"><span>Patch ${esc(e.patch)} · ${esc(nwDay(e.date))}</span></div>
       <a class="pf-who" href="${withLang('/flowcharts/tft-match-flowchart')}">${me}<span><b>CrazYSlayt</b><small>${L('alle Flowcharts', 'all flowcharts')} ›</small></span></a>
       <p class="mf-note">${esc(pfL(X.txt))}</p>
-      <div class="mfx-srcs">${S.map(x=>{ const P = pfPro(x); return `<a class="pf-chip mfx-src" href="${withLang(pfHref(x))}"><span class="pp-pic sm">${pfAvatar(P)}</span><span><b>${esc(P.name)}</b><small>Patch ${esc(x.patch)} · ${esc(pfL(x.title))}</small></span></a>`; }).join('')}</div>
+      <div class="mfx-srcs">${S.map(x=>{ const P = pfPro(x); return `<a class="pf-chip mfx-src" href="${withLang(pfHref(x))}"><span class="pp-pic sm">${pfAvatar(P)}</span><span><b>${esc(P.name)}</b><small>Patch ${esc(x.patch)}${x.patch !== e.patch ? ' · ' + L('nicht aktuell', 'outdated') : ' · ' + esc(pfL(x.title))}</small></span></a>`; }).join('')}</div>
     </div></div>
     <h2 class="pf-h">${L('Meine Meinung zu den TFT Patch-Reads der Pros', 'My take on the pros\' TFT patch reads')}</h2>
     <div class="mfx">${X.rows.map(r=>`<section class="mfx-r">
@@ -8897,7 +8897,7 @@ function mfVsHTML(e){
       <div class="mfx-cells">
         <div class="mfx-c mfx-me">${head(me, 'CrazYSlayt', L('Meine Sicht', 'My view'))}${us(r.me.u)}<p>${esc(pfL(r.me.t))}</p></div>
         ${S.map(x=>{ const p = r.pros[x.pro]; if(!p) return ''; const P = pfPro(x);
-          return `<div class="mfx-c mfx-${p.v}">${head(`<span class="pp-pic sm">${pfAvatar(P)}</span>`, P.name, 'Patch ' + x.patch)}<span class="mfx-v">${V[p.v]}</span>${us(p.u)}<p>${esc(pfL(p.t))}</p></div>`; }).join('')}
+          return `<div class="mfx-c mfx-${p.v}${x.patch !== e.patch ? ' mfx-old' : ''}">${head(`<span class="pp-pic sm">${pfAvatar(P)}</span>`, P.name, 'Patch ' + x.patch + (x.patch !== e.patch ? ' · ' + L('nicht aktuell', 'outdated') : ''))}<span class="mfx-v">${V[p.v]}</span>${us(p.u)}<p>${esc(pfL(p.t))}</p></div>`; }).join('')}
       </div>
       ${r.take ? `<p class="mfx-take"><b>${L('Meine Meinung', 'My take')}</b>${esc(pfL(r.take))}</p>` : ''}
     </section>`).join('')}</div>

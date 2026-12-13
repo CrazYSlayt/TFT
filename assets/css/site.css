@@ -1753,6 +1753,7 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mfx-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mfx-c{position:relative;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);--vc:var(--faint,#7b8aa3)}
 .mfx-c p{margin:8px 0 0;font-size:1rem;line-height:1.5}
+.mfx-old .mfx-who small{color:#fbbf24}
 .mfx-me{border-color:rgba(46,230,214,.55);background:rgba(46,230,214,.07)}
 .mfx-ok{--vc:#34d399}.mfx-part{--vc:#fbbf24}.mfx-no{--vc:#f7166e}
 .mfx-ok,.mfx-part,.mfx-no{border-color:color-mix(in srgb,var(--vc) 45%,transparent)}
