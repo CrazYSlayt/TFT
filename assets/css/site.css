@@ -1473,6 +1473,10 @@ a.tc:hover .tc-ph{transform:rotate(0) scale(1.05)}
 .tc-hits svg{width:13px;height:13px;color:#ff8a1f;filter:drop-shadow(0 0 4px rgba(255,138,31,.45))}
 .tc-hw{display:inline-flex;align-items:center;gap:12px}
 .tc-hits.tc-day svg{color:#38bdf8;filter:drop-shadow(0 0 4px rgba(56,189,248,.55))}
+/* Summe aller Tools rechts unter dem Maskottchen der Übersicht */
+#page-tools .page-head .tc-sum{position:absolute;z-index:1;right:-6px;top:calc(10px + var(--hw,190px) * .84);width:var(--hw,190px);justify-content:center;font-size:.8rem}
+#page-tools .page-head .tc-sum[hidden]{display:none}
+@media (max-width:760px){#page-tools .page-head .tc-sum{position:static;width:auto;justify-content:flex-end;margin-bottom:6px}}
 /* Hot-Bereich (3 meistgeklickte Tools heute) und „Alle Tools“ darunter */
 .tc-sec-h{margin:8px 0 0}
 .tc-all-h{margin-top:40px}

@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=32c4fdd5a6" as="script">
-<link rel="preload" href="assets/js/app.js?v=35837bf840" as="script">
+<link rel="preload" href="assets/js/app.js?v=ed57b5959e" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=a3486c7b4b">
+<link rel="stylesheet" href="assets/css/site.css?v=1024af7da9">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -578,6 +578,8 @@
           <div class="buddy-bubble" role="status" aria-live="polite"><span class="buddy-text"></span><i class="bd1"></i><i class="bd2"></i></div>
           <button class="buddy-img m-heimer" type="button" aria-label="Heimerdinger – nächster Tipp" title="Klick für den nächsten Tipp"></button>
         </div>
+        <!-- Aufrufe aller Tools zusammen: blau = heute, orange = gesamt (app.js tcHits) -->
+        <div class="tc-sum tc-hw" id="tcSum" hidden></div>
         <div class="crumb">Home / Tools</div>
         <h1 class="tool-h1"><span class="th-key">TFT Tools:</span> Kostenlose Rechner für Set <span data-setno>18</span></h1>
         <p>Rechner und Werkzeuge für deine Partien – mit den offiziellen Daten von Set <span data-setno>18</span>.</p>
@@ -1527,6 +1529,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=32c4fdd5a6"></script>
-<script src="assets/js/app.js?v=35837bf840"></script>
+<script src="assets/js/app.js?v=ed57b5959e"></script>
 </body>
 </html>

@@ -9732,9 +9732,11 @@ function tcHits(){
   fetch('/api/clicks').then(r=>r.ok ? r.json() : null).then(d=>{
     const c = d && d.counts; if(!c) return;
     const td = d.today || {}, fmt = n => Number(n).toLocaleString(LOC);
-    document.querySelectorAll('#page-tools [data-hits]').forEach(el=>{ const k = el.dataset.hits, n = c[k]; if(n == null) return; const t = td[k] || 0;
-      el.className = 'tc-hw';
-      el.innerHTML = `<span class="tc-hits" title="${L(`${n} Aufrufe gesamt`, `${n} views in total`)}">${TC_BOLT}<b>${fmt(n)}</b></span><span class="tc-hits tc-day" title="${L(`${t} Aufrufe heute`, `${t} views today`)}">${TC_BOLT}<b>${fmt(t)}</b></span>`; });
+    const bolts = (t, n) => `<span class="tc-hits tc-day" title="${L(`${t} Aufrufe heute`, `${t} views today`)}">${TC_BOLT}<b>${fmt(t)}</b></span><span class="tc-hits" title="${L(`${n} Aufrufe gesamt`, `${n} views in total`)}">${TC_BOLT}<b>${fmt(n)}</b></span>`;
+    document.querySelectorAll('#page-tools [data-hits]').forEach(el=>{ const k = el.dataset.hits, n = c[k]; if(n == null) return;
+      el.className = 'tc-hw'; el.innerHTML = bolts(td[k] || 0, n); });
+    const sum = o => Object.values(o).reduce((s, v)=>s + (Number(v) || 0), 0), tcSum = $('#tcSum');
+    if(tcSum){ tcSum.innerHTML = bolts(sum(td), sum(c)); tcSum.hidden = false; }
     const key = item => (item.querySelector('[data-hits]') || {dataset:{}}).dataset.hits;
     const g = $('#tcAll'), hotG = $('#tcHot .tc-grid'); if(!g || !hotG) return;
     const items = [...g.children, ...hotG.children].filter(x=>x.classList.contains('tc-item'));
