@@ -1731,6 +1731,12 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mf-k{font-size:.72rem;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}
 .mf-its{margin-top:8px}
 .mf-comp{scroll-margin-top:90px}
+/* Carry-Bild mit Items vor dem Comp-Namen (wie in der Tierlist) */
+.mf-cu{flex:none;margin-bottom:6px}
+.mf-cu .pf-u{width:46px}
+.mf-cu .pf-u>img{width:44px;height:44px}
+.mf-cu .pf-u i img{width:15px;height:15px}
+.mf-cu .pf-u b{display:none}
 .mf-board{margin-top:10px}
 .mf-board .board{--hx:40px;padding:2px 0 calc(var(--hy) * .25)}
 .mf-board .board-row{gap:3px;margin-bottom:calc(var(--hy) * -.25 + 3px)}

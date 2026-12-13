@@ -8846,7 +8846,7 @@ function mfHTML(e){
   const row = f => { const k = f.comp, x = C[k] || {}, c = cp(k), v = x.var, vc = v && compBySlug[v.slug];
     return `<div class="mf-r">
       <div class="pf-op mf-op"><div class="pf-top"><b>${esc(pfL(f.name))}</b><span class="mf-k">Opener</span></div>${pfUnits(f.units)}${its(f.its)}<p>${esc(pfL(f.txt))}</p></div>${arr}
-      <div class="pf-comp mf-comp" id="mf-${e.id}-${k}"><div class="pf-top"><b>${esc(cName(k))}</b>${c ? `<span class="pf-tag">${tierSub(c)}</span>` : ''}</div>
+      <div class="pf-comp mf-comp" id="mf-${e.id}-${k}"><div class="pf-top">${c && c.carry ? `<span class="mf-cu">${pfUnit(c.carry, ((x.items && x.items[c.carry]) || (c.board.find(b=>b.u === c.carry) || {}).i || []).slice(0, 3))}</span>` : ''}<b>${esc(cName(k))}</b>${c ? `<span class="pf-tag">${tierSub(c)}</span>` : ''}</div>
         ${c && c.board && c.board.length ? `<div class="mf-board">${boardHTML(c)}</div>` : ''}
         ${c ? `<a class="mf-tl" href="${withLang(compHref(c))}">${L('Comp in der Tierlist', 'Comp in the tierlist')} ›</a>` : ''}</div>${arr}
       <div class="pf-card mf-capc">
