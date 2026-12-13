@@ -5504,7 +5504,7 @@ function tcSearch(){
   const norm = t => t.toLowerCase().replace(/[-–·]/g, ' ').replace(/\s+/g, ' ');
   q.addEventListener('input', ()=>{ const w = norm(q.value).trim().split(' ').filter(Boolean); let n = 0;
     document.querySelectorAll('#page-tools .tc-grid > .tc-item').forEach(it=>{ const t = norm(it.textContent); const on = w.every(x=>t.includes(x)); it.hidden = !on; if(on) n++; });
-    $('#tcNone').hidden = n > 0; });
+    $('#tcNone').hidden = n > 0; tcSecSync(); });
 }
 function renderTools(sub, a, b){
   const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'].includes(sub) ? sub : '';
@@ -9712,9 +9712,15 @@ function h1Sync(){
 }
 // Aufrufe der Tools (api/clicks.js): Öffnen eines Tools zählt einmal pro Browser-Sitzung; die Übersicht /tools zeigt
 // unter jeder Kachel einen Blitz mit der Zahl. Ohne Zahl (Speicher nicht verbunden, lokal) bleibt dort „Neu“ stehen.
-// TC_SORT_BY_HITS = true sortiert die Kacheln nach Aufrufen – vorerst gilt die feste Reihenfolge aus index.html
-const TC_SORT_BY_HITS = false;
+// Orangener Blitz = Aufrufe gesamt, blauer Blitz = Aufrufe heute. Mit Zahlen wandern die 3 Tools mit den meisten
+// Aufrufen heute (bei Gleichstand: gesamt) in den Hot-Bereich oben, alle übrigen stehen darunter nach Aufrufen gesamt sortiert.
 const TC_BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6.2L9.5 22l9-11.5h-6.2z" fill="currentColor"/></svg>';
+// Hot-Überschrift / „Alle Tools“ nur zeigen, wenn darunter noch eine Kachel sichtbar ist (Suche)
+function tcSecSync(){
+  const hot = $('#tcHot'), allH = $('#tcAllH'); if(!hot || !hot.dataset.on) return;
+  const vis = sel => [...document.querySelectorAll(sel + ' > .tc-item')].some(x=>!x.hidden);
+  hot.hidden = !vis('#tcHot .tc-grid'); allH.hidden = !vis('#tcAll');
+}
 function toolHit(key){
   if(FILE_MODE || !key) return;
   try { if(sessionStorage.getItem('tftfreaks_hit_' + key)) return; sessionStorage.setItem('tftfreaks_hit_' + key, '1'); } catch(e){}
@@ -9725,10 +9731,17 @@ function tcHits(){
   if(FILE_MODE || tcHitsLoaded) return; tcHitsLoaded = true;
   fetch('/api/clicks').then(r=>r.ok ? r.json() : null).then(d=>{
     const c = d && d.counts; if(!c) return;
-    document.querySelectorAll('#page-tools [data-hits]').forEach(el=>{ const n = c[el.dataset.hits]; if(n == null) return;
-      el.className = 'tc-hits'; el.innerHTML = `${TC_BOLT}<b>${Number(n).toLocaleString(LOC)}</b>`; el.title = L(`${n} Aufrufe`, `${n} views`); });
-    const hits = item => c[(item.querySelector('[data-hits]') || {dataset:{}}).dataset.hits] || 0;
-    if(TC_SORT_BY_HITS){ const g = $('#page-tools .tc-grid'); if(g) [...g.children].sort((a, b)=>hits(b) - hits(a)).forEach(x=>g.appendChild(x)); }
+    const td = d.today || {}, fmt = n => Number(n).toLocaleString(LOC);
+    document.querySelectorAll('#page-tools [data-hits]').forEach(el=>{ const k = el.dataset.hits, n = c[k]; if(n == null) return; const t = td[k] || 0;
+      el.className = 'tc-hw';
+      el.innerHTML = `<span class="tc-hits" title="${L(`${n} Aufrufe gesamt`, `${n} views in total`)}">${TC_BOLT}<b>${fmt(n)}</b></span><span class="tc-hits tc-day" title="${L(`${t} Aufrufe heute`, `${t} views today`)}">${TC_BOLT}<b>${fmt(t)}</b></span>`; });
+    const key = item => (item.querySelector('[data-hits]') || {dataset:{}}).dataset.hits;
+    const g = $('#tcAll'), hotG = $('#tcHot .tc-grid'); if(!g || !hotG) return;
+    const items = [...g.children, ...hotG.children].filter(x=>x.classList.contains('tc-item'));
+    const total = x => c[key(x)] || 0, day = x => td[key(x)] || 0;
+    items.sort((a, b)=>day(b) - day(a) || total(b) - total(a)).slice(0, 3).forEach(x=>hotG.appendChild(x));
+    items.filter(x=>x.parentNode === g).sort((a, b)=>total(b) - total(a)).forEach(x=>g.appendChild(x));
+    $('#tcHot').dataset.on = '1'; $('#tcHot').hidden = false; $('#tcAllH').hidden = false; tcSecSync();
   }).catch(()=>{ tcHitsLoaded = false; });
 }
 function route(){

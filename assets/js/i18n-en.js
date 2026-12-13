@@ -182,6 +182,7 @@ window.I18N_EN = {
   "Tipp deine Heartsteel-Champions an und sieh die Boni für dein Team, Heartsteel 7 und jeden Bias.": "Tap your Heartsteel champions and see the bonuses for your team, Heartsteel 7 and every bias.",
   "Welche Boni bekommt dein Team von deinen Heartsteel-Champions, was bringt Heartsteel 7 und welchen Bias kannst du wählen? Tipp deine Champions an – die Werte siehst du sofort.": "Which bonuses does your team get from your Heartsteel champions, what does Heartsteel 7 give and which bias can you pick? Tap your champions – you see the values instantly.",
   "Kein Tool gefunden.": "No tool found.",
+  "Alle Tools": "All tools",
   "TFT Illbeats Mixer:": "TFT Illbeats Mixer:",
   "Dezibel richtig verteilen": "Spend Your Decibels Right",
   "Illbeats-Mixer": "Illbeats mixer",
