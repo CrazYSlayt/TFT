@@ -46,6 +46,60 @@ window.TFT_MATCH_FC = [
       {name: {de: 'Slayer-Opener', en: 'Slayer opener'}, units: ['Katarina', 'Kayn', 'Camille', 'Viego'], txt: {de: 'Meide ich meistens.', en: 'I usually avoid it.'}},
       {name: {de: 'D-Units', en: 'D units'}, units: ['Varus', 'Lucian', 'Renata Glasc', 'Ezreal'], txt: {de: 'Die D-Units aus der Hold-Tierlist halte ich allgemein nicht.', en: 'In general I do not hold the D units from the hold tierlist.'}}
     ],
+    // Reiter „Pro-Vergleich“: ich bin der Bezugspunkt. src = Pro-Flowcharts (ids aus TFT_PRO_FC), rows = Entscheidungen,
+    // je Pro: u = Units, t = was er sagt, v = ok (sehe ich genauso) / part (teils) / no (sehe ich anders) / none (keine Aussage); take = meine Meinung.
+    // tl = meine Comp-Tierlist (wie Broseph, Amumu-Comps auf C), was = wo Broseph sie hat
+    vs: {
+      src: ['broseph-patch-19-1c', 'sologesang-patch-19-1c-gameplan', 'wasianiverson-set19-flowchart'],
+      txt: {de: 'Drei Pros, drei Patch-Reads – und meine Meinung dazu. Ich bin hier mein eigener Bezugspunkt: Die Markierung zeigt, ob ich die Aussage des Pros genauso sehe.',
+        en: 'Three pros, three patch reads – and my take on them. I am my own reference point here: the mark shows whether I see the pro\'s call the same way.'},
+      rows: [
+        {q: {de: 'Welche TFT Comp aus der Lose-Streak?', en: 'Which TFT comp from a lose streak?'},
+          me: {u: ['Aurora'], t: {de: 'Aurora – mit Tränen die Items dafür sammeln.', en: 'Aurora – collect the items for it with Tears.'}},
+          pros: {
+            broseph: {u: ['Aurora'], t: {de: 'Aurora im A-Tier, erstes Karussell Träne – eine eigene Lose-Streak-Wahl nennt seine Tabelle nicht.', en: 'Aurora in A-tier, first carousel Tear – his table names no separate lose-streak pick.'}, v: 'none'},
+            sologesang: {u: ['Vayne', 'Ahri'], t: {de: 'AD: Vayne. AP: Ahri.', en: 'AD: Vayne. AP: Ahri.'}, v: 'part'},
+            wasianiverson: {u: ['Ahri'], t: {de: 'Ahri mit Alune als erste Wahl.', en: 'Ahri with Alune as first pick.'}, v: 'no'}},
+          take: {de: 'Für mich ist Aurora die beste Comp im Spiel, wahrscheinlich zusammen mit Vayne. Aus der Lose-Streak spiele ich deshalb lieber Aurora als Ahri und sammle die Items dafür.',
+            en: 'For me Aurora is the best comp in the game, probably together with Vayne. That is why I would rather play Aurora than Ahri from a lose streak and collect the items for it.'}},
+        {q: {de: 'Welche TFT Comps sind gerade am stärksten?', en: 'Which TFT comps are the strongest right now?'},
+          me: {u: ['Aurora', 'Vayne'], t: {de: 'Aurora und Vayne, dazu alles aus Brosephs A-Tier.', en: 'Aurora and Vayne, plus everything in Broseph\'s A-tier.'}},
+          pros: {
+            broseph: {u: ['Vayne', 'Kayle', 'Aurora', 'Ahri', 'Jhin', 'Seraphine', 'Jax'], t: {de: '8 Comps im A-Tier: fünf 4-Cost-Comps, Hyperpop, K/DA und Jax.', en: '8 comps in A-tier: five 4-cost comps, Hyperpop, K/DA and Jax.'}, v: 'ok'},
+            sologesang: {u: ['Vayne', 'Jax', 'Kayle', 'Ahri', 'Qiyana'], t: {de: 'Ohne Richtung: Vayne, Jax 3, Kayle, Ahri, Qiyana 3. Aurora ist bei ihm die letzte AP-Wahl.', en: 'Without direction: Vayne, Jax 3, Kayle, Ahri, Qiyana 3. Aurora is his last AP pick.'}, v: 'part'},
+            wasianiverson: {u: ['Ahri', 'Jinx', 'Vayne', 'Graves'], t: {de: 'Ahri am stärksten, Jinx, Vayne und Graves sichere Top 4 (Patch 19.1).', en: 'Ahri strongest, Jinx, Vayne and Graves safe top 4 (patch 19.1).'}, v: 'part'}},
+          take: {de: 'Mit Brosephs Tabelle stimme ich so weit wie möglich überein. Aurora sehe ich höher als Sologesang.',
+            en: 'I agree with Broseph\'s table as far as possible. I rate Aurora higher than Sologesang does.'}},
+        {q: {de: 'Wie gut sind die Amumu-Comps in TFT?', en: 'How good are the Amumu comps in TFT?'},
+          me: {u: ['Amumu'], t: {de: 'Alle Amumu-Comps auf C.', en: 'All Amumu comps on C.'}},
+          pros: {
+            broseph: {u: ['Malzahar', 'Amumu', 'Viego', 'Senna'], t: {de: 'Malzahar- und Trickshot-Amumu B, Slayer- und Senna-Amumu C.', en: 'Malzahar and Trickshot Amumu B, Slayer and Senna Amumu C.'}, v: 'part'},
+            sologesang: {u: ['Malzahar', 'Amumu'], t: {de: 'Mit Prodigy-Emblem: Malzahar und Amumu auf 3 Sterne.', en: 'With a Prodigy emblem: 3-star Malzahar and Amumu.'}, v: 'part'},
+            wasianiverson: {u: [], t: {de: 'Spielt keine Amumu-Comp.', en: 'Plays no Amumu comp.'}, v: 'none'}},
+          take: {de: 'Malzahar- und Trickshot-Amumu würde ich auf C einordnen – auch weil mir die Spielweise nicht so liegt.',
+            en: 'I would put Malzahar and Trickshot Amumu on C – also because the playstyle does not suit me that much.'}},
+        {q: {de: 'Was entscheidet in TFT, welche Comp du spielst?', en: 'What decides which comp you play in TFT?'},
+          me: {u: ['Ziggs', 'Jax', 'Gnar', 'Lux'], t: {de: 'Der Opener: Ziggs → Hyperpop, Jax → Jax, Gnar mit Wutklinge → Vayne, Prodigy → Ahri.', en: 'The opener: Ziggs → Hyperpop, Jax → Jax, Gnar with Rageblade → Vayne, Prodigy → Ahri.'}},
+          pros: {
+            broseph: {u: ['Ziggs', 'Jax', 'Draven', 'Lux'], t: {de: 'Der Spot: Ziggs 2 → Hyperpop, Jax → Jax, Trickshot → Vayne, Lux-Tempo → Ahri.', en: 'The spot: Ziggs 2 → Hyperpop, Jax → Jax, Trickshot → Vayne, Lux tempo → Ahri.'}, v: 'ok'},
+            sologesang: {u: [], t: {de: 'Zuerst Item-Komponenten, dann Units, Augment, Contest, Encounter.', en: 'First item components, then units, augment, contest, encounter.'}, v: 'part'},
+            wasianiverson: {u: ['Ziggs', 'Gnar', 'Yunara'], t: {de: 'Der Opener: Ziggs-Tempo → Ahri, Wutklinge-Gnar → Vayne.', en: 'The opener: Ziggs tempo → Ahri, Rageblade Gnar → Vayne.'}, v: 'ok'}}},
+        {q: {de: 'Wann lohnt sich in TFT eine Reroll-Comp?', en: 'When is a reroll comp worth it in TFT?'},
+          me: {u: ['Ziggs', 'Jax', 'Neeko', 'Qiyana'], t: {de: 'Hyperpop, Jax, K/DA und Qiyana – je nach Opener.', en: 'Hyperpop, Jax, K/DA and Qiyana – depending on the opener.'}},
+          pros: {
+            broseph: {u: ['Ziggs', 'Neeko', 'Jax', 'Qiyana'], t: {de: 'Hyperpop, K/DA und Jax im A-Tier, Qiyana im B-Tier.', en: 'Hyperpop, K/DA and Jax in A-tier, Qiyana in B-tier.'}, v: 'ok'},
+            sologesang: {u: ['Neeko', 'Ziggs', 'Jax', 'Qiyana'], t: {de: 'Nur mit vielen Kopien, Reroll-Augment oder Encounter.', en: 'Only with lots of copies, a reroll augment or an encounter.'}, v: 'ok'},
+            wasianiverson: {u: ['Qiyana', 'Neeko'], t: {de: 'Qiyana unterschätzt, K/DA nur mit Augment.', en: 'Qiyana underrated, K/DA only with an augment.'}, v: 'part'}}}
+      ],
+      tl: {
+        A: [{n: {de: 'Vayne Trickshots / Graves', en: 'Vayne Trickshots / Graves'}, u: 'Vayne', slug: 'set-19-ad-juggs-vayne'}, {n: 'Kayle Locke', u: 'Kayle', slug: 'tftf-mxg6q7rf'},
+          {n: 'Aurora Locke', u: 'Aurora', slug: 'set-19-backstage-access'}, {n: 'Ahri Alune', u: 'Ahri', slug: 'tftf-mx7ju0jh'}, {n: 'Jhin', u: 'Jhin', slug: 'set-19-jazz-jhin-flex'},
+          {n: 'Hyperpop Seraphine', u: 'Seraphine', slug: 'set-19-hyperpop'}, {n: 'K/DA Seraphine', u: 'Seraphine', slug: 'set-19-k-da'}, {n: 'Bodyguard Jax', u: 'Jax', slug: 'set-19-jaxdd'}],
+        B: [{n: 'Qiyana Gragas', u: 'Qiyana', slug: 'tftf-mx933hae'}],
+        C: [{n: {de: 'Malzahar-Amumu', en: 'Malzahar Amumu'}, u: 'Amumu', slug: 'set-19-malzahar-prodigy', was: 'B'}, {n: {de: 'Trickshot-Amumu', en: 'Trickshot Amumu'}, u: 'Amumu', was: 'B'},
+          {n: {de: 'Slayer-Amumu', en: 'Slayer Amumu'}, u: 'Amumu', slug: 'set-19-slayer-viego'}, {n: {de: 'Senna-Amumu', en: 'Senna Amumu'}, u: 'Amumu', slug: 'set-19-senna-steel'}]
+      }
+    },
     // Comps: slug = Comp aus unserer Tierlist (Name, Tier, Board und Link kommen von dort), txt = Anmerkungen, var = Variante, cap = [{u, s, t}]
     comps: {
       hyperpop: {slug: 'set-19-hyperpop', units: ['Teemo'], items: {Teemo: ['Spear of Shojin', 'Jeweled Gauntlet', "Striker's Flail"]},
@@ -150,6 +204,63 @@ window.TFT_PRO_FC = [
         steps: [{u: ['Neeko'], s: 3}, {u: ['Ziggs'], s: 3}, {u: ['Jax'], s: 3}, {u: ['Qiyana'], s: 3}, {u: ['Ashe'], s: 3}, {u: ['Viego', 'Briar'], s: 3}],
         txt: {de: 'Nur wenn du viele Kopien, Reroll-Augments oder den passenden Encounter hast. Und ab und zu darf es auch mal ein Spaß-Augment oder etwas Neues sein.', en: 'Only with lots of copies, reroll augments or the fitting encounter. And from time to time it\'s fine to pick a fun augment or try something new.'}}
     ]
+  },
+  // Brosephs Vegas-Open-Coaching (19.1c): seine Tabelle (Tier | Klasse | Comp | Spot | erstes Karussell) – Spot = Opener, aus dem er die Comp spielt.
+  // t = Kapitel im Video. Nur Tabelle + Kapitel übernommen.
+  {
+    id: 'broseph-patch-19-1c', slug: 'patch-19-1c-vegas-comps', set: 19, patch: '19.1c', date: '2026-12-10',
+    pro: 'broseph', title: {de: 'TFT Comps für Patch 19.1c (Vegas Open)', en: 'TFT comps for patch 19.1c (Vegas Open)'},
+    links: [['YouTube', 'https://www.youtube.com/watch?v=Q33nxhqOZyw']],
+    video: {id: 'Q33nxhqOZyw', img: 'assets/img/flowcharts/broseph-patch-19-1c.webp', title: 'The Comps Everyone Will Be Playing at Vegas'},
+    sum: {
+      de: ['So ist er die Vegas Open angegangen: 8 Comps im A-Tier – fünf 4-Cost-Comps, zwei Seraphine-Comps und Bodyguard Jax.',
+        '4-Cost-Carrys: Vayne mit Trickshots oder Graves, Kayle, Aurora, Ahri mit Alune und Jhin.',
+        'Erstes Karussell: Bogen für Vayne und Kayle, Träne für Aurora, Hyperpop und K/DA, Shojin für Jax.',
+        'Qiyana und die Amumu-Comps stehen bei ihm in B und C – Malzahar- und Trickshot-Amumu in B, Slayer- und Senna-Amumu in C.'],
+      en: ['This is how he approached the Vegas Open: 8 comps in A-tier – five 4-cost comps, two Seraphine comps and Bodyguard Jax.',
+        '4-cost carries: Vayne with Trickshots or Graves, Kayle, Aurora, Ahri with Alune and Jhin.',
+        'First carousel: Bow for Vayne and Kayle, Tear for Aurora, Hyperpop and K/DA, Shojin for Jax.',
+        'Qiyana and the Amumu comps sit in B and C for him – Malzahar and Trickshot Amumu in B, Slayer and Senna Amumu in C.']
+    },
+    flows: [
+      {opener: {name: {de: 'Trickshot-Opener', en: 'Trickshot opener'}, t: 40, units: ['Draven', 'Gnar', "Kai'Sa"], items: {Gnar: ['Recurve Bow']},
+        txt: {de: 'Erstes Karussell: Bogen. Geht in Vayne mit Trickshots oder Graves.', en: 'First carousel: Bow. Goes into Vayne with Trickshots or Graves.'}}, into: ['vayne']},
+      {opener: {name: {de: 'Swiftstriker oder Pentakill', en: 'Swiftstriker or Pentakill'}, t: 364, units: ['Ziggs', 'Gnar', 'Olaf'], items: {Ziggs: ['Recurve Bow']},
+        txt: {de: 'Erstes Karussell: Bogen. Geht in Kayle mit Locke.', en: 'First carousel: Bow. Goes into Kayle with Locke.'}}, into: ['kayle']},
+      {opener: {name: {de: 'AP-Caster-Items', en: 'AP caster items'}, t: 658, units: ['Lux', 'Evelynn'], items: {Lux: ['Tear Of The Goddess']},
+        txt: {de: 'AP-Caster-Items auf Swiftstriker, Lux oder Evelynn. Erstes Karussell: Träne. Geht in Aurora mit Locke.', en: 'AP caster items on Swiftstriker, Lux or Evelynn. First carousel: Tear. Goes into Aurora with Locke.'}}, into: ['aurora']},
+      {opener: {name: {de: 'Tempo mit AP-Caster', en: 'Tempo with an AP caster'}, t: 1455, units: ['Lux', 'Ziggs'],
+        txt: {de: 'Tempo mit einem AP-Caster wie Lux oder Swiftstriker – geht in Ahri mit Alune.', en: 'Tempo with an AP caster like Lux or Swiftstriker – goes into Ahri with Alune.'}}, into: ['ahri']},
+      {opener: {name: {de: 'Nasus und Trickshot', en: 'Nasus and Trickshot'}, t: 1668, units: ['Nasus', 'Draven', 'Gnar'],
+        txt: {de: 'Nasus plus Trickshot – geht in Jhin.', en: 'Nasus plus Trickshot – goes into Jhin.'}}, into: ['jhin']},
+      {opener: {name: {de: 'Ziggs 2 Sterne auf 2-1', en: '2-star Ziggs at 2-1'}, t: 2046, units: ['Ziggs', 'Kobuko'], items: {Ziggs: ['Tear Of The Goddess']},
+        txt: {de: 'Erstes Karussell: Träne. Geht in Hyperpop-Seraphine.', en: 'First carousel: Tear. Goes into Hyperpop Seraphine.'}}, into: ['sera']},
+      {opener: {name: {de: 'K/DA-Kopien und Econ-Augment', en: 'K/DA copies and an econ augment'}, t: 2360, units: ['Neeko', 'Lillia', 'Gragas'], items: {Neeko: ['Tear Of The Goddess']},
+        txt: {de: 'K/DA-Kopien plus Econ-Augment. Erstes Karussell: Träne. Geht in K/DA-Seraphine.', en: 'K/DA copies plus an econ augment. First carousel: Tear. Goes into K/DA Seraphine.'}}, into: ['kda']},
+      {opener: {name: {de: 'Jax mit Komponenten', en: 'Jax with components'}, t: 1906, units: ['Jax'], items: {Jax: ['Spear of Shojin']},
+        txt: {de: 'Jax plus Komponenten oder eine geplante Lose-Streak. Erstes Karussell: Shojin. Geht in Bodyguard Jax.', en: 'Jax plus components or a calculated lose streak. First carousel: Shojin. Goes into Bodyguard Jax.'}}, into: ['jax']},
+      {opener: {name: {de: 'Qiyana-Kopie oder 3 True Damage', en: 'Qiyana copy or 3 True Damage'}, t: 2750, units: ['Qiyana', 'Kennen', 'Senna'],
+        txt: {de: 'Eine Qiyana-Kopie plus Komponenten oder 3 True Damage – geht in Qiyana mit Gragas.', en: 'A Qiyana copy plus components or 3 True Damage – goes into Qiyana with Gragas.'}}, into: ['qiyana']},
+      {opener: {name: {de: 'Amumu-Boxen', en: 'Amumu boxes'}, t: 3008, units: ['Amumu', 'Malzahar', 'Viego', 'Senna'],
+        txt: {de: 'Malzahar-Box mit AP, Trickshot-Box mit Slam, Viego-Box mit Slam oder 3 True Damage mit Senna-Box – je nachdem, welche Amumu-Comp es wird.', en: 'Malzahar box with AP, Trickshot box with slams, Viego box with slams or 3 True Damage with a Senna box – depending on which Amumu comp it becomes.'}},
+        into: ['malzamumu', 'tsamumu', 'slayeramumu', 'sennaamumu']}
+    ],
+    compTL: {
+      txt: {de: 'Seine Tabelle aus dem Video. Ein Klick öffnet die Comp bei uns.', en: 'His table from the video. One click opens the comp on our site.'},
+      A: [{k: 'vayne', n: {de: 'Vayne Trickshots / Graves', en: 'Vayne Trickshots / Graves'}, u: 'Vayne', slug: 'set-19-ad-juggs-vayne', how: '4-Cost'},
+        {k: 'kayle', n: 'Kayle Locke', u: 'Kayle', slug: 'tftf-mxg6q7rf', how: '4-Cost'},
+        {k: 'aurora', n: 'Aurora Locke', u: 'Aurora', slug: 'set-19-backstage-access', how: '4-Cost'},
+        {k: 'ahri', n: 'Ahri Alune', u: 'Ahri', slug: 'tftf-mx7ju0jh', how: '4-Cost'},
+        {k: 'jhin', n: 'Jhin', u: 'Jhin', slug: 'set-19-jazz-jhin-flex', how: '4-Cost'},
+        {k: 'sera', n: 'Hyperpop Seraphine', u: 'Seraphine', slug: 'set-19-hyperpop', how: 'Hybrid'},
+        {k: 'kda', n: 'K/DA Seraphine', u: 'Seraphine', slug: 'set-19-k-da', how: 'Hybrid'},
+        {k: 'jax', n: 'Bodyguard Jax', u: 'Jax', slug: 'set-19-jaxdd', how: '2-Cost'}],
+      B: [{k: 'qiyana', n: 'Qiyana Gragas', u: 'Qiyana', slug: 'tftf-mx933hae', how: '2-Cost'},
+        {k: 'malzamumu', n: {de: 'Malzahar-Amumu', en: 'Malzahar Amumu'}, u: 'Amumu', slug: 'set-19-malzahar-prodigy', how: '3-Cost'},
+        {k: 'tsamumu', n: {de: 'Trickshot-Amumu', en: 'Trickshot Amumu'}, u: 'Amumu', how: '3-Cost'}],
+      C: [{k: 'slayeramumu', n: {de: 'Slayer-Amumu', en: 'Slayer Amumu'}, u: 'Amumu', slug: 'set-19-slayer-viego', how: '3-Cost'},
+        {k: 'sennaamumu', n: {de: 'Senna-Amumu', en: 'Senna Amumu'}, u: 'Amumu', slug: 'set-19-senna-steel', how: '3-Cost'}]
+    }
   },
   // Sologesangs Gameplan 19.1b (Google Doc) + seine Comp-Tierlist (MetaTFT Pro-Comps) – kein Video: img = Vorschaubild, keine Zeitmarken.
   // compTL: k = Schlüssel (Opener-Pfeile „into“), slug = Comp aus unserer Tierlist, u = Champion fürs Bild, how = Level-Plan, diff = easy/medium/hard

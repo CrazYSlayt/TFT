@@ -176,6 +176,7 @@ function sDamage(src, tgt, raw, type, o){
   if(!tgt.alive || raw <= 0 || tgt.invuln > SS.t) return 0;
   let dmg = raw, crit = false;
   if(src && o.canCrit && SS.rng() < Math.min(1, src.crit + sBuff(src, 'crit'))){ dmg *= src.critD; crit = true; }
+  if(src && src.dmgMul) dmg *= src.dmgMul;   // Rakan-Klone: 30 % Schaden
   if(src && !o.dot){ let amp = 1 + src.amp + sBuff(src, 'amp') - sDeb(src, 'weak') + sDeb(tgt, 'vuln'); for(const f of src.on.amp) amp += f(tgt, type, o); dmg *= amp; }
   if(src && sDeb(src, 'capt') && SS.team[1 - src.side].classical) dmg *= 0.9;   // Classical: Gefesselte verursachen 10 % weniger Schaden
   dmg *= sOtDmg();
@@ -962,9 +963,10 @@ const SIM_AB19 = {
   'Baron Nashor':{ct:1, cast(u){ const all = sFoes(u); all.forEach(e=>sStun(u, e, 1)); sSplit(u, all, sV(u,0), 'phys'); sSplit(u, all, sV(u,1), 'magic');
     for(let s = 1; s <= 4; s++) sLater(s, ()=>{ const l = sFoes(u); for(let i = 0; i < 9 && l.length; i++) sDamage(u, l[Math.floor(SS.rng()*l.length)], sV(u,2), 'phys', {ab:true, noHooks:true}); });
     if(u.monsterBand && !u.stole){ u.stole = 1; sFoes(u).forEach(e=>{ e.adP -= 0.05; e.ap -= 5; e.asP -= 0.05; e.crit -= 0.05; u.adP += 0.05; u.ap += 5; u.asP += 0.05; u.crit += 0.05; }); SC.parts.push(L('stiehlt 5 % Werte', 'steals 5% stats')); } }},
+  // Rakan und seine Klone (Boy Band) wirken gleich – der echte Rakan trifft 2 Felder um die Gruppe, die Klone 1 Feld; alle schleudern hoch
   'Rakan':{cast(u){ const c = sCluster(u, sFoes(u).filter(e=>SIM_GRID.D[u.cell][e.cell] <= 4), 1); if(!c) return; SC.main = c;
     sJumpNear(u, c, L(`${sName(u)} springt in die Gruppe um ${sName(c)}`, `${sName(u)} dashes into the group around ${sName(c)}`), 0.3);
-    const l = sWithin(u, c.cell, 2); l.forEach(e=>sStun(u, e, 0.75)); for(let i = 0; i < 8 && l.length; i++) sHit(u, l[i % l.length], sV(u,0), 'magic'); }},
+    const l = sWithin(u, c.cell, u.clone ? 1 : 2); l.forEach(e=>sStun(u, e, 0.75)); for(let i = 0; i < 8 && l.length; i++) sHit(u, l[i % l.length], sV(u,0), 'magic'); }},
   'Smeech':{noCast:1, init(u){ u.beats = 0; u.on.atk.push(()=>{ u.beats += 1 + Math.floor(SS.rng()*4); });
       sEvery(u, 4, ()=>{ if(u.alive && u.stunEnd <= SS.t){ const t = u.tgt && u.tgt.alive ? u.tgt : sNearest(u, u.cell, 1)[0]; if(t) sCast(u, t, true); } }); },
     cast(u, tg){ sShield(u, u, sV(u,0), 3); sWithin(u, u.cell, 2).forEach(e=>sHit(u, e, sV(u,1), 'phys'));
@@ -988,11 +990,18 @@ const SIM_TRAITS19 = {
       if(st >= 15) en.forEach(e=>sDot(m[0], e, e.maxHp*0.08*b, 8, 'magic')); };
     m[0].on.start.push(song); sLater(8, song); return st >= 3 ? 'ja' : 'nein'; },
   'True Damage'(v, m, all, k){ const p = k >= 5 ? 0.3 : 0.18; m.forEach(u=>u.on.hit.push((t, d, ty)=>{ if(ty!=='true') sDamage(u, t, d*p, 'true', {noHooks:true, dot:true}); })); return 'teil'; },
-  'Heartsteel'(v, m, all, k){ sByKey(m, u=>-(u.cost*10 + u.star*3 + u.items.length)).slice(0, k >= 5 ? 2 : k >= 3 ? 1 : 0).forEach(u=>{ u.hs = 1; }); return 'teil'; },
+  // Teamboni je Heartsteel-Champion auf dem Feld (Emblem-Träger: 3 % Durchhaltevermögen), ab 7 bekommen Heartsteel-Champions 120 % mehr.
+  // Bias (ab 3, ab 5 zwei): die stärkste Unit – 2 Sterne und mit Items (CrazYSlayt: in der Ahri-Comp immer Alune)
+  'Heartsteel'(v, m, all, k){ const has = n=>m.some(u=>u.n===n), emb = m.filter(u=>!u.tr.includes('Heartsteel')).length;
+    const b = {hp:has('Sett') ? 75 : 0, ad:has('Kayn') ? 0.07 : 0, crit:has('Ezreal') ? 0.1 : 0, res:has("K'Sante") ? 8 : 0, ap:has('Alune') ? 7 : 0, omni:has('Yone') ? 0.05 : 0, as:has('Aphelios') ? 0.06 : 0, dr:0.03*emb};
+    all.forEach(u=>{ const f = k >= 7 && m.includes(u) ? 2.2 : 1; u.hpF += b.hp*f; u.adP += b.ad*f; u.crit += b.crit*f; u.ar += b.res*f; u.mr += b.res*f; u.ap += b.ap*f; u.omni += b.omni*f; u.asP += b.as*f; if(b.dr) u.dr.push(b.dr*f); });
+    sByKey(m, u=>-(u.star*10 + Math.min(3, u.items.length)*5 + u.cost)).slice(0, k >= 5 ? 2 : k >= 3 ? 1 : 0).forEach(u=>{ u.hs = 1; }); return 'ja'; },
   'Pentakill'(v, m, all, k, ctx){ const x = sLv(ctx, [0.15, 0.35, 0.4, 0.4]); m.forEach(u=>{ u.adP += x; u.ap += x*100; }); SS.team[ctx.side].pk = sLv(ctx, [2, 3, 4, 4]); return 'teil'; },
+  // Instrumente: in der Praxis stehen alle Units daneben (CrazYSlayt) → das ganze Team regeneriert, Beach-Pop-Champions bekommen dazu Tempo und Mana
   'Beach Pop'(v, m, all, k, ctx){ const as = sLv(ctx, [0.25, 0.45, 0.45]), mana = sLv(ctx, [5, 9, 9]);
-    m.forEach(u=>{ u.asP += as; sEvery(u, 3, ()=>{ sHeal(u, u, u.maxHp*0.02); if(u.maxMana > 5 && u.manaLock <= SS.t) u.mana = Math.min(u.maxMana, u.mana + mana); });
-      if((ctx.lvl||1) >= 3) sEvery(u, 10, ()=>{ sHeal(u, u, u.maxHp*0.2); u.mana = Math.min(u.maxMana, u.mana + 30); }); }); return 'teil'; },
+    all.forEach(u=>sEvery(u, 3, ()=>sHeal(u, u, u.maxHp*0.02)));
+    m.forEach(u=>{ u.asP += as; sEvery(u, 3, ()=>{ if(u.maxMana > 5 && u.manaLock <= SS.t) u.mana = Math.min(u.maxMana, u.mana + mana); });
+      if((ctx.lvl||1) >= 3) sEvery(u, 10, ()=>{ sHeal(u, u, u.maxHp*0.2); if(u.maxMana > 5) u.mana = Math.min(u.maxMana, u.mana + 30); }); }); return 'ja'; },
   'Classical'(v, m, all, k, ctx){ if(!m.length) return 'nein'; const amp = sLv(ctx, [0.08, 0.2, 0.35]), tm = SS.team[ctx.side]; tm.classical = 1;
     m.forEach(u=>{ u.amp += amp; });
     const capt = e=>sDeb(e, 'capt') || (all.some(a=>a.vlad && a.alive) && e.debs.some(b=>b.end > SS.t && b.k!=='capt'));
@@ -1017,8 +1026,16 @@ const SIM_TRAITS19 = {
     all.forEach(u=>{ u.hpF += 100; }); m.forEach(u=>{ u.hpP += a; let done = false; u.on.cast.push(()=>{ if(done) return; done = true; sAddHp(u, (u.hp0 + u.hpF)*(b - a)); }); }); return 'ja'; },
   'Hitmaker'(v, m, all, k, ctx){ m.forEach(u=>{ u.adP += 0.12; }); sByKey(m, u=>-u.items.length).slice(0, sLv(ctx, [1, 2])).forEach(u=>{ u.adP += sLv(ctx, [0.2, 0.4]); }); return 'ja'; },
   'Juggernaut'(v, m, all, k, ctx){ const a = sLv(ctx, [0.18, 0.28, 0.35]), b = sLv(ctx, [0.25, 0.35, 0.48]); m.forEach(u=>u.dr.push(()=>a + (b - a)*(1 - u.hp/u.maxHp))); return 'ja'; },
-  'Manager'(v, m, all, k, ctx){ const s = sByKey(all, u=>-(u.cost*10 + u.star*3 + u.items.length))[0]; if(!s) return 'nein';
-    const go = ()=>{ if(!s.alive) return; s.adP += 0.06; s.ap += 6; if((ctx.lvl||1) >= 2) s.mana = Math.min(s.maxMana, s.mana + 8); }; s.on.start.push(go); sEvery(s, 5, go); return 'teil'; },
+  // Rampenlichtfeld: immer hinten rechts (data/custom-<Set>.js spotlight.hex) – die Unit darauf bekommt die Boni
+  'Manager'(v, m, all, k, ctx){ const hx = ((typeof TFT_CUSTOM_SET!=='undefined' && TFT_CUSTOM_SET.spotlight) || {}).hex, s = all.find(u=>u.row*7 + u.col===hx); if(!s) return 'nein';
+    const go = ()=>{ if(!s.alive) return; s.adP += 0.06; s.ap += 6; if((ctx.lvl||1) >= 2 && s.maxMana > 5) s.mana = Math.min(s.maxMana, s.mana + 8); }; s.on.start.push(go); sEvery(s, 5, go); return 'ja'; },
+  // Illbeats: Standard-Mix nach CrazYSlayt bei 2 Illbeats 4 dB Leben, 3 AD, 3 AP (bei 3: 6/5/5, bei 4: 6/6/6 und 50 % stärker); Team bekommt die Hälfte
+  'Illbeats'(v, m, all, k, ctx){ const lv = Math.min(3, ctx.lvl || 1), mix = [[4, 3, 3], [6, 5, 5], [6, 6, 6]][lv - 1], t = sIbTable(), x = lv >= 3 ? 1.5 : 1;
+    const hp = t[mix[0] - 1][1]*x/100, ad = t[mix[1] - 1][2]*x/100, ap = t[mix[2] - 1][3]*x;
+    all.forEach(u=>{ const f = m.includes(u) ? 1 : 0.5; u.hpP += hp*f; u.adP += ad*f; u.ap += ap*f; }); return 'ja'; },
+  // Gu Feng: Werte pro Spielerstufe (SIM_PLAYER_LEVEL, bis CrazYSlayt eine Stufe vorgibt)
+  'Gu Feng'(v, m, all, k, ctx){ const p = SIM_PLAYER_LEVEL; m.forEach(u=>{ u.adP += 0.02*p; u.ap += 2*p; u.ar += 2*p; u.mr += 2*p; if((ctx.lvl||1) >= 2) u.hpP += 0.02*p; }); return 'teil'; },
+  'Boy Band'(){ return 'ja'; },   // Klone: sSetup
   'Prodigy'(v, m, all, k, ctx){ const x = sLv(ctx, [2, 3, 5, 6]); all.forEach(u=>{ u.regen += m.includes(u) ? x : 1; });
     if((ctx.lvl||1) >= 4) m.forEach(u=>u.on.hit.push((t, d, ty, o)=>{ if(o.ab){ const a = sByKey(sAllies(u), a=>a.hp/a.maxHp)[0]; if(a) sHeal(u, a, d*0.1); } })); return 'ja'; },
   'Renegade'(v, m, all, k, ctx){ m.forEach(u=>{ u.crit += sLv(ctx, [0.15, 0.2, 0.25, 0.35]); u.critD += sLv(ctx, [0.12, 0.16, 0.2, 0.22]); u.prec = true; if((ctx.lvl||1) >= 4) u.dr.push(0.1); }); return 'ja'; },
@@ -1041,7 +1058,12 @@ const SIM_TRAITS19 = {
     p.on.hit.push(t=>{ sDebuff(t, 'burn', 0.01, 3, p); sDebuff(t, 'wound', 0.33, 3, p); }); })); return 'ja'; },
   'One Monster Band'(v, m){ m.forEach(u=>{ u.monsterBand = 1; }); return 'ja'; },
 };
-['Gu Feng', 'Illbeats', 'Composer', '8-Bit', 'Boy Band', 'Freestyle', 'Hype Man', 'Indie', 'Mariachi', 'Producer', 'Record Mogul'].forEach(n=>{ SIM_TRAITS19[n] = ()=>n==='Mariachi' ? 'ja' : 'nein'; });
+const SIM_PLAYER_LEVEL = 8;
+function sIbTable(){   // Illbeats-Mixer: Zeilen [dB, Leben %, AD %, AP, Gold] aus data/custom-<Set>.js (wie der Illbeats-Mixer)
+  try { const t = typeof csTrt==='function' && csTrt('illbeats'); if(t && t.mix) return t.mix; } catch(e){}
+  return [[1,1.8,3.5,3.2],[2,3.6,7,6.4],[3,5.2,10.2,9.4],[4,6.8,13.4,12.4],[5,8.4,16.2,14.9],[6,10,19,17.4],[7,11.6,21.5,19.7],[8,13.2,24,22],[9,14.6,26,24],[10,16,28,26]];
+}
+['Composer', '8-Bit', 'Freestyle', 'Hype Man', 'Indie', 'Mariachi', 'Producer', 'Record Mogul'].forEach(n=>{ SIM_TRAITS19[n] = ()=>n==='Mariachi' ? 'ja' : 'nein'; });
 const simTraitFn = n => (simSet()===19 && SIM_TRAITS19[n]) || SIM_TRAITS[n];
 // Handschuhe des Diebs: jede Runde 2 zufällige fertige Items (im Kampf-Simulator pro Durchlauf neu gezogen)
 function sThiefsGloves(u, S){
@@ -1101,6 +1123,12 @@ function sSetup(S, side, board, augs){
   const entries = all.filter(([h])=>h !== sacHex);   // das Opfer kämpft nicht mit
   const cnt = {};
   const units = entries.map(([h, b])=>{ cnt[b.u] = (cnt[b.u]||0) + 1; const n = entries.filter(e=>e[1].u===b.u).length; return sNewUnit(S, b, side, h, b.u + (n > 1 ? ' ' + cnt[b.u] : '')); });
+  // Boy Band (Set 19): 2 Rakan-Klone auf freie Felder direkt neben Rakan – 50 % Leben, 30 % Schaden, gleiche Items und Fähigkeit (zählen nicht für Traits)
+  const rk = simSet()===19 && units.find(u=>u.n==='Rakan'), rkB = rk && entries.find(([, b])=>b.u==='Rakan');
+  if(rk && rkB){
+    const free = sByKey([...Array(28).keys()].filter(h=>S.occ[simCell(side, h)]===-1), h=>SIM_GRID.D[simCell(side, h)][rk.cell]*10 + simEu(simCell(side, h), rk.cell));
+    free.slice(0, 2).forEach((h, i)=>{ const c = sNewUnit(S, {u:'Rakan', s:rkB[1].s, i:rkB[1].i}, side, h, L(`Rakan-Klon ${i + 1}`, `Rakan clone ${i + 1}`)); c.clone = 1; c.hp0 *= 0.5; c.dmgMul = 0.3; units.push(c); });
+  }
   const team = {board:all.map(([h, b])=>({u:b.u, h, s:b.s, i:b.i}))};
   const traits = compTraits(team), info = {traits:[], augs:[], items:[], sac:null};
   const fighters = units.filter(u=>!u.plant);

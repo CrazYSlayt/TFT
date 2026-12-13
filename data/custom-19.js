@@ -68,6 +68,8 @@ window.TFT_CUSTOM = {
   summons: {'Infernal Idol': {trait: 'Rock', min: 3, img: 'assets/img/set19/infernal-idol.webp', de: 'Infernalischer Götze',
     sim: {min: 5, star: 3, hp: 1330, ad: 184, as: 0.7, ar: 60, mr: 60, mana0: 30, mana: 80, range: 1, role: 'tank',
       tiers: {5: {dmg: 450, heal: 200, blast: 1.1}, 7: {dmg: 650, heal: 275, blast: 1.75}}, heal4: 0.1, bolts7: 0.18}}},
+  // Manager: Rampenlichtfeld – immer hinten rechts (CrazYSlayt 13.12.), im Builder leuchtend markiert, im Kampf-Simulator bekommt die Unit darauf die Boni
+  spotlight: {trait: 'Manager', hex: 27},
   // Encounters (Beginn jeder Partie). Gewichte 8/6/5/4/3 (Summe 129) aus TFT Academy „Encounter Odds“ (Link von CrazYSlayt 1.12.2026: 6,2/4,65/3,88/3,1/2,33 %, gilt für Partien mit Encounter; Reroll Subscription steht dort nicht, gibt es laut CrazYSlayt aber weiter – Cheatsheet am 5.12. wieder drin, Champion Teemo laut CrazYSlayt 5.12. → encChamps, Gewicht offen, darum nicht in der Liste);Item Forge und Lucky Treasure: die Runde nennt der Encounter in jedem Spiel neu (CrazYSlayt 2.12.).
   encChamps: {'reroll-subscription': 'Teemo'},   // Encounter ohne bekanntes Gewicht: nur der Champion (Cheatsheet-Texte via encCh)
   // … und im Encounter-Cheatsheet trotzdem als Zeile, Chance „?“ (Wunsch CrazYSlayt 9.12.)

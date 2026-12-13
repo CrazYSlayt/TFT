@@ -1255,6 +1255,8 @@ function boardRows(board, side){
   const flip = side==='e';
   // Schwarzdorn aktiv: Opferfeld markieren (Feld aus data/custom-<Set>.js)
   const bt = TFT_CUSTOM_SET.blackthorn, btHex = bt && compTraits(bTeamOf(board)).some(t=>t.n==='Blackthorn') ? bt.hex : -1;
+  // Manager aktiv: Rampenlichtfeld (hinten rechts) leuchten lassen
+  const spl = TFT_CUSTOM_SET.spotlight, spHex = spl && compTraits(bTeamOf(board)).some(t=>t.n===spl.trait) ? spl.hex : -1;
   const aura = auraHexes(Object.entries(board).map(([h, b])=>[+h, b.u]));
   let rows = '';
   for(let k=0;k<4;k++){
@@ -1262,8 +1264,9 @@ function boardRows(board, side){
     let cells = '';
     for(let j=0;j<7;j++){
       const h = r*7 + (flip ? 6-j : j), b = board[h], key = `${side}:${h}`;
-      const sel = (bSel && bSel.type==='hex' && bSel.side===side && +bSel.id===h ? ' sel' : '') + (h===btHex ? ' bthex' : '') + (aura.has(h) && !(b && PLANTS[b.u]) ? ' aura' : '');
-      const btTag = h===btHex ? `<span class="bt-tag" title="Schwarzdorn-Opferfeld: Die Unit hier wird vor dem Kampf geopfert und stärkt dein Team">Opfer</span>` : '';
+      const sel = (bSel && bSel.type==='hex' && bSel.side===side && +bSel.id===h ? ' sel' : '') + (h===btHex ? ' bthex' : '') + (h===spHex ? ' sphex' : '') + (aura.has(h) && !(b && PLANTS[b.u]) ? ' aura' : '');
+      const btTag = h===btHex ? `<span class="bt-tag" title="Schwarzdorn-Opferfeld: Die Unit hier wird vor dem Kampf geopfert und stärkt dein Team">Opfer</span>`
+        : h===spHex ? `<span class="bt-tag sp-tag" title="${L('Manager-Rampenlicht: Die Unit hier bekommt bei Kampfbeginn und alle 5 Sekunden Boni', 'Manager spotlight: the unit here gains bonuses at combat start and every 5 seconds')}">${L('Rampenlicht', 'Spotlight')}</span>` : '';
       if(!b){ cells += `<div class="hex${sel}" data-hex="${h}" data-side="${side}"><div class="hex-bg"></div>${btTag}</div>`; continue; }
       const ch = champBy[b.u], plant = PLANTS[b.u];
       const its = b.i.map((id,n)=>{ const it=findItem(id); return it?`<img src="${it.img}" alt="${esc(it.en)}" title="${esc(it.en)} – Klick entfernt · auf ein anderes Item ziehen tauscht" data-unequip="${key}:${n}" data-tti="${it.id}" draggable="true">`:''; }).join('');
@@ -8833,6 +8836,9 @@ function mfHTML(e){
         <ul class="pf-sum">${(EN ? e.sum.en : e.sum.de).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
       </div>
     </div>
+    ${e.vs ? `<div class="mf-tabs mf-wtabs" role="tablist"><button type="button" role="tab" class="mf-tab on" data-mfw="plan" aria-selected="true">${L('Mein Gameplan', 'My game plan')}</button><button type="button" role="tab" class="mf-tab" data-mfw="vs" aria-selected="false">${L('Pro-Vergleich', 'Pro comparison')}</button></div>
+    <div data-mfw-p="vs" hidden>${mfVsHTML(e)}</div>` : ''}
+    <div data-mfw-p="plan">
     ${T.some(t=>hold(t).length) ? `<h2 class="pf-h">${L(`Meine TFT Holds für Patch ${esc(e.patch)}`, `My TFT holds for patch ${esc(e.patch)}`)}</h2>
     <p class="pf-tlp mf-note">${esc(pfL(e.holds))} <a class="art-a" href="${withLang('/tierlist/holds')}">${L('Zur Holds-Tierlist', 'Open the holds tierlist')}</a></p>
     <div class="pf-tl mf-holds">${T.filter(t=>hold(t).length).map(t=>`<div class="pf-tlr${'CD'.includes(t) ? ' mf-off' : ''}" style="--tc:${TIER_COL[t]}"><b>${t}</b>${pfUnits(hold(t))}<span class="mf-hk">${'SA'.includes(t) ? L('fast immer halten', 'almost always hold') : 'CD'.includes(t) ? L('fast nie halten', 'almost never hold') : L('je nach Lage', 'depends')}</span></div>`).join('')}</div>` : ''}
@@ -8842,8 +8848,37 @@ function mfHTML(e){
     ${e.tip ? `<div class="pf-card mf-tip"><div class="pf-top"><b>${L('Tipp für AD-Opener', 'Tip for AD openers')}</b></div>${pfUnits(e.tip.units, e.tip.items)}<p>${esc(pfL(e.tip.txt))}</p></div>` : ''}
     ${e.avoid && e.avoid.length ? `<h2 class="pf-h">${L('Was ich in TFT meide', 'What I avoid in TFT')}</h2>
     <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b></div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p></div>`).join('')}</div>` : ''}
+    </div>
   </article>`;
 }
+// Pro-Vergleich (e.vs): ich bin der Bezugspunkt – je Entscheidung meine Sicht, daneben die Pros mit Markierung, darunter meine Meinung
+function mfVsHTML(e){
+  const X = e.vs, S = X.src.map(id=>PRO_FC.find(x=>x.id === id)).filter(Boolean);
+  const V = {ok: L('Sehe ich genauso', 'I agree'), part: L('Teils', 'Partly'), no: L('Sehe ich anders', 'I disagree'), none: L('Keine Aussage', 'No call')};
+  const us = l => l && l.length ? pfUnits(l) : '';
+  const me = `<span class="pp-pic sm"><img src="assets/img/coach/selbstbewusst.webp" alt="CrazYSlayt" loading="lazy"></span>`;
+  const head = (av, name, sub) => `<div class="mfx-who">${av}<span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+  const chip = x => { const c = compBySlug[x.slug], inner = `<img src="${champImg(x.u)}" alt="" data-ttc="${esc(x.u)}" width="30" height="30" loading="lazy"><span><b>${esc(pfL(x.n))}</b>${x.was ? `<small>Broseph: ${esc(x.was)}</small>` : ''}</span>`;
+    return c ? `<a class="pf-chip pf-tc" href="${withLang(compHref(c))}">${inner}</a>` : `<span class="pf-chip pf-tc">${inner}</span>`; };
+  return `<h2 class="pf-h">${L(`TFT Pro-Vergleich für Patch ${esc(e.patch)}`, `TFT pro comparison for patch ${esc(e.patch)}`)}</h2>
+    <p class="pf-tlp mf-note">${esc(pfL(X.txt))}</p>
+    <div class="mfx-srcs">${S.map(x=>{ const P = pfPro(x); return `<a class="pf-chip mfx-src" href="${withLang(pfHref(x))}"><span class="pp-pic sm">${pfAvatar(P)}</span><span><b>${esc(P.name)}</b><small>Patch ${esc(x.patch)} · ${esc(pfL(x.title))}</small></span></a>`; }).join('')}</div>
+    <div class="mfx">${X.rows.map(r=>`<section class="mfx-r">
+      <h3 class="mfx-q">${esc(pfL(r.q))}</h3>
+      <div class="mfx-cells">
+        <div class="mfx-c mfx-me">${head(me, 'CrazYSlayt', L('Meine Sicht', 'My view'))}${us(r.me.u)}<p>${esc(pfL(r.me.t))}</p></div>
+        ${S.map(x=>{ const p = r.pros[x.pro]; if(!p) return ''; const P = pfPro(x);
+          return `<div class="mfx-c mfx-${p.v}">${head(`<span class="pp-pic sm">${pfAvatar(P)}</span>`, P.name, 'Patch ' + x.patch)}<span class="mfx-v">${V[p.v]}</span>${us(p.u)}<p>${esc(pfL(p.t))}</p></div>`; }).join('')}
+      </div>
+      ${r.take ? `<p class="mfx-take"><b>${L('Meine Meinung', 'My take')}</b>${esc(pfL(r.take))}</p>` : ''}
+    </section>`).join('')}</div>
+    ${X.tl ? `<h2 class="pf-h">${L(`Meine TFT Comp-Tierlist für Patch ${esc(e.patch)}`, `My TFT comp tierlist for patch ${esc(e.patch)}`)}</h2>
+    <p class="pf-tlp mf-note">${L('Angelehnt an Brosephs Tabelle – nur die Amumu-Comps sehe ich alle auf C.', 'Based on Broseph\'s table – only the Amumu comps are all C for me.')}</p>
+    <div class="pf-tl">${['S','A','B','C','D'].filter(t=>X.tl[t] && X.tl[t].length).map(t=>`<div class="pf-tlr" style="--tc:${TIER_COL[t]}"><b>${t}</b><div class="pf-tcs">${X.tl[t].map(chip).join('')}</div></div>`).join('')}</div>` : ''}`;
+}
+document.addEventListener('click', ev=>{ const b = ev.target.closest && ev.target.closest('[data-mfw]'); if(!b) return; const a = b.closest('article');
+  a.querySelectorAll('[data-mfw]').forEach(t=>{ const on = t === b; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+  a.querySelectorAll('[data-mfw-p]').forEach(p=>{ p.hidden = p.dataset.mfwP !== b.dataset.mfw; }); });
 // Patch-Gruppen: 19.1, 19.1b, 19.1c gehören zu Patch 19.1 – eine Seite je Patch, darin umschaltbar (neueste zuerst)
 const mfGroupOf = p => String(p).replace(/[a-z]$/i, '');
 const mfSlug = g => 'patch-' + g.replace(/\./g, '-');

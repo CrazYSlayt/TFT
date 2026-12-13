@@ -1744,6 +1744,28 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .mf-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font:700 .95rem var(--ff-body,inherit);cursor:pointer}
 .mf-tab.on{border-color:var(--accent,#3ee0d0);color:#fff;background:rgba(46,230,214,.12)}
+.mf-wtabs{margin:18px 0 6px}
+/* Pro-Vergleich: je Entscheidung meine Sicht + die Pros (Rand = Markierung), darunter meine Meinung */
+.mfx-srcs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.mfx-src .pp-pic{flex:none}
+.mfx{display:flex;flex-direction:column;gap:16px}
+.mfx-r{padding:14px;border-radius:16px;border:1px solid rgba(94,234,212,.16);background:rgba(4,16,26,.45)}
+.mfx-q{margin:0 0 12px;font:900 italic 1.15rem/1.2 var(--ff-head,inherit);color:#fff;padding-right:.3em}
+.mfx-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mfx-c{position:relative;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);--vc:var(--faint,#7b8aa3)}
+.mfx-c p{margin:8px 0 0;font-size:1rem;line-height:1.5}
+.mfx-me{border-color:rgba(46,230,214,.55);background:rgba(46,230,214,.07)}
+.mfx-ok{--vc:#34d399}.mfx-part{--vc:#fbbf24}.mfx-no{--vc:#f7166e}
+.mfx-ok,.mfx-part,.mfx-no{border-color:color-mix(in srgb,var(--vc) 45%,transparent)}
+.mfx-who{display:flex;align-items:center;gap:8px}
+.mfx-who span{display:flex;flex-direction:column;line-height:1.2}
+.mfx-who small{color:var(--faint);font-size:.75rem}
+.mfx-v{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;color:var(--vc);background:color-mix(in srgb,var(--vc) 14%,transparent)}
+.mfx-c .pf-us{margin-top:8px}
+.mfx-take{margin:12px 0 0;padding:10px 12px;border-radius:12px;border-left:3px solid var(--accent,#3ee0d0);background:rgba(46,230,214,.06);font-size:1rem;line-height:1.55}
+.mfx-take b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent,#3ee0d0);margin-bottom:2px}
+@media (max-width:1100px){ .mfx-cells{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:600px){ .mfx-cells{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:1180px){
   .mf-heads{display:none}
   .mf-r{grid-template-columns:minmax(0,1fr)}
@@ -2058,6 +2080,13 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .bboard .hex.bthex.filled .hex-bg{background:#b3264a}
 .bt-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;padding:1px 6px;border-radius:99px;background:#5c0f24;border:1px solid #e0507a;color:#ffd6e0;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;pointer-events:none}
 .bboard .hex.bthex.filled .bt-tag{top:auto;bottom:-6px;transform:translateX(-50%)}
+/* Manager-Rampenlicht (hinten rechts): goldener Lichtkegel */
+.bboard .hex.sphex .hex-bg{background:radial-gradient(circle at 50% 40%,rgba(255,236,160,.85),rgba(242,193,78,.45) 45%,rgba(120,80,10,.35) 80%);animation:spGlow 2.4s ease-in-out infinite}
+.bboard .hex.sphex{filter:drop-shadow(0 0 10px rgba(255,214,100,.75))}
+.bboard .hex.sphex.filled .bt-tag{top:auto;bottom:-6px;transform:translateX(-50%)}
+.sp-tag{background:#5a3e08;border-color:#f2c14e;color:#fff2c4}
+@keyframes spGlow{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bboard .hex.sphex .hex-bg{animation:none}}
 .ss-sac{flex-basis:100%;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(179,38,74,.15);border:1px solid rgba(224,80,122,.4);font-size:.8rem;line-height:1.45;color:var(--muted)}
 .ss-sac b{color:#ffb3c6}
 .ss-sac.off{background:none;border-style:dashed}
