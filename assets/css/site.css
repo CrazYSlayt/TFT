@@ -1697,6 +1697,22 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .pf-tc b{font-size:1rem}
 .pf-tc small{font-size:.8rem}
 .pf-tlp{margin:-4px 0 12px;color:var(--muted)}
+/* TFTClimb Match Flowchart (mfHTML): Holds mit Halte-Hinweis, AD-Tipp, Variante und Cap je Comp */
+.mf .pf-op p,.mf .pf-comp p,.mf .pf-card p{font-size:1rem;line-height:1.55}
+.mf-note{font-size:1rem;line-height:1.55;margin-bottom:14px}
+.mf-holds .pf-tlr{grid-template-columns:46px minmax(0,1fr) auto}
+.mf-hk{font-size:.8rem;font-weight:700;color:var(--tc);white-space:nowrap;padding-right:4px}
+.mf-off{opacity:.62}
+.mf-tip{margin-top:14px;border-color:rgba(46,230,214,.35)}
+.mf-tl{font-size:.85rem;color:var(--accent,#3ee0d0);text-decoration:none;white-space:nowrap}
+.mf-tl:hover{text-decoration:underline}
+.mf-var{display:block;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px dashed var(--line);font-size:.9rem}
+.mf-var .pf-us{margin-top:8px}
+.mf-cap{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.mf-capk{align-self:center;padding:4px 10px;border-radius:999px;background:rgba(255,210,63,.14);color:#ffd23f;font:900 italic .9rem/1 var(--ff-head,inherit);letter-spacing:.04em;text-transform:uppercase;padding-right:.9em}
+.mf-cg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:100%}
+.mf-cg small{font-size:.9rem;color:var(--muted);max-width:300px;line-height:1.4}
+@media (max-width:600px){ .mf-holds .pf-tlr{grid-template-columns:46px minmax(0,1fr)} .mf-hk{grid-column:2} }
 .pf-augl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .pf-aug{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .pf-aug img{border-radius:8px}

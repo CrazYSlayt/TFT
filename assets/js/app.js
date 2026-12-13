@@ -8637,8 +8637,9 @@ const FC_SVG = {
   items:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4.5a3 3 0 0 1 3 3V14"/><path d="M15.5 12l2 2 2-2"/>',
   pro:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'
 };
+const MATCH_FC = (window.TFT_MATCH_FC || []).filter(e=>!e.set || e.set === TFT_DATA.set).sort((a, b)=>String(b.date).localeCompare(a.date));   // mein Patch-Read, neuester zuerst
 const FC = () => [
-  {key:'match', slug:'tft-match-flowchart', tag:'Patch-Read', name:'TFTClimb Match Flowchart', soon:true,
+  {key:'match', slug:'tft-match-flowchart', tag:'Patch-Read', name:'TFTClimb Match Flowchart', soon:!MATCH_FC.length,
     p:L('Mein Patch-Read: was ich in diesem Patch spiele und wie ich jedes Match angehe.', 'My patch read: what I play this patch and how I approach every match.'),
     lead:L('Mein Patch-Read als Flowchart: welche Comps ich in diesem Patch spiele und wie ich ein Match von Stage 1 bis zum Late Game angehe.', 'My patch read as a flowchart: which comps I play this patch and how I approach a match from stage 1 to the late game.'),
     empty:L('Hier kommt mein Patch-Read rein – welche Comps ich spiele, wann ich sie spiele und wie ich das Match angehe. Kommt bald.', 'My patch read goes here – which comps I play, when I play them and how I approach the match. Coming soon.')},
@@ -8668,7 +8669,7 @@ const pfMeta = e => `${esc(nwDay(e.date))} · Patch ${esc(e.patch)}`;
 const fcOgFile = p => { const r = String(p).replace(/^\/flowcharts\/?/, '').replace(/^tft-pro-flowchart\/(?=.)/, '').replace(/\//g, '-'); return 'flowcharts/' + (r || 'tft-flowcharts'); };
 const fcOgImg = p => FC_OG.has(fcOgFile(p)) ? `assets/og/${fcOgFile(p)}${EN ? '-en' : ''}.jpg` : '';
 // Seiten mit Vorschaubild: dieselbe Liste wie in tools/og-bilder.js (Übersicht, Item-Holder, Pro-Auswahl, Pro-Profile ab 2 Flowcharts, jeder Pro-Flowchart)
-const FC_OG = new Set(['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart',
+const FC_OG = new Set(['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart', ...(MATCH_FC.length ? ['/flowcharts/tft-match-flowchart'] : []),
   ...(window.TFT_PROS || []).filter(p=>(window.TFT_PRO_FC || []).filter(e=>e.pro === p.slug && (!e.set || e.set === TFT_DATA.set)).length >= 2).map(p=>'/flowcharts/tft-pro-flowchart/' + p.slug),
   ...(window.TFT_PRO_FC || []).filter(e=>!e.set || e.set === TFT_DATA.set).map(e=>`/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`)].map(fcOgFile));
 // Unter der Item-Box: die 6 Pfade des Item-Holder-Flowcharts in klein – Schlüssel-Item, Name, je Kosten ein Holder (Link springt zur Reihe)
@@ -8771,7 +8772,8 @@ function renderFlowcharts(sub, p2, p3){
     $('#fcH1').textContent = 'TFT Flowcharts';
     $('#fcLead').textContent = L('Drei Flowcharts für jeden Patch: mein Patch-Read, die Item-Holder und was die Pros spielen.', 'Three flowcharts for every patch: my patch read, the item holders and what the pros play.');
     const list = {
-      match: `<p class="fc-none">${L('Mein Patch-Read zu Patch 19.1 folgt.', 'My patch read for patch 19.1 is coming.')}</p>`,
+      match: MATCH_FC.length ? fcRow('/flowcharts/tft-match-flowchart', fcThumb('assets/og/flowcharts/tft-match-flowchart.jpg'), L(`Mein Patch-Read für Patch ${MATCH_FC[0].patch}`, `My patch read for patch ${MATCH_FC[0].patch}`), pfMeta(MATCH_FC[0]))
+        : `<p class="fc-none">${L('Mein Patch-Read folgt.', 'My patch read is coming.')}</p>`,
       items: fcItemPaths(),
       // Player Cards: Bild füllt die Karte, unten Name, „Region - Land“ und Team
       // darunter als kleine Liste die letzten 2 Matchpläne des Pros (Titel + Datum · Patch)
@@ -8789,9 +8791,53 @@ function renderFlowcharts(sub, p2, p3){
   $('#fcLead').textContent = fc.lead;
   if(fc.key === 'pro'){ renderProFc(p2, p3, crumb, fc); return; }
   crumb(esc(fc.name));
+  if(fc.key === 'match' && MATCH_FC.length){   // mein Patch-Read: immer der neueste
+    const e = MATCH_FC[0];
+    $('#fcH1').textContent = L(`TFT Match Flowchart für Patch ${e.patch}`, `TFT Match Flowchart for Patch ${e.patch}`);
+    $('#fcLead').textContent = L(`Mein TFT Patch-Read für ${e.patch}: welche Holds ich halte, welcher Opener in welche Comp geht und was das Cap jeder Comp ist.`, `My TFT patch read for ${e.patch}: which holds I keep, which opener goes into which comp and what the cap of every comp is.`);
+    FC_CUR = {t:L(`TFT Match Flowchart Patch ${e.patch}`, `TFT Match Flowchart Patch ${e.patch}`), d:$('#fcLead').textContent, p:'/flowcharts/' + fc.slug};
+    body.innerHTML = mfHTML(e); return;
+  }
   FC_CUR = {t:(fc.key === 'match' ? '' : 'TFT ') + fc.name, d:fc.lead, p:'/flowcharts/' + fc.slug, ni:!!fc.empty};   // ohne Inhalt (Match-Flowchart bis zum Patch-Read) nicht in Google
   body.innerHTML = fc.empty ? `<p class="gpf-note fc-empty">${esc(fc.empty)}</p>` : '';
   if(fc.key === 'items'){ renderGpFlows(); const h = location.hash && document.getElementById(location.hash.slice(1)); if(h) setTimeout(()=>h.scrollIntoView({behavior:'smooth', block:'start'}), 150); }
+}
+// TFTClimb Match Flowchart (data/flowcharts-pro.js → TFT_MATCH_FC): Kurzfassung, Holds (Value-Tierlist aus HOLD_TL), Opener → Comps, Comps mit Cap.
+// Gleiche Bausteine wie die Pro-Flowcharts (pf-*), Comp-Name, Tier und Link kommen aus unserer Tierlist (slug).
+function mfHTML(e){
+  const C = e.comps || {}, cp = k => compBySlug[(C[k] || {}).slug], cName = k => { const c = cp(k); return c ? c.name : k; };
+  const tierSub = c => c ? `${c.tier !== 'X' ? c.tier + '-Tier · ' : ''}${esc(c.style || '')}` : '';
+  const chip = k => { const x = C[k]; if(!x) return ''; const u = x.units[0];
+    return `<a class="pf-chip" href="#mf-${k}" data-pf-go="mf-${k}"><img src="${champImg(u)}" alt="" data-ttc="${esc(u)}" width="30" height="30" loading="lazy"><span><b>${esc(cName(k))}</b><small>${tierSub(cp(k))}</small></span></a>`; };
+  const stars = (us, s) => `<span class="pf-ord">${us.map(u=>`<span class="pf-ord-s">${pfUnit(u)}${s ? `<em>${'★'.repeat(s)}</em>` : ''}</span>`).join('')}</span>`;   // Sterne je Unit
+  const T = ['S','A','B','C','D'], hold = t => ['1','2','3'].flatMap(k=>(HOLD_TL[k] || {})[t] || []);
+  return `<article class="pf mf" id="pf-${esc(e.id)}">
+    <div class="pf-head mf-head">
+      <div class="pf-info">
+        <div class="pf-meta"><span>Patch ${esc(e.patch)} · ${esc(nwDay(e.date))}</span></div>
+        <a class="pf-who" href="${withLang('/coaching')}"><span class="pp-pic sm"><img src="assets/img/coach/selbstbewusst.webp" alt="CrazYSlayt" loading="lazy"></span><span><b>CrazYSlayt</b><small>${L('Mein Patch-Read · Coaching', 'My patch read · coaching')} ›</small></span></a>
+        <ul class="pf-sum">${(EN ? e.sum.en : e.sum.de).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+      </div>
+    </div>
+    ${T.some(t=>hold(t).length) ? `<h2 class="pf-h">${L(`Meine TFT Holds für Patch ${esc(e.patch)}`, `My TFT holds for patch ${esc(e.patch)}`)}</h2>
+    <p class="pf-tlp mf-note">${esc(pfL(e.holds))} <a class="art-a" href="${withLang('/tierlist/holds')}">${L('Zur Holds-Tierlist', 'Open the holds tierlist')}</a></p>
+    <div class="pf-tl mf-holds">${T.filter(t=>hold(t).length).map(t=>`<div class="pf-tlr${'CD'.includes(t) ? ' mf-off' : ''}" style="--tc:${TIER_COL[t]}"><b>${t}</b>${pfUnits(hold(t))}<span class="mf-hk">${'SA'.includes(t) ? L('fast immer halten', 'almost always hold') : 'CD'.includes(t) ? L('fast nie halten', 'almost never hold') : L('je nach Lage', 'depends')}</span></div>`).join('')}</div>` : ''}
+    <h2 class="pf-h">${L('Meine TFT Opener und in welche Comp sie gehen', 'My TFT openers and which comp they go into')}</h2>
+    <div class="pf-flows">${e.flows.map(f=>`<div class="pf-row">
+      <div class="pf-op"><div class="pf-top"><b>${esc(pfL(f.name))}</b></div>${pfUnits(f.units, f.items)}<p>${esc(pfL(f.txt))}</p></div>
+      <div class="pf-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+      <div class="pf-into">${f.into.map(chip).join('')}</div></div>`).join('')}</div>
+    ${e.tip ? `<div class="pf-card mf-tip"><div class="pf-top"><b>${L('Tipp für AD-Opener', 'Tip for AD openers')}</b></div>${pfUnits(e.tip.units, e.tip.items)}<p>${esc(pfL(e.tip.txt))}</p></div>` : ''}
+    <h2 class="pf-h">${L('Meine TFT Comps und ihr Cap', 'My TFT comps and their cap')}</h2>
+    <div class="pf-comps">${Object.entries(C).map(([k, x])=>{ const c = cp(k), v = x.var, vc = v && compBySlug[v.slug];
+      return `<section class="pf-comp" id="mf-${k}">
+      <div class="pf-top"><b>${esc(cName(k))}</b>${c ? `<span class="pf-tag">${tierSub(c)}</span><a class="mf-tl" href="${withLang(compHref(c))}">${L('In der Tierlist', 'In the tierlist')} ›</a>` : ''}</div>
+      ${pfUnits(x.units, x.items)}
+      <p>${esc(pfL(x.txt))}</p>
+      ${v ? `<div class="pf-alt mf-var"><span>${L('Variante', 'Variant')}: ${vc ? `<a class="art-a" href="${withLang(compHref(vc))}">${esc(vc.name)}</a>` : ''}</span>${pfUnits(v.units, v.items)}<p>${esc(pfL(v.txt))}</p></div>` : ''}
+      ${x.cap && x.cap.length ? `<div class="mf-cap"><b class="mf-capk">Cap</b>${x.cap.map(g=>`<div class="mf-cg">${stars(g.u, g.s)}${g.t ? `<small>${esc(pfL(g.t))}</small>` : ''}</div>`).join('')}</div>` : ''}
+    </section>`; }).join('')}</div>
+  </article>`;
 }
 // Pros: Auswahl der Profile → Profil mit seinen Flowcharts → einzelner Flowchart
 const PROS = window.TFT_PROS || [];

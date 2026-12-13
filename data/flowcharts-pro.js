@@ -9,6 +9,72 @@ window.TFT_PROS = [
   {slug: 'sologesang', name: 'Sologesang', region: 'EMEA', country: {de: 'Deutschland', en: 'Germany'}, team: {de: 'Aktuell kein Team', en: 'No team at the moment'}, img: 'assets/img/flowcharts/pros/sologesang.webp', links: []},
   {slug: 'broseph', name: 'Broseph', region: 'AMER', country: {de: 'Kanada', en: 'Canada'}, team: 'GodLike Esports', img: 'assets/img/flowcharts/pros/broseph.webp', links: []}
 ];
+// TFTClimb Match Flowchart (/flowcharts/tft-match-flowchart): CrazYSlayts eigener Patch-Read, neuester zuerst (die Seite zeigt den neuesten).
+// Aufbau (Format seit 13.12.2026): Kurzfassung → seine Holds (Value-Tierlist aus der Redaktion, HOLD_TL) → Opener → Ziel-Comps mit Cap.
+// flows: Opener mit Units/Items/Augments, into = Schlüssel aus comps (Pfeil springt zur Comp-Karte). tip = Opener-Hinweis ohne eigenes Ziel.
+// comps: slug = Comp aus unserer Tierlist (Tier und Link kommen von dort), units = Kern, cap = [{u: [...], s: Sterne, t: Text}], var = Variante.
+window.TFT_MATCH_FC = [
+  {
+    id: 'crazyslayt-patch-19-1c', set: 19, patch: '19.1c', date: '2026-12-13',
+    sum: {
+      de: ['S- und A-Holds halte ich fast immer, C- und D-Holds fast nie. Die Hold-Tierlist ist eine Value-Tierlist, keine Power-Tierlist.',
+        'Der Opener entscheidet die Richtung: Ziggs in Hyperpop, Jax in Jax Sera, Gnar mit Wutklinge in Vayne, Malzahar in Ahri, Neeko in K/DA, Qiyana in Renegades.',
+        'Lose-Streak spiele ich gern in Aurora. Mit Bogen und Swiftstriker geht es Richtung Kayle.',
+        'Jede Comp hat ein klares Cap – vor allem bei Ahri: Rakan bewusst freischalten und auf Level 9 durchgewinnen.'],
+      en: ['I almost always hold S and A units and almost never C and D units. The hold tierlist is a value tierlist, not a power tierlist.',
+        'The opener sets the direction: Ziggs into Hyperpop, Jax into Jax Sera, Gnar with Rageblade into Vayne, Malzahar into Ahri, Neeko into K/DA, Qiyana into Renegades.',
+        'I like to play a lose streak into Aurora. With a Bow and Swiftstrikers I go towards Kayle.',
+        'Every comp has a clear cap – above all Ahri: unlock Rakan on purpose and win out on level 9.']
+    },
+    holds: {de: 'Das ist eine Value-Tierlist, keine Power-Tierlist: Sie zeigt, was dir ein Hold für das ganze Match bringt – nicht, wer die meisten Runden gewinnt. True Damage zum Beispiel ist kein Power-Trade, sondern ein Econ-Trade: Du sammelst über die Niederlagen Gold. S- und A-Units halte ich fast immer, C- und D-Units fast nie.',
+      en: 'This is a value tierlist, not a power tierlist: it shows what a hold gives you for the whole match – not who wins the most rounds. True Damage, for example, is not a power trade but an econ trade: you collect gold through the losses. I almost always hold S and A units and almost never C and D units.'},
+    flows: [
+      {name: {de: 'Ziggs-Opener', en: 'Ziggs opener'}, units: ['Ziggs', 'Kobuko'], txt: {de: 'Ziggs bis 1-3 auf 2 Sterne – dann geht es in Hyperpop.', en: '2-star Ziggs by 1-3 – then it goes into Hyperpop.'}, into: ['hyperpop']},
+      {name: {de: 'Jax-Drop', en: 'Jax drop'}, units: ['Jax'], txt: {de: 'Droppt mir Jax, will ich Jax spielen – erst recht mit einem Reroll-Augment.', en: 'If Jax drops, I want to play Jax – even more so with a reroll augment.'}, into: ['jax']},
+      {name: {de: 'Gnar mit Wutklinge', en: 'Gnar with Rageblade'}, units: ['Gnar', 'Draven'], items: {Gnar: ["Guinsoo's Rageblade"]}, txt: {de: 'Gnar mit Wutklinge und Trickshot – das geht in Vayne.', en: 'Gnar with Rageblade and Trickshot – that goes into Vayne.'}, into: ['vayne']},
+      {name: {de: 'Prodigy', en: 'Prodigy'}, units: ['Malzahar', 'Lux'], txt: {de: 'Zum Beispiel Malzahar – von dort in die Ahri-Comp.', en: 'For example Malzahar – from there into the Ahri comp.'}, into: ['ahri']},
+      {name: 'K/DA', units: ['Neeko', 'Gragas', 'Lillia'], txt: {de: 'Neeko, Gragas und Lillia – das geht in K/DA-Reroll.', en: 'Neeko, Gragas and Lillia – that goes into K/DA reroll.'}, into: ['kda']},
+      {name: {de: 'Qiyana-Drop', en: 'Qiyana drop'}, units: ['Qiyana'], txt: {de: 'Qiyana-Drop plus ein Highroll-Augment ergibt Renegades.', en: 'A Qiyana drop plus a high-roll augment means Renegades.'}, into: ['renegade']},
+      {name: {de: 'Classical-Opener', en: 'Classical opener'}, units: ['Nasus', 'Samira', 'Gnar', 'Kennen'], txt: {de: 'Nasus plus ein Classical, am liebsten Samira, dazu Gnar und AD-Items. Achte darauf, dass du zum Nasus einen Kennen hast, am besten mit 2 Sternen – er ist eine der tankigsten Units im Early Game.', en: 'Nasus plus a Classical, ideally Samira, plus Gnar and AD items. Make sure you have a Kennen next to Nasus, ideally 2-star – he is one of the tankiest units in the early game.'}, into: ['jhin']},
+      {name: {de: 'Lose-Streak', en: 'Lose streak'}, units: ['Aurora'], txt: {de: 'Eine Lose-Streak spiele ich gern in Aurora.', en: 'I like to play a lose streak into Aurora.'}, into: ['aurora']},
+      {name: {de: 'Swiftstriker mit Bogen', en: 'Swiftstriker with Bow'}, units: ['Ziggs', 'Gnar', 'Olaf'], items: {Ziggs: ['Recurve Bow']}, txt: {de: 'Swiftstriker mit Pentakill, Ziggs als Carry und ein Bogen im Opener: im Karussell noch einen Bogen holen, Rotes Buff slammen und Richtung Kayle spielen.', en: 'Swiftstriker with Pentakill, Ziggs as carry and a Bow in the opener: take another Bow on the carousel, slam Red Buff and play towards Kayle.'}, into: ['kayle']}
+    ],
+    tip: {units: ['Ashe'], txt: {de: 'Mit einem AD-Opener lohnt es sich oft, Ashe über Beach Pop freizuschalten (ein Beach-Pop-Champion mit 2 Items) und sie als Item-Holder zu spielen – sie ist generell sehr stark.', en: 'With an AD opener it often pays off to unlock Ashe through Beach Pop (a Beach Pop champion with 2 items) and play her as your item holder – she is very strong in general.'}},
+    comps: {
+      hyperpop: {slug: 'set-19-hyperpop', units: ['Teemo', 'Ziggs', 'Kobuko', 'Lulu', 'Tristana', 'Seraphine'], items: {Teemo: ['Spear of Shojin', 'Jeweled Gauntlet', "Striker's Flail"]},
+        txt: {de: 'Keine Wutklinge bauen. Zuerst die Utility-Items und Steinplatte, danach die Items für Teemo: Shojin, JG und Striker’s Flail. Bis Teemo kommt, tragen sie Seraphine oder Lulu mit 3 Sternen, falls du sie findest – sobald Teemo mit 1 Stern da ist, bekommt er die Items. Eine Backline-Assassinate-Comp: Du willst die gegnerische Backline so schnell wie möglich töten.',
+          en: 'Do not build Rageblade. First the utility items and Stoneplate, then the items for Teemo: Shojin, JG and Striker\'s Flail. Until Teemo shows up, Seraphine or a 3-star Lulu carries them if you find her – as soon as you have a 1-star Teemo, he gets the items. A backline assassinate comp: you want to kill the enemy backline as fast as possible.'},
+        cap: [{u: ['Nunu & Willump', 'Zeri', 'Miss Fortune', 'Nidalee'], s: 2, t: {de: 'Level 9: was die Backline tötet – je nachdem, was du mit 2 Sternen findest', en: 'Level 9: whatever kills the backline – depending on what you find at 2 stars'}}]},
+      jax: {slug: 'set-19-jaxdd', units: ['Jax', 'Seraphine', 'Nasus', 'Leona', "K'Sante", 'Lillia', 'Kennen'],
+        txt: {de: 'Klarer Plan: 6 Bodyguard plus Seraphine. Da musst du aber erst einmal hinkommen.', en: 'Clear plan: 6 Bodyguard plus Seraphine. But you have to get there first.'},
+        cap: [{u: ['Vi'], t: {de: 'Am Ende', en: 'At the end'}}]},
+      vayne: {slug: 'set-19-ad-juggs-vayne', units: ['Vayne', 'Twisted Fate', 'Gnar', 'Draven', 'Yorick', 'Zac', 'Olaf', 'Braum', 'Pyke'],
+        txt: {de: '4 Trickshot und 4 Juggernaut, so wie die Comp oben in der Tierlist steht. Trickshot sind Vayne, Twisted Fate, Gnar und Draven, dazu Pyke für 3 Rock.', en: '4 Trickshot and 4 Juggernaut, the way the comp sits at the top of the tierlist. Trickshot are Vayne, Twisted Fate, Gnar and Draven, plus Pyke for 3 Rock.'},
+        var: {slug: 'tftf-mx9infwj', units: ['Graves'], items: {Graves: ['Deathblade', 'Giant Slayer', "Sterak's Gage", 'Hand Of Justice']},
+          txt: {de: 'Hast du Graves-Items wie Todesklinge, Riesentöter, Sterak oder Hand der Gerechtigkeit und willst früh slammen, um Tempo zu haben, spiel meine Bikini-Vayne-Variante. Das Cap ist dasselbe.', en: 'If you have Graves items like Deathblade, Giant Slayer, Sterak\'s or Hand of Justice and want to slam early for tempo, play my Bikini Vayne variant. The cap is the same.'}},
+        cap: [{u: ['Vi'], t: {de: 'Statt Braum im Late Game', en: 'Instead of Braum in the late game'}}, {u: ['Samira'], t: {de: 'Statt Draven für Renegade', en: 'Instead of Draven for Renegade'}}]},
+      aurora: {slug: 'set-19-backstage-access', units: ['Aurora', 'Pyke', 'Alistar'],
+        txt: {de: 'Hier geht es darum, die Backline so schnell wie möglich zu töten – zu assassinieren. Mit 2 Auroras greifen beide die Backline an. Nunu funktioniert genauso: Er rollt in die Backline und macht Schaden, damit Pyke am Ende finishen kann.', en: 'This comp is about killing the backline as fast as possible – assassinating it. With 2 Auroras both of them go for the backline. Nunu works the same way: he rolls into the backline and deals damage so Pyke can finish them off.'},
+        cap: [{u: ['Aurora'], t: {de: 'Zweite Aurora mit einem Mana- und 2 Schadens-Items: Shojin, JG, Striker’s – oder Shojin, Rabadon, JG bzw. Striker’s', en: 'Second Aurora with one mana and 2 damage items: Shojin, JG, Striker\'s – or Shojin, Rabadon, JG or Striker\'s'}}, {u: ['Nunu & Willump'], s: 2}]},
+      kayle: {slug: 'tftf-mxg6q7rf', units: ['Kayle', 'Yorick', 'Locke', 'Olaf'],
+        txt: {de: 'Das Cap hängt davon ab, was du zuerst findest und welche Items du hast.', en: 'The cap depends on what you find first and which items you have.'},
+        cap: [{u: ['Nunu & Willump', 'Rell', 'Smeech'], s: 2, t: {de: 'Eine davon', en: 'One of them'}}]},
+      kda: {slug: 'set-19-k-da', units: ['Neeko', 'Gragas', 'Lillia'],
+        txt: {de: 'Ziel ist, so schnell wie möglich 15 K/DA zu haben und von dort das Spiel zu gewinnen. Akali würde ich Ahri vorziehen – sie ist stark und greift die Backline an.', en: 'The goal is to reach 15 K/DA as fast as possible and win the game from there. I would pick Akali over Ahri – she is strong and attacks the backline.'},
+        cap: [{u: ['Akali (K/DA)', 'Nidalee'], t: {de: 'Akali oder Nidalee', en: 'Akali or Nidalee'}}]},
+      ahri: {slug: 'tftf-mx7ju0jh', units: ['Ahri', 'Alune', 'Dr. Mundo', 'Nidalee'],
+        txt: {de: 'Auf Level 8 spiele ich Mundo plus Nidalee, wenn ich sie finde, statt Viego und Yone. Rakan ist im aktuellen Patch wahrscheinlich die stärkste Unit im Spiel und kann mit 2 Sternen das Match tragen – deshalb spiele ich bewusst auf ihn: In Stage 4 versuche ich, 4 Kämpfe in Folge zu gewinnen. Klappt das nicht und ich habe genug HP, sacke ich ab 5-1 drei Runden. Beides schaltet Rakan frei – dann Level 9 und von dort durchgewinnen.',
+          en: 'On level 8 I play Mundo plus Nidalee if I find them, instead of Viego and Yone. Rakan is probably the strongest unit in the game this patch and can carry the match at 2 stars – so I play for him on purpose: in stage 4 I try to win 4 fights in a row. If that does not work and I have enough HP, I sack three rounds from 5-1. Both unlock Rakan – then level 9 and win out from there.'},
+        cap: [{u: ['Dr. Mundo', 'Nidalee'], t: {de: 'Volles Cap auf Level 9', en: 'Full cap on level 9'}}, {u: ['Rakan'], s: 2, t: {de: 'Höchstes Cap', en: 'Highest cap'}}]},
+      renegade: {slug: 'tftf-mx933hae', units: ['Qiyana', 'Evelynn', 'Gragas', "K'Sante"],
+        txt: {de: 'Hier habe ich weniger Erfahrung. Normalerweise spielst du K’Sante, mit Leona auf 2 Sternen kommst du theoretisch noch auf 7 K/DA.', en: 'I have less experience here. Normally you play K\'Sante – with a 2-star Leona you can theoretically reach 7 K/DA.'},
+        cap: [{u: ['Qiyana', 'Evelynn'], s: 3}, {u: ['Aurora'], t: {de: 'Am Ende', en: 'At the end'}}, {u: ['Leona'], s: 2, t: {de: 'Statt K’Sante für 7 K/DA', en: 'Instead of K\'Sante for 7 K/DA'}}]},
+      jhin: {slug: 'set-19-jazz-jhin-flex', units: ['Jhin', 'Thresh', 'Vladimir'],
+        txt: {de: 'Das Cap ist Smeech mit 2 Sternen.', en: 'The cap is a 2-star Smeech.'},
+        cap: [{u: ['Smeech'], s: 2}]}
+    }
+  }
+];
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 // kind: 'patch' (Standard: ganzer Patch – Opener, Holds, Pivots) oder 'comp' (eine Comp im Detail) → eigene Spalte im Profil
 window.TFT_PRO_FC = [

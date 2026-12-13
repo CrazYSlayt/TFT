@@ -65,7 +65,7 @@ function flowchartPages(){
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', 'flowcharts-pro.js'), 'utf8'), ctx);
   const fc = (ctx.window.TFT_PRO_FC || []).filter(e => !e.set || e.set === S), pros = ctx.window.TFT_PROS || [];
   const file = p => { const r = p.replace(/^\/flowcharts\/?/, '').replace(/^tft-pro-flowchart\/(?=.)/, '').replace(/\//g, '-'); return 'flowcharts/' + (r || 'tft-flowcharts'); };
-  const pages = ['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart',
+  const pages = ['/flowcharts', '/flowcharts/tft-item-holder-flowchart', '/flowcharts/tft-pro-flowchart', ...((ctx.window.TFT_MATCH_FC || []).some(e => !e.set || e.set === S) ? ['/flowcharts/tft-match-flowchart'] : []),
     ...pros.filter(p => fc.filter(e => e.pro === p.slug).length >= 2).map(p => '/flowcharts/tft-pro-flowchart/' + p.slug),
     ...fc.map(e => `/flowcharts/tft-pro-flowchart/${e.pro}/${e.slug}`)];
   return pages.flatMap(p => [{file: file(p), fcp: p}, {file: file(p) + '-en', fcp: '/en' + p}]);

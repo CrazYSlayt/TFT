@@ -160,6 +160,7 @@ function flowcharts(){
     const live = JSON.parse(sets.slice(sets.indexOf('['), sets.lastIndexOf(']') + 1)).find(s => s.status === 'live');
     const w = {}; new Function('window', fs.readFileSync(path.join(process.cwd(), 'data', 'flowcharts-pro.js'), 'utf8'))(w);
     const fc = (w.TFT_PRO_FC || []).filter(e => !e.set || !live || e.set === live.set), pros = new Set((w.TFT_PROS || []).map(p => p.slug));
+    if ((w.TFT_MATCH_FC || []).some(e => !e.set || !live || e.set === live.set)) out.push('/flowcharts/tft-match-flowchart');   // mein Patch-Read, sobald einer da ist
     [...new Set(fc.map(e => e.pro))].filter(p => pros.has(p)).forEach(p => { const l = fc.filter(e => e.pro === p);
       out.push(...(l.length >= 2 ? ['/flowcharts/tft-pro-flowchart/' + p] : []), ...l.map(e => `/flowcharts/tft-pro-flowchart/${p}/${e.slug}`)); });
   } catch (e) {}
