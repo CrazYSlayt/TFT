@@ -110,19 +110,19 @@ window.TFT_ARTICLES = [
   body:[
     {k:'lead', h:'In TFT Ranked gibt es zwei Zahlen: die <b>LP</b>, die du siehst, und die <b>MMR</b>, die du nicht siehst. Die versteckte MMR entscheidet, gegen wen du spielst und wie viele LP du pro Partie bekommst oder verlierst. Hier steht, wie beides zusammenhängt und wie du deine MMR nach oben bringst.'},
     {k:'h', id:'start', t:'TFT LP und MMR: das Wichtigste in Kürze'},
-    {k:'stats', l:[['LP', 'sichtbar – 100 pro Division', 'p'], ['MMR', 'versteckt – deine echte Spielstärke', 'g'], ['Top 4', 'verliert nie LP', 'p'], ['Platz 5–8', 'gewinnt nie LP', 'g']]},
+    {k:'stats', l:[['LP', 'sichtbar – 100 pro Division', 'p'], ['MMR', 'versteckt – deine echte Spielstärke', 'g'], ['Top 4', 'verliert nie LP', 'p'], ['Bot 4', 'gewinnt nie LP', 'g']]},
     {k:'vote', id:'er-lp-mmr', q:'Wie sehen deine LP gerade aus?', o:[['mehr', '📈', 'Ich bekomme mehr LP, als ich verliere'], ['gleich', '⚖️', 'Ungefähr gleich viel'], ['weniger', '📉', 'Ich verliere mehr, als ich bekomme'], ['egal', '🤷', 'Hab ich nie drauf geachtet']]},
     {k:'h', id:'unterschied', t:'Was ist der Unterschied zwischen LP und MMR in TFT?'},
     {k:'p', h:'<b>LP</b> (League Points) sind die Punkte, die du nach jeder Ranked-Partie siehst. Mit 100 LP steigst du eine Division auf, ab Meister zählen nur noch die LP. Die <b>MMR</b> (Matchmaking Rating) ist eine versteckte Zahl für deine Spielstärke. Nach ihr sucht das Spiel deine Gegner – und an ihr misst es, wie viele LP du pro Platzierung bekommst.'},
     {k:'cmp', l:[
-      {t:'LP – das siehst du', c:'p', l:['Steht unter deinem Rang', '100 LP pro Division, keine Promo-Serien', 'Platz 1–4 bringt LP, Platz 5–8 kostet LP', 'Fängt mit jedem Set bei null an']},
+      {t:'LP – das siehst du', c:'p', l:['Steht unter deinem Rang', '100 LP pro Division, keine Promo-Serien', 'Top 4 bringt LP, Bot 4 kostet LP', 'Fängt mit jedem Set bei null an']},
       {t:'MMR – das sieht nur das Spiel', c:'g', l:['Nirgends im Client sichtbar', 'Bestimmt, gegen wen du spielst', 'Bestimmt, wie viele LP du bekommst und verlierst', 'Wird zum neuen Set nur Richtung Mitte gezogen']}]},
     {k:'h', id:'hidden', t:'Was ist Hidden MMR in TFT?'},
     {k:'p', h:'„Hidden MMR“ ist einfach die MMR – „hidden“, weil Riot sie nicht anzeigt. Sie steigt, wenn du besser abschneidest, als das Spiel nach deiner Lobby erwartet hat, und sie sinkt, wenn du schlechter abschneidest. Dein Rang läuft ihr hinterher: Die LP ziehen deinen sichtbaren Rang Schritt für Schritt dorthin, wo deine MMR schon steht.'},
     {k:'flow', l:[['Partie', 'du landest z. B. auf Platz 2'], ['MMR', 'steigt – stärker, wenn die Lobby stark war'], ['LP', 'Plus oder Minus je nach Platz, Höhe je nach MMR'], ['Rang', 'wandert mit der Zeit zur MMR']]},
     {k:'h', id:'lp-schwankt', t:'Warum bekommst du in TFT mal mehr, mal weniger LP?'},
     {k:'p', h:'Ob du LP bekommst oder verlierst, entscheidet allein dein Platz: Mit Platz 4 oder besser verlierst du nie LP, mit Platz 5 oder schlechter gewinnst du nie welche. <b>Wie viele</b> es sind, entscheidet deine MMR im Vergleich zu deinem Rang. Im Normalfall sind es etwa +40 LP für Platz 1 bis −40 LP für Platz 8 – die ganze Tabelle steht auf unserer Seite zu den <a class="art-a" href="/ranks">TFT Rängen</a>.'},
-    {k:'table', head:['Deine MMR …', 'LP für die Top 4', 'LP-Verlust Platz 5–8', 'Deine Gegner'], rows:[
+    {k:'table', head:['Deine MMR …', 'LP für die Top 4', 'LP-Verlust in den Bot 4', 'Deine Gegner'], rows:[
       ['<b>höher als dein Rang</b>', 'mehr als normal', 'weniger als normal', 'eher höher gerankt als du'],
       ['<b>passt zu deinem Rang</b>', 'normal', 'normal', 'etwa dein Rang'],
       ['<b>tiefer als dein Rang</b>', 'weniger als normal', 'mehr als normal', 'eher tiefer gerankt als du']]},
@@ -143,8 +143,6 @@ window.TFT_ARTICLES = [
     {k:'p', h:'Ja, aber nur um eine Division. Ein Abstieg passiert, wenn du auf 0 LP stehst und deine MMR zu tief für deine Division ist. Von Eisen bis Meister fällst du dabei nie in einen tieferen Rang – nur innerhalb des Rangs, etwa von Gold I auf Gold II. In Großmeister und Challenger kannst du auch ganz absteigen.'},
     {k:'ranks', on:['grandmaster', 'challenger'], cap:'Von Eisen bis Meister schützt dich der Rang selbst – nur in Großmeister und Challenger kannst du einen ganzen Rang verlieren.'},
     {k:'p', h:'Zum Start jedes Sets bekommt die MMR einen <b>Soft Reset</b>: Sie wird ein Stück Richtung Mitte gezogen, aber nicht gelöscht. Was das für deine Platzierungsspiele heißt, steht im Artikel zum <a class="art-a" href="/tft-erklaert/tft-ranked-reset">TFT Ranked-Reset</a>.'},
-    {k:'h4', t:'TFT Duo ab Meister: die 400-LP-Grenze'},
-    {k:'p', h:'Ab Meister kannst du weiter allein in Ranked spielen. Willst du mit jemandem zusammen spielen, geht das ab Meister nur noch als Duo – und ihr dürft höchstens <b>400 LP</b> auseinanderliegen.'},
     {k:'h', id:'tipps', t:'Tipps für LP und MMR in TFT'},
     {k:'rules', t:'Meine Regeln für LP und MMR', l:['Schau nicht auf einzelne Partien, sondern auf deine LP-Bilanz über zehn Spiele.', 'Platz 4 ist kein schlechtes Ergebnis – dauerhaft Top 4 bringt dich hoch.', 'Kämpf in jeder schlechten Partie um jeden Platz: Platz 6 statt 8 zählt.', 'Nach zwei, drei schlechten Partien Pause – mindestens eine halbe Stunde.']},
     {k:'next', href:'/ranks', ic:'ranks', t:'TFT Ränge', d:'LP pro Platzierung, Verteilung und Tipps für jeden Rang.'},
@@ -156,7 +154,8 @@ window.TFT_ARTICLES = [
       ['Kann man seine MMR in TFT sehen?', 'Nein. Riot zeigt sie nicht an. Du erkennst sie nur an deinen LP-Gewinnen und -Verlusten und am Rang deiner Gegner.'],
       ['Warum bekomme ich in TFT so wenig LP?', 'Deine MMR liegt wahrscheinlich unter deinem Rang. Dann sind Gewinne klein und Verluste groß – bis konstante Top-4-Platzierungen deine MMR wieder hochziehen.'],
       ['Verliert man in TFT mit Platz 4 LP?', 'Nein. Mit Platz 4 oder besser verlierst du nie LP, mit Platz 5 oder schlechter gewinnst du nie welche.'],
-      ['Wird die MMR in TFT zum neuen Set zurückgesetzt?', 'Nur zum Teil. Sie bekommt einen Soft Reset und wird ein Stück Richtung Mitte gezogen.']]}
+      ['Wird die MMR in TFT zum neuen Set zurückgesetzt?', 'Nur zum Teil. Sie bekommt einen Soft Reset und wird ein Stück Richtung Mitte gezogen.'],
+      ['Gibt es ein LP-Limit, um in TFT Ranked mit jemandem zu queuen?', 'Ab Meister könnt ihr nur noch zu zweit queuen, und ihr dürft höchstens 400 LP auseinanderliegen. Für Double Up gilt das nicht – dort spielt ihr als Paar, egal wie hoch ihr steht.']]}
   ],
   te:'TFT LP & MMR', dEn:'Visible rank, hidden skill rating and why you sometimes gain more LP and sometimes less.',
   en:{crumb:'LP & MMR', title:'TFT LP & MMR: How Hidden MMR Works',
@@ -165,19 +164,19 @@ window.TFT_ARTICLES = [
     body:[
       {k:'lead', h:'TFT ranked has two numbers: the <b>LP</b> you see and the <b>MMR</b> you don\'t. Your hidden MMR decides who you play against and how many LP you gain or lose each game. Here is how the two fit together and how to raise your MMR.'},
       {k:'h', id:'start', t:'TFT LP and MMR: the key points'},
-      {k:'stats', l:[['LP', 'visible – 100 per division', 'p'], ['MMR', 'hidden – your real skill', 'g'], ['Top 4', 'never loses LP', 'p'], ['5th–8th', 'never gains LP', 'g']]},
+      {k:'stats', l:[['LP', 'visible – 100 per division', 'p'], ['MMR', 'hidden – your real skill', 'g'], ['Top 4', 'never loses LP', 'p'], ['Bot 4', 'never gains LP', 'g']]},
       {k:'vote', id:'er-lp-mmr', q:'How do your LP look right now?', o:[['mehr', '📈', 'I gain more LP than I lose'], ['gleich', '⚖️', 'About the same'], ['weniger', '📉', 'I lose more than I gain'], ['egal', '🤷', 'Never paid attention']]},
       {k:'h', id:'unterschied', t:'What is the difference between LP and MMR in TFT?'},
       {k:'p', h:'<b>LP</b> (League Points) are the points you see after every ranked game. At 100 LP you move up a division; from Master on only LP count. <b>MMR</b> (matchmaking rating) is a hidden number for your skill. The game uses it to find your opponents – and to decide how many LP each placement gives you.'},
       {k:'cmp', l:[
-        {t:'LP – what you see', c:'p', l:['Shown under your rank', '100 LP per division, no promo series', '1st–4th gains LP, 5th–8th loses LP', 'Starts at zero every set']},
+        {t:'LP – what you see', c:'p', l:['Shown under your rank', '100 LP per division, no promo series', 'Top 4 gains LP, bot 4 loses LP', 'Starts at zero every set']},
         {t:'MMR – only the game sees it', c:'g', l:['Not shown anywhere in the client', 'Decides who you play against', 'Decides how many LP you gain and lose', 'Only pulled towards the middle each new set']}]},
       {k:'h', id:'hidden', t:'What is hidden MMR in TFT?'},
       {k:'p', h:'"Hidden MMR" is simply your MMR – hidden because Riot doesn\'t show it. It rises when you do better than the game expected from your lobby and drops when you do worse. Your rank follows it: LP pull your visible rank step by step to where your MMR already is.'},
       {k:'flow', l:[['Game', 'you finish 2nd, for example'], ['MMR', 'rises – more if the lobby was strong'], ['LP', 'plus or minus by placement, size by MMR'], ['Rank', 'moves towards your MMR over time']]},
       {k:'h', id:'lp-schwankt', t:'Why do you gain more or fewer LP in TFT?'},
       {k:'p', h:'Whether you gain or lose LP depends only on your placement: 4th or better never loses LP, 5th or worse never gains any. <b>How many</b> depends on your MMR compared to your rank. Normally it is about +40 LP for 1st down to −40 LP for 8th – the full table is on our <a class="art-a" href="/ranks">TFT ranks</a> page.'},
-      {k:'table', head:['Your MMR is …', 'LP for top 4', 'LP lost on 5th–8th', 'Your opponents'], rows:[
+      {k:'table', head:['Your MMR is …', 'LP for top 4', 'LP lost in bot 4', 'Your opponents'], rows:[
         ['<b>higher than your rank</b>', 'more than normal', 'less than normal', 'often ranked higher than you'],
         ['<b>right for your rank</b>', 'normal', 'normal', 'about your rank'],
         ['<b>lower than your rank</b>', 'less than normal', 'more than normal', 'often ranked lower than you']]},
@@ -198,8 +197,6 @@ window.TFT_ARTICLES = [
       {k:'p', h:'Yes, but only by one division. You demote when you are at 0 LP and your MMR is too low for your division. From Iron to Master you never drop to a lower tier – only within it, for example from Gold I to Gold II. In Grandmaster and Challenger you can lose the whole tier.'},
       {k:'ranks', on:['grandmaster', 'challenger'], cap:'From Iron to Master the tier itself protects you – only in Grandmaster and Challenger can you lose a whole tier.'},
       {k:'p', h:'At the start of every set your MMR gets a <b>soft reset</b>: it is pulled a bit towards the middle, but not wiped. What that means for your placement games is in our article on the <a class="art-a" href="/tft-erklaert/tft-ranked-reset">TFT ranked reset</a>.'},
-      {k:'h4', t:'TFT duo from Master: the 400 LP limit'},
-      {k:'p', h:'From Master on you can still play ranked solo. If you want to queue with someone, from Master that only works as a duo – and the two of you can be at most <b>400 LP</b> apart.'},
       {k:'h', id:'tipps', t:'Tips for LP and MMR in TFT'},
       {k:'rules', t:'My rules for LP and MMR', l:['Don\'t look at single games, look at your LP balance over ten games.', '4th place is not a bad result – a steady top 4 gets you up.', 'Fight for every place in bad games: 6th instead of 8th counts.', 'After two or three bad games take a break – at least half an hour.']},
       {k:'next', href:'/ranks', ic:'ranks', t:'TFT Ranks', d:'LP per placement, distribution and tips for every rank.'},
@@ -211,7 +208,8 @@ window.TFT_ARTICLES = [
         ['Can you see your MMR in TFT?', 'No. Riot doesn\'t show it. You can only read it from your LP gains and losses and from your opponents\' ranks.'],
         ['Why do I get so few LP in TFT?', 'Your MMR is probably below your rank. Then gains are small and losses big – until a steady top 4 pulls your MMR back up.'],
         ['Do you lose LP for 4th place in TFT?', 'No. 4th or better never loses LP, 5th or worse never gains any.'],
-        ['Is MMR reset with a new TFT set?', 'Only partly. It gets a soft reset and is pulled a bit towards the middle.']]}
+        ['Is MMR reset with a new TFT set?', 'Only partly. It gets a soft reset and is pulled a bit towards the middle.'],
+        ['Is there an LP limit to queue ranked with someone in TFT?', 'From Master on you can only queue as a pair, and the two of you can be at most 400 LP apart. This does not apply to Double Up – there you play as a pair no matter how high you climb.']]}
     ]}
 },
 {key:'gold-zinsen', slug:'tft-gold-zinsen', t:'TFT Gold, Zinsen & Serien', d:'Woher dein Gold kommt und welche Regeln dein Einkommen bestimmen.'},
