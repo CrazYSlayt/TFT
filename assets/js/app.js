@@ -8845,7 +8845,7 @@ function mfHTML(e){
   const T = ['S','A','B','C','D'], hold = t => ['1','2','3'].flatMap(k=>(HOLD_TL[k] || {})[t] || []);
   const row = f => { const k = f.comp, x = C[k] || {}, c = cp(k), v = x.var, vc = v && compBySlug[v.slug];
     return `<div class="mf-r">
-      <div class="pf-op mf-op"><div class="pf-top"><b>${esc(pfL(f.name))}</b><span class="mf-k">Opener</span></div>${pfUnits(f.units)}${its(f.its)}<p>${esc(pfL(f.txt))}</p></div>${arr}
+      <div class="pf-op mf-op"><div class="pf-top"><b>${esc(pfL(f.name))}</b><span class="mf-k">Opener</span></div>${pfUnits(f.units)}${its(f.its)}<p>${esc(pfL(f.txt))}</p>${(f.also || []).length ? `<div class="mf-also"><span>${L('Oder in', 'Or into')}</span>${f.also.map(a=>{ const ac = cp(a); return ac ? `<a class="pf-chip" href="#mf-${e.id}-${a}" data-pf-go="mf-${e.id}-${a}"><img src="${champImg(ac.carry)}" alt="" data-ttc="${esc(ac.carry)}" width="30" height="30" loading="lazy"><span><b>${esc(ac.name)}</b></span></a>` : ''; }).join('')}</div>` : ''}</div>${arr}
       <div class="pf-comp mf-comp" id="mf-${e.id}-${k}"><div class="pf-top">${c && c.carry ? `<span class="mf-cu">${pfUnit(c.carry, ((x.items && x.items[c.carry]) || (c.board.find(b=>b.u === c.carry) || {}).i || []).slice(0, 3))}</span>` : ''}<b>${esc(cName(k))}</b>${c ? `<span class="pf-tag">${tierSub(c)}</span>` : ''}</div>
         ${c && c.board && c.board.length ? `<div class="mf-board">${boardHTML(c)}</div>` : ''}
         ${c ? `<a class="mf-tl" href="${withLang(compHref(c))}">${L('Comp in der Tierlist', 'Comp in the tierlist')} ›</a>` : ''}</div>${arr}
