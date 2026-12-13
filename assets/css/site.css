@@ -1725,7 +1725,12 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mf-heads{margin:0 0 8px;font:700 .8rem var(--ff-body,inherit);text-transform:uppercase;letter-spacing:.14em;color:var(--faint,#7b8aa3)}
 .mf-flow{display:flex;flex-direction:column;gap:14px}
 .mf-r{align-items:stretch;padding:12px;border-radius:16px;border:1px solid rgba(94,234,212,.16);background:rgba(4,16,26,.45)}
-.mf-r>.pf-op,.mf-r>.pf-comp,.mf-r>.pf-card{align-self:start;box-sizing:border-box}
+.mf-r>.pf-op,.mf-r>.pf-comp,.mf-r>.pf-card,.mf-r>.mf-ops{align-self:start;box-sizing:border-box}
+.mf-ops{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* Tier-Vermerk über den Comp-Reihen (S-Tier-Comps zuerst) */
+.mf-tierh{display:flex;align-items:center;gap:10px;margin:10px 0 -2px;font:900 italic 1.05rem/1 var(--ff-head,inherit);text-transform:uppercase;letter-spacing:.04em;color:var(--tc);padding-right:.3em}
+.mf-tierh b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--tc) 20%,transparent);font-size:1.3rem;padding-right:.1em}
+.mf-tierh::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 50%,transparent),transparent)}
 .mf-ar{display:flex;align-items:center;justify-content:center;color:var(--accent,#3ee0d0)}
 .mf-ar svg{width:26px;height:26px}
 .mf-k{font-size:.72rem;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}

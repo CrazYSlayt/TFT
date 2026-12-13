@@ -8843,9 +8843,11 @@ function mfHTML(e){
   const its = l => l && l.length ? `<div class="pf-its mf-its">${l.map(n=>{ const it = findItem(n); return it ? `<span class="pf-it"><img src="${it.img}" alt="" data-tti="${esc(it.id)}" width="36" height="36" loading="lazy"><small>${esc(EN ? it.en : it.de)}</small></span>` : ''; }).join('')}</div>` : '';
   const arr = `<div class="mf-ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>`;
   const T = ['S','A','B','C','D'], hold = t => ['1','2','3'].flatMap(k=>(HOLD_TL[k] || {})[t] || []);
-  const row = f => { const k = f.comp, x = C[k] || {}, c = cp(k), v = x.var, vc = v && compBySlug[v.slug];
+  // je Comp eine Reihe: alle Opener, die in diese Comp gehen → Comp → Cap. Sortiert nach Tier unserer Tierlist (S oben), „Oder in“ = weitere Comps aus dem Opener
+  const opCard = f => `<div class="pf-op mf-op"><div class="pf-top"><b>${esc(pfL(f.name))}</b><span class="mf-k">Opener</span></div>${pfUnits(f.units)}${its(f.its)}<p>${esc(pfL(f.txt))}</p>${(f.also || []).length ? `<div class="mf-also"><span>${L('Oder in', 'Or into')}</span>${f.also.map(a=>{ const ac = cp(a); return ac ? `<a class="pf-chip" href="#mf-${e.id}-${a}" data-pf-go="mf-${e.id}-${a}"><img src="${champImg(ac.carry)}" alt="" data-ttc="${esc(ac.carry)}" width="30" height="30" loading="lazy"><span><b>${esc(ac.name)}</b></span></a>` : ''; }).join('')}</div>` : ''}</div>`;
+  const row = k => { const x = C[k] || {}, c = cp(k), v = x.var, vc = v && compBySlug[v.slug];
     return `<div class="mf-r">
-      <div class="pf-op mf-op"><div class="pf-top"><b>${esc(pfL(f.name))}</b><span class="mf-k">Opener</span></div>${pfUnits(f.units)}${its(f.its)}<p>${esc(pfL(f.txt))}</p>${(f.also || []).length ? `<div class="mf-also"><span>${L('Oder in', 'Or into')}</span>${f.also.map(a=>{ const ac = cp(a); return ac ? `<a class="pf-chip" href="#mf-${e.id}-${a}" data-pf-go="mf-${e.id}-${a}"><img src="${champImg(ac.carry)}" alt="" data-ttc="${esc(ac.carry)}" width="30" height="30" loading="lazy"><span><b>${esc(ac.name)}</b></span></a>` : ''; }).join('')}</div>` : ''}</div>${arr}
+      <div class="mf-ops">${e.flows.filter(f=>f.comp === k).map(opCard).join('')}</div>${arr}
       <div class="pf-comp mf-comp" id="mf-${e.id}-${k}"><div class="pf-top">${c && c.carry ? `<span class="mf-cu">${pfUnit(c.carry, ((x.items && x.items[c.carry]) || (c.board.find(b=>b.u === c.carry) || {}).i || []).slice(0, 3))}</span>` : ''}<b>${esc(cName(k))}</b>${c ? `<span class="pf-tag">${tierSub(c)}</span>` : ''}</div>
         ${c && c.board && c.board.length ? `<div class="mf-board">${boardHTML(c)}</div>` : ''}
         ${c ? `<a class="mf-tl" href="${withLang(compHref(c))}">${L('Comp in der Tierlist', 'Comp in the tierlist')} ›</a>` : ''}</div>${arr}
@@ -8868,7 +8870,9 @@ function mfHTML(e){
     <div class="pf-tl mf-holds">${T.filter(t=>hold(t).length).map(t=>`<div class="pf-tlr${'CD'.includes(t) ? ' mf-off' : ''}" style="--tc:${TIER_COL[t]}"><b>${t}</b>${pfUnits(hold(t))}<span class="mf-hk">${'SA'.includes(t) ? L('fast immer halten', 'almost always hold') : 'CD'.includes(t) ? L('fast nie halten', 'almost never hold') : L('je nach Lage', 'depends')}</span></div>`).join('')}</div>` : ''}
     <h2 class="pf-h">${L('Mein TFT Flowchart: Opener, Comp und Cap', 'My TFT flowchart: opener, comp and cap')}</h2>
     <div class="mf-heads" aria-hidden="true"><span>Opener</span><i></i><span>Comp</span><i></i><span>${L('Cap und Anmerkungen', 'Cap and notes')}</span></div>
-    <div class="mf-flow">${e.flows.map(row).join('')}</div>
+    <div class="mf-flow">${(()=>{ const TO = 'SABCDX', tierOf = k => (cp(k) || {}).tier || 'X';
+      const keys = Object.keys(C).filter(k=>e.flows.some(f=>f.comp === k)).sort((a, b)=>TO.indexOf(tierOf(a)) - TO.indexOf(tierOf(b)));
+      return keys.map((k, i)=>{ const t = tierOf(k); return (i && tierOf(keys[i - 1]) === t ? '' : `<div class="mf-tierh" style="--tc:${TIER_COL[t] || '#7b8aa3'}"><b>${t !== 'X' ? t : '–'}</b>${t !== 'X' ? L(`${t}-Tier-Comps`, `${t}-tier comps`) : L('Weitere Comps', 'More comps')}</div>`) + row(k); }).join(''); })()}</div>
     ${e.tip ? `<div class="pf-card mf-tip"><div class="pf-top"><b>${L('Tipp für AD-Opener', 'Tip for AD openers')}</b></div>${pfUnits(e.tip.units, e.tip.items)}<p>${esc(pfL(e.tip.txt))}</p></div>` : ''}
     ${e.avoid && e.avoid.length ? `<h2 class="pf-h">${L('Was ich in TFT meide', 'What I avoid in TFT')}</h2>
     <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b></div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p></div>`).join('')}</div>` : ''}
