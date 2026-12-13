@@ -9713,7 +9713,7 @@ function h1Sync(){
 // Aufrufe der Tools (api/clicks.js): Öffnen eines Tools zählt einmal pro Browser-Sitzung; die Übersicht /tools zeigt
 // unter jeder Kachel einen Blitz mit der Zahl. Ohne Zahl (Speicher nicht verbunden, lokal) bleibt dort „Neu“ stehen.
 // Orangener Blitz = Aufrufe gesamt, blauer Blitz = Aufrufe heute. Mit Zahlen wandern die 3 Tools mit den meisten
-// Aufrufen heute (bei Gleichstand: gesamt) in den Hot-Bereich oben, alle übrigen stehen darunter nach Aufrufen gesamt sortiert.
+// Aufrufen gesamt (bei Gleichstand: heute) in den Hot-Bereich oben, alle übrigen stehen darunter nach Aufrufen gesamt sortiert.
 const TC_BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6.2L9.5 22l9-11.5h-6.2z" fill="currentColor"/></svg>';
 // Hot-Überschrift / „Alle Tools“ nur zeigen, wenn darunter noch eine Kachel sichtbar ist (Suche)
 function tcSecSync(){
@@ -9741,7 +9741,7 @@ function tcHits(){
     const g = $('#tcAll'), hotG = $('#tcHot .tc-grid'); if(!g || !hotG) return;
     const items = [...g.children, ...hotG.children].filter(x=>x.classList.contains('tc-item'));
     const total = x => c[key(x)] || 0, day = x => td[key(x)] || 0;
-    items.sort((a, b)=>day(b) - day(a) || total(b) - total(a)).slice(0, 3).forEach(x=>hotG.appendChild(x));
+    items.sort((a, b)=>total(b) - total(a) || day(b) - day(a)).slice(0, 3).forEach(x=>hotG.appendChild(x));
     items.filter(x=>x.parentNode === g).sort((a, b)=>total(b) - total(a)).forEach(x=>g.appendChild(x));
     $('#tcHot').dataset.on = '1'; $('#tcHot').hidden = false; $('#tcAllH').hidden = false; tcSecSync();
   }).catch(()=>{ tcHitsLoaded = false; });

@@ -134,9 +134,9 @@ const sBuff = (u, k) => { let v = 0; for(const b of u.buffs) if(b.k===k && b.end
 const sDeb = (u, k) => { let v = 0; for(const b of u.debs) if(b.k===k && b.end > SS.t && b.v > v) v = b.v; return v; };
 function sAD(u){ return u.ad0 * Math.max(0, 1 + u.adP + sBuff(u, 'adP')); }
 function sAP(u){ return u.ap + sBuff(u, 'ap'); }
-function sAS(u){ const a = u.as0 * (1 + u.asP + sBuff(u, 'asP')) * (1 - sDeb(u, 'slow')) * (SS.t >= SIM_OT ? Math.pow(1.1, sOtN()) : 1); return Math.min(5, Math.max(0.2, a)); }
-function sAR(u){ return (u.ar + sBuff(u, 'ar') + (u.gargRes||0) + (u.monoRes||0)) * (1 - sDeb(u, 'sunder')); }
-function sMR(u){ return (u.mr + sBuff(u, 'mr') + (u.gargRes||0) + (u.monoRes||0)) * (1 - sDeb(u, 'shred')); }
+function sAS(u){ const a = u.as0 * (u.asLock ? 1 : 1 + u.asP + sBuff(u, 'asP')) * (1 - sDeb(u, 'slow')) * (SS.t >= SIM_OT ? Math.pow(1.1, sOtN()) : 1); return Math.min(5, Math.max(0.2, a)); }
+function sAR(u){ return (u.ar + sBuff(u, 'ar') + (u.gargRes||0) + (u.monoRes||0) + (u.teamRes||0)) * (1 - sDeb(u, 'sunder')); }
+function sMR(u){ return (u.mr + sBuff(u, 'mr') + (u.gargRes||0) + (u.monoRes||0) + (u.teamRes||0)) * (1 - sDeb(u, 'shred')); }
 const sAlive = side => SS.units.filter(u=>u.alive && u.side===side);
 const sTargetable = e => e.alive && e.untarget <= SS.t;
 const sEnemiesNear = (u, cell, r) => SS.units.filter(e=>e.alive && e.side!==u.side && SIM_GRID.D[cell][e.cell] <= r);
@@ -154,6 +154,7 @@ function sShield(src, tgt, v, dur, label, onBreak){
   v *= sOtRed();
   tgt.shields.push({v, end:SS.t + dur, onBreak});
   if(src) src.shielded += v;
+  tgt.recv = (tgt.recv||0) + v;
   if(label) sLog('shield', {s:tgt.id, txt:L(`${sName(tgt)} erhält ${Math.round(v)} Schild (${label})`, `${sName(tgt)} gains ${Math.round(v)} shield (${label})`)});
 }
 function sHeal(src, tgt, v){
@@ -161,6 +162,7 @@ function sHeal(src, tgt, v){
   v *= (1 - sDeb(tgt, 'wound')) * sOtRed();
   const h = Math.min(v, tgt.maxHp - tgt.hp);
   tgt.hp += h; if(src) src.healed += h;
+  tgt.recv = (tgt.recv||0) + h;
   return h;
 }
 function sStun(src, tgt, dur){
@@ -174,18 +176,22 @@ function sDamage(src, tgt, raw, type, o){
   if(!tgt.alive || raw <= 0 || tgt.invuln > SS.t) return 0;
   let dmg = raw, crit = false;
   if(src && o.canCrit && SS.rng() < Math.min(1, src.crit + sBuff(src, 'crit'))){ dmg *= src.critD; crit = true; }
-  if(src && !o.dot){ let amp = 1 + src.amp + sBuff(src, 'amp'); for(const f of src.on.amp) amp += f(tgt, type, o); dmg *= amp; }
+  if(src && !o.dot){ let amp = 1 + src.amp + sBuff(src, 'amp') - sDeb(src, 'weak') + sDeb(tgt, 'vuln'); for(const f of src.on.amp) amp += f(tgt, type, o); dmg *= amp; }
+  if(src && sDeb(src, 'capt') && SS.team[1 - src.side].classical) dmg *= 0.9;   // Classical: Gefesselte verursachen 10 % weniger Schaden
   dmg *= sOtDmg();
   const pre = dmg;
-  if(type==='phys') dmg *= 100 / (100 + Math.max(0, sAR(tgt)));
-  else if(type==='magic') dmg *= 100 / (100 + Math.max(0, sMR(tgt)));
+  if(type==='phys') dmg *= 100 / (100 + Math.max(0, sAR(tgt) * (1 - (o.arPen||0))));
+  else if(type==='magic') dmg *= 100 / (100 + Math.max(0, sMR(tgt) * (1 - (o.mrPen||0))));
   if(type!=='true'){
     let m = 1;
     for(const x of tgt.dr) m *= 1 - (typeof x==='function' ? x() : x);
     for(const b of tgt.buffs) if(b.k==='dr' && b.end > SS.t) m *= 1 - b.v;
     if(o.atk) m *= tgt.atkTaken;
+    if(o.ab && tgt.abRed) m *= 1 - tgt.abRed;
     dmg *= m;
   }
+  if(tgt.flatRed && !o.dot) dmg = Math.max(0, dmg - tgt.flatRed);   // Kennen: fester Abzug von jedem Treffer
+  if(tgt.link && tgt.link.alive && dmg > 0){ const r = dmg * 0.7; dmg -= r; sDamage(src, tgt.link, r, 'true', {dot:true, noHooks:true}); }   // R&B: Mel → Rell
   if(tgt.role === 'tank' && tgt.maxMana > 5 && tgt.manaLock <= SS.t && tgt.stunEnd <= SS.t) tgt.mana = Math.min(tgt.maxMana, tgt.mana + Math.min(42.5, pre*0.01 + dmg*0.03));
   let rest = dmg;
   if(tgt.shields.length){
@@ -200,13 +206,19 @@ function sDamage(src, tgt, raw, type, o){
   if(src && src.alive && loss > 0){ const ov = src.omni + sBuff(src, 'omni'); if(ov > 0) sHeal(src, src, loss * ov); }
   if(src && !o.noHooks) for(const f of src.on.hit) f(tgt, dmg, type, o, crit);
   if(!o.noHooks) for(const f of tgt.on.hurt) f(src, dmg, type, o);
-  if(tgt.hp <= 0.5) sDie(tgt, src);
-  else for(const l of tgt.on.low) if(!l.done && tgt.hp / tgt.maxHp < l.p){ l.done = true; l.f(); }
+  // Pentakill: die ersten Gegner unter 10 % Leben werden hingerichtet
+  if(tgt.alive && tgt.hp > 0.5 && tgt.hp / tgt.maxHp < 0.1 && !tgt.plant && SS.team[1 - tgt.side].pk > 0){
+    SS.team[1 - tgt.side].pk--; sLog('proc', {s:src ? src.id : -1, d:tgt.id, txt:L(`Pentakill richtet ${sName(tgt)} hin`, `Pentakill executes ${sName(tgt)}`)}); sDie(tgt, src); }
+  if(tgt.alive){
+    if(tgt.hp <= 0.5) sDie(tgt, src);
+    else for(const l of tgt.on.low) if(!l.done && tgt.hp / tgt.maxHp < l.p){ l.done = true; l.f(); }
+  }
   if(o.sum) o.sum.v += dmg;
   return dmg;
 }
 function sDie(u, killer){
   if(!u.alive) return;
+  if(u.revive){ const f = u.revive; u.revive = null; if(f()) return; }   // z. B. Olaf
   u.hp = 0; u.alive = false; u.deathT = SS.t; u.st = 'dead';
   if(SS.occ[u.cell]===u.id) SS.occ[u.cell] = -1;
   sLog('death', {s:u.id, txt:L(`${sName(u)} wurde besiegt${killer && killer!==u ? ' von ' + sName(killer) : ''}`, `${sName(u)} was defeated${killer && killer!==u ? ' by ' + sName(killer) : ''}`)});
@@ -283,7 +295,9 @@ function sAttack(u, tg){
   for(const f of u.on.atk) f(tg);
   sLog('atk', {s:u.id, d:tg.id, r:u.range > 1 ? 1 : 0});
   const sp = u.spec, ad = sAD(u);
-  if(sp.counter && u.attacks % sp.counter===0){
+  if(u.empAtk && u.empAtk.n > 0){ const e = u.empAtk; e.n--; if(!e.n){ u.empAtk = null; if(e.b) e.b.end = SS.t; } e.f(tg); }   // verstärkte/ersetzte Angriffe (Set 19)
+  else if(u.atkRep && u.atkRep(tg)){}
+  else if(sp.counter && u.attacks % sp.counter===0){
     const sum = {v:0}; sDamage(u, tg, simPow(u) * 0.6, sp.dt, {ab:true, canCrit:u.prec, sum});
     sLog('cast', {s:u.id, d:tg.id, hits:[tg.id], v:Math.round(sum.v), txt:L(`${sName(u)}: ${esc(sp.name || 'Fähigkeit')} trifft ${sName(tg)} für ${Math.round(sum.v)}`, `${sName(u)}: ${esc(sp.name || 'Ability')} hits ${sName(tg)} for ${Math.round(sum.v)}`)});
   } else sDamage(u, tg, ad, 'phys', {atk:true, canCrit:true});
@@ -293,9 +307,26 @@ function sAttack(u, tg){
   if(sp.healOnHit) sHeal(u, u, u.maxHp * 0.02);
   if(u.manaLock <= SS.t && u.maxMana > 5) u.mana = Math.min(u.maxMana, u.mana + u.manaAtk + u.manaOnAtk);   // Mana pro Angriff je Rolle
 }
-function sCast(u, tg){
+function sCast(u, tg, free){
   const sp = u.spec, t = SS.t;
-  u.mana = 0; u.casts++;
+  if(!free) u.mana = 0;
+  u.casts++;
+  if(u.ab19){   // Set 19: Fähigkeit einzeln nach Riots Text
+    const ab = u.ab19, prev = SC;
+    SC = {u, sum:{v:0}, hits:[], main:tg, raw:0, parts:[]};
+    u.castEnd = Math.max(u.castEnd, t + (ab.ct || 0.5)); u.manaLock = Math.max(u.manaLock, u.castEnd);
+    ab.cast(u, tg);
+    const c = SC; SC = prev;
+    if(u.encore && ab.proj && c.raw > 0){   // Encore: ein zusätzliches Projektil mit geringerer Wirkung
+      const e = c.main && c.main.alive ? c.main : sNearest(u, u.cell, 1)[0];
+      if(e){ c.sum.v += sDamage(u, e, c.raw * u.encore, ab.proj, {ab:true, noHooks:true}); c.parts.push(L('Zugabe-Projektil', 'Encore projectile')); }
+    }
+    for(const g of u.on.cast) g();
+    SS.units.forEach(e=>{ if(e.alive && e.side!==u.side && e.ionic && SIM_GRID.D[e.cell][u.cell] <= 2) sDamage(e, u, u.maxMana * e.ionic, 'magic', {noHooks:true}); });
+    const m = c.main || tg, hits = c.hits;
+    sLog('cast', {s:u.id, d:m ? m.id : -1, hits, r:0, c:m ? m.cell : u.cell, v:Math.round(c.sum.v), txt:`${sName(u)} ${L('wirkt', 'casts')} ${esc(sp.name || L('Fähigkeit', 'ability'))}${hits.length ? L(' auf ', ' on ') + hits.slice(0,3).map(id=>sName(SS.units[id])).join(', ') + (hits.length > 3 ? ` +${hits.length-3}` : '') : ''}${c.sum.v ? ` – ${Math.round(c.sum.v)} ${L('Schaden', 'damage')}` : ''}${c.parts.length ? (c.sum.v ? ', ' : ' – ') + c.parts.join(', ') : ''}`});
+    return;
+  }
   u.castEnd = t + sp.ct; u.manaLock = t + sp.ct;
   const sum = {v:0}, hits = [];
   const P = simPow(u), dt = sp.dt, en = sAlive(1 - u.side).filter(sTargetable);
@@ -404,6 +435,8 @@ function sTickDots(){   // alle 0,5 s: Verbrennung, Blutung, Schaden über Zeit
     u.debs = u.debs.filter(b=>b.end > SS.t); u.buffs = u.buffs.filter(b=>b.end > SS.t);
   });
   SS.dots = SS.dots.filter(d=>{ if(d.tgt.alive) sDamage(d.src, d.tgt, d.dps * 0.5, d.type, {dot:true, noHooks:true, ab:true}); return d.end > SS.t + 0.01 && d.tgt.alive; });
+  SS.hots = SS.hots.filter(h=>{ if(h.tgt.alive) sHeal(h.src, h.tgt, h.ps * 0.5); return h.end > SS.t + 0.01 && h.tgt.alive; });
+  SS.zones = SS.zones.filter(z=>{ if(!z.keep && !z.src.alive) return false; z.f(); return z.end > SS.t + 0.01; });
 }
 
 /* ---------- Items, Traits, Augments ---------- */
@@ -592,6 +625,433 @@ const SIM_AUGS = {
   retribution(fx, all){ all.filter(u=>u.items.some(i=>normN(i.en)==='handofjustice')).forEach(u=>{ u.crit += fx.CritChance||0; u.prec = true; }); },
 };
 
+/* ================= SET 19: FÄHIGKEITEN UND TRAITS NACH RIOTS TEXT =================
+   Jede Fähigkeit ist einzeln nachgebaut (Sprünge, Hechtrollen, Hinrichtungen, verstärkte Angriffe, Zonen …).
+   Werte: die @v_…@-Zahlen aus dem Fähigkeitstext in ihrer Reihenfolge – sV(u, i) –, skaliert mit AD/AP wie im Text markiert
+   (normale Werte sind schon mit dem Grund-AD verrechnet → × AD-Bonus, magische × AP/100). Neue Werte per Patch kommen so automatisch mit. */
+const simSet = () => (typeof TFT_DATA!=='undefined' && TFT_DATA.set) || 0;
+function simVals(n){
+  const d = CH_DATA[n] || {}, raw = String((d.ab && (d.ab.dDe || d.ab.d)) || ''), out = [], re = /@v_([0-9p_]+)@/g;
+  let m, last = 0;
+  while((m = re.exec(raw))){ const pre = raw.slice(last, m.index).slice(-40); last = re.lastIndex;
+    out.push({v:m[1].split('_').map(x=>+x.replace('p', '.')), ad:/scaleAD/.test(pre), ap:/scaleAP/.test(pre)}); }
+  return out;
+}
+function sV(u, i){
+  const t = u.vals[i]; if(!t) return 0;
+  const b = +simStarVal(t.v, u.star) || 0, fa = sAD(u) / Math.max(1, u.ad0), fp = sAP(u) / 100;
+  return b * (t.ad && t.ap ? Math.max(fa, fp) : t.ad ? fa : t.ap ? fp : 1);
+}
+const sAbv = (u, k, d) => { const a = ((CH_DATA[u.n] || {}).abv || {})[k]; return a ? +simStarVal(a, u.star) : d; };
+let SC = null;   // laufende Fähigkeit (Summe, Getroffene, Hauptziel)
+function sHit(u, e, v, type, o){
+  if(!e || !e.alive || !(v > 0)) return 0;
+  o = Object.assign({ab:true, canCrit:u.prec}, o || {});
+  if(SC && SC.u===u){ o.sum = SC.sum; if(!SC.hits.includes(e.id)) SC.hits.push(e.id); if(e===SC.main) SC.raw += v; }
+  return sDamage(u, e, v, type, o);
+}
+const sFoes = u => sAlive(1 - u.side).filter(sTargetable);
+const sWithin = (u, cell, r) => sFoes(u).filter(e=>SIM_GRID.D[cell][e.cell] <= r);
+const sNearest = (u, cell, n, list) => sByKey(list || sFoes(u), e=>SIM_GRID.D[cell][e.cell] + simEu(cell, e.cell)/100).slice(0, n);
+const sAllies = u => SS.units.filter(a=>a.alive && a.side===u.side && !a.plant);
+const sTopDealer = u => sByKey(sFoes(u), e=>-(e.dealt.phys + e.dealt.magic + e.dealt.true))[0];
+const sCapt = (u, e, d) => { if(e && e.alive) sDebuff(e, 'capt', 1, d, u); };
+const sDr = (u, v, d) => u.buffs.push({k:'dr', v, end:SS.t + d});
+function sLater(dt, f){ SS.later.push({t:SS.t + dt, f}); }
+function sRunLater(){
+  if(!SS.later.length) return;
+  const due = SS.later.filter(x=>x.t <= SS.t + 1e-9); if(!due.length) return;
+  SS.later = SS.later.filter(x=>x.t > SS.t + 1e-9); due.forEach(x=>x.f());
+}
+function sZone(src, dur, f, keep){ SS.zones.push({src, end:SS.t + dur, f, keep}); }   // f() alle 0,5 s
+function sHot(src, tgt, perSec, dur){ SS.hots.push({src, tgt, ps:perSec, end:SS.t + dur}); }
+function sJumpTo(u, c, txt, dur){
+  if(c == null || c < 0 || c===u.cell) return false;
+  const from = u.cell; sMoveTo(u, c, dur || 0.3, true); u.taunt = null; u.tauntEnd = 0;
+  sLog('jump', {s:u.id, from, to:c, txt}); return true;
+}
+function sJumpNear(u, e, txt, dur){   // auf ein freies Feld neben e (das nächste zu u)
+  if(!e) return false;
+  if(SIM_GRID.D[u.cell][e.cell]===1) return true;
+  return sJumpTo(u, sFreeNear(e.cell, u.cell), txt || L(`${sName(u)} springt zu ${sName(e)}`, `${sName(u)} dashes to ${sName(e)}`), dur);
+}
+function sBehind(u, e){   // freies Feld hinter e (von u aus gesehen)
+  const c = SIM_GRID.NB[e.cell].filter(x=>SS.occ[x]===-1).map(x=>[x, SIM_GRID.D[x][u.cell]*10 + simEu(x, u.cell) + SS.rng()*1e-3]).sort((a,b)=>b[1] - a[1]);
+  return c.length ? c[0][0] : -1;
+}
+function sTumble(u, txt){   // Hechtrolle: ein Feld weiter, Ziel bleibt in Reichweite, möglichst wenig Nahkämpfer daneben
+  const tg = u.tgt, c = SIM_GRID.NB[u.cell].filter(x=>SS.occ[x]===-1 && (!tg || !tg.alive || SIM_GRID.D[x][tg.cell] <= u.range))
+    .map(x=>[x, -sWithin(u, x, 1).length*10 + (tg && tg.alive ? SIM_GRID.D[x][tg.cell] : 0) + SS.rng()*0.5]).sort((a,b)=>b[1] - a[1]);
+  return c.length ? sJumpTo(u, c[0][0], txt || L(`${sName(u)} rollt zur Seite`, `${sName(u)} tumbles`), 0.25) : false;
+}
+function sEmpower(u, n, f, as){
+  if(u.empAtk && u.empAtk.b) u.empAtk.b.end = SS.t;
+  const b = as ? {k:'asP', v:as, end:SS.t + 60} : null; if(b) u.buffs.push(b);
+  u.empAtk = {n, f, b};
+}
+function sSplit(u, list, total, type, o){ if(list.length) list.forEach(e=>sHit(u, e, total / list.length, type, o)); }
+function sSetTgt(u, e){ if(e && u.tgt !== e){ u.tgt = e; u.tgtSince = SS.t; } }
+const sBetween = (u, t) => sFoes(u).filter(e=>SIM_GRID.D[u.cell][e.cell] + SIM_GRID.D[e.cell][t.cell] <= SIM_GRID.D[u.cell][t.cell] + 0.5);
+function sBestLine(u, list){   // Linie (vom Champion aus) durch die meisten Gegner
+  let best = null, bn = -1;
+  for(const e of list){ const n = sLine(u, e, list).length + SS.rng()*0.1; if(n > bn){ bn = n; best = e; } }
+  return best ? sLine(u, best, list) : [];
+}
+function sDecayAS(u, v, dur){ [1, 2, 3].forEach(i=>u.buffs.push({k:'asP', v:v/3, end:SS.t + dur*i/3})); }
+function sAddHp(u, v){ u.maxHp += v; u.hp += v; }
+
+// Fähigkeiten: init(u) = Passive (läuft nach Traits und Items), cast(u, tg) = aktive Fähigkeit, ct = Wirkdauer,
+// noCast = wirkt nie über Mana, proj = Schadensart des Projektils für Encore
+const SIM_AB19 = {
+  'Elise':{cast(u){ if(!u.spider){ u.spider = 1; sAddHp(u, sV(u,0)); SC.parts.push(L('Spinnengestalt', 'spider form')); } else sHeal(u, u, sV(u,2));
+    const e = sTopDealer(u) || u.tgt; if(e){ SC.main = e; sHit(u, e, sV(u,1), 'magic'); sStun(u, e, 1.5); } }},
+  'Gnar':{noCast:1, init(u){ u.atkRep = tg=>{ if(u.attacks % 3) return false; sHit(u, tg, sV(u,0), 'phys', {atk:true}); u.asP += 0.09; return true; }; }},
+  'Katarina':{cast(u, tg){ sWithin(u, u.cell, 1).forEach(e=>{ sHit(u, e, sV(u,0), 'magic'); sCapt(u, e, 8); }); sHit(u, tg, sV(u,1), 'magic'); sCapt(u, tg, 8); }},
+  'Kayn':{init(u){ if(u.hs){ sLow(u, 0.7, ()=>{ u.untarget = SS.t + 1; u.shadow = 1; sLog('proc', {s:u.id, txt:L(`${sName(u)} wird zum Schattenassassinen`, `${sName(u)} becomes the Shadow Assassin`)}); });
+      u.on.hit.push((t, d)=>{ if(u.shadow) sDamage(u, t, d*0.35, 'magic', {noHooks:true}); }); } },
+    cast(u, tg){ sJumpNear(u, tg); sLine(u, tg, sFoes(u)).slice(0, 2).forEach(e=>sHit(u, e, sV(u,0), 'phys')); }},
+  'Kennen':{noCast:1, init(u){ u.flatRed = sV(u,0); sEvery(u, 1, ()=>{ if(u.stunEnd <= SS.t) sWithin(u, u.cell, 1).forEach(e=>sDamage(u, e, sV(u,1), 'magic', {ab:true, noHooks:true})); }); }},
+  'Kobuko':{cast(u){ sHot(u, u, sV(u,0), 8); SC.parts.push(L('Heilung über 8 s', 'healing over 8 s')); }},
+  'Lillia':{cast(u, tg){ sHeal(u, u, sV(u,0)); sWithin(u, tg.cell, 1).forEach(e=>{ sHit(u, e, sV(u,1), 'magic'); sDebuff(e, 'weak', 0.1, 5, u); }); }},
+  'Neeko':{proj:'magic', init(u){ u.on.kill.push(()=>{ if(SC && SC.u===u) u.ap += 1; }); }, cast(u, tg){ for(let i = 0; i < 3 && tg.alive; i++) sHit(u, tg, sV(u,0), 'magic'); }},
+  'Olaf':{noCast:1, init(u){ u.on.atk.push(()=>sHeal(u, u, sV(u,0)));
+    u.revive = ()=>{ u.hp = u.maxHp; u.asP += 1; sLog('proc', {s:u.id, txt:L(`${sName(u)} weigert sich zu sterben: volles Leben, +100 % Angriffstempo`, `${sName(u)} refuses to die: full health, +100% attack speed`)});
+      sEvery(u, 0.5, ()=>{ u.hp -= u.maxHp*0.11; if(u.hp <= 0.5) sDie(u, null); }); return true; }; }},
+  'Sett':{init(u){ u.hpMul = 1.3; if(u.hs) sEvery(u, 4, ()=>sHeal(u, u, u.maxHp*0.04*(2 - u.hp/u.maxHp))); },
+    cast(u, tg){ sHeal(u, u, sV(u,0)); for(let i = 0; i < 2; i++) sHit(u, tg, sAD(u)*1.09, 'phys'); }},
+  'Taric':{cast(u){ sShield(u, u, sV(u,0), 4); const a = sByKey(sAllies(u).filter(a=>a!==u && a.hp < a.maxHp && SIM_GRID.D[a.cell][u.cell] <= 3), a=>a.hp/a.maxHp)[0]; if(a) sShield(u, a, sV(u,0), 4); }},
+  'Varus':{proj:'phys', cast(u, tg){ sHit(u, tg, sV(u,0), 'phys'); sDebuff(tg, 'slow', 0.2, 4, u); sWithin(u, tg.cell, 1).filter(e=>e!==tg).forEach(e=>{ sHit(u, e, sV(u,1), 'phys'); sDebuff(e, 'slow', 0.2, 4, u); }); }},
+  'Yunara':{init(u){ u.on.atk.push(tg=>{ if(u.orbs) sHit(u, tg, sV(u,0), 'phys', {atk:true, noHooks:true}); }); }, cast(u){ u.orbs = 1; SC.parts.push(L('Angriffe feuern ab jetzt eine Kugel mehr', 'attacks now fire an extra orb')); }},
+  'Ziggs':{proj:'magic', init(u){ u.on.hit.push((t, d, ty, o)=>{ if(o.atk) sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); }); },
+    cast(u, tg){ sHit(u, tg, sV(u,1), 'magic'); sWithin(u, tg.cell, 1).filter(e=>e!==tg).forEach(e=>sHit(u, e, sV(u,2), 'magic')); }},
+  'Zoe':{proj:'magic', cast(u){ const e = sByKey(sFoes(u), x=>-SIM_GRID.D[u.cell][x.cell])[0]; if(!e) return; SC.main = e;
+    const pool = e.hp + e.shields.reduce((s, x)=>s + x.v, 0), d = sHit(u, e, sV(u,0), 'magic');
+    if(!e.alive && d > pool){ const n = sNearest(u, e.cell, 1)[0]; if(n) sHit(u, n, d - pool, 'magic'); } }},
+  'Annie':{cast(u, tg){ sShield(u, u, sV(u,0), 4); [tg, ...sWithin(u, tg.cell, 1).filter(e=>e!==tg && SIM_GRID.D[u.cell][e.cell] <= 3)].forEach(e=>{ sHit(u, e, sV(u,1), 'magic'); sDebuff(e, 'burn', 0.01, 4, u); sDebuff(e, 'wound', 0.33, 4, u); }); }},
+  'Ashe':{cast(u){ sEmpower(u, 6, tg=>{ for(let i = 0; i < 3; i++) sHit(u, tg, sV(u,0), 'phys', {atk:true}); }, 0.5); SC.parts.push(L('nächste 6 Angriffe: je 3 Pfeile', 'next 6 attacks: 3 arrows each')); }},
+  'Camille':{init(u){ SS.team[u.side].enemyDeath.push(dead=>{ if(!u.alive || dead!==u.tgt || u.stunEnd > SS.t) return; const n = sNearest(u, u.cell, 1)[0]; if(!n) return;
+      sJumpNear(u, n, L(`${sName(u)} zieht sich mit dem Enterhaken zu ${sName(n)}`, `${sName(u)} hookshots to ${sName(n)}`)); sSetTgt(u, n); sDamage(u, n, sV(u,0), 'phys', {ab:true}); }); },
+    cast(u, tg){ [tg, ...sWithin(u, tg.cell, 1).filter(e=>e!==tg && SIM_GRID.D[u.cell][e.cell] <= 2)].forEach(e=>sHit(u, e, sV(u,1), 'phys')); }},
+  'Ezreal':{proj:'phys', cast(u, tg){ const f = u.hs ? 1.25 : 1, r = u.hs && u.casts % 3===0 ? 2 : 1; sHit(u, tg, sV(u,0)*f, 'phys'); sWithin(u, tg.cell, r).filter(e=>e!==tg).forEach(e=>sHit(u, e, sV(u,1)*f, 'phys')); }},
+  'Gragas':{init(u){ u.on.start.push(()=>{ u.gragF = 1 + 0.12*sAllies(u).filter(a=>a.star >= 3 && a.tr.includes('K/DA')).length; });
+      u.on.hit.push((t, d, ty, o)=>{ if(o.atk && u.gragEnd > SS.t) sDamage(u, t, sV(u,1)*(u.gragF||1), 'magic', {ab:true, noHooks:true}); }); },
+    cast(u){ u.gragEnd = SS.t + 5; sHot(u, u, sV(u,0)*(u.gragF||1), 5); SC.parts.push(L('5 s Heilung + Bonusschaden', '5 s healing + bonus damage')); }},
+  'Illaoi':{cast(u, tg){ sHeal(u, u, sV(u,0)); sLine(u, tg, sFoes(u)).slice(0, 2).forEach(e=>sHit(u, e, sV(u,1), 'magic')); }},
+  'Jax':{cast(u, tg){ const d = sHit(u, tg, sV(u,0), 'magic'); sHeal(u, u, d*0.2); u.asP += 0.15;
+    if(u.edm) sNearest(u, u.cell, 2).forEach(e=>sHit(u, e, sV(u,1), 'magic')); }},
+  'Karthus':{ct:1, cast(u, tg){ let e = tg, f = 1;
+    for(let i = 0; i < 6 && e; i++){ sHit(u, e, sV(u,0)*f, 'magic'); if(e.alive) break; f *= 0.7; e = sNearest(u, u.cell, 1)[0]; if(e) SC.parts.push(L('Wiederholung', 'recast')); } }},
+  'Lucian':{proj:'phys', cast(u, tg){ sTumble(u, L(`${sName(u)} springt zur Seite`, `${sName(u)} dashes aside`)); for(let i = 0; i < 2; i++) sHit(u, tg, sV(u,0), 'phys'); }},
+  'Lulu':{cast(u){ const al = sAllies(u); u.luluN = (u.luluN||0) + 1;
+    if(u.luluN % 2){ const a = sByKey(al.filter(a=>a.role!=='tank'), a=>-(sAD(a)*sAS(a)))[0] || u, v = sV(u,0)/100, end = SS.t + 5;
+      sDecayAS(a, v, 5); a.on.hit.push((t, d, ty, o)=>{ if(o.atk && SS.t < end && u.alive) sDamage(u, t, sV(u,1), 'magic', {ab:true, noHooks:true}); });
+      SC.parts.push(L(`Whimsy für ${sName(a)}`, `Whimsy on ${sName(a)}`)); }
+    else { const a = sByKey(al, a=>a.hp/a.maxHp)[0] || u, h = sV(u,2); sAddHp(a, h);
+      sLater(5, ()=>{ a.maxHp -= h; a.hp = Math.min(a.hp, a.maxHp); });
+      sZone(u, 5, ()=>{ if(a.alive) sWithin(u, a.cell, 1).forEach(e=>sDamage(u, e, sV(u,3)*0.5, 'magic', {ab:true, noHooks:true})); });
+      SC.parts.push(L(`Wildwuchs für ${sName(a)}`, `Wild Growth on ${sName(a)}`)); } }},
+  'Lux':{cast(u, tg){ const o = sNearest(u, tg.cell, 2).filter(e=>e!==tg)[0]; sHit(u, tg, sV(u,0), 'magic'); if(o) sHit(u, o, sV(u,1), 'magic');
+    const k = [tg, o].filter(e=>e && !e.alive).length; if(k) sLater(0.01, ()=>{ u.mana = Math.min(u.maxMana, u.mana + 8*k); }); }},
+  'Nasus':{cast(u){ const end = SS.t + 5;
+    sZone(u, 5, ()=>{ if(!u.alive) return; sHeal(u, u, sV(u,0)*0.5);
+      sAllies(u).filter(a=>a!==u && SIM_GRID.D[a.cell][u.cell] <= 2).forEach(a=>sHeal(u, a, sV(u,1)*0.5));
+      sWithin(u, u.cell, 2).forEach(e=>{ sDamage(u, e, sV(u,2)*0.5, 'magic', {ab:true, noHooks:true}); if(e.maxHp < u.maxHp) sCapt(u, e, 1); }); });
+    SC.parts.push(L('Feld für 5 s', 'field for 5 s')); }},
+  'Qiyana':{cast(u, tg){ let col = Math.floor(SS.t / 4) % 4; if(col===3){ u.gold = (u.gold||0) + 1; col = Math.floor(SS.rng()*3); }
+    const f = col===0 ? 1.2 : 1; sJumpNear(u, tg);
+    const hit = sLine(u, tg, sFoes(u)); let dealt = 0; hit.forEach((e, i)=>{ dealt += sHit(u, e, (i ? sV(u,1) : sV(u,0))*f, 'phys'); });
+    if(col===1) sHeal(u, u, dealt*0.2); if(col===2) sLater(0.01, ()=>{ u.mana = Math.min(u.maxMana, u.mana + 10); });
+    SC.parts.push(L(['Rot: +20 % Schaden', 'Grün: Heilung', 'Blau: 10 Mana zurück'][col], ['Red: +20% damage', 'Green: healing', 'Blue: 10 mana back'][col])); }},
+  'Renata Glasc':{cast(u, tg){ const cap = e=>sCapt(u, e, e.star < u.star ? 6 : 3);
+    sDot(u, tg, sV(u,0)*2, 15, 'magic'); cap(tg); SC.hits.push(tg.id);
+    sByKey(sFoes(u).filter(e=>e!==tg), e=>(e.toxin ? 10 : 0) + SIM_GRID.D[tg.cell][e.cell]).slice(0, 2).forEach(e=>{ e.toxin = 1; sDot(u, e, sV(u,0), 15, 'magic'); cap(e); SC.hits.push(e.id); });
+    tg.toxin = 1; SC.parts.push(L('Gift über 15 s', 'toxin over 15 s')); }},
+  'Renekton':{cast(u){ sAddHp(u, sV(u,0)); sWithin(u, u.cell, 1).forEach(e=>sHit(u, e, sV(u,1), 'phys')); }},
+  'Samira':{init(u){ u.on.hit.push((t, d, ty, o, crit)=>{ if(crit) sCapt(u, t, 7); }); }, cast(u, tg){ for(let i = 0; i < 10 && tg.alive; i++) sHit(u, tg, sV(u,0), 'phys'); }},
+  'Seraphine':{ct:2.5, proj:'magic', cast(u, tg){ sDot(u, tg, sV(u,0), 2.5, 'magic'); SC.hits.push(tg.id); SC.raw += sV(u,0); SC.parts.push(L('Noten über 2,5 s', 'notes over 2.5 s')); }},
+  'Tristana':{cast(u){ const t3 = sNearest(u, u.cell, 3); t3.forEach((e, i)=>sHit(u, e, i===t3.length - 1 ? sV(u,1) : sV(u,0), 'phys')); }},
+  'Amumu':{cast(u){ sHeal(u, u, sV(u,0)); sNearest(u, u.cell, 4).forEach(e=>{ sHit(u, e, sV(u,1), 'magic'); sStun(u, e, 1.25); }); }},
+  'Bard':{cast(u, tg){ sLine(u, tg, sFoes(u)).forEach((e, i)=>sHit(u, e, sV(u,0)*Math.max(0.25, 1 - 0.3*i), 'magic')); }},
+  'Braum':{cast(u){ sShield(u, u, sV(u,0), 4); sWithin(u, u.cell, 1).forEach(e=>{ sHit(u, e, sV(u,1), 'magic'); sStun(u, e, 1.5); }); }},
+  'Briar':{cast(u, tg){ sHeal(u, u, sV(u,0)); const e = sByKey(sFoes(u).filter(x=>SIM_GRID.D[u.cell][x.cell] <= 3), x=>-SIM_GRID.D[u.cell][x.cell])[0] || tg;
+    SC.main = e; sJumpNear(u, e, L(`${sName(u)} kickt einen Snack zu ${sName(e)} und stürmt hinterher`, `${sName(u)} kicks a snack at ${sName(e)} and dashes after it`)); sSetTgt(u, e);
+    sWithin(u, e.cell, 1).forEach(x=>sHit(u, x, sV(u,1), 'phys'));
+    sEmpower(u, 3, t=>sHit(u, t, sV(u,2), 'phys', {atk:true}), 2); }},
+  'Draven':{cast(u, tg){ sHit(u, tg, sV(u,0), 'phys'); const c = tg.cell;
+    sZone(u, 3, ()=>{ const l = sWithin(u, c, 1); l.forEach(e=>sDamage(u, e, sV(u,1)*0.5/l.length, 'phys', {ab:true, noHooks:true})); }, true); }},
+  'Ekko':{init(u){ u.rew = [];
+      u.on.hurt.push((s, d)=>{ if(!u.alive || d <= 0) return; const r = Math.min(d, u.maxHp - u.hp)*0.3; if(r <= 0) return; u.hp += r; u.rew.push({v:r, left:8}); });
+      sEvery(u, 0.5, ()=>{ u.rew = u.rew.filter(x=>{ u.hp -= x.v/8; x.left--; return x.left > 0; }); if(u.hp <= 0.5) sDie(u, null); }); },
+    cast(u, tg){ u.rew = []; sHeal(u, u, sV(u,0)); sHit(u, tg, sV(u,1), 'magic'); SC.parts.push(L('Zurückspulen: verzögerter Schaden geheilt', 'rewind: delayed damage healed')); }},
+  'Evelynn':{init(u){ u.on.start.push(()=>{ const e = sNearest(u, u.cell, 1)[0]; if(e){ sJumpTo(u, sBehind(u, e), L(`${sName(u)} teleportiert sich hinter ${sName(e)}`, `${sName(u)} teleports behind ${sName(e)}`), 0.2); sSetTgt(u, e); }
+      u.untarget = SS.t + 15; });
+      u.dr.push(()=>u.untarget > SS.t ? 0.5 : 0);
+      sEvery(u, 0.25, ()=>{ if(u.untarget > SS.t && sAllies(u).length - 1 < 3) u.untarget = SS.t; }); },
+    cast(u, tg){ sHit(u, tg, sV(u,0), 'magic', {mrPen:0.4}); sWithin(u, u.cell, 1).filter(e=>e!==tg).forEach(e=>sHit(u, e, sV(u,1), 'magic', {mrPen:0.4})); }},
+  'Galio':{cast(u){ sShield(u, u, sV(u,0), 4); const e = sTopDealer(u); if(e){ SC.main = e; sStun(u, e, 1); sHit(u, e, sV(u,1), 'magic'); } }},
+  "K'Sante":{init(u){ if(u.hs){ u.ar += 25; u.mr += 25; u.on.hit.push((t, d, ty, o)=>{ if(o.atk) sDamage(u, t, sV(u,2), 'phys', {ab:true, noHooks:true}); }); } },
+    cast(u, tg){ sShield(u, u, sV(u,0), 4); const near = sWithin(u, tg.cell, 1);
+      const back = sBehind(u, tg); if(back >= 0){ sMoveTo(tg, back, 0.25, false); tg.path = null; }
+      [tg, ...near.filter(e=>e!==tg)].forEach(e=>sStun(u, e, 1.25)); sHit(u, tg, sV(u,1), 'phys');
+      sEnemiesNear(u, u.cell, 2).forEach(e=>{ e.taunt = u; e.tauntEnd = SS.t + 2; e.tgt = u; }); SC.parts.push(L('Spott', 'taunt')); }},
+  "Kai'Sa":{init(u){ u.on.atk.push(tg=>{ if(u.attacks % 3===0) for(let i = 0; i < 3; i++) sDamage(u, tg, sV(u,0), 'phys', {ab:true}); }); }, cast(u){ u.asP += 0.15; SC.parts.push(L('+15 % Angriffstempo', '+15% attack speed')); }},
+  'Malzahar':{ct:1, cast(u, tg){ sDot(u, tg, sV(u,0), 2, 'magic'); SC.hits.push(tg.id);
+    for(let i = 1; i <= 4; i++) sLater(i*0.5, ()=>{ if(!u.alive) return; sWithin(u, tg.cell, 1).forEach(e=>{ sDebuff(e, 'shred', 0.3, 4, u); sDamage(u, e, sV(u,1), 'magic', {ab:true}); }); });
+    SC.parts.push(L('Strahl 2 s, 4 Explosionen mit Magiefraktur', 'beam for 2 s, 4 explosions with shred')); }},
+  'Senna':{init(u){ u.on.kill.push(d=>{ if(d.senna===u){ u.amp += 0.08; } }); },
+    cast(u, tg){ if(tg.senna===u){ tg.senna = null; sHit(u, tg, sV(u,1), 'phys'); u.amp += 0.08; SC.parts.push(L('Markierung gezündet: +8 % Schaden', 'mark detonated: +8% damage')); }
+      else { tg.senna = u; sHit(u, tg, sV(u,0), 'phys'); } }},
+  'Swain':{cast(u){ if(!u.demon){ u.demon = 1; u.demonB = 0; sAddHp(u, sV(u,0)); SC.parts.push(L('Dämonengestalt', 'demon form'));
+      sEvery(u, 1, ()=>{ if(u.stunEnd <= SS.t) sWithin(u, u.cell, 1).forEach(e=>sDamage(u, e, sV(u,1) + u.demonB, 'magic', {ab:true, noHooks:true})); }); }
+    else { sHeal(u, u, sV(u,2)); u.demonB += sV(u,3); } }},
+  'Syndra':{cast(u, tg){ sHit(u, tg, sV(u,0), 'magic');
+    const b = sByKey(sFoes(u).filter(e=>e!==tg && SIM_GRID.D[tg.cell][e.cell] <= 2 && SIM_GRID.D[u.cell][e.cell] >= SIM_GRID.D[u.cell][tg.cell]), e=>e.items.length*10 + SIM_GRID.D[tg.cell][e.cell])[0];
+    if(b) sHit(u, b, sV(u,1), 'magic'); }},
+  'Tibbers':{init(u){ const rage = ()=>{ if(u.rage || !u.alive) return; u.rage = 1; sAddHp(u, sV(u,0)); u.adP += 1; sDecayAS(u, 2, 6);
+        sLog('proc', {s:u.id, txt:L(`${sName(u)} wird wütend: +Leben, +100 % AD, +200 % Angriffstempo`, `${sName(u)} becomes enraged: +health, +100% AD, +200% attack speed`)}); };
+      sLow(u, 0.3, rage);
+      SS.team[1 - u.side].enemyDeath.push(d=>{ if(d.n==='Annie' && d.side===u.side && !sAllies(u).some(a=>a.n==='Annie')) rage(); }); },
+    cast(u){ sShield(u, u, sV(u,1), 4); if(u.rage) sDecayAS(u, 2, 6); }},
+  'Viego':{ct:0.6, cast(u, tg){ for(let i = 0; i < 10 && tg.alive; i++) sHit(u, tg, sV(u,0), 'phys'); }},
+  'Ahri':{init(u){ u.ff = 6; },
+    cast(u, tg){ if(!u.flow){ for(let i = 0; i < u.ff && tg.alive; i++) sHit(u, tg, sV(u,0), 'magic'); }
+      else { sHit(u, tg, sV(u,1), 'magic'); const l = sWithin(u, tg.cell, 2); for(let i = 0; i < u.ff && l.length; i++) sHit(u, l[i % l.length], sV(u,0), 'magic'); }
+      u.ff = Math.min(14, u.ff + 2); if(u.ff >= 14 && !u.flow){ u.flow = 1; SC.parts.push(L('im Flow', 'in the flow')); } }},
+  'Alistar':{cast(u, tg){ sHeal(u, u, sV(u,0)*(2 - u.hp/u.maxHp)); sWithin(u, tg.cell, sAbv(u, 'HexRadius', 1)).forEach(e=>{ sStun(u, e, 1.5); sHit(u, e, sV(u,1), 'magic'); }); }},
+  'Alune':{cast(u, tg){ const pool = tg.hp, d = sHit(u, tg, sV(u,0), 'magic'); sSplit(u, sWithin(u, tg.cell, 2), sV(u,1), 'magic');
+    if(!tg.alive && d > pool) sSplit(u, sNearest(u, tg.cell, 2), d - pool, 'magic');
+    if(u.hs) for(let i = 0; i < 5; i++){ const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(e) sHit(u, e, sV(u,2), 'magic'); } }},
+  'Aurora':{cast(u){ const hit = sBestLine(u, sFoes(u)); const big = sByKey(hit, e=>-e.hp).slice(0, 2);
+    hit.forEach(e=>sHit(u, e, big.includes(e) ? sV(u,0) : sV(u,1), 'magic')); if(hit[0]) SC.main = hit[0]; SC.parts.push(L('blinzelt weg und zurück', 'blinks away and back')); }},
+  'Garen':{cast(u, tg){ sHeal(u, u, sV(u,0)); sLine(u, tg, sFoes(u)).forEach(e=>{ sHit(u, e, sV(u,1), 'phys'); sDebuff(e, 'weak', 0.1, 4, u); }); }},
+  'Graves':{init(u){ u.on.kill.push(()=>{ if(u.empAtk) u.empAtk.n++; }); },
+    cast(u){ sEmpower(u, 2, tg=>{ sJumpNear(u, tg, L(`${sName(u)} stürmt zu ${sName(tg)}`, `${sName(u)} dashes to ${sName(tg)}`), 0.15);
+      for(let i = 0; i < 3; i++) sHit(u, tg, sV(u,0), 'phys', {atk:true});
+      sWithin(u, tg.cell, 1).filter(e=>e!==tg).slice(0, 2).forEach(e=>sHit(u, e, sV(u,0), 'phys', {atk:true})); }, 1.25); SC.parts.push(L('nächste 2 Angriffe: Schrotkegel mit Sprung', 'next 2 attacks: dashing shotgun cones')); }},
+  'Jhin':{noCast:1, init(u){ u.on.start.push(()=>{ u.adP += u.asP*0.8; u.asP = 0; u.asLock = 1; });
+    u.atkRep = tg=>{ const k = u.attacks % 4; if(u.attacks > 16 && !u.jhinMax){ u.jhinMax = 1; u.range = 8; }
+      sCapt(u, tg, 4);
+      if(k===0){ sHit(u, tg, sV(u,1), 'phys', {atk:true}); if(u.jhinMax) sLine(u, tg, sFoes(u)).slice(1).forEach((e, i)=>sHit(u, e, sV(u,1)*Math.pow(0.4, i + 1), 'phys')); return true; }
+      sDamage(u, tg, sAD(u), 'phys', {atk:true, canCrit:true}); sHit(u, tg, sV(u,0), 'phys', {noHooks:true}); return true; }; }},
+  'Jinx':{cast(u, tg){ const bonusAS = Math.max(0, sAS(u)/u.as0 - 1), n = Math.round(sAbv(u, 'BaseMissiles', 16) + bonusAS / sAbv(u, 'BonusASPerBonusMissile', 0.35));
+    const near = sWithin(u, tg.cell, 2).filter(e=>e!==tg), rest = sFoes(u).filter(e=>e!==tg && !near.includes(e));
+    for(let i = 0; i < n; i++){ const r = SS.rng(), e = r < 0.75 || (!near.length && !rest.length) ? tg : (r < 0.9 && near.length) || !rest.length ? near[Math.floor(SS.rng()*near.length)] : rest[Math.floor(SS.rng()*rest.length)];
+      sHit(u, e && e.alive ? e : sNearest(u, u.cell, 1)[0], sV(u,0), 'phys'); }
+    SC.parts.push(L(`${n} Raketen`, `${n} missiles`)); }},
+  'Kayle':{init(u){ u.on.hit.push((t, d, ty, o)=>{ if(o.atk) sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); }); },
+    cast(u){ const r0 = u.range, a0 = u.attacks; u.range = 8; u.buffs.push({k:'asP', v:0.8, end:SS.t + 4});
+      sLater(4, ()=>{ u.range = r0; if(!u.alive) return; const tg = u.tgt && u.tgt.alive ? u.tgt : sNearest(u, u.cell, 1)[0]; if(!tg) return; const sw = u.attacks - a0, sum = {v:0};
+        sWithin(u, tg.cell, 2).forEach(e=>sDamage(u, e, sV(u,1), 'magic', {ab:true, sum})); sDamage(u, tg, sV(u,2)*sw, 'magic', {ab:true, sum});
+        sLog('cast', {s:u.id, d:tg.id, hits:[tg.id], r:2, c:tg.cell, v:Math.round(sum.v), txt:L(`${sName(u)}: Schwertregen (${sw} Schwerter) – ${Math.round(sum.v)} Schaden`, `${sName(u)}: sword rain (${sw} swords) – ${Math.round(sum.v)} damage`)}); });
+      SC.parts.push(L('4 s unendliche Reichweite, danach Schwertregen', '4 s infinite range, then sword rain')); }},
+  'Leona':{cast(u){ sShield(u, u, sV(u,0), 4); const l = sNearest(u, u.cell, 4).filter(e=>SIM_GRID.D[u.cell][e.cell] <= 3);
+    for(let i = 0; i < 7 && l.length; i++){ const e = l[i % l.length]; sHit(u, e, sV(u,1), 'magic'); e.mr -= 4; } }},
+  'Locke':{init(u){ u.on.hit.push((t, d, ty, o)=>{ if(o.atk) sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); }); u.on.amp.push(t=>0.15*((t.lockeM||0))); },
+    cast(u, tg){ const e = sByKey(sFoes(u).filter(x=>SIM_GRID.D[u.cell][x.cell] <= 4), x=>-SIM_GRID.D[u.cell][x.cell])[0] || tg; SC.main = e;
+      const path = sBetween(u, e); for(let i = 0; i < 3; i++) path.forEach(x=>{ sHit(u, x, sV(u,1), 'magic'); x.lockeM = (x.lockeM||0) + 1; });
+      if(!e.alive) return;
+      const c = sBehind(u, e) >= 0 ? sBehind(u, e) : sFreeNear(e.cell, u.cell);
+      sJumpTo(u, c, L(`${sName(u)} teleportiert sich zu ${sName(e)} (weitester Gegner in 4 Feldern)`, `${sName(u)} teleports to ${sName(e)} (furthest enemy within 4 hexes)`), 0.2);
+      sSetTgt(u, e); sHit(u, e, sV(u,2), 'magic'); }},
+  'Mel':{cast(u){ const l = sNearest(u, u.cell, 3); if(!l.length) return;
+    for(let i = 0; i < 30; i++){ const e = l[i % l.length]; if(!e.alive) continue; e.blues = (e.blues||0) + 1; sHit(u, e, sV(u,0)*(1 + 0.05*Math.floor(e.blues/3)), 'magic'); } }},
+  'Shyvana':{init(u){ sLow(u, 0.7, ()=>{ u.dragon = 1; sAddHp(u, 250); u.asP += 1.5; sLog('proc', {s:u.id, txt:L(`${sName(u)} verwandelt sich in einen Drachen`, `${sName(u)} transforms into a dragon`)}); });
+      u.on.atk.push(tg=>{ if(u.dragon && u.attacks % 3===0) sWithin(u, tg.cell, 1).forEach(e=>sDamage(u, e, sV(u,0), 'magic', {ab:true})); }); },
+    cast(u){ sShield(u, u, sV(u,1), 4); }},
+  'Thresh':{init(u){ sEvery(u, 6, ()=>{ const e = sByKey(sFoes(u).filter(x=>!sDeb(x, 'capt')), x=>-SIM_GRID.D[u.cell][x.cell])[0]; if(e) sCapt(u, e, 12); }); },
+    cast(u){ sHeal(u, u, sV(u,0)); sDr(u, 0.15, 3); const l = sNearest(u, u.cell, 3).filter(e=>SIM_GRID.D[u.cell][e.cell] <= 3);
+      l.forEach(e=>{ SC.hits.push(e.id); for(let i = 1; i <= 6; i++) sLater(i*0.5, ()=>{ if(!e.alive || !u.alive) return; const v = sV(u,1)/6; e.maxHp = Math.max(1, e.maxHp - v); sDamage(u, e, v, 'magic', {ab:true, noHooks:true}); }); });
+      SC.parts.push(L('entzieht max. Leben über 3 s', 'drains max health over 3 s')); }},
+  'Vayne':{init(u){ u.tumbleCD = 0; const tumble = ()=>{ if(!u.alive || SS.t < u.tumbleCD || u.stunEnd > SS.t || u.mvT1 > SS.t) return; u.tumbleCD = SS.t + 4; sDr(u, 0.4, 2); sTumble(u); };
+      u.on.hurt.push((s, d, ty, o)=>{ if(s && !o.dot) tumble(); }); u.on.cast.push(tumble); },
+    cast(u){ sEmpower(u, 3, tg=>{ sHit(u, tg, sV(u,0), 'phys', {atk:true}); sDamage(u, tg, tg.maxHp*0.015, 'true', {ab:true, noHooks:true}); }); SC.parts.push(L('nächste 3 Angriffe verstärkt', 'next 3 attacks empowered')); }},
+  'Wukong':{cast(u){ sHeal(u, u, sV(u,0)); const l = sWithin(u, u.cell, 2);
+    l.forEach(e=>{ sHit(u, e, sV(u,1), 'phys'); e.ar -= 5; e.mr -= 5; }); sLater(1, ()=>{ u.ar += 5*l.length; u.mr += 5*l.length; }); }},
+  'Xayah':{cast(u, tg){ for(let i = 0; i < 30 && tg.alive; i++){ sHit(u, tg, sV(u,0), 'phys'); tg.ar -= 1; } }},
+  'Yasuo':{cast(u, tg){ sJumpNear(u, tg); if(u.casts % 3===0){ sStun(u, tg, 1); sHit(u, tg, sV(u,1), 'phys'); sWithin(u, tg.cell, 1).forEach(e=>sHit(u, e, sV(u,2), 'phys')); SC.parts.push(L('Hochschleudern', 'knock-up')); }
+    else sLine(u, tg, sFoes(u)).slice(0, 3).forEach(e=>sHit(u, e, sV(u,0), 'phys')); }},
+  'Yone':{ct:0.8, cast(u, tg){ const o = u.hs ? {arPen:0.3} : {}, n = u.hs ? 12 : 10, others = sNearest(u, tg.cell, 3).filter(e=>e!==tg).slice(0, 2);
+    const share = others.length ? Math.floor(n*0.3) : 0; others.forEach(e=>{ for(let i = 0; i < share; i++) sHit(u, e, sV(u,1), 'phys', o); });
+    for(let i = 0; i < n - share*others.length && tg.alive; i++) sHit(u, tg, sV(u,1), 'phys', o);
+    const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(e) sHit(u, e, sV(u,2), 'phys', o); }},
+  'Yorick':{cast(u){ sHeal(u, u, sV(u,0)); const c = u.cell;
+    sZone(u, 3, ()=>sWithin(u, c, 2).forEach(e=>sDamage(u, e, sV(u,1)*0.5, 'magic', {ab:true, noHooks:true})));
+    sLater(3, ()=>{ if(u.alive) sWithin(u, c, 2).forEach(e=>{ sDamage(u, e, sV(u,2), 'magic', {ab:true}); sDebuff(e, 'slow', 0.2, 4, u); }); }); SC.parts.push(L('Solo-Zone 3 s', 'solo zone 3 s')); }},
+  'Yuumi':{proj:'magic', cast(u, tg){ const raw = sV(u,0); sHit(u, tg, raw, 'magic'); tg.mr -= 1;
+    const dc = tg.disc || (tg.disc = {n:0, v:0}); dc.n++; dc.v += raw;
+    if(dc.n >= 5){ const tot = dc.v; tg.disc = null; sHit(u, tg, tot*0.4, 'magic'); sSplit(u, sNearest(u, tg.cell, 5).filter(e=>e!==tg).slice(0, 4), tot*0.4, 'magic'); SC.parts.push(L('Scheibenturm stürzt ein', 'disc stack topples')); } }},
+  'Zac':{ct:2, cast(u, tg){ sDr(u, 0.15, 2); sHeal(u, u, sV(u,0));
+    sLater(1.5, ()=>{ if(!u.alive || u.stunEnd > SS.t) return; const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(!e) return;
+      sJumpNear(u, e, L(`${sName(u)} springt auf ${sName(e)}`, `${sName(u)} leaps onto ${sName(e)}`), 0.4); sSetTgt(u, e); const sum = {v:0};
+      sLater(0.4, ()=>{ const l = sWithin(u, e.cell, 1); l.forEach(x=>{ sDamage(u, x, sV(u,1), 'magic', {ab:true, sum}); sStun(u, x, 0.75); });
+        sLog('cast', {s:u.id, d:e.id, hits:l.map(x=>x.id), r:1, c:e.cell, v:Math.round(sum.v), txt:L(`${sName(u)} landet – ${Math.round(sum.v)} Schaden, Gegner hochgeschleudert`, `${sName(u)} lands – ${Math.round(sum.v)} damage, enemies knocked up`)}); }); });
+    SC.parts.push(L('lädt 2 s auf, dann Sprung', 'charges for 2 s, then leaps')); }},
+  'Akali (K/DA)':{cast(u){ const en = sFoes(u), fresh = en.filter(e=>!e.paint); const hit = sBestLine(u, fresh.length ? fresh : en); if(!hit.length) return; SC.main = hit[0];
+    hit.forEach(e=>{ sHit(u, e, sV(u,0), 'phys'); e.paint = 1; sDebuff(e, 'vuln', 0.1, 99, u); });
+    sJumpTo(u, sBehind(u, hit[hit.length - 1]), L(`${sName(u)} skatet durch ${hit.length} Gegner`, `${sName(u)} skates through ${hit.length} enemies`), 0.3);
+    if(u.casts % 3===0){ sFoes(u).filter(e=>e.paint).forEach(e=>sHit(u, e, sV(u,1), 'phys')); SC.parts.push(L('Farbe gezündet', 'paint ignited')); } }},
+  'Akali (True Damage)':{ct:1, cast(u, tg){ sDr(u, 0.3, 1); u.untarget = Math.max(u.untarget, SS.t + 1);
+    sHit(u, tg, sV(u,0)*(tg.role==='tank' ? 1.5 : 1), 'magic');
+    sLater(1, ()=>{ if(!u.alive) return; const c = tg.alive ? sBehind(u, tg) : -1; if(c >= 0) sJumpTo(u, c, L(`${sName(u)} blinzelt über ${sName(tg)}`, `${sName(u)} blinks over ${sName(tg)}`), 0.15);
+      const l = sWithin(u, tg.cell, 2); l.forEach(e=>sDamage(u, e, sV(u,1)/l.length, 'magic', {ab:true})); }); }},
+  'Aphelios':{init(u){ u.chak = 0; u.on.start.push(()=>{ if(u.hs) u.chak = 5; });
+      u.on.atk.push(()=>{ if(u.attacks % 4===0 && u.chak < 15){ u.chak++; if(u.chak===15){ u.adP += 0.3; u.range = 8; } } });
+      u.on.hit.push((t, d, ty, o)=>{ if(o.atk && u.chak) sDamage(u, t, sV(u,0)*u.chak, 'phys', {ab:true, noHooks:true}); }); },
+    cast(u){ const p = sNearest(u, u.cell, 3); p.forEach(e=>sHit(u, e, sV(u,1), 'phys'));
+      const area = sFoes(u).filter(e=>p.some(x=>SIM_GRID.D[x.cell][e.cell] <= 2)); for(let i = 0; i < 16 && area.length; i++) sHit(u, area[i % area.length], sV(u,2), 'phys');
+      u.buffs.push({k:'asP', v:0.75, end:SS.t + 4}); }},
+  'Dr. Mundo':{init(u){ u.on.start.push(()=>{ if(u.maxHp >= 3000){ u.pumped = 1; sAddHp(u, u.maxHp*0.25); } });
+      u.on.hit.push((t, d, ty, o)=>{ if(o.atk && u.pumped) sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); }); },
+    cast(u){ sHot(u, u, sV(u,1)/5, 5); sZone(u, 5, ()=>{ if(u.alive) sWithin(u, u.cell, 2).forEach(e=>sDamage(u, e, sV(u,2)*0.5, 'magic', {ab:true, noHooks:true})); }); SC.parts.push(L('Heilung + Schaden über 5 s', 'healing + damage over 5 s')); }},
+  'Gwen':{init(u){ u.on.atk.push(tg=>{ if(u.gwLast && u.gwLast !== tg) sJumpNear(u, tg, L(`${sName(u)} springt zu ${sName(tg)}`, `${sName(u)} dashes to ${sName(tg)}`), 0.15); u.gwLast = tg; });
+      u.on.hit.push((t, d, ty, o)=>{ if(!o.atk) return; sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); sWithin(u, t.cell, 1).filter(e=>e!==t && SIM_GRID.D[u.cell][e.cell] <= 3).forEach(e=>sDamage(u, e, sV(u,1), 'magic', {ab:true, noHooks:true})); }); },
+    cast(u, tg){ const row = Math.floor(tg.cell / 7), l = sFoes(u).filter(e=>Math.floor(e.cell / 7)===row);
+      l.forEach(e=>sHit(u, e, sV(u,2) + sV(u,3)/l.length, 'magic')); if(l.length <= 1){ sLater(0.01, ()=>{ u.mana = Math.min(u.maxMana, u.mana + 50); }); SC.parts.push(L('50 Mana zurück', '50 mana refunded')); } }},
+  'Janna':{cast(u){ sNearest(u, u.cell, 3).forEach(e=>sHit(u, e, sV(u,0), 'magic'));
+    if(u.casts===4){ sFoes(u).forEach(e=>sDot(u, e, sV(u,1), 45, 'magic')); SC.parts.push(L('Himmelssturm über dem ganzen Brett', 'Heaven\'s Gale over the whole board')); } }},
+  'Lee Sin':{ct:1, cast(u, tg){ const n = Math.round(sV(u,0)) + u.casts - 1;
+    for(let i = 0; i < n; i++){ const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(!e) break; const k = i % 3;
+      if(k===0){ const v = sV(u,1); sHit(u, e, v, 'phys'); sWithin(u, e.cell, 2).filter(x=>x!==e).forEach(x=>sHit(u, x, v*0.4, 'phys')); }
+      else if(k===1){ const v = sV(u,2); sHit(u, e, v, 'phys'); sStun(u, e, 1); sWithin(u, e.cell, 1).filter(x=>x!==e).forEach(x=>sHit(u, x, v*0.5, 'phys')); }
+      else { const v = sV(u,3); sHit(u, e, v, 'phys'); if(e.leeM){ sHit(u, e, v*4, 'true'); e.leeM = 0; } else e.leeM = 1; } }
+    SC.parts.push(L(`${n}-teilige Kombo`, `${n}-part combo`)); }},
+  'Miss Fortune':{cast(u, tg){ let e = tg, last = null;
+    for(let i = 0; i < 12 && e; i++){ sHit(u, e, sV(u,0)*Math.max(0.2, Math.pow(0.7, i)), 'phys'); last = e;
+      const nx = sNearest(u, e.cell, 3).filter(x=>x!==last); e = nx[0] || (last.alive ? last : null); } }},
+  'Mordekaiser':{cast(u, tg){ sDr(u, 0.4, 1.5); const hit = sLine(u, tg, sFoes(u)), close = sNearest(u, u.cell, 4);
+    [...new Set([...hit, ...close])].forEach(e=>sHit(u, e, sV(u,0)*(close.includes(e) ? 1.25 : 1), 'magic'));
+    close.forEach(e=>{ if(!e.alive || SIM_GRID.D[u.cell][e.cell] <= 1) return; const c = sFreeNear(u.cell, e.cell); if(c >= 0){ sMoveTo(e, c, 0.3, false); e.path = null; } });
+    if(!u.morde){ u.morde = 1; u.omni += 0.2; u.range += 1; SC.parts.push(L('ab jetzt Schmetterangriffe', 'attacks become slams'));
+      u.atkRep = t=>{ sHit(u, t, sV(u,1), 'magic', {atk:true}); sWithin(u, t.cell, 2).filter(e=>e!==t).forEach(e=>sHit(u, e, sV(u,2), 'magic', {atk:true, noHooks:true})); return true; }; } }},
+  'Nidalee':{init(u){ sLow(u, 0.5, ()=>sTumble(u, L(`${sName(u)} springt weg und wird wieder Mensch`, `${sName(u)} leaps away and turns human`))); },
+    cast(u, tg){ if(u.hp / u.maxHp > 0.75){ let e = tg; SC.parts.push(L('Puma: 4 Sprünge', 'cougar: 4 pounces'));
+        for(let i = 0; i < 4 && e; i++){ if(i) sJumpNear(u, e, null, 0.1); sHit(u, e, sV(u,0)*(1 + 0.4*i), 'magic'); e = e.alive ? e : sNearest(u, u.cell, 1)[0]; } }
+      else { sHeal(u, u, sV(u,1)); sHit(u, tg, sV(u,2), 'magic'); const c = tg.cell;
+        sLater(0.6, ()=>{ if(!u.alive) return; sWithin(u, c, 1).forEach(e=>sDamage(u, e, sV(u,3)*(e.cell===c ? 3 : 1), 'magic', {ab:true})); }); } }},
+  'Nunu & Willump':{init(u){ u.regen += 10; u.ball = 1;
+      sEvery(u, 2, ()=>{ const c = sCluster(u, sFoes(u), 1); if(c) sWithin(u, c.cell, 1).forEach(e=>sDamage(u, e, sV(u,0)*u.ball, 'magic', {ab:true, noHooks:true})); }); },
+    cast(u){ u.ball *= 1.3; SC.parts.push(L('Discokugel +30 %', 'disco ball +30%'));
+      if(u.casts===6 && u.disco){ sAllies(u).forEach(a=>{ a.asP += 1.25; }); SC.parts.push(L('Disco-Fieber: Team +125 % Angriffstempo', 'Disco Fever: team +125% attack speed')); } }},
+  'Pyke':{init(u){ sEvery(u, 0.1, ()=>{ if(u.stunEnd > SS.t || u.castEnd > SS.t) return; const thr = sV(u,0)/100;
+      const e = sFoes(u).find(x=>!x.pyke && x.hp/x.maxHp < thr); if(!e) return; e.pyke = 1; const back = u.tgt;
+      sJumpNear(u, e, L(`${sName(u)} springt zu ${sName(e)} (unter ${Math.round(thr*100)} % Leben)`, `${sName(u)} dashes to ${sName(e)} (below ${Math.round(thr*100)}% health)`), 0.15);
+      sCast(u, e, true); if(back && back.alive && back !== e){ sSetTgt(u, back); sLater(0.2, ()=>{ if(u.alive) sJumpNear(u, back, L(`${sName(u)} springt zurück zu ${sName(back)}`, `${sName(u)} dashes back to ${sName(back)}`), 0.15); }); } }); },
+    cast(u, tg){ const thr = sV(u,0)/100; sHit(u, tg, sV(u,1), 'phys');
+      sByKey(sFoes(u).filter(e=>e!==tg && SIM_GRID.D[tg.cell][e.cell] <= 2), e=>SIM_GRID.D[tg.cell][e.cell]).slice(0, 4).forEach(e=>sHit(u, e, sV(u,2), 'phys'));
+      sFoes(u).filter(e=>SC.hits.includes(e.id) && e.alive && e.hp/e.maxHp < thr).forEach(e=>{ sLog('proc', {s:u.id, d:e.id, txt:L(`${sName(u)} richtet ${sName(e)} hin`, `${sName(u)} executes ${sName(e)}`)}); sDie(e, u); }); }},
+  'Rell':{init(u){ if(!u.beatMaster) return; sLow(u, 0.5, ()=>{ u.mounted = 1; u.maxMana = Math.max(10, u.maxMana - 45); sHot(u, u, u.maxHp/1.5, 1.5);
+      sLog('proc', {s:u.id, txt:L(`${sName(u)} steigt auf und heilt sich voll`, `${sName(u)} mounts up and fully heals`)}); });
+      u.on.atk.push(tg=>{ if(u.mounted && u.attacks % 3===0) sLine(u, tg, sFoes(u)).forEach(e=>sDamage(u, e, (sAR(u) + sMR(u))*[0.7, 1.05, 5][u.star - 1], 'magic', {ab:true})); }); },
+    cast(u){ if(!u.mounted){ sShield(u, u, sV(u,0), 4); sZone(u, 4, ()=>{ if(u.alive) sWithin(u, u.cell, 2).forEach(e=>sDamage(u, e, sV(u,1)*0.5, 'magic', {ab:true, noHooks:true})); }); SC.parts.push(L('3 Lautsprecher für 4 s', '3 speakers for 4 s')); return; }
+      const c = sCluster(u, sFoes(u).filter(e=>SIM_GRID.D[u.cell][e.cell] <= 4), 2); if(!c) return; SC.main = c; sJumpNear(u, c, null, 0.3);
+      sHit(u, c, sV(u,2), 'magic'); sSplit(u, sWithin(u, c.cell, 2), sV(u,3), 'magic'); }},
+  'Taliyah':{proj:'magic', cast(u, tg){ if(u.casts % 3===0){ const hit = sBestLine(u, sFoes(u)); hit.forEach(e=>{ sHit(u, e, sV(u,1) + e.maxHp*sV(u,2)/100, 'magic'); sStun(u, e, 0.75); }); if(hit[0]) SC.main = hit[0]; SC.parts.push(L('surft durch eine Linie', 'surfs through a line')); }
+    else for(let i = 0; i < 3 && tg.alive; i++) sHit(u, tg, sV(u,0), 'magic'); }},
+  'Teemo':{init(u){ u.viral = e=>{ if(!e.alive || e.viral) return; e.viral = u; sDot(u, e, sV(u,0), 15, 'magic'); };
+      u.on.atk.push(tg=>u.viral(tg));
+      SS.team[u.side].enemyDeath.push(d=>{ if(d.viral===u && u.alive) sLater(0.5, ()=>{ sWithin(u, d.cell, 1).forEach(e=>{ sDamage(u, e, sV(u,1), 'magic', {ab:true, noHooks:true}); u.viral(e); }); }); }); },
+    cast(u, tg){ sWithin(u, tg.cell, 3).forEach(e=>{ u.viral(e); sHit(u, e, sV(u,2)*Math.max(0, 1 - 0.2*SIM_GRID.D[tg.cell][e.cell]), 'magic'); }); }},
+  'Twisted Fate':{cast(u){ sEmpower(u, 5, tg=>{ sHit(u, tg, sV(u,0), 'magic', {atk:true}); sNearest(u, tg.cell, 3).filter(e=>e!==tg).slice(0, 2).forEach(e=>sHit(u, e, sV(u,1), 'magic', {noHooks:true})); }, 1); SC.parts.push(L('nächste 5 Angriffe: Karten', 'next 5 attacks: cards')); }},
+  'Vi':{ct:1, cast(u, tg){ sShield(u, u, sV(u,0), 2); sByKey(sAllies(u).filter(a=>a!==u), a=>SIM_GRID.D[a.cell][u.cell]).slice(0, 2).forEach(a=>sShield(u, a, sV(u,1), 2));
+    let d = 0; for(let i = 0; i < (u.edm ? 6 : 5); i++){ const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(!e) break; d += sHit(u, e, sV(u,2), 'phys'); sWithin(u, e.cell, 2).filter(x=>x!==e).forEach(x=>{ d += sHit(u, x, sV(u,3), 'phys'); }); }
+    if(u.edm) sHeal(u, u, d*0.15); }},
+  'Vladimir':{init(u){ u.omni += 0.3; u.vlad = 1; },
+    cast(u, tg){ sNearest(u, u.cell, 3).forEach(e=>{ sHit(u, e, sV(u,0), 'magic'); sCapt(u, e, 3); });
+      if(u.casts % 5===0){ const c = tg.cell; sFoes(u).forEach(e=>sHit(u, e, sV(u,1)*Math.max(0, 1 - 0.1*SIM_GRID.D[c][e.cell]), 'magic')); SC.parts.push(L('Kronleuchter', 'chandelier')); } }},
+  'Zeri':{ct:1.2, cast(u, tg){ sTumble(u, L(`${sName(u)} saust über das Brett`, `${sName(u)} dashes around the arena`)); for(let i = 0; i < 6; i++){ const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(!e) break; sLine(u, e, sFoes(u)).forEach(x=>sHit(u, x, sV(u,0), 'phys', {arPen:0.35})); } }},
+  'Baron Nashor':{ct:1, cast(u){ const all = sFoes(u); all.forEach(e=>sStun(u, e, 1)); sSplit(u, all, sV(u,0), 'phys'); sSplit(u, all, sV(u,1), 'magic');
+    for(let s = 1; s <= 4; s++) sLater(s, ()=>{ const l = sFoes(u); for(let i = 0; i < 9 && l.length; i++) sDamage(u, l[Math.floor(SS.rng()*l.length)], sV(u,2), 'phys', {ab:true, noHooks:true}); });
+    if(u.monsterBand && !u.stole){ u.stole = 1; sFoes(u).forEach(e=>{ e.adP -= 0.05; e.ap -= 5; e.asP -= 0.05; e.crit -= 0.05; u.adP += 0.05; u.ap += 5; u.asP += 0.05; u.crit += 0.05; }); SC.parts.push(L('stiehlt 5 % Werte', 'steals 5% stats')); } }},
+  'Rakan':{cast(u){ const c = sCluster(u, sFoes(u).filter(e=>SIM_GRID.D[u.cell][e.cell] <= 4), 1); if(!c) return; SC.main = c;
+    sJumpNear(u, c, L(`${sName(u)} springt in die Gruppe um ${sName(c)}`, `${sName(u)} dashes into the group around ${sName(c)}`), 0.3);
+    const l = sWithin(u, c.cell, 2); l.forEach(e=>sStun(u, e, 0.75)); for(let i = 0; i < 8 && l.length; i++) sHit(u, l[i % l.length], sV(u,0), 'magic'); }},
+  'Smeech':{noCast:1, init(u){ u.beats = 0; u.on.atk.push(()=>{ u.beats += 1 + Math.floor(SS.rng()*4); });
+      sEvery(u, 4, ()=>{ if(u.alive && u.stunEnd <= SS.t){ const t = u.tgt && u.tgt.alive ? u.tgt : sNearest(u, u.cell, 1)[0]; if(t) sCast(u, t, true); } }); },
+    cast(u, tg){ sShield(u, u, sV(u,0), 3); sWithin(u, u.cell, 2).forEach(e=>sHit(u, e, sV(u,1), 'phys'));
+      for(let i = 0; i < 4; i++){ const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(e) sHit(u, e, sV(u,2) + sV(u,3)*u.beats, 'phys'); }
+      SC.parts.push(L(`${u.beats} Beats entfesselt`, `${u.beats} beats unleashed`)); u.beats = 0; }},
+};
+const simAb = n => simSet()===19 ? SIM_AB19[n] : null;
+
+// Traits Set 19 – Werte aus Riots Trait-Texten; lvl = erreichte Stufe (1 …)
+const sLv = (ctx, arr) => arr[Math.max(0, Math.min(arr.length, ctx.lvl || 1) - 1)];
+const SIM_TRAITS19 = {
+  'Ionic Spark'(v, m, all, k, ctx){ const hp = sLv(ctx, [100, 225, 400, 400]);
+    m.forEach(u=>{ u.hpF += hp; sEvery(u, 4, ()=>{ sHeal(u, u, u.maxHp*0.02); u.asP += 0.08; });
+      if((ctx.lvl||1) >= 2) sAt(u, 4, ()=>{ if(u.spec.dt==='magic') u.ap += 25; else u.adP += 0.25; }); }); return 'teil'; },
+  'K/DA'(v, m, all, k){ if(!m.length) return 'nein'; const st = m.reduce((s, u)=>s + u.star, 0), b = st >= 10 ? 1.25 : 1;
+    if(st >= 3) m.forEach(u=>{ if(u.maxMana > 5) u.maxMana = Math.round(u.maxMana*(1 - 0.08*b)); });
+    const song = ()=>{ if(st >= 5) m.forEach(u=>{ if(u.alive) sShield(u, u, u.maxHp*0.12*b, 8); });
+      if(st >= 7) m.forEach(u=>{ if(u.alive) sDecayAS(u, 0.45*b, 8); });
+      const en = sAlive(1 - m[0].side);
+      if(st >= 13) en.forEach(e=>sStun(m[0], e, 0.8*b));
+      if(st >= 15) en.forEach(e=>sDot(m[0], e, e.maxHp*0.08*b, 8, 'magic')); };
+    m[0].on.start.push(song); sLater(8, song); return st >= 3 ? 'ja' : 'nein'; },
+  'True Damage'(v, m, all, k){ const p = k >= 5 ? 0.3 : 0.18; m.forEach(u=>u.on.hit.push((t, d, ty)=>{ if(ty!=='true') sDamage(u, t, d*p, 'true', {noHooks:true, dot:true}); })); return 'teil'; },
+  'Heartsteel'(v, m, all, k){ sByKey(m, u=>-(u.cost*10 + u.star*3 + u.items.length)).slice(0, k >= 5 ? 2 : k >= 3 ? 1 : 0).forEach(u=>{ u.hs = 1; }); return 'teil'; },
+  'Pentakill'(v, m, all, k, ctx){ const x = sLv(ctx, [0.15, 0.35, 0.4, 0.4]); m.forEach(u=>{ u.adP += x; u.ap += x*100; }); SS.team[ctx.side].pk = sLv(ctx, [2, 3, 4, 4]); return 'teil'; },
+  'Beach Pop'(v, m, all, k, ctx){ const as = sLv(ctx, [0.25, 0.45, 0.45]), mana = sLv(ctx, [5, 9, 9]);
+    m.forEach(u=>{ u.asP += as; sEvery(u, 3, ()=>{ sHeal(u, u, u.maxHp*0.02); if(u.maxMana > 5 && u.manaLock <= SS.t) u.mana = Math.min(u.maxMana, u.mana + mana); });
+      if((ctx.lvl||1) >= 3) sEvery(u, 10, ()=>{ sHeal(u, u, u.maxHp*0.2); u.mana = Math.min(u.maxMana, u.mana + 30); }); }); return 'teil'; },
+  'Classical'(v, m, all, k, ctx){ if(!m.length) return 'nein'; const amp = sLv(ctx, [0.08, 0.2, 0.35]), tm = SS.team[ctx.side]; tm.classical = 1;
+    m.forEach(u=>{ u.amp += amp; });
+    const capt = e=>sDeb(e, 'capt') || (all.some(a=>a.vlad && a.alive) && e.debs.some(b=>b.end > SS.t && b.k!=='capt'));
+    sEvery(m[0], 1, ()=>{ const c = sAlive(1 - ctx.side).filter(capt).length; if(c) m.forEach(u=>{ u.amp += 0.01*c/6; }); });
+    if((ctx.lvl||1) >= 2) tm.enemyDeath.push(d=>{ if(!capt(d)) return; const a = sByKey(m.filter(x=>x.alive), x=>x.hp/x.maxHp)[0]; if(a) sHeal(a, a, a.maxHp*0.1); });
+    return (ctx.lvl||1) >= 3 ? 'teil' : 'ja'; },
+  'Rock'(){ return 'ja'; },
+  'Jazz'(v, m, all, k, ctx){ const n = (ctx.traits || []).filter(t=>!t.uniq).length, hp = sLv(ctx, [0.01, 0.015, 0.02]), amp = sLv(ctx, [0.01, 0.015, 0.0175]);
+    all.forEach(u=>{ u.hpP += n*hp; u.amp += n*amp; }); return 'ja'; },
+  'R&B'(v, m, all, k, ctx){ all.forEach(u=>{ u.abRed = (u.abRed||0) + 0.06; });
+    if((ctx.lvl||1) >= 2){ const mel = m.find(u=>u.n==='Mel'), rell = m.find(u=>u.n==='Rell'); if(mel && rell){ mel.link = rell; mel.on.hit.push((t, d)=>{ if(rell.alive) sHeal(rell, rell, d*0.25); }); } } return 'ja'; },
+  'EDM'(v, m){ m.forEach(u=>{ u.edm = 1; }); return 'ja'; },
+  'Arcanist'(v, m, all, k, ctx){ const t = sLv(ctx, [12, 18, 30]), a = sLv(ctx, [25, 50, 75]); all.forEach(u=>{ u.ap += m.includes(u) ? a : t; }); return 'ja'; },
+  'Bodyguard'(v, m, all, k, ctx){ const x = sLv(ctx, [22, 55, 105]); m.forEach(u=>{ u.ar += x; u.mr += x; });
+    all.filter(u=>!m.includes(u)).forEach(u=>sEvery(u, 0.5, ()=>{ u.teamRes = m.some(b=>b.alive) ? 15 : 0; })); all.filter(u=>!m.includes(u)).forEach(u=>{ u.teamRes = 15; }); return 'ja'; },
+  'Choreographer'(v, m, all, k, ctx){ const sh = sLv(ctx, [150, 225, 375, 550]), amp = sLv(ctx, [0.06, 0.09, 0.13, 0.18]);
+    all.forEach(u=>{ const f = m.includes(u) ? 2 : 1; if(u.row <= 1) u.on.start.push(()=>sShield(u, u, sh*f, 15)); else u.amp += amp*f; }); return 'ja'; },
+  'Collab'(v, m, all, k, ctx){ const x = sLv(ctx, [0.12, 0.22]);
+    m.forEach(u=>{ let n = 0; const tick = ()=>{ if(++n===8){ u.adP += x; u.ap += x*100; } }; u.on.hit.push(tick); u.on.hurt.push(tick); }); return 'ja'; },
+  'Encore'(v, m, all, k, ctx){ const x = sLv(ctx, [0.25, 0.5]); m.forEach(u=>{ u.encore = x; }); return 'ja'; },
+  'Frontman'(v, m, all, k, ctx){ const a = sLv(ctx, [0.15, 0.22, 0.35]), b = sLv(ctx, [0.25, 0.4, 0.6]);
+    all.forEach(u=>{ u.hpF += 100; }); m.forEach(u=>{ u.hpP += a; let done = false; u.on.cast.push(()=>{ if(done) return; done = true; sAddHp(u, (u.hp0 + u.hpF)*(b - a)); }); }); return 'ja'; },
+  'Hitmaker'(v, m, all, k, ctx){ m.forEach(u=>{ u.adP += 0.12; }); sByKey(m, u=>-u.items.length).slice(0, sLv(ctx, [1, 2])).forEach(u=>{ u.adP += sLv(ctx, [0.2, 0.4]); }); return 'ja'; },
+  'Juggernaut'(v, m, all, k, ctx){ const a = sLv(ctx, [0.18, 0.28, 0.35]), b = sLv(ctx, [0.25, 0.35, 0.48]); m.forEach(u=>u.dr.push(()=>a + (b - a)*(1 - u.hp/u.maxHp))); return 'ja'; },
+  'Manager'(v, m, all, k, ctx){ const s = sByKey(all, u=>-(u.cost*10 + u.star*3 + u.items.length))[0]; if(!s) return 'nein';
+    const go = ()=>{ if(!s.alive) return; s.adP += 0.06; s.ap += 6; if((ctx.lvl||1) >= 2) s.mana = Math.min(s.maxMana, s.mana + 8); }; s.on.start.push(go); sEvery(s, 5, go); return 'teil'; },
+  'Prodigy'(v, m, all, k, ctx){ const x = sLv(ctx, [2, 3, 5, 6]); all.forEach(u=>{ u.regen += m.includes(u) ? x : 1; });
+    if((ctx.lvl||1) >= 4) m.forEach(u=>u.on.hit.push((t, d, ty, o)=>{ if(o.ab){ const a = sByKey(sAllies(u), a=>a.hp/a.maxHp)[0]; if(a) sHeal(u, a, d*0.1); } })); return 'ja'; },
+  'Renegade'(v, m, all, k, ctx){ m.forEach(u=>{ u.crit += sLv(ctx, [0.15, 0.2, 0.25, 0.35]); u.critD += sLv(ctx, [0.12, 0.16, 0.2, 0.22]); u.prec = true; if((ctx.lvl||1) >= 4) u.dr.push(0.1); }); return 'ja'; },
+  'Slayer'(v, m, all, k, ctx){ const as = sLv(ctx, [0.2, 0.35, 0.55]), om = sLv(ctx, [0.08, 0.1, 0.12]);
+    m.forEach(u=>{ let ca = 0, co = 0; const upd = ()=>{ const f = 2 - u.hp/Math.max(1, u.maxHp), na = as*f, no = om*f; u.asP += na - ca; u.omni += no - co; ca = na; co = no; }; u.on.start.push(upd); sEvery(u, 0.25, upd); }); return 'ja'; },
+  'Swiftstriker'(v, m, all, k, ctx){ const x = sLv(ctx, [0.05, 0.08, 0.15, 0.22]); all.forEach(u=>{ u.asP += 0.1; });
+    m.forEach(u=>{ let n = 0; sEvery(u, 2, ()=>{ if(n < 5){ n++; u.asP += x; } }); }); return 'ja'; },
+  'Trickshot'(v, m, all, k, ctx){ const n = sLv(ctx, [1, 1, 2]), p = sLv(ctx, [0.22, 0.3, 0.3]);
+    m.forEach(u=>u.on.hit.push((t, d, ty, o)=>{ if(o.ric || !(o.atk || (o.ab && u.ricCast !== u.casts))) return; if(o.ab) u.ricCast = u.casts;
+      let last = t, dmg = d; for(let i = 0; i < n; i++){ const e = sNearest(u, last.cell, 2).filter(x=>x!==last && x!==t)[0]; if(!e) break; dmg *= p; sDamage(u, e, dmg, ty, {noHooks:true, ric:true}); last = e; } })); return 'ja'; },
+  'Disco'(v, m, all){ all.forEach(u=>{ u.disco = 1; sEvery(u, 1, ()=>sHeal(u, u, u.maxHp*0.008)); }); return 'ja'; },
+  'Emo'(v, m, all){ m.forEach(u=>u.on.start.push(()=>{ if(!all.some(a=>a!==u && SIM_GRID.D[a.cell][u.cell]===1)){ const x = [25, 40, 55][u.star - 1]; u.ar += x; u.mr += x; } })); return 'ja'; },
+  'Country'(v, m){ m.forEach(u=>u.on.start.push(()=>{ if(u.maxHp - u.hp0 > 450) u.dr.push(0.15); })); return 'ja'; },
+  'Goth'(v, m){ m.forEach(u=>{ let done = false; u.on.hit.push(t=>{ if(done) return; done = true; t.adP -= 0.08; u.adP += 0.08; }); }); return 'ja'; },
+  'Melodic Heart'(v, m){ m.forEach(u=>{ u.untarget = 12; }); return 'teil'; },
+  'Windblessed'(v, m){ m.forEach(u=>u.on.start.push(()=>{ const x = SIM_GRID.P[u.cell].x; sAlive(1 - u.side).filter(e=>Math.abs(SIM_GRID.P[e.cell].x - x) < 0.6).forEach(e=>sStun(u, e, [1.25, 1.75, 99][u.star - 1])); })); return 'ja'; },
+  'Beat Master'(v, m){ m.forEach(u=>{ u.beatMaster = 1; }); return 'ja'; },
+  'Synthwave'(v, m){ m.forEach(u=>sLow(u, 0.35, ()=>sShield(u, u, (u.recv||0)*0.4, 4, 'Synthwave'))); return 'ja'; },
+  'Tango'(v, m, all){ m.forEach(tf=>tf.on.start.push(()=>{ const p = sByKey(all.filter(a=>a!==tf), a=>SIM_GRID.D[a.cell][tf.cell])[0]; if(!p) return; p.asP += 0.15;
+    p.on.hit.push(t=>{ sDebuff(t, 'burn', 0.01, 3, p); sDebuff(t, 'wound', 0.33, 3, p); }); })); return 'ja'; },
+  'One Monster Band'(v, m){ m.forEach(u=>{ u.monsterBand = 1; }); return 'ja'; },
+};
+['Gu Feng', 'Illbeats', 'Composer', '8-Bit', 'Boy Band', 'Freestyle', 'Hype Man', 'Indie', 'Mariachi', 'Producer', 'Record Mogul'].forEach(n=>{ SIM_TRAITS19[n] = ()=>n==='Mariachi' ? 'ja' : 'nein'; });
+const simTraitFn = n => (simSet()===19 && SIM_TRAITS19[n]) || SIM_TRAITS[n];
+// Handschuhe des Diebs: jede Runde 2 zufällige fertige Items (im Kampf-Simulator pro Durchlauf neu gezogen)
+function sThiefsGloves(u, S){
+  const pool = (TFT_DATA.items || []).filter(i=>i.cat==='craft' && !/thief/i.test(i.id) && !(i.comp || []).some(c=>/Spatula|FryingPan/i.test(c)));
+  const got = [];
+  for(let i = 0; i < 2 && pool.length; i++){ const it = pool.splice(Math.floor(S.rng()*pool.length), 1)[0]; got.push(it);
+    sItemStats(u, it.fx); const f = SIM_ITEMS[normN(it.en)]; if(f) f(u, it.fx || {}); }
+  return got;
+}
+
 /* ---------- Aufbau und Ablauf ---------- */
 function sNewUnit(S, b, side, h, label){
   // Beschworene Unit mit Kampfwerten (Infernal Idol): Werte gelten schon für ihre Sternstufe, Fähigkeit siehe sIdol()
@@ -605,6 +1065,10 @@ function sNewUnit(S, b, side, h, label){
     atkCD:0, tgt:null, tgtSince:0, path:null, from:null, mvT0:0, mvT1:0, jump:false, castEnd:0, stunEnd:0, untarget:0, invuln:0, ccImm:0, manaLock:0, taunt:null, tauntEnd:0,
     attacks:0, casts:0, emp:0, empD:0, kills:0, deathT:null, st:'idle', dealt:{phys:0, magic:0, true:0}, taken:0, healed:0, shielded:0};
   (b.i||[]).forEach(id=>{ const it = findItem(id); if(it) u.items.push(it); });
+  // Set 19: eigene Fähigkeit – die groben Text-Erkennungen (Zähler, Passiv-Flags) gelten dann nicht
+  const ab = !plant && !sm ? simAb(b.u) : null;
+  if(ab){ u.ab19 = ab; u.vals = simVals(b.u); u.hpMul = 1;
+    u.spec = Object.assign({}, u.spec, {counter:0, onHit:false, transform:false, splash:0, regen:false, aura:false, healOnHit:false, omni:0, emp:0, as:0, noCast:!!ab.noCast || !(st.mana > 5)}); }
   u.role = plant ? '' : sm ? sm.role || 'tank' : simCombatRole(b.u); u.manaAtk = SIM_ROLE_MANA[u.role] || 10;
   if(u.role === 'caster') u.regen += 2;   // Caster: 2 Mana pro Sekunde
   u.omni += u.spec.omni || 0;
@@ -640,13 +1104,15 @@ function sSetup(S, side, board, augs){
   const team = {board:all.map(([h, b])=>({u:b.u, h, s:b.s, i:b.i}))};
   const traits = compTraits(team), info = {traits:[], augs:[], items:[], sac:null};
   const fighters = units.filter(u=>!u.plant);
-  const tctx = {sac, side, info};
+  const tctx = {sac, side, info, traits};
   traits.forEach(t=>{
     const v = simTraitVals(t.n, t.k);
     const m = fighters.filter(u=>u.tr.includes(t.n) || u.items.some(i=>emblemTrait(i)===t.n));
     let res;
+    tctx.lvl = t.lvl;
+    const fn = simTraitFn(t.n);
     if(SIM_NOCOMBAT.includes(t.n)) res = 'nein';
-    else if(SIM_TRAITS[t.n]) res = SIM_TRAITS[t.n](v, m, fighters, t.k, tctx) || 'ja';
+    else if(fn) res = fn(v, m, fighters, t.k, tctx) || 'ja';
     else res = simTraitGeneric(v, m);
     info.traits.push({n:t.n, k:t.k, cls:t.cls, uniq:t.uniq, res});
   });
@@ -654,7 +1120,10 @@ function sSetup(S, side, board, augs){
     sItemStats(u, it.fx);
     const base = it.cat==='radiant' ? (radiantBase(it) || it) : it, key = normN(base.en);
     if(SIM_ITEMS[key]) SIM_ITEMS[key](u, it.fx || {});
+    if(key==='thiefsgloves'){ const got = sThiefsGloves(u, S);
+      if(got.length) sLog('proc', {s:u.id, txt:L(`${sName(u)} zieht mit den Handschuhen des Diebs: ${got.map(i=>esc(i.de || i.en)).join(' + ')}`, `${sName(u)} draws with Thief's Gloves: ${got.map(i=>esc(i.en)).join(' + ')}`)}); }
   }));
+  fighters.forEach(u=>{ if(u.ab19 && u.ab19.init) u.ab19.init(u); });   // Passive nach Traits/Items (Heartsteel-Bias, EDM, Encore …)
   units.filter(u=>u.summon).forEach(u=>sIdol(u, traits, fighters));
   const ctx = {traits, team:S.team[side], side};
   (augs||[]).forEach(id=>{
@@ -666,9 +1135,9 @@ function sSetup(S, side, board, augs){
   return info;
 }
 function simRun(boards, seed, quiet){
-  const S = SS = {t:0, rng:simRng(seed), units:[], occ:new Int16Array(56).fill(-1), ev:[], frames:[], quiet:!!quiet, team:[{enemyDeath:[]}, {enemyDeath:[]}], info:[], dots:[], seed};
+  const S = SS = {t:0, rng:simRng(seed), units:[], occ:new Int16Array(56).fill(-1), ev:[], frames:[], quiet:!!quiet, team:[{enemyDeath:[]}, {enemyDeath:[]}], info:[], dots:[], hots:[], zones:[], later:[], seed};
   boards.forEach((b, side)=>{ S.info[side] = sSetup(S, side, b.board, b.augs); });
-  S.units.forEach(u=>{ u.maxHp = (u.hp0 + u.hpF) * (1 + u.hpP); u.hp = u.maxHp; if(u.maxMana > 5) u.mana = Math.min(u.mana, u.maxMana); u.atkCD = 0.2 + S.rng()*0.1; });
+  S.units.forEach(u=>{ u.maxHp = (u.hp0 + u.hpF) * (1 + u.hpP) * (u.hpMul || 1); u.hp = u.maxHp; if(u.maxMana > 5) u.mana = Math.min(u.mana, u.maxMana); u.atkCD = 0.2 + S.rng()*0.1; });
   S.units.forEach(u=>u.on.start.forEach(f=>f()));
   sLog('start', {txt:L('Kampfbeginn', 'Combat starts')});
   const order = S.units.slice();
@@ -676,6 +1145,7 @@ function simRun(boards, seed, quiet){
   for(let step = 0; ; step++){
     S.t = Math.round(step * SIM_DT * 1000) / 1000;
     if(step && step % 10===0) sTickDots();
+    sRunLater();
     for(let i = order.length - 1; i > 0; i--){ const j = Math.floor(S.rng() * (i+1)); [order[i], order[j]] = [order[j], order[i]]; }
     for(const u of order) if(u.alive) sTick(u);
     if(S.t===SIM_OT) sLog('ot', {txt:L('Verlängerung: Schaden und Angriffstempo steigen jede Sekunde', 'Overtime: damage and attack speed increase every second')});
@@ -693,7 +1163,7 @@ function simRun(boards, seed, quiet){
 // Die Puppen greifen nicht an und fallen nicht um (Leben/Rüstung/MR nach Profil). Ohne Traits und Augments.
 const SIM_DPS_STEP = 0.25;
 function simDpsRun(o, seed){
-  const S = SS = {t:0, rng:simRng(seed), units:[], occ:new Int16Array(56).fill(-1), ev:[], frames:[], quiet:true, team:[{enemyDeath:[]}, {enemyDeath:[]}], info:[], dots:[], seed};
+  const S = SS = {t:0, rng:simRng(seed), units:[], occ:new Int16Array(56).fill(-1), ev:[], frames:[], quiet:true, team:[{enemyDeath:[]}, {enemyDeath:[]}], info:[], dots:[], hots:[], zones:[], later:[], seed};
   const u = sNewUnit(S, {u:o.champ, s:o.star, i:o.items}, 0, 3);
   // Hauptziel direkt vor dem Champion, weitere Gegner daneben (für Flächenschaden)
   const dummies = [3, 4, 2].slice(0, o.n).map(h=>sNewUnit(S, {u:'Dummy'}, 1, h, 'Dummy'));
@@ -701,15 +1171,18 @@ function simDpsRun(o, seed){
   const tctx = {sac:null, side:0, info:{traits:[], augs:[], items:[], sac:null}};
   (o.traits || []).forEach(t=>{
     if(!t.k || SIM_NOCOMBAT.includes(t.n)) return;
-    const v = simTraitVals(t.n, t.k);
-    if(SIM_TRAITS[t.n]) SIM_TRAITS[t.n](v, [u], [u], t.k, tctx); else simTraitGeneric(v, [u]);
+    const v = simTraitVals(t.n, t.k), tr = TFT_DATA.traits.find(x=>x.n===t.n), fn = simTraitFn(t.n);
+    tctx.lvl = tr ? (tr.bp || []).filter(x=>+x <= t.k).length || 1 : 1;
+    if(fn) fn(v, [u], [u], t.k, tctx); else simTraitGeneric(v, [u]);
   });
   u.items.forEach(it=>{
     sItemStats(u, it.fx);
     const base = it.cat==='radiant' ? (radiantBase(it) || it) : it, f = SIM_ITEMS[normN(base.en)];
     if(f) f(u, it.fx || {});
+    if(normN(base.en)==='thiefsgloves') sThiefsGloves(u, S);
   });
-  u.maxHp = (u.hp0 + u.hpF) * (1 + u.hpP); u.hp = u.maxHp; if(u.maxMana > 5) u.mana = Math.min(u.mana, u.maxMana); u.atkCD = 0.2 + S.rng()*0.1;
+  if(u.ab19 && u.ab19.init) u.ab19.init(u);
+  u.maxHp = (u.hp0 + u.hpF) * (1 + u.hpP) * (u.hpMul || 1); u.hp = u.maxHp; if(u.maxMana > 5) u.mana = Math.min(u.mana, u.maxMana); u.atkCD = 0.2 + S.rng()*0.1;
   dummies.forEach(d=>{ d.maxHp = o.hp; d.hp = 1e12; d.ar = o.ar; d.mr = o.mr; });
   // Shred/Sunder aus dem eigenen Team (ein anderer Champion trägt es): dauerhaft −30 %, stapelt nicht mit dem des Champions (sDeb nimmt den höchsten Wert)
   if(o.shred) dummies.forEach(d=>sDebuff(d, 'shred', 0.3, 1e9, 'team'));
@@ -719,6 +1192,7 @@ function simDpsRun(o, seed){
   for(let step = 1; ; step++){
     S.t = Math.round(step * SIM_DT * 1000) / 1000;
     if(step % 10===0) sTickDots();
+    sRunLater();
     sTick(u);
     if(step % per===0){ rec.ph.push(u.dealt.phys); rec.mg.push(u.dealt.magic); rec.tr.push(u.dealt.true); }
     if(S.t >= o.dur - 1e-9) break;
@@ -988,6 +1462,11 @@ function simLastStats(i, fi){ for(let j = fi; j >= 0; j--){ const s = simRes.fra
 function simAbilityText(u){
   if(u.summon) return L(`Beschworen durch Rock: Fähigkeit mit ${Math.round(u.spec.val[0])} AP magischem Schaden und Selbstheilung, dazu ein gewaltiger Stoß durch die meisten Gegner. Heilt sich ab 4 Rock über den Schaden der Rock-Champions, ab 7 Rock Bolzen alle 3 Sekunden.`, `Summoned by Rock: ability with ${Math.round(u.spec.val[0])} AP magic damage and a self-heal, plus a massive blast through the most enemies. Heals from Rock champions' damage at 4 Rock, bolts every 3 seconds at 7 Rock.`);
   const sp = u.spec; if(u.plant) return L('Pflanze: steht im Weg und fängt Angriffe ab, greift selbst nicht an.', 'Plant: blocks the way and absorbs attacks, doesn\'t attack itself.');
+  if(simAb(u.n)){   // Set 19: Riots Text mit den Werten der Sternstufe – genau so wird die Fähigkeit simuliert
+    const d = CH_DATA[u.n] || {}, c = (TFT_DATA.champions || []).find(x=>x.n===u.n), en = EN && c && typeof TFT_DATA_EN!=='undefined' && TFT_DATA_EN.champions && TFT_DATA_EN.champions[c.api];
+    const raw = String((en && en.d) || (d.ab && (d.ab.dDe || d.ab.d)) || '');
+    return plainDesc(raw.replace(/@v_([0-9p_]+)@/g, (m, v)=>fmtNum(+simStarVal(v.split('_').map(x=>+x.replace('p', '.')), u.star))).replace(/%i:\w+%|NaN:\w+%/g, '').replace(/\\n|\n/g, ' · ')).replace(/\s+/g, ' ').trim();
+  }
   const bits = [];
   if(sp.counter) bits.push(L(`jeder ${sp.counter}. Angriff ist verstärkt`, `every ${sp.counter}rd attack is empowered`));
   else if(sp.noCast) bits.push(L('nur passiv (kein Mana)', 'passive only (no mana)'));
