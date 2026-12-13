@@ -8885,7 +8885,7 @@ function mfVsHTML(e){
   const play = ['S','A'].map(t=>[t, mainComps.filter(c=>c.tier === t)]).filter(([, l])=>l.length);
   const chip = c => `<a class="pf-chip pf-tc" href="${withLang(compHref(c))}"><img src="${champImg(c.carry)}" alt="" data-ttc="${esc(c.carry)}" width="30" height="30" loading="lazy"><span><b>${esc(c.name)}</b>${c.style ? `<small>${esc(c.style)}</small>` : ''}</span></a>`;
   return `<article class="pf mf" id="pf-${esc(e.id)}-vs">
-    <div class="pf-head mf-head"><div class="pf-info">
+    <div class="pf-head mf-head mfx-head"><div class="pf-info">
       <div class="pf-meta"><span>Patch ${esc(e.patch)} · ${esc(nwDay(e.date))}</span></div>
       <a class="pf-who" href="${withLang('/flowcharts/tft-match-flowchart')}">${me}<span><b>CrazYSlayt</b><small>${L('alle Flowcharts', 'all flowcharts')} ›</small></span></a>
       <p class="mf-note">${esc(pfL(X.txt))}</p>
