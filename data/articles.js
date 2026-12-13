@@ -102,6 +102,7 @@ window.TFT_ARTICLES = [
 },
 {
   key:'lp-mmr', slug:'tft-lp-mmr', crumb:'LP & MMR', frei:true, date:'2026-12-13',
+  hero:'assets/img/erklaert/lp-mmr.webp',   // Titelbild mit Nano Banana (tools/nano-banana.js), CrazYSlayt als Detektiv vor der versteckten MMR-Anzeige
   t:'TFT LP & MMR', d:'Sichtbarer Rang, versteckte Spielstärke und warum du mal mehr, mal weniger LP bekommst.',
   title:'TFT LP & MMR: So funktioniert Hidden MMR',
   h1:['TFT LP & MMR:', 'Warum du mal mehr LP bekommst'],
