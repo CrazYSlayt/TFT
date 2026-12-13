@@ -3955,7 +3955,7 @@ $('#applyForm').addEventListener('submit', async e=>{
   const f = e.currentTarget, btn = f.querySelector('button[type="submit"]'), ok = $('#applyOk'), err = $('#applyErr');
   const val = id => $('#'+id).value.trim(), opt = id => { const s = $('#'+id); return s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent.trim() : ''; };
   const body = {name:val('fName'), discord:val('fDiscord'), email:val('fMail'), rank:opt('fRank'), goal:opt('fGoal'), pkg:opt('fPkg'), lang:opt('fLang'), time:val('fTime'), msg:val('fMsg'), website:val('fWeb'), site:EN ? 'en' : 'de'};
-  const label = btn.textContent;
+  const label = btn.innerHTML;
   ok.style.display = err.style.display = 'none';
   btn.disabled = true; btn.textContent = L('Wird gesendet …', 'Sending …');
   try {
@@ -3969,8 +3969,11 @@ $('#applyForm').addEventListener('submit', async e=>{
       : L('Das hat leider nicht geklappt. Versuch es gleich noch einmal oder schreib uns direkt an', 'That didn’t work, sorry. Please try again or email us directly at');
     err.innerHTML = `${why} <a href="mailto:info@tftclimb.com">info@tftclimb.com</a>.`;
     err.style.display = 'block';
-  } finally { btn.disabled = false; btn.textContent = label; }
+  } finally { btn.disabled = false; btn.innerHTML = label; apvSync(); }
 });
+// VIP-Mentoring gewählt: Formular im pinken VIP-Look (Kopf mit Preis, Knopf „VIP-Platz anfragen“)
+const apvSync = () => { const p = $('#page-apply'), s = $('#fPkg'); if(p && s) p.classList.toggle('vip', s.value === 'vip'); };
+$('#fPkg').addEventListener('change', apvSync);
 
 /* ================= SEARCH ================= */
 const searchIndex = [
@@ -9734,7 +9737,7 @@ function route(){
   if(page==='champion') renderChampPage(sub);
   if(page==='comp') renderCompPage(sub);
   if(page==='cheatsheet') renderCheats(sub);
-  if(page==='apply'){ const pk = qParam('paket'), sel = $('#fPkg'); if(pk && sel && [...sel.options].some(o=>o.value===pk)) sel.value = pk; }   // z. B. /apply?paket=vip
+  if(page==='apply'){ const pk = qParam('paket'), sel = $('#fPkg'); if(pk && sel && [...sel.options].some(o=>o.value===pk)) sel.value = pk; apvSync(); }   // z. B. /apply?paket=vip
   document.querySelectorAll('[data-route]').forEach(a=>a.classList.toggle('active', a.dataset.route===navKey));
   if(['cheatsheet','guides','gameplans','about','apply','patches'].includes(navKey)) $('#moreBtn').classList.add('active');
   else $('#moreBtn').classList.remove('active');

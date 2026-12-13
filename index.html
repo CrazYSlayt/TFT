@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=f49e775195"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=8cdb8e17ca"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=32c4fdd5a6" as="script">
-<link rel="preload" href="assets/js/app.js?v=a14263d0e2" as="script">
+<link rel="preload" href="assets/js/app.js?v=e184469f57" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -101,7 +101,7 @@
     alt = localStorage.getItem('tftfreaks_design') === 'alt';
   } catch(e){}
   if(!alt){
-    document.documentElement.classList.add('nd'); document.write('<link rel="stylesheet" href="assets/css/design-neu.css?v=4088799797">');
+    document.documentElement.classList.add('nd'); document.write('<link rel="stylesheet" href="assets/css/design-neu.css?v=0f0ec9d4e6">');
     // Topleiste und Seitenleiste stehen sofort (assets/js/shell.js), den Inhalt baut app.js: bis alle Skripte gelaufen sind, bleibt er verborgen und oben läuft ein Ladebalken
     document.addEventListener('DOMContentLoaded', function(){ document.documentElement.classList.add('nd-ready'); });
   }
@@ -1282,6 +1282,7 @@
       <p data-keep>Erzähl kurz, wo du stehst und wohin du willst. Claudio meldet sich bei dir für ein kostenloses Kennenlernen auf Discord.</p>
     </div>
     <form class="card form" id="applyForm">
+      <div class="field full apv-head"><div class="vip-top"><span class="vip-badge">VIP-Mentoring</span><span class="vip-seats">Nur 4 Plätze pro Set</span></div><div class="apv-row"><p>Du bewirbst dich für einen der VIP-Plätze: bis zu 3 Stunden 1:1 Coaching pro Woche, direkter Draht auf Discord, VOD-Reviews ohne Termin und ein persönlicher Patch-Plan – für das ganze Set.</p><b class="vip-price">2.500 €</b></div></div>
       <div class="field"><label for="fName">Name / Riot-ID</label><input class="input" id="fName" required placeholder="Name#EUW"></div>
       <div class="field"><label for="fDiscord">Discord</label><input class="input" id="fDiscord" required maxlength="60" placeholder="dein_name"></div>
       <div class="field"><label for="fRank">Aktueller Rang</label><select class="input" id="fRank"></select></div>
@@ -1290,10 +1291,10 @@
       <div class="field"><label for="fLang">Sprache</label><select class="input" id="fLang"><option>Deutsch</option><option>Englisch</option><option>Egal</option></select></div>
       <div class="field"><label for="fMail">E-Mail <small>(optional)</small></label><input class="input" id="fMail" type="email" maxlength="120" autocomplete="email" placeholder="name@beispiel.de"></div>
       <div class="field"><label for="fTime">Verfügbare Zeiten</label><input class="input" id="fTime" maxlength="200" placeholder="z. B. abends unter der Woche"></div>
-      <div class="field full"><label for="fMsg">Was möchtest du verbessern?</label><textarea class="input" id="fMsg" maxlength="2000" placeholder="Wisp-Timing, Positionierung, Econ, bestimmte Comps…"></textarea></div>
+      <div class="field full"><label for="fMsg">Was möchtest du verbessern?</label><textarea class="input" id="fMsg" maxlength="2000" placeholder="Positionierung, Econ &amp; Level-Timings, Rolldowns, Items &amp; Augments, Tilt…"></textarea></div>
       <div class="hp-field" aria-hidden="true"><label for="fWeb">Website</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
       <p class="field full form-legal">Die Anfrage ist unverbindlich. Für eine Buchung gelten unsere <a href="/bedingungen">Widerrufsbelehrung &amp; Bedingungen</a>. Wie wir deine Angaben verarbeiten, steht in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
-      <div class="field full"><button class="btn btn-primary" type="submit" style="justify-content:center">Bewerbung senden</button></div>
+      <div class="field full"><button class="btn btn-primary" type="submit" style="justify-content:center"><span class="apv-off">Bewerbung senden</span><span class="apv-on">VIP-Platz anfragen</span></button></div>
       <div class="ok" id="applyOk" role="status">Danke! Deine Bewerbung ist angekommen. Claudio meldet sich in den nächsten Tagen bei dir auf Discord.</div>
       <div class="ok err" id="applyErr" role="alert"></div>
     </form>
@@ -1520,6 +1521,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=32c4fdd5a6"></script>
-<script src="assets/js/app.js?v=a14263d0e2"></script>
+<script src="assets/js/app.js?v=e184469f57"></script>
 </body>
 </html>
