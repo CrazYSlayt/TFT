@@ -12,6 +12,73 @@ window.TFT_PROS = [
 // Flowcharts der Pros: pro = Slug aus TFT_PROS, slug = Adresse unter dem Profil (/flowcharts/tft-pro-flowchart/<pro>/<slug>)
 // kind: 'patch' (Standard: ganzer Patch – Opener, Holds, Pivots) oder 'comp' (eine Comp im Detail) → eigene Spalte im Profil
 window.TFT_PRO_FC = [
+  // Sologesangs Gameplan 19.1c (dasselbe Google Doc, von ihm aktualisiert) – ohne eigene Comp-Tierlist: Opener-Ziele als {n, slug, u} auf unsere Tierlist.
+  {
+    id: 'sologesang-patch-19-1c-gameplan', slug: 'patch-19-1c-gameplan', set: 19, patch: '19.1c', date: '2026-12-13',
+    pro: 'sologesang', title: {de: 'TFT Gameplan für Patch 19.1c', en: 'TFT game plan for patch 19.1c'},
+    lead: {de: 'Sologesangs TFT Gameplan für Patch 19.1c: wie er bis 2-1 seine Comp wählt, seine besten Opener, Embleme und Reroll-Comps.',
+      en: 'Sologesang\'s TFT game plan for patch 19.1c: how he picks his comp until 2-1, his best openers, emblems and reroll comps.'},
+    links: [['Google Docs', 'https://docs.google.com/document/d/1qr_6y5-GVQy36byBJdOaTibH_gdS7luE7H4zVPMfirQ/edit']],
+    img: 'assets/img/flowcharts/sologesang-patch-19-1c-gameplan.webp',
+    stand: {de: '10. bei den Worlds in Set 14, regelmäßig Rang 1 in EUW', en: '10th at Worlds in set 14, regularly rank 1 in EUW'},
+    sum: {
+      de: ['Bis 2-1 entscheidet er weiter in dieser Reihenfolge: Item-Komponenten, Units, Augment, ob du contested bist, Encounter.',
+        'Ohne klare Richtung spielt er jetzt Vayne, Jax 3, Kayle, Ahri oder Qiyana 3 – auch für alle, die eine Comp forcen wollen.',
+        'Neu seit 19.1b: Kayle rückt nach oben (erste AP-Wahl auf Level 8 aus der Win-Streak), Jhin steht vor Jinx, das Pentakill-Emblem geht in 7 Pentakill mit Kayle.',
+        'Reroll nur mit vielen Kopien, Reroll-Augments oder passendem Encounter: Neeko, Ziggs, Jax, Qiyana, neu Ashe oder Viego mit Briar.'],
+      en: ['Until 2-1 he still decides in this order: item components, units, augment, whether you are contested, encounter.',
+        'Without a clear direction he now plays Vayne, Jax 3, Kayle, Ahri or Qiyana 3 – also for everyone who wants to force one comp.',
+        'New since 19.1b: Kayle moves up (first AP pick at level 8 from a win streak), Jhin is ahead of Jinx, the Pentakill emblem goes into 7 Pentakill with Kayle.',
+        'Reroll only with lots of copies, reroll augments or a fitting encounter: Neeko, Ziggs, Jax, Qiyana, new Ashe, or Viego with Briar.']
+    },
+    plan: {h: {de: 'So wählt Sologesang seine TFT Comp bis 2-1', en: 'How Sologesang picks his TFT comp until 2-1'}, steps: [
+      {stage: {de: 'Item-Komponenten', en: 'Item components'}, txt: {de: 'Offensive Komponenten zeigen dir, welche Comps du ansteuern kannst. Tank-Items passen in jede Comp.', en: 'Offensive components show you which comps you can angle. Tank items fit any comp.'}},
+      {stage: {de: 'Units', en: 'Units'}, txt: {de: 'Halte Paare und bleib ausgeglichen: ein paar Schadensdealer, ein paar Tanks.', en: 'Hold pairs and keep it balanced: some damage dealers, some tanks.'}},
+      {stage: {de: 'Augment', en: 'Augment'}, txt: {de: 'Lose-Streak: Econ- oder skalierendes Combat-Augment. Win-Streak: Item- oder Econ-Augment – in Stage 2 kein Combat-Augment.', en: 'Lose streak: economy or scaling combat augment. Win streak: item or economy augment – no combat augment in stage 2.'}},
+      {stage: {de: 'Contested?', en: 'Contested?'}, txt: {de: 'Reroll-Comp contested: nimm lieber eine andere offene Linie. 4-Cost-Carry auf Level 8 contested: kein Problem – außer zu dritt. Dann entweder ein weiteres Econ-Augment und früher all-in als die anderen beiden oder ein volles Combat-Augment, um mit 1-Sterne-Kopien stabil zu sein.',
+        en: 'Reroll comp contested: rather go another open line. 4-cost carry level 8 comp contested: fine – unless three-way contested. Then either pick another economy augment to go all-in earlier than the other two or a full combat augment to be stable on 1-star copies.'}},
+      {stage: {de: 'Encounter', en: 'Encounter'}, txt: {de: 'Komponenten-Ambosse machen Reroll-Comps leichter, viel Gold macht Fast 9 mit Legendaries leichter.', en: 'Component anvils make reroll comps easier, lots of gold makes fast 9 legendaries easier.'}}
+    ]},
+    flows: [
+      {opener: {name: {de: 'Pestjuwel', en: 'Blighting Jewel'}, units: ['Seraphine'], items: {Seraphine: ['Blighting Jewel']},
+        txt: {de: 'Sein stärkster Opener: Seraphine auf 3 Sterne in der Neeko-3- oder Ziggs-3-Comp.', en: 'His strongest opener: 3-star Seraphine in the Neeko 3 or Ziggs 3 comp.'}},
+        into: [{n: {de: 'Neeko 3 Sterne', en: '3-star Neeko'}, slug: 'set-19-k-da', u: 'Neeko'}, {n: {de: 'Ziggs 3 Sterne', en: '3-star Ziggs'}, slug: 'set-19-hyperpop', u: 'Ziggs'}]},
+      {opener: {name: {de: 'Dämmerkern', en: 'Dawncore'}, units: ['Jax', 'Ahri'], items: {Jax: ['Dawncore']},
+        txt: {de: 'Mit Dämmerkern geht er auf Jax 3 Sterne oder in die Ahri-Comp.', en: 'With Dawncore he goes 3-star Jax or the Ahri comp.'}},
+        into: [{n: {de: 'Jax 3 Sterne', en: '3-star Jax'}, slug: 'set-19-jaxdd', u: 'Jax'}, {n: 'Ahri', slug: 'tftf-mx7ju0jh', u: 'Ahri'}]},
+      {opener: {name: {de: 'Dämmerung von Silbersee', en: 'Silvermere Dawn'}, units: ['Senna'], items: {Senna: ['Silvermere Dawn']},
+        txt: {de: 'Mit Silbersee spielt er Senna auf 3 Sterne.', en: 'With Silvermere he plays 3-star Senna.'}}, into: [{n: {de: 'Senna 3 Sterne', en: '3-star Senna'}, slug: 'set-19-senna-steel', u: 'Senna'}]},
+      {opener: {name: {de: 'Win-Streak AD', en: 'Win streak AD'}, units: ['Zeri', 'Vayne', 'Jhin', 'Jinx'],
+        txt: {de: 'Level 9: Zeri. Level 8: Vayne vor Jhin vor Jinx – für Jhin brauchst du einen Classical-Start, um Thresh freizuschalten.', en: 'Level 9: Zeri. Level 8: Vayne > Jhin > Jinx – Jhin needs a Classical start to unlock Thresh.'}},
+        into: [{n: {de: 'Zeri (Level 9)', en: 'Zeri (level 9)'}, slug: 'tftf-mwp4v57s', u: 'Zeri'}, {n: 'Vayne', slug: 'set-19-ad-juggs-vayne', u: 'Vayne'}, {n: 'Jhin Classical', slug: 'set-19-jazz-jhin-flex', u: 'Jhin'}, {n: 'Jinx', slug: 'set-19-jazz-jinx', u: 'Jinx'}]},
+      {opener: {name: {de: 'Win-Streak AP', en: 'Win streak AP'}, units: ['Vladimir', 'Kayle', 'Ahri', 'Yuumi', 'Aurora'],
+        txt: {de: 'Level 9: Vladimir. Level 8: Kayle vor Ahri vor Yuumi vor Aurora.', en: 'Level 9: Vladimir. Level 8: Kayle > Ahri > Yuumi > Aurora.'}},
+        into: [{n: {de: 'Vladimir (Level 9)', en: 'Vladimir (level 9)'}, slug: 'set-19-vlad-romance', u: 'Vladimir'}, {n: 'Kayle', slug: 'set-19-pentakill', u: 'Kayle'}, {n: 'Ahri', slug: 'tftf-mx7ju0jh', u: 'Ahri'}, {n: 'Yuumi', slug: 'set-19-jazz-jinx', u: 'Yuumi'}, {n: 'Aurora', slug: 'set-19-backstage-access', u: 'Aurora'}]},
+      {opener: {name: {de: 'Lose-Streak', en: 'Lose streak'}, units: ['Vayne', 'Ahri'],
+        txt: {de: 'AD: Vayne. AP: Ahri.', en: 'AD: Vayne. AP: Ahri.'}}, into: [{n: 'Vayne', slug: 'set-19-ad-juggs-vayne', u: 'Vayne'}, {n: 'Ahri', slug: 'tftf-mx7ju0jh', u: 'Ahri'}]},
+      {opener: {name: {de: 'Pentakill-Emblem', en: 'Pentakill Emblem'}, units: ['Kayle'], items: {Kayle: ['Pentakill Emblem']},
+        txt: {de: 'Neu: Das Emblem geht in 7 Pentakill mit Kayle.', en: 'New: the emblem goes into 7 Pentakill with Kayle.'}}, into: [{n: {de: '7 Pentakill mit Kayle', en: '7 Pentakill with Kayle'}, slug: 'set-19-pentakill', u: 'Kayle'}]},
+      {opener: {name: {de: 'Schnellschläger-Emblem', en: 'Swiftstriker Emblem'}, units: ['Graves', 'Kayle'], items: {Graves: ['Swiftstriker Emblem']},
+        txt: {de: 'Das Emblem geht in Graves mit Kayle.', en: 'The emblem goes into Graves with Kayle.'}}, into: [{n: 'Graves', slug: 'tftf-mx5saobl', u: 'Graves'}]},
+      {opener: {name: {de: 'Wunderkind-Emblem', en: 'Prodigy Emblem'}, units: ['Malzahar', 'Amumu'], items: {Malzahar: ['Prodigy Emblem']},
+        txt: {de: 'Malzahar und Amumu auf 3 Sterne.', en: '3-star Malzahar and Amumu.'}}, into: [{n: 'Malzahar', slug: 'set-19-malzahar-prodigy', u: 'Malzahar'}]},
+      {opener: {name: {de: 'Beach-Pop-Emblem', en: 'Beach Pop Emblem'}, units: ['Vladimir'], items: {Vladimir: ['Beach Pop Emblem']},
+        txt: {de: '7 Beach Pop mit Vladimir.', en: '7 Beach Pop with Vladimir.'}}, into: [{n: {de: '7 Beach Pop mit Vladimir', en: '7 Beach Pop with Vladimir'}, slug: 'set-19-beach-pop', u: 'Vladimir'}]},
+      {opener: {name: {de: 'Prismatisches Ticket oder Pandoras Bank', en: "Prismatic Ticket or Pandora's Bench"}, augs: ['Prismatic Ticket', "Pandora's Bench"],
+        txt: {de: 'Neeko 3 vor Ziggs 3.', en: 'Neeko 3 > Ziggs 3.'}}, into: [{n: {de: 'Neeko 3 Sterne', en: '3-star Neeko'}, slug: 'set-19-k-da', u: 'Neeko'}, {n: {de: 'Ziggs 3 Sterne', en: '3-star Ziggs'}, slug: 'set-19-hyperpop', u: 'Ziggs'}]},
+      {opener: {name: {de: 'Star-Macht', en: 'Star Power'}, augs: ['Star Power'], txt: {de: 'Ab in die Neeko-3-Comp.', en: 'Straight into the Neeko 3 comp.'}}, into: [{n: {de: 'Neeko 3 Sterne', en: '3-star Neeko'}, slug: 'set-19-k-da', u: 'Neeko'}]},
+      {opener: {name: {de: 'Hyperroll.exe', en: 'Hyperroll.exe'}, augs: ['Hyperroll.exe'], txt: {de: 'Ziggs auf 3 Sterne.', en: '3-star Ziggs.'}}, into: [{n: {de: 'Ziggs 3 Sterne', en: '3-star Ziggs'}, slug: 'set-19-hyperpop', u: 'Ziggs'}]},
+      {opener: {name: {de: 'Versprochener Schutz', en: 'Promised Protection'}, augs: ['Promised Protection'], txt: {de: 'Spielt er mit Aurora.', en: 'He plays it with Aurora.'}}, into: [{n: 'Aurora', slug: 'set-19-backstage-access', u: 'Aurora'}]}
+    ],
+    picks: [
+      {h: {de: 'Sologesangs Standard-Comps, wenn du keine Richtung hast', en: 'Sologesang\'s default comps when you have no direction'},
+        steps: [{u: ['Vayne']}, {u: ['Jax'], s: 3}, {u: ['Kayle']}, {u: ['Ahri']}, {u: ['Qiyana'], s: 3}],
+        txt: {de: 'Auch für alle, die eine Comp forcen wollen.', en: 'Also for everyone who wants to force one comp.'}},
+      {h: {de: 'Wann Sologesang in TFT rerollt', en: 'When Sologesang rerolls in TFT'},
+        steps: [{u: ['Neeko'], s: 3}, {u: ['Ziggs'], s: 3}, {u: ['Jax'], s: 3}, {u: ['Qiyana'], s: 3}, {u: ['Ashe'], s: 3}, {u: ['Viego', 'Briar'], s: 3}],
+        txt: {de: 'Nur wenn du viele Kopien, Reroll-Augments oder den passenden Encounter hast. Und ab und zu darf es auch mal ein Spaß-Augment oder etwas Neues sein.', en: 'Only with lots of copies, reroll augments or the fitting encounter. And from time to time it\'s fine to pick a fun augment or try something new.'}}
+    ]
+  },
   // Sologesangs Gameplan 19.1b (Google Doc) + seine Comp-Tierlist (MetaTFT Pro-Comps) – kein Video: img = Vorschaubild, keine Zeitmarken.
   // compTL: k = Schlüssel (Opener-Pfeile „into“), slug = Comp aus unserer Tierlist, u = Champion fürs Bild, how = Level-Plan, diff = easy/medium/hard
   // picks: Blöcke mit Units und Sternen ohne Reihenfolge-Pfeile. into darf auch {n, slug, u} sein (Ziel ohne Tierlist-Eintrag des Pros).
