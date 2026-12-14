@@ -7400,7 +7400,7 @@ function csTok(str){
     if(t==='egg') return csIc(TI('golden-egg'), '', L('Goldenes Ei', 'Golden Egg'), 'item');
     if((m = t.match(/^d([1-6])$/))) return csDie(+m[1]);
     if(t==='coin') return csHeads();
-    if((m = t.match(/^ch:(.+?)(?:x(\d+))?(?:\*([23]))?$/))){ const n = m[1].replace(/_/g, ' '), c = champBy[n]; if(!c) return ''; const k = +(m[2] || 1), s = +(m[3] || 0);
+    if((m = t.match(/^ch:(.+?)(?:x(\d+))?(?:\*([234]))?$/))){ const n = m[1].replace(/_/g, ' '), c = champBy[n]; if(!c) return ''; const k = +(m[2] || 1), s = +(m[3] || 0);
       return `<span class="csx-ic chu c${c.c}" title="${s ? '★'.repeat(s) + ' ' : ''}${esc(n)}${k > 1 ? ' ×' + k : ''}"><img src="${champFallback(n) || champImg(n)}" alt="${esc(n)}" width="40" height="40" loading="lazy">${s ? `<i class="csx-stars s${s}">${'★'.repeat(s)}</i>` : ''}${k > 1 ? `<b>×${k}</b>` : ''}</span>`; }
     if(t === 'or') return `<span class="csx-or">${L('oder', 'or')}</span>`;
     if((m = t.match(/^i:(.+?)(?:x(\d+))?$/))){ const k = m[1], nm = k.replace(/_/g, ' ').toLowerCase(), it = itemById[k] || ITEMS.find(i=>i.en.toLowerCase()===nm); return it ? csIc(it.img, +(m[2] || 1), EN ? it.en : it.de, 'item') : ''; }
@@ -7507,7 +7507,8 @@ function csTraitBody(t){
     const cnt = {}; t.sets.forEach(g=>g.forEach(n=>{ cnt[n] = (cnt[n] || 0) + 1; }));
     const top = Object.entries(cnt).filter(([n])=>champBy[n]).sort((a, b)=>b[1] - a[1] || champBy[a[0]].c - champBy[b[0]].c).slice(0, 8);
     return `<div class="ctr-cf"><b>${L('Am häufigsten dabei', 'Most frequent')}</b><span>${top.map(([n, k])=>`<span class="ctr-cfi">${csChTile(n, 44)}<i>×${k}</i></span>`).join('')}</span></div>
-      <div class="ctr-col">${t.sets.map((g, i)=>`<div class="ctr-cg"><b>${i + 1}</b><span>${g.filter(n=>champBy[n]).sort((a, b)=>champBy[a].c - champBy[b].c || a.localeCompare(b)).map(n=>csChTile(n, 34)).join('')}</span></div>`).join('')}</div>`;
+      <div class="ctr-col">${t.sets.map((g, i)=>`<div class="ctr-cg"><b>${i + 1}</b><span>${g.filter(n=>champBy[n]).sort((a, b)=>champBy[a].c - champBy[b].c || a.localeCompare(b)).map(n=>csChTile(n, 34)).join('')}</span></div>`).join('')}</div>`
+      + (t.orb ? `<h3 class="ctr-h3">${L('Collab-Orb: Beute je Stage', 'Collab orb: loot per stage')}</h3>${csAugBody(t.orb)}` : '');
   }
   // Stufen direkt aus den Trait-Daten (bleibt nach Patches von selbst aktuell), dazu eigene Hinweise
   // dazu je nach Trait Karten (info), eine Wertetabelle (table) und Belohnungen (groups)
