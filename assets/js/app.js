@@ -7462,7 +7462,7 @@ function csAugSections(){
     const desc = fmtDesc(String(a.desc || '').replace(/<rules>[\s\S]*?<\/rules>/gi, ''), a.fx).split('<br>').map(s=>s.trim()).filter(s=>s && !/^[\d\s.,%]*$/.test(s.replace(/<[^>]+>/g, ''))).join(' ')
       .replace(/\s*[^.<>]*<span class="d-var"[^>]*>X<\/span>[^.<]*\.?/g, '');   // Platzhalter ohne Wert („Belohnung: X“) weglassen
     const info = `<div class="cax-info"><img src="${a.img}" alt="" width="52" height="52" loading="lazy"><div><b>${esc(a.de)} <span class="cax-st">Stage ${esc(t.st)}</span></b>${desc ? `<p>${desc}</p>` : ''}</div></div>`;
-    return [t.id, a.de, info + csAugBody(t) + csSrc(T.src)];
+    return [t.id, a.de, info + csAugBody(t) + csSrc(t.src || T.src)];
   }).filter(Boolean);
 }
 // Set-Tabellen (data/custom-<Set>.js cheats.setTables): Kronen & Reife (Emblem + Item + Champion je Trait) und Hero-Augmente (je Champion)
@@ -7492,7 +7492,9 @@ const csSt = k => k === 'adap' ? csSt('ad') + csSt('ap') : k === 'armr' ? csSt('
 const csStName = k => k === 'adap' ? L('AD & AP', 'AD & AP') : k === 'armr' ? L('Rüstung & MR', 'Armor & MR') : L(CS_STAT[k][0], CS_STAT[k][1]);
 const csTL = a => esc(L(a[0], a[1]));
 // Tabellen in cheats.traitTables: zu einem Trait (trait), einem Champion (champ, z. B. Twisted Fate) oder ohne beides (type utility)
-const csTrtOn = t => t.champ ? !!champBy[t.champ] : t.trait ? !!traitBy[t.trait] : t.type === 'utility';
+const csTrtOn = t => t.champ ? !!champBy[t.champ] : t.trait ? !!traitBy[t.trait] : t.type === 'utility' || t.type === 'system';
+// System-Tabellen (z. B. Beat Drop): Kopf mit dem Bild der Begegnung (enc = Champion) statt Trait-Symbol
+const csSysHead = t => `<div class="cax-info"><img src="${csChampPic(t.enc)}" alt="" width="56" height="56" loading="lazy"><div><b>${csTL(t.title)}</b>${t.text ? `<p>${csTL(t.text)}</p>` : ''}</div></div>`;
 const csChampHead = (n, text) => `<div class="cax-info">${csChTile(n, 56)}<div><b>${esc(n)} <span class="cax-st">${champBy[n].c} Gold</span></b>${text ? `<p>${csTL(text)}</p>` : ''}</div></div>`;
 const csTraitHead = (n, text) => { const t = traitBy[n];
   return `<div class="cax-info">${csTrIc(n, 56)}<div><b>${esc(n)}${t && t.bp && t.bp.length > 1 ? ` <span class="cax-st">${t.bp.join(' / ')}</span>` : ''}</b>${text ? `<p>${csTL(text)}</p>` : ''}</div></div>`; };
@@ -7584,7 +7586,7 @@ function csTraitBody(t){
 }
 function csTraitSections(){
   const T = CS.traitTables; if(!T) return [];
-  return T.list.filter(csTrtOn).map(t=>[t.id, L(t.title[0], t.title[1]), (t.type==='prismatic' ? '' : t.champ ? csChampHead(t.champ, t.text) : t.trait ? csTraitHead(t.trait, t.text) : t.text ? `<p class="cs-note">${csTL(t.text)}</p>` : '') + csTraitBody(t) + csSrc(T.src)]);
+  return T.list.filter(csTrtOn).map(t=>[t.id, L(t.title[0], t.title[1]), (t.type==='prismatic' ? '' : t.type==='system' ? csSysHead(t) : t.champ ? csChampHead(t.champ, t.text) : t.trait ? csTraitHead(t.trait, t.text) : t.text ? `<p class="cs-note">${csTL(t.text)}</p>` : '') + csTraitBody(t) + csSrc(t.src || T.src)]);
 }
 // Patch-Plan als Tabelle für Cheatsheet und Countdown-Seite. links (Countdown, schmale Spalte): ohne Set und Tag, Wochentag steht beim Datum;
 // letzte Spalte mit den Patchnotes vergangener Patches, bei kommenden die Tage bis dahin
@@ -7640,16 +7642,17 @@ if(CS.setTables){ const S = CS.setTables, aimg = id => { const a = AUGS.find(x=>
     d:['Alle Hero-Augments mit Champion und Effekt', 'every hero augment with champion and effect'], img:aimg((S.heroes.augs[0] || [])[0])}; }
 (CS.traitTables ? CS.traitTables.list : []).forEach(t=>{ CS_META[t.id] = t.champ ? {s:t.title, h:['Champion-Tabelle · ' + t.champ, 'Champion table · ' + t.champ], d:t.d, img:champImg(t.champ) || champFallback(t.champ)}
   : t.type === 'utility' ? {s:t.title, h:['Statuseffekte aller Champions', 'Status effects of every champion'], d:t.d, img:(itemById.DA_Morellonomicon || {}).img}
+  : t.type === 'system' ? {s:t.title, h:['System-Tabelle · Begegnung', 'System table · Encounter'], d:t.d, img:csChampPic(t.enc)}
   : {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:t.d || ['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait}; });
 // Avatar (Lux): Lux-Porträt als Symbol statt Trait-Icon
 if(CS_META['avatar-lux'] && champBy.Lux){ const im = champImg('Lux') || champFallback('Lux'); if(im){ delete CS_META['avatar-lux'].trait; CS_META['avatar-lux'].img = im; } }
 CS_META['patch-schedule'] = {s:['Patch-Plan', 'Patch schedule'], h:['Wann welcher Patch kommt.', 'When each patch lands.'], d:['Termine aller Patches des Sets', 'dates of every patch this set'], img:TI('tft-logo-game'), rio:1, ic:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
 // Gruppen: [Kurzname DE/EN (Seitenleiste), Überschrift DE/EN und Unterzeile DE/EN (Übersicht)], Tabellen – Reihenfolge wie bei Little Buddy Bot
 const CS_GROUPS = [
-  [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', 'shop', 'unlocks', 'roles', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription']],
+  [['System', 'System', 'System-Tabellen', 'System tables', 'Shop-Chancen, Unlocks, Loot, Schaden – die festen Zahlen des Sets.', 'Shop odds, unlocks, loot, damage – the fixed numbers of the set.'], ['encounters', ...(CS.traitTables ? CS.traitTables.list.filter(t=>t.type === 'system').map(t=>t.id) : []), 'shop', 'unlocks', 'roles', 'power', 'augments', 'orbs', 'loot', 'damage', 'gold-subscription', 'reroll-subscription']],
   [['Items', 'Items', 'Item-Tabellen', 'Item tables', 'Welche Items deine Carrys und Tanks bekommen und wie du Embleme baust.', 'Which items your carries and tanks get and how to build emblems.'], ['emblems', 'item-builds-1', 'item-builds-2', 'item-builds-3', 'item-builds-4', 'item-builds-5', ...(/vorschau/.test(location.search) ? ['item-holder'] : [])]],
   [['Augments', 'Augments', 'Augment-Tabellen', 'Augment tables', 'Was einzelne Augments wirklich geben – mit allen Chancen.', 'What single augments really give – with every chance.'], [...(CS.setTables ? ['crowns', 'hero-augments'] : []), ...(CS.augTables ? CS.augTables.list.map(t=>t.id) : [])]],
-  [['Attribute', 'Traits', 'Attribut-Tabellen', 'Trait tables', 'Was Attribute wirklich geben – Beute, Shop-Chancen und Boni.', 'What traits really give – loot, shop odds and bonuses.'], CS.traitTables ? CS.traitTables.list.map(t=>t.id) : []],
+  [['Attribute', 'Traits', 'Attribut-Tabellen', 'Trait tables', 'Was Attribute wirklich geben – Beute, Shop-Chancen und Boni.', 'What traits really give – loot, shop odds and bonuses.'], CS.traitTables ? CS.traitTables.list.filter(t=>t.type !== 'system').map(t=>t.id) : []],
   [['Sonstiges', 'Other', 'Sonstiges', 'Other', 'Patch-Plan und Stage 1 allein schaffen.', 'Patch schedule and winning Stage 1 solo.'], ['patch-schedule', 'solo']]
 ];
 // Rollen: Riots Rollen-Schlüssel (z. B. MagicTank_Manaless) → Grundrolle, Schadensart, Zusatz; Champions nach Kosten
