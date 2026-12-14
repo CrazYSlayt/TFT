@@ -9056,7 +9056,9 @@ document.addEventListener('click', e=>{ const g = e.target.closest && e.target.c
   fig.innerHTML = `<iframe class="nw-ytf" src="https://www.youtube-nocookie.com/embed/${en.video.id}?autoplay=1&rel=0&start=${b.dataset.t}" title="${esc(en.video.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   fig.scrollIntoView({behavior:'smooth', block:'center'}); });
 { const s = document.querySelector('#tlSrc'); if(s && PBE_SET && TFT_DATA.set !== PBE_SET && !SET_TL) s.insertAdjacentHTML('afterend', pbeTlBox()); }   // Tierlist des Live-Sets → PBE-Tierlist
-{ const a = document.querySelector('#ndSide [data-nd="nextset"]'); if(a){ a.href = nsHref(); a.title = a.querySelector('span').textContent = 'Set ' + nsNext(); } }   // Seitenleiste zeigt immer das nächste Set
+// Seitenleiste: das nächste Set erst, wenn es Daten dazu gibt (PBE in data/sets.js) – bis dahin das Live-Set mit seinen News
+{ const a = document.querySelector('#ndSide [data-nd="nextset"]'); if(a){ const n = (window.TFT_SETS || []).some(s=>s.set === nsNext()) ? nsNext() : nsNext() - 1;
+  a.href = '/tft-set-' + n; a.title = a.querySelector('span').textContent = 'Set ' + n; } }
 
 /* ================= NEWS ZU EINEM SET (/tft-set-<N>/<beitrag>) ================= */
 // Beiträge stehen in data/news.js (je Sprache Blöcke), die Karten auf der Set-Seite (nwListHTML) führen hierher. Bilder von Riot liegen lokal unter assets/img/news,
@@ -10133,7 +10135,8 @@ function ndColon(){
 // Dashboard: Profil-Header, Top Comps, aktueller Patch, Tierlist im Kleinformat, Shop-Chancen, Coaching
 // Box zum nächsten Set: Termine aus dem Patch-Plan und der neueste Beitrag (data/news.js). Nur solange es davon etwas gibt –
 // sonst stehen dort die Patch Notes (Wunsch CrazYSlayt 1.12.) und die Cheatsheets darunter haben die ganze Breite
-const dshSetOn = ()=>{ const n = nsNext(), {pbe, live} = nsDates(n); return !!(pbe || live || NEWS.some(x=>x.set === n)); };
+// Termine zählen erst ab 3 Wochen vorher (der Patch-Plan kennt die Daten Monate im Voraus)
+const dshSetOn = ()=>{ const n = nsNext(), {pbe, live} = nsDates(n), soon = x => !!x && x.d - new Date() < 21 * 864e5; return soon(pbe) || soon(live) || NEWS.some(x=>x.set === n); };
 function dshSetHTML(){
   const n = nsNext(), {pbe, live} = nsDates(n), now = new Date(), ps = NEWS.filter(x=>x.set === n).slice(0, 3);   // die drei neuesten Beiträge nebeneinander (Wunsch CrazYSlayt 13.11., Box bleibt gleich groß)
   const date = (t, x) => `<span class="dsh-sd"><small>${t}</small><b>${x ? esc(cdDay(x.d, {day:'numeric', month:'long'})) : L('Termin folgt', 'Date to follow')}</b>${x ? `<em>${x.d <= now ? L('läuft', 'running') : cdDays(x.d)}</em>` : ''}</span>`;
