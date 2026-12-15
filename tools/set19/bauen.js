@@ -255,6 +255,11 @@ async function toWebp(jobs) {
   }
   for (const u of PBE) for (const [id, tx] of Object.entries(u.augments || {})) { const a = augs.find(x => x.id === id); if (!a) { warn.push('PBE: Augment fehlt ' + id); continue; }
     a.desc = repAll(a.desc, tx.de, id + ' de'); if (EN_AUG[id]) EN_AUG[id] = repAll(EN_AUG[id], tx.en, id + ' en'); }
+  // Umbenannte Augments {ID: {en, de}} und neue Augments aus den Patchnotes [{id, en, de, lv, de_desc, en_desc}] (Symbol: Platzhalter der Stufe, bis es im Client liegt)
+  for (const u of PBE) for (const [id, nm] of Object.entries(u.augmentNamen || {})) { const a = augs.find(x => x.id === id); if (!a) { warn.push('PBE: Augment fehlt ' + id); continue; } if (nm.en) a.en = nm.en; if (nm.de) a.de = nm.de; }
+  for (const u of PBE) for (const n of u.neueAugments || []) { if (augs.some(x => x.id === n.id)) continue;
+    const p = pngOf(n.id), fn = p && path.basename(p, '.png').toLowerCase() + '.webp'; if (p) jobs.push({src: p, out: path.join(OUT_IMG, 'augments', fn), q: 0.9});
+    augs.push({id: n.id, en: n.en, de: n.de || n.en, desc: n.de_desc, fx: {}, lv: n.lv, icon: p ? 'assets/img/set19/augments/' + fn : D18.cdn + 'assets/maps/tft/icons/augments/hexcore/missing-t' + n.lv + '.png'}); EN_AUG[n.id] = n.en_desc; }
   await toWebp(jobs.filter(j => j.out.includes(path.sep + 'augments' + path.sep)));
   const body = `champions:[\n${out.map(J).join(',\n')}\n],\ntraits:[\n${traits.map(J).join(',\n')}\n],\nitems:[\n${items.map(J).join(',\n')}\n],\naugments:[\n${augs.map(J).join(',\n')}\n]\n};\n`;
   fs.writeFileSync(path.join(ROOT, 'data', 'tft-data-19.js'), head + body);

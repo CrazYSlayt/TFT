@@ -7470,7 +7470,7 @@ function csAugBody(t){
     const tiers = t.tiers.map(csAugFind);
     const head = `<tr><th>Stage</th><th>Code</th>${tiers.map((a, i)=>`<th>${a ? `<span class="cac-th" title="${esc(a.de)}"><img src="${a.img}" alt="" width="28" height="28" loading="lazy">${['I', 'II', 'III'][i]}</span>` : ''}</th>`).join('')}</tr>`;
     const rows = t.stages.map(s=>s.codes.map(([p, c], i)=>`<tr${i ? '' : ' class="cac-first"'}>${i ? '' : `<td rowspan="${s.codes.length}" class="cac-st">${esc(s.s)}</td>`}<td><span class="cac-code">${p != null ? `<b>${p} %</b>` : ''}${c.split('').map(act).join('')}</span></td>${i ? '' : s.rew.map(r=>`<td rowspan="${s.codes.length}"><span class="cax-ic">${csTok(r)}</span></td>`).join('')}</tr>`).join('')).join('');
-    return `<div class="cac-leg">${Object.keys(ACT).map(k=>`<span>${act(k)}${esc(L(ACT[k][1], ACT[k][2]))}</span>`).join('')}</div><div class="cs-wrap"><table class="cs-table cac"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="cac-leg">${Object.keys(ACT).map(k=>`<span>${act(k)}${esc(L(ACT[k][1], ACT[k][2]))}</span>`).join('')}</div><div class="cs-wrap"><table class="cs-table cac"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${t.note ? `<p class="cs-note cs-after">${esc(L(t.note[0], t.note[1]))}</p>` : ''}`;
   }
   if(t.type==='luck') return `<div class="csx-card cax-card cax-luck ${csSz(t.rows.length, 1)}" style="--kc:3">${t.rows.map(([st, src, sub, tok, txt])=>{ const a = csAugFind(src);
     return `<div class="cax-row"><b class="cax-k">${st}</b><span class="cax-src">${a ? `<img src="${a.img}" alt="" width="40" height="40" loading="lazy">` : csTrIc('Blossom', 40)}<b>${esc(a ? a.de : src)}${sub || !a ? ` <small>${sub ? esc(L(sub[0], sub[1])) : L('Geist', 'Wisp')}</small>` : ''}</b></span><span class="cax-ic">${csTok(tok)}</span><span class="cax-t">${esc(L(txt[0], txt[1]))}</span></div>`; }).join('')}</div>`;
@@ -7500,10 +7500,13 @@ function csSetSections(){
   const S = CS.setTables; if(!S) return [];
   const out = [], augBy = id => AUGS.find(x=>x.id===id);
   if(S.crowns && S.crowns.rows.length){
-    const cell = x => { if(!x) return '<td class="na">–</td>'; const [, itId, ch, st] = x, it = itemById[itId]; if(!it || !champBy[ch]) return '<td class="na">–</td>';
-      return `<td><span class="csk-c"><img src="${it.img}" alt="" width="40" height="40" loading="lazy">${csAv(ch, 40)}<span><b>${esc(EN ? it.en : it.de)}</b><small>${st ? '★'.repeat(st) + ' ' : ''}${esc(ch)}</small></span></span></td>`; };
+    // Zelle: [Augment, Item, Champion, Sterne, weitere Champions [[Name, Sterne]]] – seit 19.2 geben manche Reife/Kronen 2 Champions
+    const cell = x => { if(!x) return '<td class="na">–</td>'; const [, itId, ch, st, more] = x, it = itemById[itId]; if(!it || !champBy[ch]) return '<td class="na">–</td>';
+      const chs = [[ch, st], ...(more || [])].filter(([n])=>champBy[n]), same = chs.length > 1 && chs.every(([n, s])=>n === ch && (s || 0) === (st || 0));
+      const lab = same ? `${chs.length}× ${st ? '★'.repeat(st) + ' ' : ''}${esc(ch)}` : chs.map(([n, s])=>`${s ? '★'.repeat(s) + ' ' : ''}${esc(n)}`).join(' + ');
+      return `<td><span class="csk-c"><img src="${it.img}" alt="" width="40" height="40" loading="lazy">${(same ? chs.slice(0, 1) : chs).map(([n])=>csAv(n, 40)).join('')}<span><b>${esc(EN ? it.en : it.de)}</b><small>${lab}</small></span></span></td>`; };
     const rows = S.crowns.rows.filter(([t])=>traitBy[t]).map(([t, c, k])=>`<tr><td>${csTrChip(t)}</td>${cell(c)}${cell(k)}</tr>`).join('');
-    out.push([S.crowns.id, L(S.crowns.title[0], S.crowns.title[1]), `<p class="cs-note">${L('Jedes Reif- und Kronen-Augment gibt dir das Emblem seines Traits – dazu ein Item und einen Champion. So siehst du auf einen Blick, welcher Carry und welches Item zu deiner Comp passen.', 'Every circlet and crown augment gives you its trait emblem – plus an item and a champion. See at a glance which carry and item fit your comp.')}</p>
+    out.push([S.crowns.id, L(S.crowns.title[0], S.crowns.title[1]), `<p class="cs-note">${L('Jedes Reif- und Kronen-Augment gibt dir das Emblem seines Traits – dazu ein Item und einen oder zwei Champions. Seit Patch 19.2 landen die Champions direkt auf deiner Bank, ist sie voll, auf dem Spielfeld. So siehst du auf einen Blick, welcher Carry und welches Item zu deiner Comp passen.', 'Every circlet and crown augment gives you its trait emblem – plus an item and one or two champions. Since patch 19.2 the champions go straight to your bench, or onto the board if it is full. See at a glance which carry and item fit your comp.')}</p>
       <div class="cs-wrap"><table class="cs-table csk"><thead><tr><th>Trait</th><th>${L('Reif', 'Circlet')}</th><th>${L('Krone', 'Crown')}</th></tr></thead><tbody>${rows}</tbody></table></div>`]);
   }
   if(S.heroes && S.heroes.augs.length){

@@ -1306,7 +1306,7 @@
   {
    "tag": "2026-12-16 (Patch 19.2)",
    "quelle": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
-   "_info": "Riots Patchnotes 19.2 (15.12.). Wo unsere Werte AD + AP zusammenzählen (Camille, Tristana, Jinx) oder Leben einrechnen (Gragas, Dr. Mundo), ist Riots neuer Wert mit demselben Anteil umgerechnet. Ohne Wert im Text: Ashe/Graves On-Hit-Wirksamkeit, Aurora Sprungweite 10 → 4 Felder, Nunu Disco nach 5 statt 6 Aktivierungen (Simulator), Dr. Mundo 40 % Soforthilung (Simulator), Jazz-Umbau, Ionic Spark Prismatisch, Illbeats Gold (Cheatsheet), Superstar 3 Runden, Gold Subscription jede Stage.",
+   "_info": "Riots Patchnotes 19.2 (15.12.). Wo unsere Werte AD + AP zusammenzählen (Camille, Tristana, Jinx) oder Leben einrechnen (Gragas, Dr. Mundo), ist Riots neuer Wert mit demselben Anteil umgerechnet. Ohne Wert im Text: Ashe/Graves On-Hit-Wirksamkeit, Aurora Sprungweite 10 → 4 Felder, Nunu Disco nach 5 statt 6 Aktivierungen (Simulator), Dr. Mundo 40 % Soforthilung (Simulator), Jazz-Umbau, Ionic Spark Prismatisch, Illbeats Gold (Cheatsheet), Superstar 3 Runden, Gold Subscription jede Stage. Teil 2: Augments, Items, Artefakte, Kronen & Reife, 3-Sterne-Werte (Garen Schaden, Leona, Shyvana, Thresh, Nidalee Speer, Pyke, Vladimir). Ohne Wert im Text / nicht eindeutig: Cheat Code Gold-Werte, Cloning, Bite Marks, Axe Crescendo, Prismatic-Tour-Mindest-HP/Ghul-Schaden, RFC Schadensverstärkung, Seeker’s Armguard Grundwerte, 3-Sterne Garen Heilung/Yorick/Zac/Aphelios/Nidalee Sprung/Pyke Splash/Vi (Riots Altwerte passen nicht zu unseren Daten).",
    "werte": {
     "Lillia": {
      "v_305_375_575": [
@@ -1401,7 +1401,7 @@
      "v_300_400_2000": [
       340,
       475,
-      2000
+      1500
      ]
     },
     "Yuumi": {
@@ -1435,6 +1435,53 @@
       125,
       190,
       2000
+     ]
+    },
+    "Garen": {
+     "v_70_105_2800": [
+      70,
+      105,
+      1500
+     ]
+    },
+    "Leona": {
+     "v_600_750_2000": [
+      625,
+      775,
+      1500
+     ]
+    },
+    "Shyvana": {
+     "v_100_150_3000": [
+      100,
+      150,
+      2000
+     ]
+    },
+    "Nidalee": {
+     "v_360_540_3000": [
+      360,
+      540,
+      8000
+     ]
+    },
+    "Pyke": {
+     "v_320_515_4000": [
+      300,
+      470,
+      8000
+     ],
+     "v_100_150_800": [
+      90,
+      135,
+      1000
+     ]
+    },
+    "Vladimir": {
+     "v_120_180_999": [
+      110,
+      165,
+      1500
      ]
     }
    },
@@ -1609,7 +1656,636 @@
       ]
      ]
     }
-   }
+   },
+   "items": {
+    "DA_AdaptiveHelm": {
+     "FrontlineResists": 35
+    },
+    "DA_DragonsClaw": {
+     "PercentMaxHP": 0.09
+    },
+    "DA_NashorsTooth": {
+     "AS": 15
+    },
+    "DA_SteadfastHeart": {
+     "Health": 300
+    },
+    "DA_AdaptiveHelm_Radiant": {
+     "FrontlineResists": 85
+    }
+   },
+   "itemTexte": {
+    "DA_Artifact_BlightingJewel": {
+     "de": "Wenn du dem Ziel magischen Schaden zufügst, wird dessen Magieresistenz um <bright>2</bright> verringert. Falls seine Magieresistenz 0 beträgt, erhält der Träger stattdessen <bright>2</bright> Mana.<br><br><rules>Schadenseffekte über Zeit können nur einmal alle</rules> <rules>0.5</rules> <rules>Sekunden ausgelöst werden.</rules>",
+     "en": "Dealing magic damage reduces the target’s Magic Resist by <bright>2</bright>. If their Magic Resist is 0, grant the holder <bright>2</bright> Mana instead. <br><br><rules>Damage over time effects can only trigger on each enemy once every</rules> <rules>0.5</rules> <rules>seconds.</rules>"
+    },
+    "DA_Artifact_ForbiddenIdol": {
+     "de": "<bright>50%</bright> der Schildstärke wird stattdessen in maximales Leben umgewandelt.",
+     "en": "Shields have <bright>50%</bright> of their value converted to max Health instead."
+    },
+    "DA_Artifact_LichBane": {
+     "de": "Der erste Angriff des Trägers nach jeder Aktivierung seiner Fähigkeit verursacht 175/175/275/375/475/575 zusätzlichen magischen Schaden.<br><br><Rules>Der Schaden erhöht sich basierend auf der Phase.</Rules>",
+     "en": "The holder’s first attack after each Ability cast deals 175/175/275/375/475/575 bonus magic damage.<br><br><Rules>Damage increases based on Stage.</Rules>"
+    },
+    "DA_Artifact_TheIndomitable": {
+     "de": "Das Lauftempo des Trägers wird drastisch verringert.<br><br>Der Träger erhält <bright>15%</bright> max. Leben, wird unaufhaltsam und zieht das aktuelle Ziel in Nahkampfreichweite.<br><br><rules>Einzigartig – nur 1 pro Champion</rules>",
+     "en": "The holder's Move Speed is drastically reduced.<br><br>Gain <bright>15%</bright> max Health, become unstoppable, and pull the current target into melee range.<br><br><rules>Unique - only 1 per champion</rules>"
+    }
+   },
+   "augments": {
+    "DA_19_KDAPrismaticTourPlus": {
+     "de": [
+      [
+       "1 winzige Duplikatoren, 1 kleine Champion-Duplikator und 6 kostenlose",
+       "einen kleinen Champion-Duplikator und 8 kostenlose"
+      ]
+     ],
+     "en": [
+      [
+       "1 Tiny Duplicators, 1 Lesser Champion Duplicators, and 6 free",
+       "a Lesser Champion Duplicator, and 8 free"
+      ]
+     ]
+    },
+    "DA_Swiftstriker19_DeathByAThousandCuts": {
+     "de": [
+      [
+       "und 12 Gold",
+       "und 7 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "and 12 Gold",
+       "and 7 Gold"
+      ]
+     ]
+    },
+    "DA_19_AimHigh": {
+     "de": [
+      [
+       "einen empfohlenen Gegenstand für ihn.",
+       "einen empfohlenen Gegenstand für ihn und 7 Gold."
+      ]
+     ],
+     "en": [
+      [
+       "gain a recommended item for them.",
+       "gain a recommended item for them and 7 gold."
+      ]
+     ]
+    },
+    "DA_CognitiveOverload": {
+     "de": [
+      [
+       "Erhalte 7 Gold",
+       "Erhalte 11 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "Gain 7 gold",
+       "Gain 11 gold"
+      ]
+     ]
+    },
+    "DA_Jazz19_DigOnThis": {
+     "de": [
+      [
+       "150%",
+       "220%"
+      ]
+     ],
+     "en": [
+      [
+       "150%",
+       "220%"
+      ]
+     ]
+    },
+    "DA_Dummify": {
+     "de": [
+      [
+       "60%",
+       "75%"
+      ]
+     ],
+     "en": [
+      [
+       "60%",
+       "75%"
+      ]
+     ]
+    },
+    "DA_Epoch": {
+     "de": [
+      [
+       "2 kostenlose",
+       "3 kostenlose"
+      ]
+     ],
+     "en": [
+      [
+       "2 free",
+       "3 free"
+      ]
+     ]
+    },
+    "DA_EpochPlus": {
+     "de": [
+      [
+       "2 kostenlose",
+       "3 kostenlose"
+      ]
+     ],
+     "en": [
+      [
+       "2 free",
+       "3 free"
+      ]
+     ]
+    },
+    "DA_18_FOURcing": {
+     "de": [
+      [
+       "100 Leben",
+       "120 Leben"
+      ]
+     ],
+     "en": [
+      [
+       "100 health",
+       "120 health"
+      ]
+     ]
+    },
+    "DA_LevelUp": {
+     "de": [
+      [
+       "sofort 10.",
+       "sofort 8."
+      ]
+     ],
+     "en": [
+      [
+       "Gain 10 immediately",
+       "Gain 8 immediately"
+      ]
+     ]
+    },
+    "DA_MadScience": {
+     "de": [
+      [
+       "20% Angriffsschaden",
+       "16% Angriffsschaden"
+      ],
+      [
+       "20% Angriffstempo",
+       "16% Angriffstempo"
+      ]
+     ],
+     "en": [
+      [
+       "20% Attack Damage",
+       "16% Attack Damage"
+      ],
+      [
+       "20% Attack Speed",
+       "16% Attack Speed"
+      ]
+     ]
+    },
+    "DA_MakeshiftArmorI": {
+     "de": [
+      [
+       "Champions ohne",
+       "Verbündete ohne"
+      ]
+     ],
+     "en": [
+      [
+       "Champions without",
+       "Allies without"
+      ]
+     ]
+    },
+    "DA_MakeshiftArmorII": {
+     "de": [
+      [
+       "Champions ohne",
+       "Verbündete ohne"
+      ],
+      [
+       "50 Rüstung",
+       "55 Rüstung"
+      ]
+     ],
+     "en": [
+      [
+       "Champions without",
+       "Allies without"
+      ],
+      [
+       "50 Armor",
+       "55 Armor"
+      ]
+     ]
+    },
+    "DA_Augment19_Manager_ManagementTrackPlus": {
+     "de": [
+      [
+       "25 Gold",
+       "20 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "25 gold",
+       "20 gold"
+      ]
+     ]
+    },
+    "DA_TrueDamage19_PainIntoPassion": {
+     "de": [
+      [
+       "erhältst du 3 Gold, nachdem du einen Kampf verloren hast",
+       "erhältst du nach einer Niederlage in der folgenden Planungsphase 3 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "gain 3 Gold after losing combat",
+       "gain 3 Gold in the planning phase after losing combat"
+      ]
+     ]
+    },
+    "DA_PromisedProtection": {
+     "de": [
+      [
+       "20% zusätzliches",
+       "15% zusätzliches"
+      ]
+     ],
+     "en": [
+      [
+       "20% additional",
+       "15% additional"
+      ]
+     ]
+    },
+    "DA_19_PyramidScheme": {
+     "de": [
+      [
+       "stiehlst du ihm 3 Gold",
+       "stiehlst du ihm 1 Gold"
+      ]
+     ],
+     "en": [
+      [
+       "steal 3 gold",
+       "steal 1 gold"
+      ]
+     ]
+    },
+    "DA_RanduinsOmenAugment": {
+     "de": [
+      [
+       "33 Rüstung",
+       "40 Rüstung"
+      ]
+     ],
+     "en": [
+      [
+       "33 Armor",
+       "40 Armor"
+      ]
+     ]
+    },
+    "DA_Augment19_Heartsteel_SmallSquad": {
+     "de": [
+      [
+       "125%",
+       "140%"
+      ]
+     ],
+     "en": [
+      [
+       "125%",
+       "140%"
+      ]
+     ]
+    },
+    "DA_SubmitToThePit": {
+     "de": [
+      [
+       "3% Angriffsschaden",
+       "2,5% Angriffsschaden"
+      ]
+     ],
+     "en": [
+      [
+       "3% Attack Damage",
+       "2.5% Attack Damage"
+      ]
+     ]
+    },
+    "DA_KDA19_StarPower": {
+     "de": [
+      [
+       "Wenn du einen K/DA",
+       "Vorübergehend deaktiviert – Riot baut es für Patch 19.3 um. Wenn du einen K/DA"
+      ]
+     ],
+     "en": [
+      [
+       "When you 2-star",
+       "Temporarily disabled – Riot is reworking it for patch 19.3. When you 2-star"
+      ]
+     ]
+    },
+    "DA_18_WeightTheWorth": {
+     "de": [
+      [
+       "Champion-Duplikator.",
+       "Champion-Duplikator. Nicht zusammen mit „Double Trouble“ möglich."
+      ]
+     ],
+     "en": [
+      [
+       "Champion Duplicator.",
+       "Champion Duplicator. Mutually exclusive with Double Trouble."
+      ]
+     ]
+    },
+    "DA_19_ArcanistCirclet": {
+     "de": [
+      [
+       " und einen Swain.",
+       ", einen Swain und einen Karthus."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Swain.",
+       ", a Swain, and a Karthus."
+      ]
+     ]
+    },
+    "DA_19_ArcanistCrown": {
+     "de": [
+      [
+       " und einen Swain.",
+       ", einen Swain und einen Ziggs."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Swain.",
+       ", a Swain, and a Ziggs."
+      ]
+     ]
+    },
+    "DA_19_OceanSongCirclet": {
+     "de": [
+      [
+       "eine Syndra",
+       "einen Renekton"
+      ]
+     ],
+     "en": [
+      [
+       "a Syndra",
+       "a Renekton"
+      ]
+     ]
+    },
+    "DA_19_OceanSongCrown": {
+     "de": [
+      [
+       "„Blauer Buff“",
+       "eine Träne der Göttin"
+      ]
+     ],
+     "en": [
+      [
+       "a Blue Buff",
+       "a Tear of the Goddess"
+      ]
+     ]
+    },
+    "DA_19_HeartsteelCirclet": {
+     "de": [
+      [
+       " und einen K’Sante.",
+       ", einen K’Sante und einen Ezreal."
+      ]
+     ],
+     "en": [
+      [
+       ", and a K'Sante.",
+       ", a K'Sante, and an Ezreal."
+      ]
+     ]
+    },
+    "DA_19_HeartsteelCrown": {
+     "de": [
+      [
+       " und einen K’Sante.",
+       ", einen K’Sante und einen Kayn."
+      ]
+     ],
+     "en": [
+      [
+       ", and a K'Sante.",
+       ", a K'Sante, and a Kayn."
+      ]
+     ]
+    },
+    "DA_19_HitmakerCirclet": {
+     "de": [
+      [
+       " und eine Senna.",
+       ", eine Senna und einen Lucian."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Senna.",
+       ", a Senna, and a Lucian."
+      ]
+     ]
+    },
+    "DA_19_HitmakerCrown": {
+     "de": [
+      [
+       " und eine Senna.",
+       ", eine Senna und einen Lucian."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Senna.",
+       ", a Senna, and a Lucian."
+      ]
+     ]
+    },
+    "DA_19_IllBeatsCrown": {
+     "de": [
+      [
+       "„Speer von Shojin“",
+       "ein „Riesenschwert“"
+      ]
+     ],
+     "en": [
+      [
+       "a Spear of Shojin",
+       "a B.F. Sword"
+      ]
+     ]
+    },
+    "DA_19_IonicSparkCrown": {
+     "de": [
+      [
+       " und eine Elise.",
+       ", eine Elise und eine Annie."
+      ]
+     ],
+     "en": [
+      [
+       ", and an Elise.",
+       ", an Elise, and an Annie."
+      ]
+     ]
+    },
+    "DA_19_JazzCirclet": {
+     "de": [
+      [
+       " und einen Bard.",
+       ", einen Bard und einen 2-Sterne-Lucian."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Bard.",
+       ", a Bard, and a 2-star Lucian."
+      ]
+     ]
+    },
+    "DA_19_JazzCrown": {
+     "de": [
+      [
+       " und einen Galio.",
+       ", einen Galio und einen Lucian."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Galio.",
+       ", a Galio, and a Lucian."
+      ]
+     ]
+    },
+    "DA_19_KDACrown": {
+     "de": [
+      [
+       " und eine Neeko.",
+       ", eine Neeko und einen Gragas."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Neeko.",
+       ", a Neeko, and a Gragas."
+      ]
+     ]
+    },
+    "DA_19_PentakillCirclet": {
+     "de": [
+      [
+       "einen Viego",
+       "einen Karthus"
+      ]
+     ],
+     "en": [
+      [
+       "a Viego",
+       "a Karthus"
+      ]
+     ]
+    },
+    "DA_19_RenegadeCrown": {
+     "de": [
+      [
+       "und eine Qiyana.",
+       "und 2 Qiyanas."
+      ]
+     ],
+     "en": [
+      [
+       "and a Qiyana.",
+       "and 2 Qiyanas."
+      ]
+     ]
+    },
+    "DA_19_SwiftstrikerCirclet": {
+     "de": [
+      [
+       " und einen Bard.",
+       ", einen Bard und eine 2-Sterne-Yunara."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Bard.",
+       ", a Bard, and a 2-star Yunara."
+      ]
+     ]
+    },
+    "DA_19_SwiftstrikerCrown": {
+     "de": [
+      [
+       " und einen Bard.",
+       ", einen Bard und einen Jax."
+      ]
+     ],
+     "en": [
+      [
+       ", and a Bard.",
+       ", a Bard, and a Jax."
+      ]
+     ]
+    },
+    "DA_19_TrueDamageCirclet": {
+     "de": [
+      [
+       " und einen Ekko.",
+       ", einen Ekko und eine Qiyana."
+      ]
+     ],
+     "en": [
+      [
+       ", and an Ekko.",
+       ", an Ekko, and a Qiyana."
+      ]
+     ]
+    }
+   },
+   "augmentNamen": {
+    "DA_PandorasBox": {
+     "en": "Supercombobulator",
+     "de": "Supercombobulator"
+    }
+   },
+   "neueAugments": [
+    {
+     "id": "DA_19_HundredPercentChanceOfSlay",
+     "en": "Hundred Percent Chance Of Slay",
+     "de": "Hundred Percent Chance Of Slay",
+     "lv": 2,
+     "de_desc": "Du erhältst eine Kai’Sa und eine Evelynn. Wenn deine stärkste Kai’Sa angreift, erhalten sie und deine stärkste Evelynn 3% kritische Trefferchance. Erreicht Evelynn 100% kritische Trefferchance, richtet sie Gegner mit weniger als 12% Leben hin.",
+     "en_desc": "Gain a Kai’Sa and an Evelynn. When your strongest Kai’Sa attacks, she and your strongest Evelynn gain 3% Critical Strike Chance. When Evelynn reaches 100% Critical Strike Chance, she executes enemies below 12% Health."
+    }
+   ]
   }
  ]
 }
