@@ -808,6 +808,14 @@ span.pn-ic{cursor:default}
 .pn-old{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
 .pn-arr{color:var(--gold)}
 .pn-new{color:var(--text);font-weight:700}
+/* Buff grün, Nerf rot (app.js patchRowDir): Streifen links + neuer Wert in der Farbe */
+.pn-row.pn-b{box-shadow:inset 3px 0 0 #34d399;background:linear-gradient(90deg,rgba(52,211,153,.12),var(--panel-2) 45%)}
+.pn-row.pn-n{box-shadow:inset 3px 0 0 #f87171;background:linear-gradient(90deg,rgba(248,113,113,.12),var(--panel-2) 45%)}
+.pn-row.pn-b .pn-new{color:#4ade80}.pn-row.pn-n .pn-new{color:#f87171}
+.pd-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 4px;font-size:1rem;color:var(--muted)}
+.pd-legend span{display:inline-flex;align-items:center;gap:7px}
+.pd-legend span::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--panel-2);border:1px solid var(--line)}
+.pd-legend .b::before{background:#34d399;border-color:#34d399}.pd-legend .n::before{background:#f87171;border-color:#f87171}
 .pd-nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
 .cp-list{display:flex;flex-direction:column;gap:8px}
 .cp-p{padding:10px 12px;border-radius:10px;background:var(--panel-2)}

@@ -444,6 +444,8 @@ function CleanTxt([string]$s) { return ([Net.WebUtility]::HtmlDecode(($s -replac
 # Champion-Namen des Live-Sets (klein, ohne Apostroph) – damit verschachtelte Champions in den Patchnotes erkannt werden
 function NormName([string]$s) { return ($s -replace "['’`]", '').Trim().ToLowerInvariant() }
 $script:PatchChamps = @()
+# Sammel-Oberpunkte in Riots Listen („Champion Augments“ > „Bite Marks“ > Wert, „Prismatic Quests“ > …) sind kein Name – übersprungen
+$PatchCatRx = '(?i)^((new|champion|crest (&|and) crown|prismatic|neue|champion-|wappen- (&|und) kronen-?)\s*)?(augments?|augmentierungen|quests?|items?|gegenstände|artifacts?|artefakte)$'
 function PatchChanges([string]$url) {
   $html = (Invoke-WebRequest $url -UseBasicParsing -UserAgent $UA -TimeoutSec 60).Content
   # Neues Riot-Layout (ab 19.1): Abschnitte als Blöcke (data-testid="title" = Gruppe, p.character-ability-title = Abschnitt),
@@ -479,6 +481,8 @@ function PatchChanges([string]$url) {
           $cur = NewObj; $cur['sec'] = ''; $cur['grp'] = $grp; $cur['ch'] = New-Object 'System.Collections.Generic.List[object]'; $secs.Add($cur)
         }
         elseif ($name) { $cur = NewObj; $cur['sec'] = $name; $cur['grp'] = $grp; $cur['ch'] = New-Object 'System.Collections.Generic.List[object]'; $secs.Add($cur) }
+        # leerer Abschnittstitel direkt unter einer Gruppe (19.2: AUGMENTS, ITEMS, ARTIFACTS …) – sonst fiele alles darunter weg: Gruppe als Abschnitt
+        elseif (-not $cur -and $grp) { $cur = NewObj; $cur['sec'] = $grp; $cur['grp'] = $grp; $cur['ch'] = New-Object 'System.Collections.Generic.List[object]'; $secs.Add($cur) }
       }
       continue
     }
@@ -494,11 +498,13 @@ function PatchChanges([string]$url) {
     if (-not $cur) { continue }
     if ($line -notmatch '⇒') {
       # Änderung ohne Pfeil unter einem Namen ("Kruggs" > "Now a Summoner", "Teemo" > "Shrooms are now larger!") – als Textzeile übernehmen (18.7)
-      $anc0 = @($stack | ForEach-Object { ($_.lead -replace '\s*[–:].*$', '').Trim() } | Where-Object { $_ })
+      $anc0 = @($stack | ForEach-Object { ($_.lead -replace '\s*[–:].*$', '').Trim() } | Where-Object { $_ -and $_ -notmatch $PatchCatRx })
       $skipSec = [string]$cur['sec'] -match '(?i)BUG|FEHLER|PERFORMANCE|LEISTUNG|COSMETIC|KOSMETIK|FOLLOW THE FIX|KNOWN ISSUE'
       if (-not $skipSec -and $line) {
         # Name = oberster Punkt; ein Oberpunkt mit Unterliste zählt nur als Text, wenn er ein Satz ist ("Now a Summoner"), nicht bei Namen wie "Phoenix"
-        if ($anc0.Count -and (-not $it.lead -or (@($line -split '\s+').Count -ge 3 -and $line -notmatch ':\s*$'))) { $cur['ch'].Add([object[]]@($anc0[0], '', '', $line)); continue }
+        # Unterpunkte unter dem Namen werden zur Bezeichnung (Cheat Code > Silver > Text, 19.2); eine Zeile, die nur den Namen wiederholt, fällt weg
+        if ($anc0.Count -and $line -eq $anc0[-1]) { continue }
+        if ($anc0.Count -and (-not $it.lead -or (@($line -split '\s+').Count -ge 3 -and $line -notmatch ':\s*$'))) { $cur['ch'].Add([object[]]@($anc0[0], $(if ($anc0.Count -gt 1) { ($anc0[1..($anc0.Count-1)]) -join ' – ' } else { '' }), '', $line)); continue }
         # oberste Ebene "Name: Text" ohne Pfeil ("Expected Unexpectedness: Shortened delay between dice rolls")
         $tm = [regex]::Match($line, '^(?<s>[^:]{2,40}):\s+(?<t>.+)$')
         if (-not $anc0.Count -and -not $it.lead -and $tm.Success) { $cur['ch'].Add([object[]]@($tm.Groups['s'].Value.Trim(), '', '', $tm.Groups['t'].Value.Trim())); continue }
@@ -510,12 +516,14 @@ function PatchChanges([string]$url) {
       continue
     }
     # Oberpunkte (z. B. "Camille" > "Schaden – Angriffsschaden: …"): oberster Punkt = Name, die übrigen gehören zur Bezeichnung
-    $anc = @($stack | ForEach-Object { ($_.lead -replace '\s*[–:].*$', '').Trim() } | Where-Object { $_ })
+    $anc = @($stack | ForEach-Object { ($_.lead -replace '\s*[–:].*$', '').Trim() } | Where-Object { $_ -and $_ -notmatch $PatchCatRx })
     # Riot verschachtelt manchmal eigene Champions unter einen anderen (z. B. Master Yi und Tristana unter Mama Beak): der tiefste Champion wird zum Namen
     for ($k = $anc.Count - 1; $k -gt 0; $k--) { if ($script:PatchChamps -contains (NormName $anc[$k])) { $anc = @($anc[$k..($anc.Count-1)]); break } }
     if (-not $anc.Count -and $bare -and $stack.Count -eq $bareDepth -and $line -notmatch ' – ') { $anc = @($bare) }
     $mm = [regex]::Match($line, '^(?<s>.+?) – (?<l>.+?):\s*(?<o>.*?)\s*⇒\s*(?<n>.+)$')
     if (-not $mm.Success) { $mm = [regex]::Match($line, '^(?<l>[^:]+):\s*(?<o>.*?)\s*⇒\s*(?<n>.+)$') }
+    # nur Werte ohne Bezeichnung unter einem Namen (Lich Bane > "200/200/300 ⇒ 175/175/275", 19.2)
+    if (-not $mm.Success -and $anc.Count) { $vm = [regex]::Match($line, '^(?<o>[^:⇒]+?)\s*⇒\s*(?<n>[^:⇒]+)$'); if ($vm.Success) { $cur['ch'].Add([object[]]@($anc[0], $(($anc | Select-Object -Skip 1) -join ' – '), $vm.Groups['o'].Value.Trim(), $vm.Groups['n'].Value.Trim())); continue } }
     if ($mm.Success) {
       $parts = @(@($anc) + @($(if ($mm.Groups['s'].Success) { $mm.Groups['s'].Value.Trim() })) + @($mm.Groups['l'].Value.Trim()) | Where-Object { $_ })
       $s = $(if ($parts.Count -gt 1) { $parts[0] } else { '' }); $l = $(if ($parts.Count -gt 1) { ($parts[1..($parts.Count-1)]) -join ' – ' } else { $parts[0] })

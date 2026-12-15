@@ -2824,17 +2824,37 @@ const CHP_MAX_H = 515, CHP_FIG_W = 760;   // 515: oben bleibt Luft bis zum Posen
 const chp2Scale = (c, p) => { const s = (CHP_COST_SCALE[c.c] || 1) * (p.s || 1); return p.o != null && p.fb > p.o ? Math.min(s, CHP_MAX_H / (CHP_FIG_W * (p.fb - p.o))) : s; };
 // Buff/Nerf aus den Patch Notes des Sets: jüngster der letzten beiden Patches, in dem der Champion vorkommt. Je Zeile alte und neue Zahlen vergleichen –
 // meist ist mehr besser; bei Mana zählt Start-Mana hoch und Max-Mana runter als Buff, Abklingzeiten runter als Buff
+// Buff oder Nerf je Zeile der Patch Notes: 1 = stärker, -1 = schwächer, 0 = neutral. Zahlenzeilen automatisch (meist ist mehr besser,
+// bei Mana zählt Start-Mana hoch und Max-Mana runter als Buff; Abklingzeit, Kosten, „benötigt“, Strafe: weniger = Buff);
+// Textzeilen und Ausnahmen von Hand je Patch in PATCH_DIR ('Name|Anfang von Bezeichnung oder Text' → b/n/x, Kleinschreibung)
+const PATCH_DIR = {
+  '19.2':{'gold subscription|bugfixed':'b', 'superstar|rounds to grant':'n', 'superstar|counts every':'b', 'jazz|4 piece reworked':'b', 'true damage|b-side':'b',
+    'true damage prismatic tour|':'b', 'ionic spark prismatic tour|fansign':'n', 'k/da prismatic tour+|no longer':'n', 'aim high|':'b', 'cheat code|shortened':'b',
+    'cheat code|silver':'n', 'cheat code|gold':'x', 'cheat code|prismatic':'x', 'cloning|':'b', 'makeshift armor i|':'b', 'makeshift armor ii|':'b', 'star power|temporarily':'n',
+    'renegade crown|':'b', 'twisted fate|2 twisted fates':'x'}
+};
+function patchRowDir(r, pid){
+  const [s, l, o, n] = r.map(x=>String(x || '')), key = (s + '|').toLowerCase(), txt = (l || n).toLowerCase();
+  const man = Object.entries(PATCH_DIR[pid] || {}).find(([k])=>k.startsWith(key) && txt.startsWith(k.slice(key.length)));
+  if(man) return {b:1, n:-1, x:0}[man[1]];
+  // „0-18%“ ist ein Bereich, kein Minus; Zahlen in „5 of a Kind“ o. Ä. in der Bezeichnung zählen nicht
+  const num = x => (x.replace(/(\d)\s*[-–]\s*(?=\d)/g, '$1 ').match(/-?\d+(?:[.,]\d+)?/g) || []).map(v=>+v.replace(',', '.'));
+  const a = num(o), b = num(n);
+  // „Swain → Swain and Karthus“, „Bard → Bard and 2-star Lucian“: ein Champion mehr
+  if(!a.length && o && n.toLowerCase().startsWith(o.toLowerCase()) && /^\s+(and|und)\s/i.test(n.slice(o.length))) return 1;
+  if(!a.length || !b.length) return 0;
+  let d;
+  if(/mana/i.test(l) && a.length === 2 && b.length === 2) d = (b[0] - a[0]) - (b[1] - a[1]);
+  else { d = b.reduce((x, y)=>x + y, 0) - a.reduce((x, y)=>x + y, 0); if(/^(max(imum|\.)? )?mana$|mana ?cost|manakosten|abklingzeit|cooldown|kosten|cost|required|benötigt|erforderlich|penalty|strafe/i.test(l)) d = -d; }
+  return Math.sign(d);
+}
 function champPatchTrend(name){
-  const keys = [name, (CH_DATA[name] || {}).de].filter(Boolean).map(x=>x.toLowerCase()), num = s => (String(s || '').match(/-?\d+(?:[.,]\d+)?/g) || []).map(x=>+x.replace(',', '.'));
+  const keys = [name, (CH_DATA[name] || {}).de].filter(Boolean).map(x=>x.toLowerCase());
   const recent = PATCHES.filter(p=>p.set === TFT_DATA.set).slice(0, 2);
   for(const p of recent){
     const rows = (p.notes || []).flatMap(s=>s.ch || []).filter(r=>keys.includes(String(r[0]).toLowerCase())); if(!rows.length) continue;
     let score = 0;
-    rows.forEach(r=>{ const a = num(r[2]), b = num(r[3]), lbl = String(r[1] || ''); if(!a.length || !b.length) return;
-      let d;
-      if(/mana/i.test(lbl) && a.length === 2 && b.length === 2) d = (b[0] - a[0]) - (b[1] - a[1]);
-      else { d = b.reduce((x, y)=>x + y, 0) - a.reduce((x, y)=>x + y, 0); if(/mana|abklingzeit|cooldown|kosten|cost/i.test(lbl)) d = -d; }
-      score += Math.sign(d); });
+    rows.forEach(r=>{ score += patchRowDir(r, p.id); });
     return {id:p.id, dir: score > 0 ? 'buff' : score < 0 ? 'nerf' : 'mix'};
   }
   return null;
@@ -6881,9 +6901,9 @@ function patchGrpHead(g, p){
   if(sub === p) return esc(L(`TFT ${p.id}: alle Änderungen vom ${p.d}`, `TFT ${p.id}: every change from ${p.d}`));
   return `<a href="/patches/${patchSlug(sub.id)}">TFT Patch Notes ${esc(sub.id)}</a> – ${esc(sub.d)}`;
 }
-function patchRowHTML(r){
-  const [s, l, o, n] = r;
-  return `<li class="pn-row">${patchIcon(s) || '<span class="pn-ic pn-dot"></span>'}<div class="pn-txt">${s ? `<b>${esc(s)}</b>` : ''}${l ? `<span class="pn-l">${esc(l)}</span>` : ''}<span class="pn-v">${o ? `<span class="pn-old">${esc(o)}</span><span class="pn-arr">⇒</span>` : ''}<span class="pn-new">${esc(n)}</span></span></div></li>`;
+function patchRowHTML(r, pid){
+  const [s, l, o, n] = r, d = pid ? patchRowDir(r, pid) : 0;
+  return `<li class="pn-row${d > 0 ? ' pn-b' : d < 0 ? ' pn-n' : ''}">${patchIcon(s) || '<span class="pn-ic pn-dot"></span>'}<div class="pn-txt">${s ? `<b>${esc(s)}</b>` : ''}${l ? `<span class="pn-l">${esc(l)}</span>` : ''}<span class="pn-v">${o ? `<span class="pn-old">${esc(o)}</span><span class="pn-arr">⇒</span>` : ''}<span class="pn-new">${esc(n)}</span></span></div></li>`;
 }
 // Kopf der Patch-Seite: Patch-Nummer groß, rechts eine Nachricht von CrazYSlayt an die Besucher (Foto + Sprechblase, Klick auf Foto/Name → Profil)
 const PATCH_AUTHOR = {img:'assets/img/team-claudio.jpg', href:'/about/crazyslayt'};
@@ -6947,8 +6967,9 @@ function renderPatches(sub){
     ${p.lang==='en' && !EN ? '<p class="pd-lang">Riot hat die deutschen Patchnotes noch nicht veröffentlicht – bis dahin siehst du hier die englische Fassung.</p>' : ''}
     ${note ? `<div class="card pd-note"><h3>Einschätzung von TFTClimb</h3>${String(note).split(/\n{2,}/).map(t=>`<p>${esc(t).replace(/\n/g,'<br>')}</p>`).join('')}</div>` : ''}
     ${grps.length ? `<input class="input pd-search" id="pdSearch" placeholder="Champion, Trait, Item oder Augment suchen …" aria-label="Änderungen durchsuchen">
+    <p class="pd-legend"><span class="b">${L('Buff – wird stärker', 'Buff – gets stronger')}</span><span class="n">${L('Nerf – wird schwächer', 'Nerf – gets weaker')}</span><span>${L('Anpassung', 'Adjustment')}</span></p>
     ${p.pbe ? `<div class="pd-tabs" role="tablist" aria-label="${L('PBE-Updates', 'PBE updates')}">${grps.map((g, i)=>`<button type="button" role="tab" data-pbe-tab="${i}" class="${i ? '' : 'on'}" aria-selected="${!i}">${esc(g.g)}${i ? '' : `<em>${L('Neu', 'New')}</em>`}</button>`).join('')}</div>` : ''}
-    <div id="pdList">${grps.map((g, gi)=>`<section class="pd-grp${p.pbe && gi ? ' pd-off' : ''}" data-gi="${gi}">${g.g && !p.pbe ? `<h2>${patchGrpHead(g.g, p)}</h2>` : ''}${g.secs.map(s=>`<div class="card pd-sec">${s.sec ? `<h3>${esc(secLabel(s.sec))}</h3>` : ''}${s.en ? `<p class="pd-en">${L('Riot hat diese Aktualisierung bisher nur auf Englisch veröffentlicht – die deutsche Fassung folgt automatisch.', 'Riot has only published this update in English so far.')}</p>` : ''}<ul>${s.ch.map(patchRowHTML).join('')}</ul></div>`).join('')}</section>`).join('')}</div>`
+    <div id="pdList">${grps.map((g, gi)=>`<section class="pd-grp${p.pbe && gi ? ' pd-off' : ''}" data-gi="${gi}">${g.g && !p.pbe ? `<h2>${patchGrpHead(g.g, p)}</h2>` : ''}${g.secs.map(s=>`<div class="card pd-sec">${s.sec ? `<h3>${esc(secLabel(s.sec))}</h3>` : ''}${s.en ? `<p class="pd-en">${L('Riot hat diese Aktualisierung bisher nur auf Englisch veröffentlicht – die deutsche Fassung folgt automatisch.', 'Riot has only published this update in English so far.')}</p>` : ''}<ul>${s.ch.map(r=>patchRowHTML(r, p.id)).join('')}</ul></div>`).join('')}</section>`).join('')}</div>`
       : viSays('Für diesen Patch habe ich keine einzelnen Änderungen gefunden – schau direkt in die Patchnotes bei Riot.')}
     <div class="pd-nav">${older ? `<a class="btn btn-ghost" href="/patches/${patchSlug(older.id)}">← Patch Notes ${esc(older.id)}</a>` : '<span></span>'}${newer ? `<a class="btn btn-ghost" href="/patches/${patchSlug(newer.id)}">Patch Notes ${esc(newer.id)} →</a>` : ''}</div>
     ${p.pbe ? `<p class="note">${L('Quellen: die PBE-Patch-Notes von Riots TFT-Team, für euch übersichtlich aufbereitet und übersetzt.', 'Sources: the PBE patch notes by Riot\'s TFT team, neatly prepared for you.')} ${(p.sources || []).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.d)}: ${esc(s.t)}</a>`).join(' · ')}</p>`
