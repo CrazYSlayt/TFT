@@ -212,7 +212,66 @@ window.TFT_ARTICLES = [
         ['Is there an LP limit to queue ranked with someone in TFT?', 'From Master on you can only queue as a pair, and the two of you can be at most 400 LP apart. This does not apply to Double Up – there you play as a pair no matter how high you climb.']]}
     ]}
 },
-{key:'gold-zinsen', slug:'tft-gold-zinsen', t:'TFT Gold, Zinsen & Serien', d:'Woher dein Gold kommt und welche Regeln dein Einkommen bestimmen.'},
+{
+  // ENTWURF (geplant 18.12.2026): frei:false = nur lokal sichtbar. „open“-Blöcke = Fragen an CrazYSlayt, nur lokal. EN folgt nach seiner Durchsicht.
+  key:'gold-zinsen', slug:'tft-gold-zinsen', crumb:'Gold & Zinsen', frei:false, date:'2026-12-18',
+  t:'TFT Gold, Zinsen & Serien', d:'Woher dein Gold kommt und welche Regeln dein Einkommen bestimmen.',
+  title:'TFT Gold, Zinsen & Serien: So verdienst du Gold',
+  h1:['TFT Gold, Zinsen & Serien:', 'Woher dein Gold kommt'],
+  meta:'TFT Gold erklärt: Grundeinkommen, Zinsen, Serien-Gold und Sieg-Gold – mit allen Zahlen und was ein Serienbruch wirklich kostet.',
+  body:[
+    {k:'lead', h:'In TFT bekommst du jede Runde Gold aus vier Quellen: <b>Grundeinkommen</b>, <b>Zinsen</b>, <b>Serien-Gold</b> und <b>Sieg-Gold</b>. Wie viel davon bei dir ankommt, entscheidest du zum großen Teil selbst – mit deinem Kontostand und deiner Serie. Hier stehen alle Regeln mit Zahlen und was der Unterschied über eine Partie ausmacht.'},
+    {k:'h', id:'start', t:'TFT Gold: das Wichtigste in Kürze'},
+    {k:'stats', l:[['5 Gold', 'Grundeinkommen pro Runde', 'p'], ['+5', 'Zinsen höchstens, ab 50 Gold', 'g'], ['+3', 'Serien-Gold ab 6 in Folge', 'p'], ['+1', 'für jeden Sieg gegen einen Spieler', 'g']]},
+    {k:'vote', id:'er-gold-zinsen', q:'Wie holst du dir am liebsten dein Gold?', o:[['win', '🔥', 'Win Streak – stark spielen und gewinnen'], ['lose', '🧊', 'Lose Streak – sparen und später alles rollen'], ['zins', '💰', 'Egal wie – Hauptsache 50 Gold'], ['mitte', '🤷', 'Ich spiele, was das Spiel mir gibt']]},
+    {k:'h', id:'quellen', t:'Woher bekommst du in TFT Gold?'},
+    {k:'p', h:'Zu Beginn jeder Runde ab Stage 2 bekommst du dein Einkommen: Grundeinkommen, Zinsen und Serien-Gold auf einmal. Sieg-Gold gibt es direkt nach einem gewonnenen Kampf gegen einen Spieler. Dazu kommt Gold, das du dir selbst holst – aus Beute-Orbs, verkauften Units, Augments und Encountern.'},
+    {k:'table', head:['Quelle', 'Wie viel', 'Wann'], rows:[
+      ['<b>Grundeinkommen</b>', '5 Gold', 'jede Runde, auch gegen Monster'],
+      ['<b>Zinsen</b>', '1 Gold je 10 Gold, höchstens 5', 'jede Runde, nach deinem Kontostand'],
+      ['<b>Serien-Gold</b>', '1 bis 3 Gold', 'ab 2 Siegen oder 2 Niederlagen in Folge'],
+      ['<b>Sieg-Gold</b>', '1 Gold', 'nach jedem Sieg gegen einen Spieler'],
+      ['<b>Beute & Verkauf</b>', 'unterschiedlich', 'Monster-Runden, verkaufte Units, Augments, Encounter']]},
+    {k:'open', n:['A'], t:'Stage 1: Wie viel Gold gibt es aktuell auf 1-2 bis 1-4 – und gibt es im Karussell wirklich kein Einkommen? Im Streak-Rechner zählt das Karussell ohne Einkommen.'},
+    {k:'h', id:'zinsen', t:'Wie funktionieren Zinsen in TFT?'},
+    {k:'p', h:'Für je volle 10 Gold auf deinem Konto bekommst du zu Beginn der Runde 1 Gold Zinsen – höchstens 5 Gold ab 50 Gold. Gezählt wird, was beim Rundenwechsel auf dem Konto liegt. Mehr als 50 Gold bringt keine weiteren Zinsen.'},
+    {k:'zins', t:'Zinsen nach Kontostand', l:[[9, 'eine Münze fehlt noch'], [19, '1 Gold vor der nächsten Stufe'], [24, 'sicher bei 2 Zinsen'], [38, 'Bankunit verkaufen bringt +1'], [50, 'Maximum erreicht']]},
+    {k:'p', h:'Weil nur der Kontostand am Rundenwechsel zählt, kannst du kurz davor noch nachhelfen: Fehlen dir 1 oder 2 Gold zur nächsten Zehnerstufe, verkauf eine Unit von der Bank, die du nicht mehr brauchst. Ein Gold Zinsen pro Runde sind über eine Stage schnell 5 bis 6 Gold.'},
+    {k:'h', id:'serien', t:'Wie viel Gold bringen Serien in TFT?'},
+    {k:'p', h:'Gewinnst oder verlierst du mehrere Kämpfe gegen Spieler in Folge, bekommst du Serien-Gold. Win Streak und Lose Streak bringen dabei genau gleich viel. Gezahlt wird immer zu Beginn der nächsten Runde – für die Serie, die du bis dahin hast.'},
+    {k:'chips', t:'Serien-Gold nach Länge der Serie', l:[['1', '+0', 'x'], ['2', '+1', 'w'], ['3', '+1', 'w'], ['4', '+1', 'w'], ['5', '+2', 'w'], ['6+', '+3', 'w']], cap:'Ab 6 Siegen oder Niederlagen in Folge gibt es das Maximum von 3 Gold pro Runde.'},
+    {k:'ul', l:['<b>Monster-Runden</b> und das <b>Karussell</b> brechen deine Serie nicht – sie zählen einfach nicht mit.', 'Eine Serie bricht nur, wenn ein Kampf gegen einen Spieler anders ausgeht als die Runden davor.', 'Bei einer Win Streak kommt zum Serien-Gold noch <b>1 Gold pro Sieg</b> dazu. Eine Lose Streak kostet dich dafür jede Runde HP.']},
+    {k:'cmp', l:[
+      {t:'Win Streak', c:'g', l:['Serien-Gold plus 1 Gold pro Sieg', 'Du behältst deine HP', 'Kostet Gold: du musst stark aufs Board kaufen', 'Gut, wenn dein Start stark ist']},
+      {t:'Lose Streak', c:'p', l:['Gleiches Serien-Gold, aber kein Sieg-Gold', 'Kostet HP – jede Runde', 'Du sparst fast alles und bekommst volle Zinsen', 'Gut, wenn dein Start schwach ist']}]},
+    {k:'p', h:'Wann sich eine Lose Streak lohnt und wann du sie abbrichst, steht im <a class="art-a" href="/guides/tft-lose-streak-guide">Lose-Streak-Guide</a>.'},
+    {k:'h', id:'bruch', t:'Wie viel Gold kostet ein Serienbruch in TFT?'},
+    {k:'p', h:'Am meisten Gold bekommt, wer eine Serie hält – egal in welche Richtung. Wer abwechselnd gewinnt und verliert, bekommt nie Serien-Gold. Die Rechnung von 2-1 bis zum Rolldown auf 4-2, mit 10 Gold auf 2-1 und ohne Ausgaben:'},
+    {k:'table', head:['Verlauf', 'Serien-Gold', 'Sieg-Gold', 'Zinsen', 'Gold auf 4-2'], rows:[
+      ['<b>immer gewonnen</b>', '28', '11', '56', '<b>175</b>'],
+      ['<b>immer verloren</b>', '28', '0', '54', '<b>162</b>'],
+      ['<b>abwechselnd</b>', '0', '6', '54', '<b>140</b>']]},
+    {k:'p', h:'Das Grundeinkommen ist in allen drei Fällen gleich: 70 Gold. Der Unterschied kommt aus der Serie – zwischen Win Streak und Hin und Her liegen <b>35 Gold</b>, also fast ein kompletter Rolldown. Ohne Ausgaben ist das natürlich nur ein Vergleich; im echten Spiel kaufst du Units und XP. Deinen eigenen Verlauf rechnest du im Streak-Rechner nach.'},
+    {k:'next', href:'/tools/tft-streak-rechner', ic:'tools', s:'Zum Tool', t:'TFT Streak-Rechner', d:'Trag Siege und Niederlagen ein und sieh, wie viel Gold du auf 4-2 hast – und was ein Serienbruch kostet.'},
+    {k:'h', id:'verkaufen', t:'Wie viel Gold bekommst du in TFT für verkaufte Units?'},
+    {k:'p', h:'Eine 1-Sterne-Unit verkaufst du für ihren vollen Preis. Bei 2 und 3 Sternen bekommst du ab den 2-Kostern 1 Gold weniger zurück, als du bezahlt hast – 1-Koster gibt es immer voll zurück.'},
+    {k:'table', head:['Kosten', '1 Stern', '2 Sterne', '3 Sterne'], rows:[
+      ['<b>1 Gold</b>', '1', '3', '9'], ['<b>2 Gold</b>', '2', '5', '17'], ['<b>3 Gold</b>', '3', '8', '26'], ['<b>4 Gold</b>', '4', '11', '35'], ['<b>5 Gold</b>', '5', '14', '44']]},
+    {k:'open', n:['B'], t:'Verkaufswerte bitte bestätigen (Regel: ab 2-Kostern 2★/3★ = Kaufpreis −1, 1-Koster voll). Sind die Werte in Set 19 noch so?'},
+    {k:'h', id:'tipps', t:'Tipps für Gold und Zinsen in TFT'},
+    {k:'rules', t:'Meine Regeln für dein Gold', l:['Eine Serie ist mehr wert als ein Zins: Brich keine Win Streak, nur um 10 Gold mehr auf dem Konto zu haben.', 'Bleib über der Zehnerstufe – fehlen 1 oder 2 Gold, verkauf eine Bankunit.', 'Zinsen sind kein Selbstzweck: Bei wenig HP kaufst du Power aufs Board.', 'Ab 50 Gold bringt jedes weitere Gold keine Zinsen – das ist Gold für XP oder einen Rolldown.']},
+    {k:'open', n:['C'], t:'Deine Regeln: passen die vier so in deinen Worten, oder willst du eigene? Ein Profi-Tipp von dir (z. B. wann du bewusst unter 50 gehst) würde den Artikel stark machen.'},
+    {k:'next', href:'/guides/tft-lose-streak-guide', ic:'guides', t:'TFT Lose Streak Guide', d:'Wann sich verlieren lohnt, wie du HP sparst und wann du die Serie abbrichst.'},
+    {k:'box', h:'<b>Stand Patch 19.1c:</b> Die Gold-Regeln sind seit Set 18 unverändert. Ändert Riot sie, passen wir den Artikel an.'},
+    {k:'h', id:'faq', t:'Häufige Fragen zu Gold und Zinsen in TFT'},
+    {k:'faq', l:[
+      ['Wie viele Zinsen bekommt man in TFT maximal?', '5 Gold pro Runde, ab 50 Gold auf dem Konto. Mehr Gold bringt keine weiteren Zinsen.'],
+      ['Wie viel Gold bringt eine Win Streak in TFT?', '1 Gold ab 2 Siegen in Folge, 2 Gold ab 5 und 3 Gold ab 6 Siegen – dazu 1 Gold für jeden Sieg.'],
+      ['Bringt eine Lose Streak in TFT genauso viel Gold?', 'Ja, das Serien-Gold ist gleich. Nur das Sieg-Gold fehlt, und du verlierst jede Runde HP.'],
+      ['Brechen Monster-Runden in TFT die Serie?', 'Nein. Monster-Runden und das Karussell zählen nicht – deine Serie läuft danach weiter.'],
+      ['Wie viel Grundeinkommen gibt es in TFT?', '5 Gold pro Runde ab Stage 2, dazu kommen Zinsen und Serien-Gold.']]}
+  ]
+},
 {key:'champion-pool', slug:'tft-champion-pool', t:'TFT Champion-Pool', d:'Gemeinsamer Pool, verfügbare Kopien und was passiert, wenn mehrere dieselbe Unit suchen.'},
 {key:'statistiken', slug:'tft-statistiken-lesen', t:'TFT-Statistiken lesen', d:'Durchschnittsplatzierung, Top-4-Rate, Winrate und warum die Stichprobe zählt.'}
 ];

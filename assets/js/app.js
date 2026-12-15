@@ -422,6 +422,12 @@ addEventListener('resize', tl2Fit);
 // sich ändert (Scrollleiste, Sidebar eingeklappt) – sonst bliebe der CSS-Startwert stehen und die Karten wären zu groß
 if(window.ResizeObserver){ let lastW = -1;
   new ResizeObserver(([e])=>{ const w = Math.round(e.contentRect.width); if(w && w !== lastW){ lastW = w; tl2Fit(); } }).observe($('#tl-comps')); }
+// Nachmessen, sobald sich nach dem ersten Einpassen noch etwas setzt (Schrift, Bilder, Kopf über der Tierlist): sonst blieb ab und zu der erste,
+// zu früh gemessene Wert stehen und die Karten waren nach dem Neuladen viel zu groß (Bericht CrazYSlayt 15.12.: erst nach erneutem Laden normal)
+{ let t = 0, lastTop = -1; const again = () => { clearTimeout(t); t = setTimeout(tl2Fit, 150); };
+  addEventListener('load', again); if(document.fonts) document.fonts.ready.then(again);
+  document.addEventListener('load', e=>{ if(e.target.tagName === 'IMG' && e.target.closest('#page-tierlist')) again(); }, true);
+  if(window.ResizeObserver) new ResizeObserver(()=>{ const b = $('#tierRows'), y = b && b.offsetParent ? docTop(b) : -1; if(y !== lastTop){ lastTop = y; again(); } }).observe(document.body); }
 // Beim Drüberfahren (nur mit Maus): kleiner Tooltip mit Comp-Name und Spielfeld, über der Karte – oben kein Platz, dann darunter.
 // Erscheint nach kurzer Pause weich (kein Flackern beim Überfahren), von Karte zu Karte dann sofort; Rand im Schimmer der Rangfarbe
 let tl2Tip, tl2TipT = 0, tl2TipHid = 0;
