@@ -781,14 +781,14 @@ const SIM_AB19 = {
   'Draven':{cast(u, tg){ sHit(u, tg, sV(u,0), 'phys'); const c = tg.cell;
     sZone(u, 3, ()=>{ const l = sWithin(u, c, 1); l.forEach(e=>sDamage(u, e, sV(u,1)*0.5/l.length, 'phys', {ab:true, noHooks:true})); }, true); }},
   'Ekko':{init(u){ u.rew = [];
-      u.on.hurt.push((s, d)=>{ if(!u.alive || d <= 0) return; const r = Math.min(d, u.maxHp - u.hp)*0.3; if(r <= 0) return; u.hp += r; u.rew.push({v:r, left:8}); });
+      u.on.hurt.push((s, d)=>{ if(!u.alive || d <= 0) return; const r = Math.min(d, u.maxHp - u.hp)*0.35; if(r <= 0) return; u.hp += r; u.rew.push({v:r, left:8}); });
       sEvery(u, 0.5, ()=>{ u.rew = u.rew.filter(x=>{ u.hp -= x.v/8; x.left--; return x.left > 0; }); if(u.hp <= 0.5) sDie(u, null); }); },
     cast(u, tg){ u.rew = []; sHeal(u, u, sV(u,0)); sHit(u, tg, sV(u,1), 'magic'); SC.parts.push(L('Zurückspulen: verzögerter Schaden geheilt', 'rewind: delayed damage healed')); }},
   'Evelynn':{init(u){ u.on.start.push(()=>{ const e = sNearest(u, u.cell, 1)[0]; if(e){ sJumpTo(u, sBehind(u, e), L(`${sName(u)} teleportiert sich hinter ${sName(e)}`, `${sName(u)} teleports behind ${sName(e)}`), 0.2); sSetTgt(u, e); }
       u.untarget = SS.t + 15; });
       u.dr.push(()=>u.untarget > SS.t ? 0.5 : 0);
       sEvery(u, 0.25, ()=>{ if(u.untarget > SS.t && sAllies(u).length - 1 < 3) u.untarget = SS.t; }); },
-    cast(u, tg){ sHit(u, tg, sV(u,0), 'magic', {mrPen:0.4}); sWithin(u, u.cell, 1).filter(e=>e!==tg).forEach(e=>sHit(u, e, sV(u,1), 'magic', {mrPen:0.4})); }},
+    cast(u, tg){ sHit(u, tg, sV(u,0), 'magic', {mrPen:0.35}); sWithin(u, u.cell, 1).filter(e=>e!==tg).forEach(e=>sHit(u, e, sV(u,1), 'magic', {mrPen:0.35})); }},
   'Galio':{cast(u){ sShield(u, u, sV(u,0), 4); const e = sTopDealer(u); if(e){ SC.main = e; sStun(u, e, 1); sHit(u, e, sV(u,1), 'magic'); } }},
   "K'Sante":{init(u){ if(u.hs){ u.ar += 25; u.mr += 25; u.on.hit.push((t, d, ty, o)=>{ if(o.atk) sDamage(u, t, sV(u,2), 'phys', {ab:true, noHooks:true}); }); } },
     cast(u, tg){ sShield(u, u, sV(u,0), 4); const near = sWithin(u, tg.cell, 1);
@@ -840,8 +840,8 @@ const SIM_AB19 = {
       sHit(u, e && e.alive ? e : sNearest(u, u.cell, 1)[0], sV(u,0), 'phys'); }
     SC.parts.push(L(`${n} Raketen`, `${n} missiles`)); }},
   'Kayle':{init(u){ u.on.hit.push((t, d, ty, o)=>{ if(o.atk) sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); }); },
-    cast(u){ const r0 = u.range, a0 = u.attacks; u.range = 8; u.buffs.push({k:'asP', v:0.8, end:SS.t + 4});
-      sLater(4, ()=>{ u.range = r0; if(!u.alive) return; const tg = u.tgt && u.tgt.alive ? u.tgt : sNearest(u, u.cell, 1)[0]; if(!tg) return; const sw = u.attacks - a0, sum = {v:0};
+    cast(u){ const r0 = u.range, a0 = u.attacks; u.range = 8; u.buffs.push({k:'asP', v:0.8, end:SS.t + 4.5});
+      sLater(4.5, ()=>{ u.range = r0; if(!u.alive) return; const tg = u.tgt && u.tgt.alive ? u.tgt : sNearest(u, u.cell, 1)[0]; if(!tg) return; const sw = u.attacks - a0, sum = {v:0};
         sWithin(u, tg.cell, 2).forEach(e=>sDamage(u, e, sV(u,1), 'magic', {ab:true, sum})); sDamage(u, tg, sV(u,2)*sw, 'magic', {ab:true, sum});
         sLog('cast', {s:u.id, d:tg.id, hits:[tg.id], r:2, c:tg.cell, v:Math.round(sum.v), txt:L(`${sName(u)}: Schwertregen (${sw} Schwerter) – ${Math.round(sum.v)} Schaden`, `${sName(u)}: sword rain (${sw} swords) – ${Math.round(sum.v)} damage`)}); });
       SC.parts.push(L('4 s unendliche Reichweite, danach Schwertregen', '4 s infinite range, then sword rain')); }},
@@ -880,7 +880,7 @@ const SIM_AB19 = {
     sLater(3, ()=>{ if(u.alive) sWithin(u, c, 2).forEach(e=>{ sDamage(u, e, sV(u,2), 'magic', {ab:true}); sDebuff(e, 'slow', 0.2, 4, u); }); }); SC.parts.push(L('Solo-Zone 3 s', 'solo zone 3 s')); }},
   'Yuumi':{proj:'magic', cast(u, tg){ const raw = sV(u,0); sHit(u, tg, raw, 'magic'); tg.mr -= 1;
     const dc = tg.disc || (tg.disc = {n:0, v:0}); dc.n++; dc.v += raw;
-    if(dc.n >= 5){ const tot = dc.v; tg.disc = null; sHit(u, tg, tot*0.4, 'magic'); sSplit(u, sNearest(u, tg.cell, 5).filter(e=>e!==tg).slice(0, 4), tot*0.4, 'magic'); SC.parts.push(L('Scheibenturm stürzt ein', 'disc stack topples')); } }},
+    if(dc.n >= 5){ const tot = dc.v; tg.disc = null; sHit(u, tg, tot*0.45, 'magic'); sSplit(u, sNearest(u, tg.cell, 5).filter(e=>e!==tg).slice(0, 4), tot*0.45, 'magic'); SC.parts.push(L('Scheibenturm stürzt ein', 'disc stack topples')); } }},
   'Zac':{ct:2, cast(u, tg){ sDr(u, 0.15, 2); sHeal(u, u, sV(u,0));
     sLater(1.5, ()=>{ if(!u.alive || u.stunEnd > SS.t) return; const e = tg.alive ? tg : sNearest(u, u.cell, 1)[0]; if(!e) return;
       sJumpNear(u, e, L(`${sName(u)} springt auf ${sName(e)}`, `${sName(u)} leaps onto ${sName(e)}`), 0.4); sSetTgt(u, e); const sum = {v:0};
@@ -888,7 +888,7 @@ const SIM_AB19 = {
         sLog('cast', {s:u.id, d:e.id, hits:l.map(x=>x.id), r:1, c:e.cell, v:Math.round(sum.v), txt:L(`${sName(u)} landet – ${Math.round(sum.v)} Schaden, Gegner hochgeschleudert`, `${sName(u)} lands – ${Math.round(sum.v)} damage, enemies knocked up`)}); }); });
     SC.parts.push(L('lädt 2 s auf, dann Sprung', 'charges for 2 s, then leaps')); }},
   'Akali (K/DA)':{cast(u){ const en = sFoes(u), fresh = en.filter(e=>!e.paint); const hit = sBestLine(u, fresh.length ? fresh : en); if(!hit.length) return; SC.main = hit[0];
-    hit.forEach(e=>{ sHit(u, e, sV(u,0), 'phys'); e.paint = 1; sDebuff(e, 'vuln', 0.1, 99, u); });
+    hit.forEach(e=>{ sHit(u, e, sV(u,0), 'phys'); e.paint = 1; sDebuff(e, 'vuln', 0.08, 99, u); });
     sJumpTo(u, sBehind(u, hit[hit.length - 1]), L(`${sName(u)} skatet durch ${hit.length} Gegner`, `${sName(u)} skates through ${hit.length} enemies`), 0.3);
     if(u.casts % 3===0){ sFoes(u).filter(e=>e.paint).forEach(e=>sHit(u, e, sV(u,1), 'phys')); SC.parts.push(L('Farbe gezündet', 'paint ignited')); } }},
   'Akali (True Damage)':{ct:1, cast(u, tg){ sDr(u, 0.3, 1); u.untarget = Math.max(u.untarget, SS.t + 1);
@@ -903,7 +903,7 @@ const SIM_AB19 = {
       u.buffs.push({k:'asP', v:0.75, end:SS.t + 4}); }},
   'Dr. Mundo':{init(u){ u.on.start.push(()=>{ if(u.maxHp >= 3000){ u.pumped = 1; sAddHp(u, u.maxHp*0.25); } });
       u.on.hit.push((t, d, ty, o)=>{ if(o.atk && u.pumped) sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); }); },
-    cast(u){ sHot(u, u, sV(u,1)/5, 5); sZone(u, 5, ()=>{ if(u.alive) sWithin(u, u.cell, 2).forEach(e=>sDamage(u, e, sV(u,2)*0.5, 'magic', {ab:true, noHooks:true})); }); SC.parts.push(L('Heilung + Schaden über 5 s', 'healing + damage over 5 s')); }},
+    cast(u){ sHeal(u, u, sV(u,1)*0.4); sHot(u, u, sV(u,1)*0.6/5, 5); sZone(u, 5, ()=>{ if(u.alive) sWithin(u, u.cell, 2).forEach(e=>sDamage(u, e, sV(u,2)*0.5, 'magic', {ab:true, noHooks:true})); }); SC.parts.push(L('Heilung + Schaden über 5 s', 'healing + damage over 5 s')); }},
   'Gwen':{init(u){ u.on.atk.push(tg=>{ if(u.gwLast && u.gwLast !== tg) sJumpNear(u, tg, L(`${sName(u)} springt zu ${sName(tg)}`, `${sName(u)} dashes to ${sName(tg)}`), 0.15); u.gwLast = tg; });
       u.on.hit.push((t, d, ty, o)=>{ if(!o.atk) return; sDamage(u, t, sV(u,0), 'magic', {ab:true, noHooks:true}); sWithin(u, t.cell, 1).filter(e=>e!==t && SIM_GRID.D[u.cell][e.cell] <= 3).forEach(e=>sDamage(u, e, sV(u,1), 'magic', {ab:true, noHooks:true})); }); },
     cast(u, tg){ const row = Math.floor(tg.cell / 7), l = sFoes(u).filter(e=>Math.floor(e.cell / 7)===row);
@@ -932,7 +932,7 @@ const SIM_AB19 = {
   'Nunu & Willump':{init(u){ u.regen += 10; u.ball = 1;
       sEvery(u, 2, ()=>{ const c = sCluster(u, sFoes(u), 1); if(c) sWithin(u, c.cell, 1).forEach(e=>sDamage(u, e, sV(u,0)*u.ball, 'magic', {ab:true, noHooks:true})); }); },
     cast(u){ u.ball *= 1.3; SC.parts.push(L('Discokugel +30 %', 'disco ball +30%'));
-      if(u.casts===6 && u.disco){ sAllies(u).forEach(a=>{ a.asP += 1.25; }); SC.parts.push(L('Disco-Fieber: Team +125 % Angriffstempo', 'Disco Fever: team +125% attack speed')); } }},
+      if(u.casts===5 && u.disco){ sAllies(u).forEach(a=>{ a.asP += 1.25; }); SC.parts.push(L('Disco-Fieber: Team +125 % Angriffstempo', 'Disco Fever: team +125% attack speed')); } }},
   'Pyke':{init(u){ sEvery(u, 0.1, ()=>{ if(u.stunEnd > SS.t || u.castEnd > SS.t) return; const thr = sV(u,0)/100;
       const e = sFoes(u).find(x=>!x.pyke && x.hp/x.maxHp < thr); if(!e) return; e.pyke = 1; const back = u.tgt;
       sJumpNear(u, e, L(`${sName(u)} springt zu ${sName(e)} (unter ${Math.round(thr*100)} % Leben)`, `${sName(u)} dashes to ${sName(e)} (below ${Math.round(thr*100)}% health)`), 0.15);
@@ -990,11 +990,11 @@ const SIM_TRAITS19 = {
       if(st >= 15) en.forEach(e=>sDot(m[0], e, e.maxHp*0.08*b, 8, 'magic')); };
     m[0].on.start.push(song); sLater(8, song); return st >= 3 ? 'ja' : 'nein'; },
   'True Damage'(v, m, all, k){ const p = k >= 5 ? 0.3 : 0.18; m.forEach(u=>u.on.hit.push((t, d, ty)=>{ if(ty!=='true') sDamage(u, t, d*p, 'true', {noHooks:true, dot:true}); })); return 'teil'; },
-  // Teamboni je Heartsteel-Champion auf dem Feld (Emblem-Träger: 3 % Durchhaltevermögen), ab 7 bekommen Heartsteel-Champions 120 % mehr.
+  // Teamboni je Heartsteel-Champion auf dem Feld (Emblem-Träger: 3 % Durchhaltevermögen), ab 7 bekommen Heartsteel-Champions 140 % mehr (19.2).
   // Bias (ab 3, ab 5 zwei): die stärkste Unit – 2 Sterne und mit Items (CrazYSlayt: in der Ahri-Comp immer Alune)
   'Heartsteel'(v, m, all, k){ const has = n=>m.some(u=>u.n===n), emb = m.filter(u=>!u.tr.includes('Heartsteel')).length;
     const b = {hp:has('Sett') ? 75 : 0, ad:has('Kayn') ? 0.07 : 0, crit:has('Ezreal') ? 0.1 : 0, res:has("K'Sante") ? 8 : 0, ap:has('Alune') ? 7 : 0, omni:has('Yone') ? 0.05 : 0, as:has('Aphelios') ? 0.06 : 0, dr:0.03*emb};
-    all.forEach(u=>{ const f = k >= 7 && m.includes(u) ? 2.2 : 1; u.hpF += b.hp*f; u.adP += b.ad*f; u.crit += b.crit*f; u.ar += b.res*f; u.mr += b.res*f; u.ap += b.ap*f; u.omni += b.omni*f; u.asP += b.as*f; if(b.dr) u.dr.push(b.dr*f); });
+    all.forEach(u=>{ const f = k >= 7 && m.includes(u) ? 2.4 : 1; u.hpF += b.hp*f; u.adP += b.ad*f; u.crit += b.crit*f; u.ar += b.res*f; u.mr += b.res*f; u.ap += b.ap*f; u.omni += b.omni*f; u.asP += b.as*f; if(b.dr) u.dr.push(b.dr*f); });
     sByKey(m, u=>-(u.star*10 + Math.min(3, u.items.length)*5 + u.cost)).slice(0, k >= 5 ? 2 : k >= 3 ? 1 : 0).forEach(u=>{ u.hs = 1; }); return 'ja'; },
   'Pentakill'(v, m, all, k, ctx){ const x = sLv(ctx, [0.15, 0.35, 0.4, 0.4]); m.forEach(u=>{ u.adP += x; u.ap += x*100; }); SS.team[ctx.side].pk = sLv(ctx, [2, 3, 4, 4]); return 'teil'; },
   // Instrumente: in der Praxis stehen alle Units daneben (CrazYSlayt) → das ganze Team regeneriert, Beach-Pop-Champions bekommen dazu Tempo und Mana
@@ -1002,11 +1002,11 @@ const SIM_TRAITS19 = {
     all.forEach(u=>sEvery(u, 3, ()=>sHeal(u, u, u.maxHp*0.02)));
     m.forEach(u=>{ u.asP += as; sEvery(u, 3, ()=>{ if(u.maxMana > 5 && u.manaLock <= SS.t) u.mana = Math.min(u.maxMana, u.mana + mana); });
       if((ctx.lvl||1) >= 3) sEvery(u, 10, ()=>{ sHeal(u, u, u.maxHp*0.2); if(u.maxMana > 5) u.mana = Math.min(u.maxMana, u.mana + 30); }); }); return 'ja'; },
-  'Classical'(v, m, all, k, ctx){ if(!m.length) return 'nein'; const amp = sLv(ctx, [0.08, 0.2, 0.35]), tm = SS.team[ctx.side]; tm.classical = 1;
+  'Classical'(v, m, all, k, ctx){ if(!m.length) return 'nein'; const amp = sLv(ctx, [0.08, 0.2, 0.38]), tm = SS.team[ctx.side]; tm.classical = 1;
     m.forEach(u=>{ u.amp += amp; });
     const capt = e=>sDeb(e, 'capt') || (all.some(a=>a.vlad && a.alive) && e.debs.some(b=>b.end > SS.t && b.k!=='capt'));
     sEvery(m[0], 1, ()=>{ const c = sAlive(1 - ctx.side).filter(capt).length; if(c) m.forEach(u=>{ u.amp += 0.01*c/6; }); });
-    if((ctx.lvl||1) >= 2) tm.enemyDeath.push(d=>{ if(!capt(d)) return; const a = sByKey(m.filter(x=>x.alive), x=>x.hp/x.maxHp)[0]; if(a) sHeal(a, a, a.maxHp*0.1); });
+    if((ctx.lvl||1) >= 2) tm.enemyDeath.push(d=>{ if(!capt(d)) return; const a = sByKey(m.filter(x=>x.alive), x=>x.hp/x.maxHp)[0]; if(a) sHeal(a, a, a.maxHp*0.08); });
     return (ctx.lvl||1) >= 3 ? 'teil' : 'ja'; },
   'Rock'(){ return 'ja'; },
   'Jazz'(v, m, all, k, ctx){ const n = (ctx.traits || []).filter(t=>!t.uniq).length, hp = sLv(ctx, [0.01, 0.015, 0.02]), amp = sLv(ctx, [0.01, 0.015, 0.0175]);
@@ -1014,7 +1014,7 @@ const SIM_TRAITS19 = {
   'R&B'(v, m, all, k, ctx){ all.forEach(u=>{ u.abRed = (u.abRed||0) + 0.06; });
     if((ctx.lvl||1) >= 2){ const mel = m.find(u=>u.n==='Mel'), rell = m.find(u=>u.n==='Rell'); if(mel && rell){ mel.link = rell; mel.on.hit.push((t, d)=>{ if(rell.alive) sHeal(rell, rell, d*0.25); }); } } return 'ja'; },
   'EDM'(v, m){ m.forEach(u=>{ u.edm = 1; }); return 'ja'; },
-  'Arcanist'(v, m, all, k, ctx){ const t = sLv(ctx, [12, 18, 30]), a = sLv(ctx, [25, 50, 75]); all.forEach(u=>{ u.ap += m.includes(u) ? a : t; }); return 'ja'; },
+  'Arcanist'(v, m, all, k, ctx){ const t = sLv(ctx, [12, 18, 35]), a = sLv(ctx, [25, 50, 80]); all.forEach(u=>{ u.ap += m.includes(u) ? a : t; }); return 'ja'; },
   'Bodyguard'(v, m, all, k, ctx){ const x = sLv(ctx, [22, 55, 105]); m.forEach(u=>{ u.ar += x; u.mr += x; });
     all.filter(u=>!m.includes(u)).forEach(u=>sEvery(u, 0.5, ()=>{ u.teamRes = m.some(b=>b.alive) ? 15 : 0; })); all.filter(u=>!m.includes(u)).forEach(u=>{ u.teamRes = 15; }); return 'ja'; },
   'Choreographer'(v, m, all, k, ctx){ const sh = sLv(ctx, [150, 225, 375, 550]), amp = sLv(ctx, [0.06, 0.09, 0.13, 0.18]);
@@ -1024,7 +1024,7 @@ const SIM_TRAITS19 = {
   'Encore'(v, m, all, k, ctx){ const x = sLv(ctx, [0.25, 0.5]); m.forEach(u=>{ u.encore = x; }); return 'ja'; },
   'Frontman'(v, m, all, k, ctx){ const a = sLv(ctx, [0.15, 0.22, 0.35]), b = sLv(ctx, [0.25, 0.4, 0.6]);
     all.forEach(u=>{ u.hpF += 100; }); m.forEach(u=>{ u.hpP += a; let done = false; u.on.cast.push(()=>{ if(done) return; done = true; sAddHp(u, (u.hp0 + u.hpF)*(b - a)); }); }); return 'ja'; },
-  'Hitmaker'(v, m, all, k, ctx){ m.forEach(u=>{ u.adP += 0.12; }); sByKey(m, u=>-u.items.length).slice(0, sLv(ctx, [1, 2])).forEach(u=>{ u.adP += sLv(ctx, [0.2, 0.4]); }); return 'ja'; },
+  'Hitmaker'(v, m, all, k, ctx){ m.forEach(u=>{ u.adP += 0.12; }); sByKey(m, u=>-u.items.length).slice(0, sLv(ctx, [1, 2])).forEach(u=>{ u.adP += sLv(ctx, [0.2, 0.45]); }); return 'ja'; },
   'Juggernaut'(v, m, all, k, ctx){ const a = sLv(ctx, [0.18, 0.28, 0.35]), b = sLv(ctx, [0.25, 0.35, 0.48]); m.forEach(u=>u.dr.push(()=>a + (b - a)*(1 - u.hp/u.maxHp))); return 'ja'; },
   // Rampenlichtfeld: immer hinten rechts (data/custom-<Set>.js spotlight.hex) – die Unit darauf bekommt die Boni
   'Manager'(v, m, all, k, ctx){ const hx = ((typeof TFT_CUSTOM_SET!=='undefined' && TFT_CUSTOM_SET.spotlight) || {}).hex, s = all.find(u=>u.row*7 + u.col===hx); if(!s) return 'nein';

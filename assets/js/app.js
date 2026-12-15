@@ -587,7 +587,8 @@ function panel2HTML(c){
   const {swaps, lvls} = cp2Packs(c);
   const prioItems = c.carousel.map(findItem).filter(Boolean), augs = c.augs.map(id=>augById[id]).filter(Boolean).slice(0, 6);
   const stUnits = cp2StageUnits(c);
-  const plan = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8']).map((p, i)=>{ const own = c['plan' + (i + 2)];
+  // eigene Stage-Texte: Original in planN (CrazYSlayt schreibt meist englisch), Übersetzungen in planNDe / planNEn – fehlt eine, steht das Original
+  const plan = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8']).map((p, i)=>{ const k = 'plan' + (i + 2), own = c[k] && L(c[k + 'De'] || c[k], c[k + 'En'] || c[k]);
     return [L(p[0], p[1]), own ? own.split('\n').filter(Boolean) : L(p[2], p[3]), stUnits[i]]; });
   const alts = variants.filter(v=>v !== c), trs = compTraits(c);
   const combRows = [cp2Core(c)];
@@ -1868,7 +1869,7 @@ document.addEventListener('click', e=>{
   if((v = d('a2-units-reset')) != null){ delete c['units' + v]; done(); return; }
   if((v = d('a2-champ')) != null && /^st\d$/.test(admArea)){ const n = +admArea[2], l = admStageUnits(c, n), i = l.indexOf(v); if(i >= 0) l.splice(i, 1); else l.push(v); c['units' + n] = l; done(); return; }
   if((v = d('a2-del')) != null){ const [k, i] = v.split(':'); c[k].splice(+i, 1); if(k === 'coreUnits' && !c[k].length) delete c[k]; done(); return; }
-  if((v = d('a2-plan-reset')) != null){ delete c['plan' + v]; done(); return; }
+  if((v = d('a2-plan-reset')) != null){ ['', 'De', 'En'].forEach(x=>delete c['plan' + v + x]); done(); return; }
   // Tausch: ersetzte Units an- und abwählen (mehrere möglich) – die Auswahl ist der Schlüssel des Packs („A+B+C“, in Board-Reihenfolge)
   if((v = d('a2-fout')) != null){ const was = admFlex && admFlex.outs ? admFlex.outs : [], order = c.board.map(b=>b.u);
     const outs = (was.includes(v) ? was.filter(u=>u !== v) : [...was, v]).sort((a, b)=>order.indexOf(a) - order.indexOf(b));
@@ -1890,7 +1891,9 @@ document.addEventListener('input', e=>{
   const t = e.target; if(!t.closest || !t.closest('#admEdit')) return;
   const c = admBySlug(admSel); if(!c) return;
   if(t.dataset.a2Q){ admPickQ = t.value; admRenderGrid(t.dataset.a2Q); return; }
-  if(t.dataset.a2Plan){ const n = t.dataset.a2Plan; if(t.value.trim()) c['plan' + n] = t.value; else delete c['plan' + n]; admSave(); admRefresh(true); return; }
+  // Text geändert: alte Übersetzungen passen nicht mehr – bis zur neuen Übersetzung zeigen beide Sprachen das Original
+  if(t.dataset.a2Plan){ const n = t.dataset.a2Plan; if(t.value === (c['plan' + n] || '')) return; delete c['plan' + n + 'De']; delete c['plan' + n + 'En'];
+    if(t.value.trim()) c['plan' + n] = t.value; else delete c['plan' + n]; admSave(); admRefresh(true); return; }
   if(t.dataset.f === 'name'){ const h = document.querySelector('#adm2Prev .cp2-l2 h3'); if(h) h.textContent = t.value; }
 });
 function renderAdmin(){
@@ -5424,7 +5427,7 @@ function fpArticle(){
 }
 
 /* ================= HEARTSTEEL-RECHNER (/tools/tft-heartsteel-rechner) ================= */
-// Mitglieder + Embleme → Stufe, Team-Boni (feste Werte, keine Sterne – CrazYSlayt 11.12.), ab 7 +120 % für Heartsteel-Champions, Bias-Upgrades aus den Fähigkeiten.
+// Mitglieder + Embleme → Stufe, Team-Boni (feste Werte, keine Sterne – CrazYSlayt 11.12.), ab 7 +140 % für Heartsteel-Champions, Bias-Upgrades aus den Fähigkeiten.
 // Boni aus data/custom-<Set>.js traitTables (id heartsteel, rows [Champion, Werte-Symbol, Wert, Text de, en]); Sona zählt, wenn sie als Producer Heartsteel als Band wählt
 const HS_KEY = 'tftfreaks_heartsteel';
 const hsT = () => csTrt('heartsteel'), hsTr = () => TFT_DATA.traits.find(t=>t.n === 'Heartsteel') || {bp:[1, 3, 5, 7]};
@@ -5479,8 +5482,8 @@ function hsUpdate(){
   const qst = ((csTrt('prismatic-quests').rows) || []).find(r=>r[0] === 'Heartsteel');
   res.innerHTML = `<div class="hs-tiers">${bp.map(b=>`<span class="${n >= b ? 'on' : ''}${b === tier ? ' cur' : ''}">${b}</span>`).join('')}<b>${n} Heartsteel</b></div>
     <p class="ib-sub">${L('Dein ganzes Team bekommt:', 'Your whole team gets:')}</p>
-    <div class="ib-cards">${cards.map(([u, st, x, pct, de, en])=>`<div class="ib-card">${u === 'emblem' ? csSt(st) : hsIc(st, u)}<small>${esc(hsStat(st, de, en))}</small><b>+${hsFmt(x, pct)}</b><span>${seven ? L(`Heartsteel: +${hsFmt(x * 2.2, pct)}`, `Heartsteel: +${hsFmt(x * 2.2, pct)}`) : u === 'emblem' ? L(`${hs.emb}× Emblem`, `${hs.emb}× emblem`) : esc(u)}</span></div>`).join('')}</div>
-    <p class="ib-note">${seven ? L('Ab 7 bekommen deine Heartsteel-Champions zusätzlich 120 % aller Boni – zusammen das 2,2-Fache.', 'From 7 your Heartsteel champions gain an extra 120% of all bonuses – 2.2 times in total.') : L(`Ab 7 Heartsteel bekommen deine Heartsteel-Champions zusätzlich 120 % aller Boni. Dir fehlen noch ${7 - n}.`, `From 7 Heartsteel your Heartsteel champions gain an extra 120% of all bonuses. You need ${7 - n} more.`)}</p>
+    <div class="ib-cards">${cards.map(([u, st, x, pct, de, en])=>`<div class="ib-card">${u === 'emblem' ? csSt(st) : hsIc(st, u)}<small>${esc(hsStat(st, de, en))}</small><b>+${hsFmt(x, pct)}</b><span>${seven ? L(`Heartsteel: +${hsFmt(x * 2.4, pct)}`, `Heartsteel: +${hsFmt(x * 2.4, pct)}`) : u === 'emblem' ? L(`${hs.emb}× Emblem`, `${hs.emb}× emblem`) : esc(u)}</span></div>`).join('')}</div>
+    <p class="ib-note">${seven ? L('Ab 7 bekommen deine Heartsteel-Champions zusätzlich 140 % aller Boni – zusammen das 2,4-Fache.', 'From 7 your Heartsteel champions gain an extra 140% of all bonuses – 2.4 times in total.') : L(`Ab 7 Heartsteel bekommen deine Heartsteel-Champions zusätzlich 140 % aller Boni. Dir fehlen noch ${7 - n}.`, `From 7 Heartsteel your Heartsteel champions gain an extra 140% of all bonuses. You need ${7 - n} more.`)}</p>
     ${tioSec(`<span class="tio-sic"><img src="${traitImg('Heartsteel')}" alt="" width="22" height="22"></span>`, bmax ? L(`Dein Bias (${hs.bias.length} von ${bmax})`, `Your bias (${hs.bias.length} of ${bmax})`) : L('Bias ab 3 Heartsteel', 'Bias from 3 Heartsteel'),
       bmax ? L('Verstärkt die Fähigkeit – antippen zum Wählen', 'Empowers the ability – tap to pick') : L(`Dir fehlen noch ${3 - n}`, `You need ${3 - n} more`),
       `<div class="hs-bias">${hs.u.filter(u=>hsUp(u)).map(u=>`<button type="button" class="hs-b${hs.bias.includes(u) ? ' on' : ''}" data-hsb="${esc(u)}"${bmax ? '' : ' disabled'}>${avatar(u, 40)}<span><b>${esc(u)}</b><small>${hsUp(u)}</small></span></button>`).join('') || `<p class="ib-note">${L('Deine gewählten Champions haben kein Bias-Upgrade.', 'Your picked champions have no bias upgrade.')}</p>`}</div>`, true)}
@@ -5489,18 +5492,18 @@ function hsUpdate(){
 }
 function hsArticle(){
   const S = TFT_DATA.set, rows = hsRows(), er = hsEmbRow(), bp = hsTr().bp;
-  const body = `<p>${L(`Heartsteel ist in TFT Set ${S} ein Trait für dein ganzes Team: Jedes Mitglied gibt allen deinen Champions einen festen Bonus. Ab ${bp[1]} wählst du einen Bias, der die Fähigkeit eines Mitglieds verstärkt, ab ${bp[2]} einen zweiten, und ab ${bp[3]} bekommen Heartsteel-Champions alle Boni noch einmal mit 120 % obendrauf. Der Heartsteel-Rechner zeigt dir sofort, was deine Aufstellung bringt.`, `Heartsteel is a team-wide trait in TFT Set ${S}: every member gives all your champions a fixed bonus. At ${bp[1]} you choose a bias that empowers one member's ability, at ${bp[2]} a second one, and at ${bp[3]} Heartsteel champions get all bonuses again with an extra 120% on top. The Heartsteel calculator instantly shows what your board gives you.`)}</p>
+  const body = `<p>${L(`Heartsteel ist in TFT Set ${S} ein Trait für dein ganzes Team: Jedes Mitglied gibt allen deinen Champions einen festen Bonus. Ab ${bp[1]} wählst du einen Bias, der die Fähigkeit eines Mitglieds verstärkt, ab ${bp[2]} einen zweiten, und ab ${bp[3]} bekommen Heartsteel-Champions alle Boni noch einmal mit 140 % obendrauf. Der Heartsteel-Rechner zeigt dir sofort, was deine Aufstellung bringt.`, `Heartsteel is a team-wide trait in TFT Set ${S}: every member gives all your champions a fixed bonus. At ${bp[1]} you choose a bias that empowers one member's ability, at ${bp[2]} a second one, and at ${bp[3]} Heartsteel champions get all bonuses again with an extra 140% on top. The Heartsteel calculator instantly shows what your board gives you.`)}</p>
     <h3 id="art-boni">${L(`Welche Boni gibt Heartsteel in TFT Set ${S}?`, `Which bonuses does Heartsteel give in TFT Set ${S}?`)}</h3>
-    ${artTw(['Champion', L('Bonus für dein Team', 'Bonus for your team'), L('Ab 7 für Heartsteel', 'From 7 for Heartsteel')], [...rows, ...(er ? [er] : [])].map(([u, st, v, de, en])=>{ const em = /^emblem:/.test(u); return `<tr><td>${em ? L('Emblem', 'Emblem') : esc(u)}</td><td>${st ? csSt(st) + ' ' : ''}<b>${esc(v)}</b> ${esc(st ? csStName(st) : L(de, en))}</td><td>${hsFmt(hsNum(v) * 2.2, hsPct(v))}</td></tr>`; }))}
+    ${artTw(['Champion', L('Bonus für dein Team', 'Bonus for your team'), L('Ab 7 für Heartsteel', 'From 7 for Heartsteel')], [...rows, ...(er ? [er] : [])].map(([u, st, v, de, en])=>{ const em = /^emblem:/.test(u); return `<tr><td>${em ? L('Emblem', 'Emblem') : esc(u)}</td><td>${st ? csSt(st) + ' ' : ''}<b>${esc(v)}</b> ${esc(st ? csStName(st) : L(de, en))}</td><td>${hsFmt(hsNum(v) * 2.4, hsPct(v))}</td></tr>`; }))}
     <p>${L(`Die Werte sind fest: Ein Mitglied auf 2 Sternen gibt denselben Bonus wie auf 1 Stern. Sona zählt mit, wenn sie als Producer Heartsteel als Band wählt. Alle Boni stehen auch im ${artA(csHref('heartsteel'), 'Heartsteel-Cheatsheet')}.`, `The values are fixed: a member at 2 stars gives the same bonus as at 1 star. Sona counts when she picks Heartsteel as her band as Producer. Every bonus is also in the ${artA(csHref('heartsteel'), 'Heartsteel cheatsheet')}.`)}</p>
     <h3 id="art-bias">${L('Was macht der Heartsteel-Bias?', 'What does the Heartsteel bias do?')}</h3>
     <p>${L(`Der Bias verstärkt die Fähigkeit eines Heartsteel-Mitglieds – bei ${bp[1]} Heartsteel einen, ab ${bp[2]} zwei. Im Rechner tippst du deine Champions an und siehst bei jedem, was sein Upgrade macht. Am meisten bringt der Bias meist auf dem Champion, der deine Items trägt.`, `The bias empowers one Heartsteel member's ability – one at ${bp[1]} Heartsteel, two from ${bp[2]}. In the calculator you tap your champions and see what each upgrade does. The bias usually pays off most on the champion holding your items.`)}</p>
     <h3 id="art-sieben">${L('Was bringt Heartsteel 7?', 'What does Heartsteel 7 give?')}</h3>
-    <p>${L(`Mit ${bp[3]} Heartsteel bekommen deine Heartsteel-Champions zusätzlich 120 % aller aktiven Boni – zusammen also das 2,2-Fache. Der Rest deines Teams behält die normalen Boni. Dazu startet die prismatische Quest: Schaffst du sie, wird Heartsteel noch stärker.`, `With ${bp[3]} Heartsteel your Heartsteel champions gain an extra 120% of all active bonuses – 2.2 times in total. The rest of your team keeps the normal bonuses. On top, the prismatic quest starts: complete it and Heartsteel gets even stronger.`)}</p>`;
+    <p>${L(`Mit ${bp[3]} Heartsteel bekommen deine Heartsteel-Champions zusätzlich 140 % aller aktiven Boni – zusammen also das 2,4-Fache. Der Rest deines Teams behält die normalen Boni. Dazu startet die prismatische Quest: Schaffst du sie, wird Heartsteel noch stärker.`, `With ${bp[3]} Heartsteel your Heartsteel champions gain an extra 140% of all active bonuses – 2.4 times in total. The rest of your team keeps the normal bonuses. On top, the prismatic quest starts: complete it and Heartsteel gets even stronger.`)}</p>`;
   const faq = [[L('Skalieren die Heartsteel-Boni mit den Sternen?', 'Do the Heartsteel bonuses scale with stars?'), L('Nein. Jedes Mitglied gibt immer denselben Bonus, egal auf wie vielen Sternen.', 'No. Every member always gives the same bonus, no matter how many stars.')],
     [L('Wie viele Bias gibt es bei Heartsteel?', 'How many biases does Heartsteel give?'), L(`Einen ab ${bp[1]} Heartsteel und einen zweiten ab ${bp[2]}.`, `One from ${bp[1]} Heartsteel and a second one from ${bp[2]}.`)],
     [L('Zählt Sona für Heartsteel?', 'Does Sona count for Heartsteel?'), L('Ja, wenn sie als Producer Heartsteel als Band wählt. Sie gibt deinem Team dann mehr Heilung und Schilde.', 'Yes, if she picks Heartsteel as her band as Producer. She then gives your team more healing and shielding.')],
-    [L('Bekommt mein ganzes Team die Heartsteel-Boni?', 'Does my whole team get the Heartsteel bonuses?'), L('Ja. Ab 7 bekommen die Heartsteel-Champions selbst zusätzlich 120 % obendrauf.', 'Yes. From 7 the Heartsteel champions themselves get an extra 120% on top.')]];
+    [L('Bekommt mein ganzes Team die Heartsteel-Boni?', 'Does my whole team get the Heartsteel bonuses?'), L('Ja. Ab 7 bekommen die Heartsteel-Champions selbst zusätzlich 140 % obendrauf.', 'Yes. From 7 the Heartsteel champions themselves get an extra 140% on top.')]];
   return artFrame({id:'ts-heartsteel', h2:L(`TFT Heartsteel in Set ${S}: Boni, Bias und Heartsteel 7`, `TFT Heartsteel in Set ${S}: bonuses, bias and Heartsteel 7`), og:L('tft-heartsteel-rechner', 'tft-heartsteel-calculator'),
     alt:L('TFT Heartsteel-Rechner: Boni und Bias deiner Heartsteel-Champions – kostenloses Tool von TFTClimb', 'TFT Heartsteel calculator: bonuses and bias of your Heartsteel champions – free tool by TFTClimb'), body,
     sec:{boni:L('Alle Boni', 'Every bonus'), bias:'Bias', sieben:'Heartsteel 7'}, faq, tools:['builder', 'dps', 'simulator']});

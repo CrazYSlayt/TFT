@@ -216,6 +216,7 @@ window.TFT_ARTICLES = [
   // ENTWURF (geplant 18.12.2026): frei:false = nur lokal sichtbar. „open“-Blöcke = Fragen an CrazYSlayt, nur lokal. EN folgt nach seiner Durchsicht.
   key:'gold-zinsen', slug:'tft-gold-zinsen', crumb:'Gold & Zinsen', frei:false, date:'2026-12-18',
   t:'TFT Gold, Zinsen & Serien', d:'Woher dein Gold kommt und welche Regeln dein Einkommen bestimmen.',
+  te:'TFT Gold, Interest & Streaks', dEn:'Where your gold comes from and which rules decide your income.',
   title:'TFT Gold, Zinsen & Serien: So verdienst du Gold',
   h1:['TFT Gold, Zinsen & Serien:', 'Woher dein Gold kommt'],
   meta:'TFT Gold erklärt: Grundeinkommen, Zinsen, Serien-Gold und Sieg-Gold – mit allen Zahlen und was ein Serienbruch wirklich kostet.',
@@ -272,6 +273,8 @@ window.TFT_ARTICLES = [
       ['Wie viel Grundeinkommen gibt es in TFT?', '5 Gold pro Runde ab Stage 2, dazu kommen Zinsen und Serien-Gold.']]}
   ]
 },
-{key:'champion-pool', slug:'tft-champion-pool', t:'TFT Champion-Pool', d:'Gemeinsamer Pool, verfügbare Kopien und was passiert, wenn mehrere dieselbe Unit suchen.'},
-{key:'statistiken', slug:'tft-statistiken-lesen', t:'TFT-Statistiken lesen', d:'Durchschnittsplatzierung, Top-4-Rate, Winrate und warum die Stichprobe zählt.'}
+{key:'champion-pool', slug:'tft-champion-pool', t:'TFT Champion-Pool', d:'Gemeinsamer Pool, verfügbare Kopien und was passiert, wenn mehrere dieselbe Unit suchen.',
+  te:'TFT Champion Pool', dEn:'The shared pool, how many copies there are and what happens when several players look for the same unit.'},
+{key:'statistiken', slug:'tft-statistiken-lesen', t:'TFT-Statistiken lesen', d:'Durchschnittsplatzierung, Top-4-Rate, Winrate und warum die Stichprobe zählt.',
+  te:'Reading TFT Stats', dEn:'Average placement, top 4 rate, win rate and why sample size matters.'}
 ];

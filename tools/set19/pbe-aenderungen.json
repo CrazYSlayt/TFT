@@ -1302,6 +1302,314 @@
      ]
     }
    }
+  },
+  {
+   "tag": "2026-12-16 (Patch 19.2)",
+   "quelle": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+   "_info": "Riots Patchnotes 19.2 (15.12.). Wo unsere Werte AD + AP zusammenzählen (Camille, Tristana, Jinx) oder Leben einrechnen (Gragas, Dr. Mundo), ist Riots neuer Wert mit demselben Anteil umgerechnet. Ohne Wert im Text: Ashe/Graves On-Hit-Wirksamkeit, Aurora Sprungweite 10 → 4 Felder, Nunu Disco nach 5 statt 6 Aktivierungen (Simulator), Dr. Mundo 40 % Soforthilung (Simulator), Jazz-Umbau, Ionic Spark Prismatisch, Illbeats Gold (Cheatsheet), Superstar 3 Runden, Gold Subscription jede Stage.",
+   "werte": {
+    "Lillia": {
+     "v_305_375_575": [
+      330,
+      400,
+      600
+     ]
+    },
+    "Neeko": {
+     "v_70_105_155": [
+      74,
+      110,
+      165
+     ]
+    },
+    "Ziggs": {
+     "v_40_60_90": [
+      33,
+      50,
+      75
+     ]
+    },
+    "Camille": {
+     "v_240_360_585": [
+      255,
+      380,
+      610
+     ]
+    },
+    "Gragas": {
+     "v_79_85_93": [
+      74,
+      79,
+      84
+     ]
+    },
+    "Jax": {
+     "v_50_75_115": [
+      42,
+      63,
+      100
+     ]
+    },
+    "Renata Glasc": {
+     "v_160_240_580": [
+      175,
+      260,
+      600
+     ]
+    },
+    "Seraphine": {
+     "v_550_825_1240": [
+      520,
+      780,
+      1150
+     ]
+    },
+    "Tristana": {
+     "v_140_210_315": [
+      155,
+      230,
+      345
+     ],
+     "v_280_420_630": [
+      310,
+      460,
+      690
+     ]
+    },
+    "Briar": {
+     "v_80_120_190": [
+      83,
+      125,
+      210
+     ]
+    },
+    "K'Sante": {
+     "v_550_650_800": [
+      600,
+      700,
+      850
+     ]
+    },
+    "Jinx": {
+     "v_49_74_380": [
+      51,
+      77,
+      380
+     ]
+    },
+    "Thresh": {
+     "v_300_400_2000": [
+      340,
+      475,
+      2000
+     ]
+    },
+    "Yuumi": {
+     "v_195_295_1500": [
+      200,
+      300,
+      1500
+     ]
+    },
+    "Dr. Mundo": {
+     "v_555_605_4300": [
+      606,
+      706,
+      4300
+     ]
+    },
+    "Smeech": {
+     "v_250_375_40000": [
+      250,
+      325,
+      40000
+     ],
+     "v_215_325_2600": [
+      215,
+      330,
+      2600
+     ]
+    },
+    "Twisted Fate": {
+     "v_110_165_2000": [
+      125,
+      190,
+      2000
+     ]
+    }
+   },
+   "stats": {
+    "Varus": {
+     "mana": 65
+    },
+    "Aphelios": {
+     "ad": 65
+    },
+    "Dr. Mundo": {
+     "ar": 65,
+     "mr": 65
+    }
+   },
+   "texte": {
+    "Ekko": {
+     "de": [
+      [
+       "Spult 30% des erlittenen Schadens",
+       "Spult 35% des erlittenen Schadens"
+      ]
+     ],
+     "en": [
+      [
+       "Rewind 30% of damage taken",
+       "Rewind 35% of damage taken"
+      ]
+     ]
+    },
+    "Evelynn": {
+     "de": [
+      [
+       "Ignoriert 40% der gegnerischen Magieresistenz",
+       "Ignoriert 35% der gegnerischen Magieresistenz"
+      ]
+     ],
+     "en": [
+      [
+       "Ignore 40% of enemy Magic Resist",
+       "Ignore 35% of enemy Magic Resist"
+      ]
+     ]
+    },
+    "Kayle": {
+     "de": [
+      [
+       "Du erhältst 4 Sekunden lang 80%",
+       "Du erhältst 4,5 Sekunden lang 80%"
+      ]
+     ],
+     "en": [
+      [
+       "For 4 seconds, gain 80%",
+       "For 4.5 seconds, gain 80%"
+      ]
+     ]
+    },
+    "Yuumi": {
+     "de": [
+      [
+       "fügt dem Ziel 40% des Gesamtschadens der gestapelten Scheiben und weiteren 4 Gegnern in der Nähe 40% Schaden zu",
+       "fügt dem Ziel 45% des Gesamtschadens der gestapelten Scheiben und weiteren 4 Gegnern in der Nähe 45% Schaden zu"
+      ]
+     ],
+     "en": [
+      [
+       "dealing 40% of the stacked discs' total damage to the target and another 40%",
+       "dealing 45% of the stacked discs' total damage to the target and another 45%"
+      ]
+     ]
+    },
+    "Akali (K/DA)": {
+     "de": [
+      [
+       "sind zu 10 % verwundbar",
+       "sind zu 8 % verwundbar"
+      ]
+     ],
+     "en": [
+      [
+       "are 10% Vulnerable",
+       "are 8% Vulnerable"
+      ]
+     ]
+    }
+   },
+   "traits": {
+    "Arcanist": {
+     "de": [
+      [
+       "%i:scaleAP% 30%, %i:scaleAP% 75% für Arkanisten",
+       "%i:scaleAP% 35%, %i:scaleAP% 80% für Arkanisten"
+      ]
+     ],
+     "en": [
+      [
+       "%i:scaleAP% 30%, %i:scaleAP% 75% for Arcanists",
+       "%i:scaleAP% 35%, %i:scaleAP% 80% for Arcanists"
+      ]
+     ]
+    },
+    "Classical": {
+     "de": [
+      [
+       "Klassik-Champion um %i:scaleHealth% 10%",
+       "Klassik-Champion um %i:scaleHealth% 8%"
+      ],
+      [
+       "<row>(6) %i:scaleDA% 35%;",
+       "<row>(6) %i:scaleDA% 38%;"
+      ]
+     ],
+     "en": [
+      [
+       "healing a Classical champion for %i:scaleHealth% 10%",
+       "healing a Classical champion for %i:scaleHealth% 8%"
+      ],
+      [
+       "<row>(6) %i:scaleDA% 35%;",
+       "<row>(6) %i:scaleDA% 38%;"
+      ]
+     ]
+    },
+    "Heartsteel": {
+     "de": [
+      [
+       "zusätzlich 120% der aktiven",
+       "zusätzlich 140% der aktiven"
+      ]
+     ],
+     "en": [
+      [
+       "an additional 120% of active",
+       "an additional 140% of active"
+      ]
+     ]
+    },
+    "Hitmaker": {
+     "de": [
+      [
+       "2 Big Shots, %i:scaleAD% 40 %",
+       "2 Big Shots, %i:scaleAD% 45 %"
+      ]
+     ],
+     "en": [
+      [
+       "2 Big Shots, %i:scaleAD% 40%",
+       "2 Big Shots, %i:scaleAD% 45%"
+      ]
+     ]
+    },
+    "True Damage": {
+     "de": [
+      [
+       "Du erhältst nach einer Niederlage 20 Glitzer",
+       "Du erhältst nach einer Niederlage 22 Glitzer"
+      ],
+      [
+       "verlierst du 20% deines Glitzers",
+       "verlierst du 10% deines Glitzers"
+      ]
+     ],
+     "en": [
+      [
+       "gain 20 Bling + 4",
+       "gain 22 Bling + 4"
+      ],
+      [
+       "lose 20% of your Bling",
+       "lose 10% of your Bling"
+      ]
+     ]
+    }
+   }
   }
  ]
 }
