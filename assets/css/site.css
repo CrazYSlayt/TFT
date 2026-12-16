@@ -4104,6 +4104,13 @@ a.gd-next:hover{border-color:var(--cy,#2ee6d6);transform:translateY(-2px)}
 .gd-w-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px}
 .gd-w-opts button{padding:10px 12px;font-size:.88rem;font-weight:700;text-align:left}
 .gd-w-opts button.on{border-color:var(--cy,#2ee6d6);background:rgba(46,230,214,.14)}
+/* Items umlegen (Guide-Widget „power“): je Unit eine Zeile Kosten + eine Zeile Sterne */
+.gd-w-pr{margin-bottom:10px}
+.gd-w-pl{display:block;margin-bottom:6px;color:var(--muted);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.gd-w-pr .gd-w-opts{grid-template-columns:repeat(5,1fr);margin-bottom:6px}
+.gd-w-pr .gd-w-opts + .gd-w-opts{grid-template-columns:repeat(3,1fr)}
+.gd-w-pr .gd-w-opts button{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px 6px}
+@media (max-width:640px){.gd-w-pr .gd-w-opts{grid-template-columns:repeat(3,1fr)}}
 .gd-w-mult{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:150px;margin:4px 0 6px}
 .gd-w-mult span{position:relative;height:var(--h);min-height:26px;border-radius:10px 10px 4px 4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:background .3s,border-color .3s}
 .gd-w-mult span.on{background:linear-gradient(180deg,rgba(46,230,214,.55),rgba(46,230,214,.15));border-color:rgba(46,230,214,.6)}

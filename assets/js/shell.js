@@ -38,6 +38,32 @@ function ndGroup(key, label, href, subs, badge, en){
   return `<div class="nds-grp" data-grp="${key}"><div class="nds-row">${head}<button class="nds-tg" type="button" data-tg ${tg}${href ? '' : ' tabindex="-1"'} aria-label="${label}: ${en ? 'submenu' : 'Untermenü'}">${ndSvg('chev', 2.2)}</button></div><div class="nds-sub" id="nds-${key}"><div class="nds-sub-in">${subs}</div></div></div>`;
 }
 
+// Live-Stats von CrazYSlayt (Seitenleiste + Profil): letzter Stand hier, live über /api/profil (tactics.tools-Bestenliste EUW, 10 Min. zwischengespeichert).
+// Alle Elemente mit data-me="num|lp|games|top4|tier|rank" werden befüllt, data-me-img bekommt das Rang-Emblem.
+const ND_ME = {num:217, tier:'MASTER', div:'I', lp:59, games:121, top4:74, won:20};
+const ND_TIER = {CHALLENGER:['Challenger', 'Challenger', 'challenger'], GRANDMASTER:['Großmeister', 'Grandmaster', 'grandmaster'], MASTER:['Meister', 'Master', 'master'],
+  DIAMOND:['Diamant', 'Diamond', 'diamond'], EMERALD:['Smaragd', 'Emerald', 'emerald'], PLATINUM:['Platin', 'Platinum', 'platinum']};
+function ndMeHTML(en){
+  const T = (de, e) => en ? e : de, c = (k, l) => `<span><b data-me="${k}">–</b><small>${l}</small></span>`;
+  return `<a class="nds-me" href="/about/crazyslayt" title="CrazYSlayt – ${T('Live-Stats', 'live stats')}"><span class="nds-me-h"><img data-me-img src="assets/img/ranks/master-s.webp" alt="" width="34" height="34"><span><b>CrazYSlayt</b><small><i class="nds-me-dot"></i>${T('Live', 'Live')} · <span data-me="tier">–</span></small></span></span>
+    <span class="nds-me-s">${c('num', T('Rang EUW', 'Rank EUW'))}${c('lp', 'LP')}${c('games', T('Spiele', 'Games'))}</span></a>`;
+}
+function ndMeFill(d){
+  const en = window.TFT_LANG === 'en', t = ND_TIER[d.tier] || [d.tier, d.tier, 'master'], f = n => n == null ? '–' : n.toLocaleString(en ? 'en-GB' : 'de-DE');
+  const v = {num:'#' + f(d.num), lp:f(d.lp), games:f(d.games), top4:d.games ? Math.round(d.top4 / d.games * 100) + ' %' : '–', tier:(en ? t[1] : t[0]) + (d.div && !/MASTER|CHALLENGER/.test(d.tier) ? ' ' + d.div : ''),
+    rank:(en ? t[1] : t[0]) + ' · ' + f(d.lp) + ' LP'};
+  if(en) v.top4 = v.top4.replace(' %', '%');
+  document.querySelectorAll('[data-me]').forEach(e=>{ if(v[e.dataset.me] != null) e.textContent = v[e.dataset.me]; });
+  document.querySelectorAll('[data-me-img]').forEach(e=>{ e.src = 'assets/img/ranks/' + t[2] + '-s.webp'; });
+}
+function ndMe(){
+  ndMeFill(ND_ME);
+  document.addEventListener('DOMContentLoaded', ()=>ndMeFill(ND_ME_LIVE || ND_ME));   // Profil-Kacheln stehen erst danach im Dokument
+  if(!/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
+  fetch('/api/profil').then(r=>r.ok ? r.json() : null).then(d=>{ if(d && d.found){ ND_ME_LIVE = d; ndMeFill(d); } }).catch(()=>{});
+}
+let ND_ME_LIVE = null;   // app.js füllt nachgeladene Seiten (Profil) erneut: ndMeFill(ND_ME_LIVE || ND_ME)
+
 // Topleiste: Logo (→ Dashboard), Suche über die ganze Seite, rechts LP-Grenzen, Patch-Stand, Set und Einstellungen.
 // Alle Bereiche stehen links in der einklappbaren Seitenleiste (Tierlist und Bibliothek ganz oben)
 function ndShellHTML(en){
@@ -66,6 +92,7 @@ function ndShellHTML(en){
       ${ndGroup('news', 'News', '',
         ndSub('Patches', '/patches', '/patches|/tft-patch-countdown|/tft-next-patch-countdown', false, '', 'patches') + ndSub('Set 19', '/tft-set-19', '', false, 'nextset', 'nextset'), `<em class="nds-soon nds-new">${T('Neu', 'New')}</em>`, en)}
       <div class="nds-gap"></div><div class="nds-push"></div>
+      ${ndMeHTML(en)}
       ${ndLink('coaching', 'Coaching', '/coaching', '', '/coaching|/apply').replace('class="nds-link"', 'class="nds-link nds-hot"')}${ndLink('about', 'Meet the Team', '/about')}
       <button class="nds-link nds-col" type="button" onclick="document.body.classList.toggle('nd-mini');try{localStorage.setItem('tftfreaks_side',document.body.classList.contains('nd-mini')?'mini':'')}catch(e){}">${ndSvg('col', 2)}<span>${T('Einklappen', 'Collapse')}</span></button>    </aside>
     <div class="nds-fly" id="ndFly" hidden></div>
@@ -118,6 +145,7 @@ function ndFlyHide(ms = 180){
   try { if(localStorage.getItem('tftfreaks_side')==='mini') document.body.classList.add('nd-mini'); } catch(e){}
   // aktiven Punkt vorab aus der Adresse markieren – route() in app.js ruft ndMark bei jedem Seitenwechsel erneut auf
   ndMark();
+  ndMe();
   const side = document.getElementById('ndSide'), fly = document.getElementById('ndFly');
   // Pfeil / Gruppenname ohne eigene Seite: Untermenü auf- und zuklappen; bei eingeklappter Leiste stattdessen das Fenster daneben
   side.addEventListener('click', e=>{

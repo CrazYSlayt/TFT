@@ -3608,6 +3608,20 @@ const GD_WIDGET = {
       const full = skRun(Array(SK_PVP.length).fill('l'), 10).gold, res = Array(SK_PVP.length).fill('l'); res[+btn.dataset.i] = 'w';
       const diff = full - skRun(res, 10).gold, r = el.querySelector('.gd-w-res');
       r.className = 'gd-w-res ' + (diff > 0 ? 'r' : 'g'); r.innerHTML = `<b>${diff > 0 ? '−' + diff : '+' + (-diff)} Gold</b><span>${L(`bis 4-2 – wenn du nach dem Sieg auf ${btn.dataset.r} weiter verlierst. Der Sieg selbst bringt dir 1 Gold und spart Leben.`, `until 4-2 – if you keep losing after the win on ${btn.dataset.r}. The win itself gives you 1 gold and saves health.`)}</span>`; }},
+  // Items umlegen: zwei Units (Kosten × Sterne) nach der Hierarchy of Power vergleichen (CS_POWER, y = Höhe, kleiner = stärker)
+  power:{html:()=>{ const row = (side, lab, c, s) => `<div class="gd-w-pr" data-side="${side}"><span class="gd-w-pl">${lab}</span>
+        <div class="gd-w-opts">${[1,2,3,4,5].map(k=>`<button type="button" data-i="1" data-k="c" data-v="${k}"${k === c ? ' class="on"' : ''}><img class="gd-gi" src="assets/icons/tft/champ-${k}.png" alt="" width="20" height="20">${k}-Cost</button>`).join('')}</div>
+        <div class="gd-w-opts">${[1,2,3].map(k=>`<button type="button" data-i="1" data-k="s" data-v="${k}"${k === s ? ' class="on"' : ''}>${'★'.repeat(k)}</button>`).join('')}</div></div>`;
+      return `<b class="gd-w-t">${L('Wer bekommt die Items?', 'Who gets the items?')}</b>${row('a', L('Dein Item-Träger', 'Your item holder'), 3, 2)}${row('b', L('Neue Unit', 'New unit'), 4, 1)}
+        <div class="gd-w-res" aria-live="polite"></div><small class="gd-w-n">${L('Nach meiner Hierarchy of Power – eine Faustregel, keine exakte Rechnung.', 'Based on my hierarchy of power – a rule of thumb, not an exact calculation.')}</small>`; },
+    run:(el, d, btn)=>{ if(btn){ btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b === btn)); }
+      const pick = side => { const r = el.querySelector(`[data-side="${side}"]`), v = k => +r.querySelector(`[data-k="${k}"].on`).dataset.v; return {c:v('c'), s:v('s')}; };
+      const y = u => CS_POWER.find(x=>x[0] === u.s)[1].find(x=>x[0] === u.c)[1], nm = u => L(`${u.s === 1 ? '1-Stern' : u.s + '-Sterne'}-${u.c}-Cost`, `${u.s}-star ${u.c}-cost`);
+      const a = pick('a'), b = pick('b'), ya = y(a), yb = y(b), r = el.querySelector('.gd-w-res');
+      const [c, t, x] = yb < ya ? ['g', L('Items umlegen', 'Move the items'), L(`Der ${nm(b)} steht in der Hierarchy über deinem ${nm(a)}. Passen die Items zu seiner Rolle, bekommt er sie.`, `The ${nm(b)} ranks above your ${nm(a)}. If the items fit its role, it gets them.`)]
+        : yb === ya ? ['y', L('Etwa gleich stark', 'About equally strong'), L('Hier entscheiden Rolle, Items und Traits. Im Zweifel bleiben die Items auf der Unit, die deine Traits aktiviert.', 'Role, items and traits decide here. When in doubt, the items stay on the unit that activates your traits.')]
+        : ['r', L('Items bleiben', 'Items stay'), L(`Dein ${nm(a)} ist stärker. Der ${nm(b)} bekommt die Items erst, wenn er in der Hierarchy höher steht.`, `Your ${nm(a)} is stronger. The ${nm(b)} only gets the items once it ranks higher.`)];
+      r.className = 'gd-w-res ' + c; r.innerHTML = `<b>${t}</b><span>${x}</span>`; }},
   // Items multiplizieren sich: Regler 0–3 Items → Balken
   mult:{html:()=>`<b class="gd-w-t">${L('Wie stark wird mein Carry?', 'How strong does my carry get?')}</b>
       <label class="gd-w-sl"><span>Items <output data-o="i">0</output></span><input type="range" min="0" max="3" value="0" data-k="i" aria-label="Items"></label>
@@ -4024,7 +4038,7 @@ function searchPagesBuild(){
   tools.push({label:'Team Builder', alt:'builder board planer planner', type:'Tool', html:srIc(csSvg('<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7.5l4 2.3v4.4L12 16.5l-4-2.3V9.8z"/>')), go:()=>{closeSearch();go('/tft-team-builder');}});
   tools.push({label:'Patch Countdown', alt:'next patch nächster patch wann kommt countdown timer', type:'Patches', html:srIc(csSvg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2M9.5 2.5h5"/>')), go:()=>{closeSearch();go(COUNTDOWN_PATH);}});
   const sheets = csList().map(([id])=>{ const m = CS_META[id] || {};
-    return {label:csName(id), alt:[...(m.s || []), ...(m.h || []), ...(m.d || []), id].join(' '), type:'Cheatsheet', html:srIc(csIco(id)), go:()=>{closeSearch();go(csHref(id));}}; });
+    return {label:csName(id), alt:[...(m.s || []), ...(m.h || []), ...(m.d || []), m.kw || '', id].join(' '), type:'Cheatsheet', html:srIc(csIco(id)), go:()=>{closeSearch();go(csHref(id));}}; });
   return [...tools, ...sheets];
 }
 const searchAll = () => [...(searchPages || (searchPages = searchPagesBuild())), ...searchIndex,
@@ -7677,7 +7691,9 @@ if(CS.setTables){ const S = CS.setTables, aimg = id => { const a = AUGS.find(x=>
 (CS.traitTables ? CS.traitTables.list : []).forEach(t=>{ CS_META[t.id] = t.champ ? {s:t.title, h:['Champion-Tabelle · ' + t.champ, 'Champion table · ' + t.champ], d:t.d, img:champImg(t.champ) || champFallback(t.champ)}
   : t.type === 'utility' ? {s:t.title, h:['Statuseffekte aller Champions', 'Status effects of every champion'], d:t.d, img:(itemById.DA_Morellonomicon || {}).img}
   : t.type === 'system' ? {s:t.title, h:['System-Tabelle · Begegnung', 'System table · Encounter'], d:t.d, img:csChampPic(t.enc)}
-  : {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:t.d || ['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait}; });
+  : {s:t.title, h:['Attribut-Tabelle · ' + t.trait, 'Trait table · ' + t.trait], d:t.d || ['Werte und Belohnungen des Attributs', 'the trait\'s values and rewards'], trait:t.trait};
+  // eigene H1, eigener Titel/Meta-Text und Suchbegriffe aus den Set-Daten (z. B. 8-Bit + Miss Fortune)
+  ['h1', 'seo', 'kw'].forEach(k=>{ if(t[k]) CS_META[t.id][k] = t[k]; }); });
 // Avatar (Lux): Lux-Porträt als Symbol statt Trait-Icon
 if(CS_META['avatar-lux'] && champBy.Lux){ const im = champImg('Lux') || champFallback('Lux'); if(im){ delete CS_META['avatar-lux'].trait; CS_META['avatar-lux'].img = im; } }
 CS_META['patch-schedule'] = {s:['Patch-Plan', 'Patch schedule'], h:['Wann welcher Patch kommt.', 'When each patch lands.'], d:['Termine aller Patches des Sets', 'dates of every patch this set'], img:TI('tft-logo-game'), rio:1, ic:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
