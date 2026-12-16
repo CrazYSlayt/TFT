@@ -1,4 +1,4 @@
-/* TFTClimb – Seitenlogik (früher direkt in index.html). Braucht vorher: data/sets.js + Set-Daten (siehe Lader in index.html) */
+﻿/* TFTClimb – Seitenlogik (früher direkt in index.html). Braucht vorher: data/sets.js + Set-Daten (siehe Lader in index.html) */
 /* ================= ADRESSEN ================= */
 // Online echte Pfade (/tierlist/items), lokal per Doppelklick (file://) wie bisher #/tierlist/items
 const FILE_MODE = location.protocol === 'file:';
@@ -1481,6 +1481,16 @@ document.addEventListener('contextmenu', e=>{
   e.preventDefault(); delete sideBoard(hex.dataset.side)[+hex.dataset.hex]; bSel = null; renderBuilder();
 });
 document.addEventListener('input', e=>{ if(e.target.id==='bSearch'){ bQuery = e.target.value; renderPool(); } });
+// Bester Treffer für Enter in Unit-Suchen: genauer Name > Name beginnt mit der Suche > erster Treffer (Wunsch CrazYSlayt 16.12.)
+function enterBest(l, q){ q = String(q || '').toLowerCase().trim(); if(!l.length || !q) return null;
+  const nm = x => String(x.dataset.bunit || x.dataset.a2Champ || x.dataset.champ || x.getAttribute('aria-label') || x.title || x.textContent || '').toLowerCase().trim();
+  return l.find(x=>nm(x) === q) || l.find(x=>nm(x).startsWith(q)) || l[0]; }
+// Team Builder (auch aus der Redaktion): Enter setzt die gesuchte Unit aufs Brett, danach ist die Suche leer für die nächste
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Enter' || e.isComposing || e.target.id !== 'bSearch') return;
+  const u = enterBest([...document.querySelectorAll('#bPoolUnits [data-bunit]')], e.target.value); if(!u) return;
+  e.preventDefault(); bAdd(u.dataset.bunit); e.target.value = ''; bQuery = ''; renderPool(); e.target.focus({preventScroll:true});
+});
 document.addEventListener('change', e=>{
   if(e.target.id==='bNames'){ bNamesOn = e.target.checked; document.querySelectorAll('#page-builder .bboard').forEach(b=>b.classList.toggle('show-names', bNamesOn)); }
   if(e.target.id==='bEnemy'){ bEnemy = e.target.checked; bActive = bEnemy ? bActive : 'm'; bSel = null; renderBuilder(); bHint(bEnemy ? 'Gegner-Board eingeblendet – klick ein Board an, um es zu bearbeiten.' : ''); }
@@ -1831,11 +1841,11 @@ function admAreaHTML(c){
   }
   return head;
 }
-// Redaktion: Suche mit genau einem Treffer → Enter wählt ihn, danach ist die Suche leer und bleibt im Fokus für den nächsten
+// Redaktion: Enter wählt den besten Treffer (enterBest), danach ist die Suche leer und bleibt im Fokus für den nächsten
 document.addEventListener('keydown', e=>{
   const t = e.target; if(e.key !== 'Enter' || e.isComposing || !t.dataset || !t.dataset.a2Q || !t.value.trim()) return;
-  const l = [...document.querySelectorAll('#adm2Grid .adm2-pk, #adm2Grid [data-a2-champ]')]; if(l.length !== 1) return;
-  e.preventDefault(); admPickQ = ''; l[0].click();
+  const hit = enterBest([...document.querySelectorAll('#adm2Grid .adm2-pk, #adm2Grid [data-a2-champ]')], t.value); if(!hit) return;
+  e.preventDefault(); admPickQ = ''; hit.click();
   const q = $('#admEdit .adm2-q'); if(q){ if(q.value){ q.value = ''; admRenderGrid(q.dataset.a2Q); } q.focus({preventScroll:true}); }
 });
 function admRenderGrid(kind){ const c = admBySlug(admSel), g = $('#adm2Grid'); if(!c || !g) return; const tmp = document.createElement('div'); tmp.innerHTML = admPickHTML(kind, c); g.innerHTML = tmp.querySelector('#adm2Grid').innerHTML; }
@@ -2578,8 +2588,8 @@ document.addEventListener('input', e=>{ if(e.target.id==='cvSearch'){ cv.q = e.t
 const ENTER_PICK = {cvSearch:'#page-champv2 .cv-tile:not(.off)', champSearch:'#champGrid .champ', holdSearch:'#holdTiers [data-champ]', trcQ:'#trcApp .trc-pool .trc-p', smQ:'#smApp .trc-pool .trc-p'}, ENTER_CLEAR = ['trcQ', 'smQ'];
 document.addEventListener('keydown', e=>{
   const sel = e.key === 'Enter' && !e.isComposing && ENTER_PICK[e.target.id]; if(!sel || !e.target.value.trim()) return;
-  const l = [...document.querySelectorAll(sel)].filter(x=>!x.hidden && x.offsetParent !== null); if(l.length !== 1) return;
-  e.preventDefault(); l[0].click();
+  const hit = enterBest([...document.querySelectorAll(sel)].filter(x=>!x.hidden && x.offsetParent !== null), e.target.value); if(!hit) return;
+  e.preventDefault(); hit.click();
   if(ENTER_CLEAR.includes(e.target.id)){ e.target.value = ''; e.target.dispatchEvent(new Event('input', {bubbles:true})); e.target.focus({preventScroll:true}); }
 });
 document.addEventListener('focusin', e=>{ const t = e.target.closest && e.target.closest('.cv-tile'); if(t){ cv.inside = true; cv.mx = t._cx; cv.my = t._cy; cvWave(); } });
