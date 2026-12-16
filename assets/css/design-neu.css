@@ -2685,3 +2685,8 @@ body.nd-mini .nds-me{display:none}
 .me-live-h img{width:64px;height:64px;object-fit:contain}
 .me-live-h .about-h{display:flex;align-items:center;gap:8px;margin:0}
 .me-live-h .about-sub{margin:4px 0 0}
+
+/* Seitenleiste: unterer Block (Live-Stats, Coaching, Team, Einklappen) bleibt fest unten – nur der Mittelteil scrollt, wenn aufgeklappte Gruppen nicht mehr passen */
+.nd-side{overflow:hidden}
+.nds-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;margin:0 -12px;padding:0 12px}
+.nds-bot{flex:none;display:flex;flex-direction:column;padding-top:8px}

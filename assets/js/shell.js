@@ -80,6 +80,7 @@ function ndShellHTML(en){
       </div>
     </header>
     <aside class="nd-side" id="ndSide" aria-label="${T('Seiten', 'Pages')}">
+      <div class="nds-main">
       ${ndLink('tierlist', 'Tierlist', '/tierlist', '', '/tierlist|/tier-list|/comps|/augments')}
       ${ndLink('gameplans', 'Flowcharts', '/flowcharts', '', '/flowcharts|/gameplans')}
       ${ndLink('cheatsheet', 'Cheatsheets', '/cheatsheet', '', '/cheatsheet')}
@@ -92,9 +93,13 @@ function ndShellHTML(en){
       ${ndGroup('news', 'News', '',
         ndSub('Patches', '/patches', '/patches|/tft-patch-countdown|/tft-next-patch-countdown', false, '', 'patches') + ndSub('Set 19', '/tft-set-19', '', false, 'nextset', 'nextset'), `<em class="nds-soon nds-new">${T('Neu', 'New')}</em>`, en)}
       <div class="nds-gap"></div><div class="nds-push"></div>
+      </div>
+      <div class="nds-bot">
       ${ndMeHTML(en)}
       ${ndLink('coaching', 'Coaching', '/coaching', '', '/coaching|/apply').replace('class="nds-link"', 'class="nds-link nds-hot"')}${ndLink('about', 'Meet the Team', '/about')}
-      <button class="nds-link nds-col" type="button" onclick="document.body.classList.toggle('nd-mini');try{localStorage.setItem('tftfreaks_side',document.body.classList.contains('nd-mini')?'mini':'')}catch(e){}">${ndSvg('col', 2)}<span>${T('Einklappen', 'Collapse')}</span></button>    </aside>
+      <button class="nds-link nds-col" type="button" onclick="document.body.classList.toggle('nd-mini');try{localStorage.setItem('tftfreaks_side',document.body.classList.contains('nd-mini')?'mini':'')}catch(e){}">${ndSvg('col', 2)}<span>${T('Einklappen', 'Collapse')}</span></button>
+      </div>
+    </aside>
     <div class="nds-fly" id="ndFly" hidden></div>
     <div class="nd-scrim" onclick="document.body.classList.remove('nd-drawer')"></div>`;
 }
@@ -161,7 +166,7 @@ function ndFlyHide(ms = 180){
   fly.addEventListener('mouseenter', ()=>clearTimeout(fly._t));
   fly.addEventListener('mouseleave', ()=>ndFlyHide());
   fly.addEventListener('click', e=>{ if(e.target.closest('a')) ndFlyHide(0); });
-  side.addEventListener('scroll', ()=>ndFlyHide(0));
+  side.addEventListener('scroll', ()=>ndFlyHide(0), true);   // auch der scrollende Mittelteil (.nds-main)
   // Ladebalken: läuft per CSS-Animation (auch während app.js rechnet), am Ende auf volle Breite und ausblenden
   document.addEventListener('DOMContentLoaded', function(){
     const b = document.getElementById('ndLoad'); if(!b) return;
