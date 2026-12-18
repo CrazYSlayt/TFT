@@ -453,11 +453,14 @@ function PatchChanges([string]$url) {
   $html = $html -replace '→', '⇒' -replace '&gt;&gt;&gt;|>>>', '⇒'   # B-Patch 19.1b schreibt „1.240 >>> 1.160“
   # Patch-Aktualisierungen (B-/C-Patch): je Datum ein Block, darin <h2>ATTRIBUTE</h2>, <h2>2-GOLD-EINHEITEN</h2> … = Abschnitte dieses Datums (19.1b/c)
   $html = [regex]::Replace($html, '<h2>([^<]*)</h2>', '<h3>$1</h3>')
-  $html = [regex]::Replace($html, '<div[^>]*data-testid="title"[^>]*>([^<]*)</div>', '<h2>$1</h2>')
-  # Titel in Großbuchstaben (AUGMENTIERUNGEN, GEGENSTÄNDE …) sind eigene Gruppen, die übrigen Abschnitte darin; ein Datum ("8. DEZEMBER", "DECEMBER 8TH") = Aktualisierung der Gruppe
-  $html = [regex]::Replace($html, '<p[^>]*class="character-ability-title"[^>]*>([^<]*)</p>', { param($m) $x = $m.Groups[1].Value.Trim()
-    if ($x -match '^\d{1,2}\.\s+\S+$' -or $x -match '^(?i)(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(st|nd|rd|th)?$') { "<h4>$x</h4>" }
-    elseif ($x -cmatch '^[^a-zäöü]{4,}$') { "<h2>$x</h2><h3>$x</h3>" } else { "<h3>$x</h3>" } })
+  # Titel in Großbuchstaben (AUGMENTIERUNGEN, GEGENSTÄNDE …) sind eigene Gruppen, die übrigen Abschnitte darin; ein Datum ("8. DEZEMBER", "DECEMBER 8TH") = Aktualisierung der Gruppe.
+  # Nach einem Datum bleiben Großbuchstaben-Titel Abschnitte dieser Aktualisierung (19.2b: "MID-PATCH UPDATES" › "DECEMBER 18TH" › "2-COST UNITS"), bis der nächste Block-Titel kommt
+  $st = @{upd = $false}
+  $html = [regex]::Replace($html, '<div[^>]*data-testid="title"[^>]*>([^<]*)</div>|<p[^>]*class="character-ability-title"[^>]*>([^<]*)</p>', { param($m)
+    if ($m.Groups[1].Success) { $st.upd = $false; return "<h2>$($m.Groups[1].Value)</h2>" }
+    $x = $m.Groups[2].Value.Trim()
+    if ($x -match '^\d{1,2}\.\s+\S+$' -or $x -match '^(?i)(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(st|nd|rd|th)?$') { $st.upd = $true; "<h4>$x</h4>" }
+    elseif ($x -cmatch '^[^a-zäöü]{4,}$' -and -not $st.upd) { "<h2>$x</h2><h3>$x</h3>" } else { "<h3>$x</h3>" } })
   $html = [regex]::Replace($html, '(?s)<p>(?:<span[^>]*>)?([^<]{1,60}?)(?:</span>)?</p>\s*<ul([^>]*)>(.*?)</ul>', '<ul><li>$1<ul$2>$3</ul></li></ul>')
   $secs = New-Object 'System.Collections.Generic.List[object]'; $cur = $null
   $stack = New-Object 'System.Collections.Generic.List[object]'
@@ -534,6 +537,12 @@ function PatchChanges([string]$url) {
         # ohne übergeordneten Namen ist der Teil vor dem ersten Doppelpunkt der Name ("Moonlight Ritual: Base Cost: 2 ⇒ 3")
         if (-not $s) { $s = $l; $l = $om.Groups['x'].Value.Trim() } else { $l = $l + ': ' + $om.Groups['x'].Value.Trim() }
         $o = $om.Groups['y'].Value.Trim()
+      }
+      # ohne Namen, aber die Bezeichnung beginnt mit einem Champion ("Annie Shield: 325 ⇒ 300", 19.2b): Champion = Name, Rest = Bezeichnung
+      if (-not $s -and $script:PatchChamps.Count) {
+        $w = @($l -split '\s+'); $nl = NormName $l
+        $hit = @($script:PatchChamps | Where-Object { $nl.StartsWith($_ + ' ') } | Sort-Object Length -Descending)
+        if ($hit.Count) { $k = @($hit[0] -split '\s+').Count; if ($w.Count -gt $k) { $s = ($w[0..($k-1)]) -join ' '; $l = ($w[$k..($w.Count-1)]) -join ' ' } }
       }
       $cur['ch'].Add([object[]]@($s, $l, $o, $mm.Groups['n'].Value.Trim()))
     } else { $cur['ch'].Add([object[]]@($(if ($anc.Count) { $anc[0] } else { '' }), '', '', $line)) }
