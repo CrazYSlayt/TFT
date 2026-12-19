@@ -398,9 +398,18 @@ function tile2HTML(c, href){   // href: als Link (Dashboard → Comp in der Tier
 }
 // Kartengröße so wählen, dass die ganze Tierlist auf einen Bildschirm passt: jede Reihe einzeilig (größte Reihe bestimmt die Breite)
 // und alle Reihen zusammen nicht höher als das Fenster unter der Leiste. Am Handy feste Größe (CSS)
+// Zuletzt eingepasste Kartengröße je Fenstergröße merken und beim ersten Zeichnen sofort setzen: kein Aufblitzen in der CSS-Startgröße
+const TL2W_KEY = 'tftfreaks_tl2w';
+function tl2Saved(box){
+  if(!box || innerWidth <= 760 || box.style.getPropertyValue('--tl2w')) return;
+  try { const s = JSON.parse(localStorage.getItem(TL2W_KEY) || 'null'); if(s && s.w === innerWidth && s.h === innerHeight && s.v) box.style.setProperty('--tl2w', s.v); } catch(e){}
+}
 function tl2Fit(){
   const box = $('#tierRows'), all = box ? [...box.querySelectorAll('.tl2-cards')] : [], rows = all.filter(r=>r.querySelector('.tl2-frame'));   // Reihen ohne Comp haben keine Karten zum Messen
-  if(!rows.length || !rows[0].offsetParent || innerWidth <= 760){ if(box) box.style.removeProperty('--tl2w'); return; }
+  if(box && innerWidth <= 760){ box.style.removeProperty('--tl2w'); return; }
+  // Unsichtbar (anderer Menüpunkt offen): letzte Größe stehen lassen – früher wurde sie hier gelöscht, und beim Zurückwechseln
+  // standen die Karten kurz in der großen CSS-Startgröße (Bericht CrazYSlayt 19.12.)
+  if(!rows.length || !rows[0].offsetParent) return;
   // Größe immer aus der ungefilterten Tierlist (alle Reihen, längste Reihe), damit Filter und Suche die Karten nicht umspringen lassen
   const full = ['S','A','B','C','X'].map(t=>mainComps.filter(c=>c.tier===t).length).filter(Boolean), nRows = full.length;
   const cs = getComputedStyle(rows[0]), gap = parseFloat(cs.columnGap) || 14, maxN = Math.max(...full);
@@ -414,7 +423,9 @@ function tl2Fit(){
   const open = [...box.querySelectorAll('.tl-detail:not([hidden])')].reduce((s, d)=>{ const m = getComputedStyle(d); return s + d.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }, 0);   // aufgeklappte Comp zählt nicht mit
   const none = all.filter(r=>!rows.includes(r)).reduce((s, r)=>s + r.closest('.tl2-tier').offsetHeight + 14, 0);   // leere Reihen: feste Höhe, wachsen nicht mit den Karten
   const fixed = (box.offsetHeight - open - none - rows.length * perRow * w0) * nRows / rows.length + none, byH = (innerHeight - top - 16 - fixed) / (nRows * perRow);
-  box.style.setProperty('--tl2w', Math.floor(Math.max(56, Math.min(150, byW, byH))) + 'px');
+  const fit = Math.floor(Math.max(56, Math.min(150, byW, byH))) + 'px';
+  box.style.setProperty('--tl2w', fit);
+  try { localStorage.setItem(TL2W_KEY, JSON.stringify({w:innerWidth, h:innerHeight, v:fit})); } catch(e){}
   box.querySelectorAll('.tl-detail:not([hidden])').forEach(cp2Notch);   // Kartengröße geändert: Spitze des Comp-Details nachziehen
 }
 addEventListener('resize', tl2Fit);
@@ -478,6 +489,7 @@ function renderTiers(target, list){
       <div class="tl-detail" hidden></div>
     </div>`;
   }).join('');
+  tl2Saved($(target));
   $(target).innerHTML = html ? tl2Legend() + html : viSays('Keine Comp passt zu deinen Filtern. Lockere sie ein bisschen, dann finden wir was!');
   requestAnimationFrame(tl2Fit);
 }
