@@ -1983,6 +1983,9 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Enter' && e.target.dataset && e.target.dataset.add){ e.preventDefault(); admAdd(e.target.dataset.add); }
   if(e.key==='Enter' && e.target.id==='admLoginPw'){ e.preventDefault(); admLogin(); }
 });
+// Eigenes <form> fürs Login: sonst fasst der Browser alle Felder ohne Formular zu einem „Login“ zusammen
+// und bietet bei jeder Redaktions-Änderung an, Passwort + letzte Eingabe zu speichern
+document.addEventListener('submit', e => { if(e.target.id==='admLoginForm'){ e.preventDefault(); admLogin(); } });
 // Stand der Tierlist, wie er veröffentlicht bzw. exportiert wird
 function admData(){
   admEnsure();

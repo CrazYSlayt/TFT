@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=59c25c892a" as="script">
-<link rel="preload" href="assets/js/app.js?v=4c6bd41f61" as="script">
+<link rel="preload" href="assets/js/app.js?v=10a8f25fb1" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -517,7 +517,7 @@
     <div class="card adm-login" id="admLogin" hidden>
       <h2>Anmelden</h2>
       <p class="note">Die Redaktion ist nur mit Passwort zugänglich.</p>
-      <div class="adm-login-row"><input class="input" type="password" id="admLoginPw" placeholder="Redaktions-Passwort" autocomplete="current-password" aria-label="Redaktions-Passwort"><button class="btn btn-primary" id="admLoginGo" type="button">Anmelden</button></div>
+      <form class="adm-login-row" id="admLoginForm" action="#" method="post"><input type="text" name="username" value="Redaktion" autocomplete="username" hidden><input class="input" type="password" name="password" id="admLoginPw" placeholder="Redaktions-Passwort" autocomplete="current-password" aria-label="Redaktions-Passwort"><button class="btn btn-primary" id="admLoginGo" type="button">Anmelden</button></form>
       <p class="adm-login-msg" id="admLoginMsg" role="status"></p>
     </div>
     <div id="admWork" hidden>
@@ -1539,6 +1539,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=59c25c892a"></script>
-<script src="assets/js/app.js?v=4c6bd41f61"></script>
+<script src="assets/js/app.js?v=10a8f25fb1"></script>
 </body>
 </html>

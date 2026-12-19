@@ -500,7 +500,7 @@
     <div class="card adm-login" id="admLogin" hidden>
       <h2>Anmelden</h2>
       <p class="note">Die Redaktion ist nur mit Passwort zugänglich.</p>
-      <div class="adm-login-row"><input class="input" type="password" id="admLoginPw" placeholder="Redaktions-Passwort" autocomplete="current-password" aria-label="Redaktions-Passwort"><button class="btn btn-primary" id="admLoginGo" type="button">Anmelden</button></div>
+      <form class="adm-login-row" id="admLoginForm" action="#" method="post"><input type="text" name="username" value="Redaktion" autocomplete="username" hidden><input class="input" type="password" name="password" id="admLoginPw" placeholder="Redaktions-Passwort" autocomplete="current-password" aria-label="Redaktions-Passwort"><button class="btn btn-primary" id="admLoginGo" type="button">Anmelden</button></form>
       <p class="adm-login-msg" id="admLoginMsg" role="status"></p>
     </div>
     <div id="admWork" hidden>
