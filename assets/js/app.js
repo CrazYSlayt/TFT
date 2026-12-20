@@ -1355,8 +1355,11 @@ function renderPool(){
   const tf = bTraitF ? `<button type="button" class="bp-tf" data-btrait-clear title="Filter aufheben">${traitHex(bTraitF,'base',20)}<span>Nur ${esc(bTraitF)}</span><b>✕</b></button>` : '';
   $('#bPoolUnits').innerHTML = tf + (html || viSays('Keine Unit gefunden. Andere Schreibweise?'));
   // Sonstiges: Embleme, Komponenten und die Gu-Feng-Schriftrollen (Kategorie „other“ wie Verbrauchsitems, werden aber wie Items getragen)
-  const items = ITEMS.filter(i=>(bItemCat==='other' ? ['emblem','component'].includes(i.cat) || /^DA_Heavenscale19_/.test(i.id) : i.cat===bItemCat) && (!q || i.en.toLowerCase().includes(q) || i.de.toLowerCase().includes(q)))
-    .sort((a,b)=>bItemCat==='other' ? a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en) : a.en.localeCompare(b.en));
+  // Mit Suchbegriff über alle Reiter (Kombiniert, Lichtversionen, Artefakte, Embleme, Komponenten), sonst nur der gewählte Reiter
+  const inCat = (i, k) => k==='other' ? ['emblem','component'].includes(i.cat) || /^DA_Heavenscale19_/.test(i.id) : i.cat===k, B_CATS = ['craft','radiant','artifact','other'];
+  const catIx = i => B_CATS.findIndex(k=>inCat(i, k));
+  const items = ITEMS.filter(i=>q ? catIx(i) >= 0 && (i.en.toLowerCase().includes(q) || i.de.toLowerCase().includes(q)) : inCat(i, bItemCat))
+    .sort((a,b)=>q ? catIx(a)-catIx(b) || a.en.localeCompare(b.en) : bItemCat==='other' ? a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en) : a.en.localeCompare(b.en));
   $('#bPoolItems').innerHTML = items.length ? `<div class="bp-grid">${items.map(it=>`<button class="bp-i${bSel&&bSel.type==='item'&&bSel.id===it.id?' sel':''}" type="button" draggable="true" data-bitem="${it.id}" data-tti="${it.id}" title="${esc(it.en)} · ${esc(it.de)}"><img src="${it.img}" alt="" draggable="false"><span></span></button>`).join('')}</div>` : '<p class="b-empty">Kein Item gefunden.</p>';
   document.querySelectorAll('#bSortPills [data-bsort]').forEach(x=>x.classList.toggle('on', x.dataset.bsort===bSort));
   document.querySelectorAll('#bItemPills [data-bcat]').forEach(x=>x.classList.toggle('on', x.dataset.bcat===bItemCat));
