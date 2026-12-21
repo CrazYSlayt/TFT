@@ -221,7 +221,9 @@ const itemAbs = it => it._ab || (it._ab = new Set([it.en, it.de].filter(Boolean)
   const w = n.toLowerCase().replace(/[’']/g, '').replace(/^(radiant|lichtversion von) /, '').split(/[\s\-–]+/).filter(x=>x && x !== 'emblem');
   return w.length > 1 ? [w.map(x=>x[0]).join('')] : [];
 }).concat(ITEM_AB_EXTRA[it.en.replace(/^Radiant /, '')] || [])));   // Lichtversionen hören auf dieselben Kürzel
-const itemHit = (it, q) => !q || it.en.toLowerCase().includes(q) || (it.de || '').toLowerCase().includes(q) || itemAbs(it).has(q);
+// Kurze Eingaben (bis 3 Zeichen) nur am Wortanfang – sonst findet „hoj“ auch Spear of Shojin (Wunsch CrazYSlayt 21.12.)
+const nameHit = (n, q) => { n = String(n || '').toLowerCase(); return q.length >= 4 ? n.includes(q) : n.split(/[^a-z0-9äöüß]+/).some(w=>w.startsWith(q)); };
+const itemHit = (it, q) => !q || nameHit(it.en, q) || nameHit(it.de, q) || itemAbs(it).has(q);
 const itemImg = n => { const it = findItem(n); return it ? it.img : null; };
 const TRAIT_FILE = {"Blackthorn":"OldGod","Thornmaiden":"ZyraOrigin"};
 const TRAIT_ICON = Object.fromEntries(TFT_DATA.traits.map(x=>[x.n, TFT_DATA.cdn + x.icon]));
@@ -4090,7 +4092,7 @@ function closeSearch(){ $('#searchOv').classList.remove('open'); }
 function runSearch(){
   const q = $('#searchInput').value.toLowerCase().trim(), all = searchAll();
   // Treffer am Namensanfang zuerst (sonst verdrängen z. B. viele Augments das Tool „Augment-Vorhersage“), danach Treffer irgendwo im Namen oder in der Beschreibung
-  const rank = s=>{ const l = s.label.toLowerCase(); return s.ab && s.ab.has(q) ? -1 : l.startsWith(q) ? 0 : l.includes(q) ? 1 : s.alt && s.alt.toLowerCase().includes(q) ? 2 : 3; };
+  const rank = s=>{ const l = s.label.toLowerCase(); return s.ab && s.ab.has(q) ? -1 : s.ab && !nameHit(l, q) && !nameHit(s.alt, q) ? 3 : l.startsWith(q) ? 0 : l.includes(q) ? 1 : s.alt && s.alt.toLowerCase().includes(q) ? 2 : 3; };
   sResults = (q ? all.map((s, i)=>[rank(s), i, s]).filter(([r])=>r < 3).sort((a, b)=>a[0] - b[0] || a[1] - b[1]).map(([, , s])=>s) : all.filter(s=>s.type.startsWith('Comp'))).slice(0,12);
   sFocus = 0;
   $('#searchRes').innerHTML = sResults.length ? sResults.map((s,i)=>`<div class="sr ${i===0?'focus':''}" data-i="${i}">${s.html}<span>${esc(s.label)}</span><small>${esc(s.type)}</small></div>`).join('') : '<div class="sr-empty">'+viSays('Nichts gefunden. Versuch es mit einem Champion, Item oder Trait!')+'</div>';
