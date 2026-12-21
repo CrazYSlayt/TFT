@@ -209,6 +209,19 @@ const itemById = Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 const itemByName = {};
 ITEMS.forEach(i=>{ itemByName[normN(i.en)] = i; });
 const findItem = k => itemById[k] || itemById[String(k).replace(/Augment$/,'')] || itemByName[normN(k)] || null;
+// Item-Abkürzungen für alle Item-Suchen (Team Builder, Redaktion, Seitensuche): Anfangsbuchstaben der englischen und deutschen Namen
+// (Jeweled Gauntlet → jg, Edge of Night → eon) plus gängige Spieler-Kürzel für Ein-Wort-Items (Wunsch CrazYSlayt 21.12.)
+const ITEM_AB_EXTRA = {"Bloodthirster":['bt'], "Rabadon's Deathcap":['dcap','deathcap','rabadon'], "Guinsoo's Rageblade":['rageblade','guinsoo','guinsoos'],
+  "Nashor's Tooth":['nash','nashors'], "Morellonomicon":['morello'], "Quicksilver":['qss'], "Spear of Shojin":['shojin'], "Titan's Resolve":['titans'],
+  "Warmog's Armor":['warmogs'], "Gargoyle Stoneplate":['gargoyle'], "Statikk Shiv":['shiv'], "Ionic Spark":['ionic'], "Sterak's Gage":['steraks'],
+  "Dragon's Claw":['dclaw'], "Archangel's Staff":['archangels'], "Hextech Gunblade":['gunblade'], "Sunfire Cape":['sunfire'], "Kraken's Fury":['kraken'],
+  "Striker's Flail":['flail'], "Adaptive Helm":['helm'], "Tactician's Crown":['crown'], "Deathblade":['db'], "Redemption":['redemp'], "Evenshroud":['shroud']};
+const itemAbs = it => it._ab || (it._ab = new Set([it.en, it.de].filter(Boolean).flatMap(n=>{
+  // ohne „Radiant“/„Lichtversion von“ (Lichtversion hört aufs Kürzel des Grund-Items) und ohne „Emblem“ (sonst Illbeats Emblem = ie)
+  const w = n.toLowerCase().replace(/[’']/g, '').replace(/^(radiant|lichtversion von) /, '').split(/[\s\-–]+/).filter(x=>x && x !== 'emblem');
+  return w.length > 1 ? [w.map(x=>x[0]).join('')] : [];
+}).concat(ITEM_AB_EXTRA[it.en.replace(/^Radiant /, '')] || [])));   // Lichtversionen hören auf dieselben Kürzel
+const itemHit = (it, q) => !q || it.en.toLowerCase().includes(q) || (it.de || '').toLowerCase().includes(q) || itemAbs(it).has(q);
 const itemImg = n => { const it = findItem(n); return it ? it.img : null; };
 const TRAIT_FILE = {"Blackthorn":"OldGod","Thornmaiden":"ZyraOrigin"};
 const TRAIT_ICON = Object.fromEntries(TFT_DATA.traits.map(x=>[x.n, TFT_DATA.cdn + x.icon]));
@@ -1358,8 +1371,8 @@ function renderPool(){
   // Mit Suchbegriff über alle Reiter (Kombiniert, Lichtversionen, Artefakte, Embleme, Komponenten), sonst nur der gewählte Reiter
   const inCat = (i, k) => k==='other' ? ['emblem','component'].includes(i.cat) || /^DA_Heavenscale19_/.test(i.id) : i.cat===k, B_CATS = ['craft','radiant','artifact','other'];
   const catIx = i => B_CATS.findIndex(k=>inCat(i, k));
-  const items = ITEMS.filter(i=>q ? catIx(i) >= 0 && (i.en.toLowerCase().includes(q) || i.de.toLowerCase().includes(q)) : inCat(i, bItemCat))
-    .sort((a,b)=>q ? catIx(a)-catIx(b) || a.en.localeCompare(b.en) : bItemCat==='other' ? a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en) : a.en.localeCompare(b.en));
+  const items = ITEMS.filter(i=>q ? catIx(i) >= 0 && itemHit(i, q) : inCat(i, bItemCat))
+    .sort((a,b)=>q ? itemAbs(b).has(q)-itemAbs(a).has(q) || catIx(a)-catIx(b) || a.en.localeCompare(b.en) : bItemCat==='other' ? a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en) : a.en.localeCompare(b.en));
   $('#bPoolItems').innerHTML = items.length ? `<div class="bp-grid">${items.map(it=>`<button class="bp-i${bSel&&bSel.type==='item'&&bSel.id===it.id?' sel':''}" type="button" draggable="true" data-bitem="${it.id}" data-tti="${it.id}" title="${esc(it.en)} · ${esc(it.de)}"><img src="${it.img}" alt="" draggable="false"><span></span></button>`).join('')}</div>` : '<p class="b-empty">Kein Item gefunden.</p>';
   document.querySelectorAll('#bSortPills [data-bsort]').forEach(x=>x.classList.toggle('on', x.dataset.bsort===bSort));
   document.querySelectorAll('#bItemPills [data-bcat]').forEach(x=>x.classList.toggle('on', x.dataset.bcat===bItemCat));
@@ -1750,7 +1763,7 @@ function admPickHTML(kind, c){
   if(kind === 'item'){
     const CAT = [['craft', 'Fertige Items'], ['component', 'Komponenten'], ['radiant', 'Strahlend'], ['artifact', 'Artefakte'], ['support', 'Support'], ['emblem', 'Embleme']].filter(([k])=>ITEMS.some(i=>i.cat === k));
     const tab = CAT.some(([k])=>k === admPickTab) ? admPickTab : 'craft'; tabs = CAT.map(([k, l])=>[k, l, k === tab]);
-    cells = ITEMS.filter(i=>(q ? B_ITEM_CATS.includes(i.cat) : i.cat === tab) && hit(i.de, i.en)).map(i=>`<button type="button" class="adm2-pk${c.carousel.includes(i.id) ? ' has' : ''}" data-a2-item="${i.id}" title="${esc(admItemName(i))}"><img src="${i.img}" alt="" loading="lazy"><small>${esc(admItemName(i))}</small></button>`).join('');
+    cells = ITEMS.filter(i=>(q ? B_ITEM_CATS.includes(i.cat) : i.cat === tab) && itemHit(i, q)).sort((a, b)=>q ? itemAbs(b).has(q) - itemAbs(a).has(q) : 0).map(i=>`<button type="button" class="adm2-pk${c.carousel.includes(i.id) ? ' has' : ''}" data-a2-item="${i.id}" title="${esc(admItemName(i))}"><img src="${i.img}" alt="" loading="lazy"><small>${esc(admItemName(i))}</small></button>`).join('');
   } else if(kind === 'aug'){
     const LV = [['1', 'Silber'], ['2', 'Gold'], ['3', 'Prismatisch']], tab = LV.some(([k])=>k === admPickTab) ? admPickTab : '2'; tabs = LV.map(([k, l])=>[k, l, k === tab]);
     cells = AUGS.filter(a=>(q || String(a.lv) === tab) && hit(a.de, a.en)).sort((a, b)=>admAugName(a).localeCompare(admAugName(b))).map(a=>`<button type="button" class="adm2-pk aug l${a.lv}${c.augs.includes(a.id) ? ' has' : ''}" data-a2-aug="${a.id}" title="${esc(admAugName(a))}"><img src="${augImg(a)}" alt="" loading="lazy"><small>${esc(admAugName(a))}</small></button>`).join('');
@@ -4053,7 +4066,7 @@ $('#fPkg').addEventListener('change', apvSync);
 const searchIndex = [
   ...champions.map(c=>({label:c.n,type:'Champion',html:avatar(c.n,40),go:()=>{closeSearch();go(champHref(c.n));}})),
   ...traits.map(t=>({label:t.n,type:t.cat==='origin'?'Ursprung':'Klasse',html:traitHex(t.n, t.bp.length===1?'unique':'base', 34),go:()=>{closeSearch();go('/bibliothek/traits');setTimeout(()=>{$('#traitSearch').value=t.n;renderTraits();},10);}})),
-  ...ITEMS.map(it=>({label:it.en,alt:it.de,type:'Item · '+(ITEM_CATS.find(([k])=>k===it.cat)||[])[1],html:`<img src="${it.img}" alt="" width="40" height="40" loading="lazy" style="width:40px;height:40px;border-radius:8px">`,go:()=>{closeSearch();openItem(it.id);}})),
+  ...ITEMS.map(it=>({label:it.en,alt:it.de,ab:itemAbs(it),type:'Item · '+(ITEM_CATS.find(([k])=>k===it.cat)||[])[1],html:`<img src="${it.img}" alt="" width="40" height="40" loading="lazy" style="width:40px;height:40px;border-radius:8px">`,go:()=>{closeSearch();openItem(it.id);}})),
   ...AUGS.filter(a=>!AUG_DUP.has(a.id)).map(a=>({label:a.en,alt:a.de,type:'Augment'+(a.lv?' · '+AUG_LV[a.lv]:''),html:`<img src="${augImg(a)}" alt="" width="40" height="40" loading="lazy" style="width:40px;height:40px;border-radius:8px">`,go:()=>{closeSearch();openAug(a.id);}})),
 ];
 // Tools (Karten der Tool-Übersicht), Team Builder und alle Cheatsheets: erst beim ersten Öffnen gesammelt,
@@ -4077,7 +4090,7 @@ function closeSearch(){ $('#searchOv').classList.remove('open'); }
 function runSearch(){
   const q = $('#searchInput').value.toLowerCase().trim(), all = searchAll();
   // Treffer am Namensanfang zuerst (sonst verdrängen z. B. viele Augments das Tool „Augment-Vorhersage“), danach Treffer irgendwo im Namen oder in der Beschreibung
-  const rank = s=>{ const l = s.label.toLowerCase(); return l.startsWith(q) ? 0 : l.includes(q) ? 1 : s.alt && s.alt.toLowerCase().includes(q) ? 2 : 3; };
+  const rank = s=>{ const l = s.label.toLowerCase(); return s.ab && s.ab.has(q) ? -1 : l.startsWith(q) ? 0 : l.includes(q) ? 1 : s.alt && s.alt.toLowerCase().includes(q) ? 2 : 3; };
   sResults = (q ? all.map((s, i)=>[rank(s), i, s]).filter(([r])=>r < 3).sort((a, b)=>a[0] - b[0] || a[1] - b[1]).map(([, , s])=>s) : all.filter(s=>s.type.startsWith('Comp'))).slice(0,12);
   sFocus = 0;
   $('#searchRes').innerHTML = sResults.length ? sResults.map((s,i)=>`<div class="sr ${i===0?'focus':''}" data-i="${i}">${s.html}<span>${esc(s.label)}</span><small>${esc(s.type)}</small></div>`).join('') : '<div class="sr-empty">'+viSays('Nichts gefunden. Versuch es mit einem Champion, Item oder Trait!')+'</div>';
