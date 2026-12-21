@@ -215,12 +215,15 @@ const ITEM_AB_EXTRA = {"Bloodthirster":['bt'], "Rabadon's Deathcap":['dcap','dea
   "Nashor's Tooth":['nash','nashors'], "Morellonomicon":['morello'], "Quicksilver":['qss'], "Spear of Shojin":['shojin'], "Titan's Resolve":['titans'],
   "Warmog's Armor":['warmogs'], "Gargoyle Stoneplate":['gargoyle'], "Statikk Shiv":['shiv'], "Ionic Spark":['ionic'], "Sterak's Gage":['steraks'],
   "Dragon's Claw":['dclaw'], "Archangel's Staff":['archangels'], "Hextech Gunblade":['gunblade'], "Sunfire Cape":['sunfire'], "Kraken's Fury":['kraken'],
-  "Striker's Flail":['flail'], "Adaptive Helm":['helm'], "Tactician's Crown":['crown'], "Deathblade":['db'], "Redemption":['redemp'], "Evenshroud":['shroud']};
+  "Striker's Flail":['flail'], "Adaptive Helm":['helm'], "Tactician's Crown":['crown'], "Deathblade":['db'], "Redemption":['redemp'], "Evenshroud":['shroud'], "B.F. Sword":['bf']};
+// Automatische Kürzel, die einem anderen Item gehören (gs = Giant Slayer, nicht Gargoyle Stoneplate)
+const ITEM_AB_NOT = {"Gargoyle Stoneplate":['gs']};
 const itemAbs = it => it._ab || (it._ab = new Set([it.en, it.de].filter(Boolean).flatMap(n=>{
   // ohne „Radiant“/„Lichtversion von“ (Lichtversion hört aufs Kürzel des Grund-Items) und ohne „Emblem“ (sonst Illbeats Emblem = ie)
   const w = n.toLowerCase().replace(/[’']/g, '').replace(/^(radiant|lichtversion von) /, '').split(/[\s\-–]+/).filter(x=>x && x !== 'emblem');
   return w.length > 1 ? [w.map(x=>x[0]).join('')] : [];
-}).concat(ITEM_AB_EXTRA[it.en.replace(/^Radiant /, '')] || [])));   // Lichtversionen hören auf dieselben Kürzel
+}).filter(a=>!(ITEM_AB_NOT[it.en.replace(/^Radiant /, '')] || []).includes(a))
+  .concat(ITEM_AB_EXTRA[it.en.replace(/^Radiant /, '')] || [])));   // Lichtversionen hören auf dieselben Kürzel
 // Kurze Eingaben (bis 3 Zeichen) nur am Wortanfang – sonst findet „hoj“ auch Spear of Shojin (Wunsch CrazYSlayt 21.12.)
 const nameHit = (n, q) => { n = String(n || '').toLowerCase(); return q.length >= 4 ? n.includes(q) : n.split(/[^a-z0-9äöüß]+/).some(w=>w.startsWith(q)); };
 const itemHit = (it, q) => !q || nameHit(it.en, q) || nameHit(it.de, q) || itemAbs(it).has(q);
