@@ -218,9 +218,10 @@ const ITEM_AB_EXTRA = {"Bloodthirster":['bt'], "Rabadon's Deathcap":['dcap','dea
   "Striker's Flail":['flail'], "Adaptive Helm":['helm'], "Tactician's Crown":['crown'], "Deathblade":['db'], "Redemption":['redemp'], "Evenshroud":['shroud'], "B.F. Sword":['bf']};
 // Automatische Kürzel, die einem anderen Item gehören (gs = Giant Slayer, nicht Gargoyle Stoneplate)
 const ITEM_AB_NOT = {"Gargoyle Stoneplate":['gs']};
-const itemAbs = it => it._ab || (it._ab = new Set([it.en, it.de].filter(Boolean).flatMap(n=>{
-  // ohne „Radiant“/„Lichtversion von“ (Lichtversion hört aufs Kürzel des Grund-Items) und ohne „Emblem“ (sonst Illbeats Emblem = ie)
-  const w = n.toLowerCase().replace(/[’']/g, '').replace(/^(radiant|lichtversion von) /, '').split(/[\s\-–]+/).filter(x=>x && x !== 'emblem');
+// Nur aus dem englischen Namen – deutsche Anfangsbuchstaben ergaben Unsinn wie if = Ionic Spark, vg = Forbidden Idol (CrazYSlayt 21.12.)
+const itemAbs = it => it._ab || (it._ab = new Set([it.en].filter(Boolean).flatMap(n=>{
+  // ohne „Radiant“ (Lichtversion hört aufs Kürzel des Grund-Items) und ohne „Emblem“ (sonst Illbeats Emblem = ie)
+  const w = n.toLowerCase().replace(/[’']/g, '').replace(/^radiant /, '').split(/[\s\-–]+/).filter(x=>x && x !== 'emblem');
   return w.length > 1 ? [w.map(x=>x[0]).join('')] : [];
 }).filter(a=>!(ITEM_AB_NOT[it.en.replace(/^Radiant /, '')] || []).includes(a))
   .concat(ITEM_AB_EXTRA[it.en.replace(/^Radiant /, '')] || [])));   // Lichtversionen hören auf dieselben Kürzel
@@ -617,8 +618,9 @@ function panel2HTML(c){
   const {swaps, lvls} = cp2Packs(c);
   const prioItems = c.carousel.map(findItem).filter(Boolean), augs = c.augs.map(id=>augById[id]).filter(Boolean).slice(0, 6);
   const stUnits = cp2StageUnits(c);
-  // eigene Stage-Texte: Original in planN (CrazYSlayt schreibt meist englisch), Übersetzungen in planNDe / planNEn – fehlt eine, steht das Original
-  const plan = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8']).map((p, i)=>{ const k = 'plan' + (i + 2), own = c[k] && L(c[k + 'De'] || c[k], c[k + 'En'] || c[k]);
+  // eigene Stage-Texte: Original in planN (CrazYSlayt schreibt meist englisch). Deutsche Seite zeigt seit 23.12. das Original (sein Wunsch:
+  // keine Übersetzung), englische Seite planNEn, falls er mal deutsch geschrieben hat – fehlt die, steht das Original
+  const plan = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8']).map((p, i)=>{ const k = 'plan' + (i + 2), own = c[k] && L(c[k], c[k + 'En'] || c[k]);
     return [L(p[0], p[1]), own ? own.split('\n').filter(Boolean) : L(p[2], p[3]), stUnits[i]]; });
   const alts = variants.filter(v=>v !== c), trs = compTraits(c);
   const combRows = [cp2Core(c)];
