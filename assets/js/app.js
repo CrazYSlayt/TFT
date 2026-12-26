@@ -4950,9 +4950,10 @@ function trcBuilder(us, emb = trc.emb, s = 1){
   return '/tft-team-builder/' + TFT_DATA.set + '/' + encBoard(board);
 }
 // Aktive Traits eines Boards (gleiche Zählung wie die Suche), höchste Stufe zuerst
-function trcTraits(us, emb = trc.emb){
+function trcTraits(us, emb = trc.emb, BP = TRC_BP){
   const cnt = {}; us.forEach(n=>champBy[n].t.forEach(t=>{ cnt[t] = (cnt[t] || 0) + unitTraitAdd(n, t); })); Object.entries(emb).forEach(([t, k])=>{ cnt[t] = (cnt[t] || 0) + k; });
-  return Object.entries(cnt).filter(([n, k])=>TRC_I[n] !== undefined && k >= TRC_BP[TRC_I[n]]).map(([n, k])=>{ const t = traitBy[n], bp = t.bp.map(Number), lvl = bp.filter(x=>x <= k).length, st = t.bs ? t.bs[lvl - 1] : 0;
+  // Sterne-Traits (K/DA): mit eigenen Stufen (BP) zählen Units als 2 Sterne
+  return Object.entries(cnt).filter(([n, k])=>TRC_I[n] !== undefined && k >= BP[TRC_I[n]]).map(([n, k])=>{ const t = traitBy[n], bp = t.bp.map(Number), ks = BP !== TRC_BP && STAR_TRAITS.has(n) ? k * 2 : k, lvl = Math.max(1, bp.filter(x=>x <= ks).length), st = t.bs ? t.bs[lvl - 1] : 0;
     return {n, k, lvl, uniq:false, cls:(st && st !== 4 && TRAIT_STYLE[st]) || (lvl === bp.length && lvl > 1 ? 3 : lvl > 1 ? 2 : 1)}; }).sort((a, b)=>b.cls - a.cls || b.k - a.k || a.n.localeCompare(b.n));
 }
 const trcU = (n, sm)=>`<span class="trc-u c${costOf(n)}${trc.mark[n] === 'own' || trc.mark[n] === 'must' ? ' own' : ''}${sm ? ' sm' : ''}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}${sm ? '' : `<small>${esc(n)}</small>`}</span>`;
@@ -5041,18 +5042,39 @@ function tlaSearch(o){
     .filter(b=>{ const k = b.u.slice().sort((x, y)=>x - y).join(','); if(seen.has(k)) return false; seen.add(k); return true; });
   return {list:list.slice(0, o.K), stop:rs.some(x=>x.r.stop), err:rs.every(x=>x.r.err === 'full') ? 'full' : undefined};
 }
+// Stufenplan (Wunsch CrazYSlayt 26.12.): drei aufeinander aufbauende Boards – Level 7 mit 9 Traits (möglichst ohne 5-Costs), Level 9 mit 13,
+// Level 10 mit 14 – mit möglichst wenigen Tauschen. Rückwärts: günstige 14er-Boards auf 10, je eins das 9er-Board, das die meisten dieser Units
+// behält („own“ = Units der nächsten Stufe, die Suche nimmt zuerst Boards mit den wenigsten fremden Units), dann genauso das 7er-Board
+function tlaPlan(o){
+  const t0 = Date.now(), ST = [[7, 9], [9, 13], [10, 14]], plans = [];
+  const own = s => o.C.map(c=>({...c, own:c.must || s.has(c.i)})), cOf = i => o.C.find(c=>c.i === i).c;
+  const fin = trSearch({...o, N:10, G:14, sort:'cheap', K:18, ms:Math.floor(o.ms / 2)});
+  for(const F of fin.list){
+    if(Date.now() - t0 > o.ms * 1.6) break;
+    const sF = new Set(F.u), b9 = trSearch({...o, C:own(sF), N:9, G:13, sort:'cheap', K:1, ms:120, maxMiss:3}).list[0]; if(!b9) continue;
+    const s9 = new Set(b9.u);
+    let b7 = trSearch({...o, C:own(s9).filter(c=>c.c < 5 || c.must), N:7, G:9, sort:'cheap', K:1, ms:120, maxMiss:3}).list[0];
+    if(!b7) b7 = trSearch({...o, C:own(s9), N:7, G:9, sort:'cheap', K:1, ms:120, maxMiss:3}).list[0]; if(!b7) continue;
+    const st = [b7, b9, F], reach = st.reduce((s, b, k)=>s + Math.min(b.act, ST[k][1]), 0);
+    plans.push({st, reach, swap:b7.u.filter(i=>!s9.has(i)).length + b9.u.filter(i=>!sF.has(i)).length, five:b7.u.filter(i=>cOf(i) === 5).length, gold:b7.cost + b9.cost + F.cost});
+  }
+  plans.sort((a, b)=>b.reach - a.reach || a.swap - b.swap || a.five - b.five || a.gold - b.gold);
+  return {plan:true, plans:plans.slice(0, 3), err:fin.err};
+}
 const TLA_CRAFT = {spat:'DA_Component_Spatula', pan:'DA_Component_FryingPan'}, TLA_SHOW = 12;
+// K/DA zählt Sterne: ab Level 7 stehen meist 2-Sterne-Units, also reichen 2 Units (wie traitladder.com)
+const TLA_BP = TRC_T.map((t, i)=>STAR_TRAITS.has(t.n) ? Math.max(STAR_TRAIT_MIN, Math.ceil(+t.bp[0] / 2)) : TRC_BP[i]), tlaTraits = (us, emb) => trcTraits(us, emb, TLA_BP);
 const tlaCraftEmb = k => TLA_CRAFT[k] ? TRC_EMB.filter(it=>(it.comp || []).includes(TLA_CRAFT[k])) : [];
-const TLA_DEF = () => ({lv:9, cost:[1, 2, 3, 4, 5], unl:true, mark:{}, emb:{}, craft:'', mode:'must', on:false});
+const TLA_DEF = () => ({lv:9, cost:[1, 2, 3, 4, 5], unl:true, mark:{}, emb:{}, craft:'', view:'plan', mode:'must', on:false});
 const tla = TLA_DEF(), TLA_KEY = 'tftfreaks_ladder_' + TFT_DATA.set;
 try { const s = JSON.parse(localStorage.getItem(TLA_KEY)); if(s){ tla.lv = TRC_LV.includes(s.lv) ? s.lv : 9; tla.cost = [1, 2, 3, 4, 5].filter(c=>(s.cost || []).includes(c)); if(!tla.cost.length) tla.cost = [1, 2, 3, 4, 5];
-  tla.unl = s.unl !== false; tla.craft = TLA_CRAFT[s.craft] ? s.craft : '';
+  tla.unl = s.unl !== false; tla.craft = TLA_CRAFT[s.craft] ? s.craft : ''; tla.view = s.view === 'best' ? 'best' : 'plan';
   Object.entries(s.mark || {}).forEach(([n, m])=>{ if(TRC_CH.some(c=>c.n === n) && ['must', 'no'].includes(m)) tla.mark[n] = m; });
   Object.entries(s.emb || {}).forEach(([n, k])=>{ if(TRC_EMB.some(it=>emblemTrait(it) === n)) tla.emb[n] = Math.max(1, Math.min(3, +k || 1)); }); } } catch(e){}
 const tlaSave = () => { try { localStorage.setItem(TLA_KEY, JSON.stringify({...tla, on:undefined, mode:undefined})); } catch(e){} };
 function tlaOpts(o = tla, K = 120, ms = 5000){
   const not = ((TFT_CUSTOM_SET.traitCalc || {}).not || []).map(p=>p.map(n=>TRC_CH.findIndex(c=>c.n === n)));
-  return {bp:TRC_BP, emb:TRC_T.map(t=>o.emb[t.n] || 0), not, cost:o.cost, N:o.lv, G:3, sort:'traits', K, ms, craft:tlaCraftEmb(o.craft).map(it=>TRC_I[emblemTrait(it)]),
+  return {bp:TLA_BP, emb:TRC_T.map(t=>o.emb[t.n] || 0), not, cost:o.cost, N:o.lv, G:3, sort:'traits', K, ms, craft:tlaCraftEmb(o.craft).map(it=>TRC_I[emblemTrait(it)]),
     C:TRC_CH.map((c, i)=>({i, c:c.c, own:o.mark[c.n] === 'must', must:o.mark[c.n] === 'must', no:o.mark[c.n] === 'no', n:c.n,
       t:c.t.filter(t=>TRC_I[t] !== undefined).flatMap(t=>Array(unitTraitAdd(c.n, t)).fill(TRC_I[t]))}))
       .filter(c=>!c.no && (c.must || (o.cost.includes(c.c) && (o.unl || !trcUnl(c.n)) && c.t.length)))};
@@ -5069,15 +5091,17 @@ function tlaLadder(){
 const tlaRw = r => r.parts.map(esc).join(L(' oder ', ' or '));
 let tlaWorker = null, tlaJob = 0, tlaRes = null, tlaMore = TLA_SHOW, tlaWait = 0, tlaMounted = false;
 function tlaRun(){
-  const job = ++tlaJob, o = tlaOpts(), done = r=>{ if(job !== tlaJob) return; tlaRes = r; tlaMore = TLA_SHOW; tlaShow(); };
+  const job = ++tlaJob, o = {...tlaOpts(), plan:tla.view === 'plan'}, done = r=>{ if(job !== tlaJob) return; tlaRes = r; tlaMore = TLA_SHOW; tlaShow(); };
   if(tlaWorker){ tlaWorker.terminate(); tlaWorker = null; }
-  const el = $('#tlaList'); if(!el) return; $('#tlaRes').classList.add('busy'); if(!tlaRes) el.innerHTML = `<p class="trc-load">${L('Suche das beste Board …', 'Searching for the best board …')}</p>`;
+  const el = $('#tlaList'); if(!el) return; $('#tlaRes').classList.add('busy');
+  if(!tlaRes || !!tlaRes.plan !== o.plan){ tlaRes = null; el.innerHTML = `<p class="trc-load">${o.plan ? L('Plane die Stufen 7 › 9 › 10 …', 'Planning tiers 7 › 9 › 10 …') : L('Suche das beste Board …', 'Searching for the best board …')}</p>`; }
+  const run = x => x.plan ? tlaPlan(x) : tlaSearch(x);
   try {
-    const url = URL.createObjectURL(new Blob([`${trSearch};${tlaSearch};onmessage=e=>postMessage(tlaSearch(e.data))`], {type:'text/javascript'}));
+    const url = URL.createObjectURL(new Blob([`${trSearch};${tlaSearch};${tlaPlan};onmessage=e=>postMessage(e.data.plan ? tlaPlan(e.data) : tlaSearch(e.data))`], {type:'text/javascript'}));
     tlaWorker = new Worker(url); tlaWorker.onmessage = e=>{ URL.revokeObjectURL(url); done(e.data); };
-    tlaWorker.onerror = ()=>{ if(job === tlaJob) done(tlaSearch({...o, ms:1500})); };
+    tlaWorker.onerror = ()=>{ if(job === tlaJob) done(run({...o, ms:1500})); };
     tlaWorker.postMessage(o);
-  } catch(e){ setTimeout(()=>done(tlaSearch({...o, ms:1500})), 20); }
+  } catch(e){ setTimeout(()=>done(run({...o, ms:1500})), 20); }
 }
 const tlaChanged = () => { tlaSave(); tlaForm(); if(tla.on){ clearTimeout(tlaWait); tlaWait = setTimeout(tlaRun, 180); } };
 function tlaMount(){
@@ -5090,7 +5114,7 @@ function tlaMount(){
   app.innerHTML = `<div class="trc tla">
     <section class="card trc-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
       ${tioHead(false, tioReset('id="tlaReset"'), L('Board-Plätze wählen und suchen. Alles andere ist optional.', 'Pick your board slots and search. Everything else is optional.'))}
-      <section><h3 class="rd-h">${L('Board-Plätze', 'Board slots')}</h3><div class="trc-lv">${TRC_LV.map(l=>`<button type="button" data-tlalv="${l}">${l}</button>`).join('')}</div></section>
+      <section class="tla-lvsec"><h3 class="rd-h">${L('Board-Plätze', 'Board slots')}</h3><div class="trc-lv">${TRC_LV.map(l=>`<button type="button" data-tlalv="${l}">${l}</button>`).join('')}</div></section>
       <section><h3 class="rd-h">${L('Welche Units?', 'Which units?')}</h3>
         <div class="trc-costs">${[1, 2, 3, 4, 5].map(c=>`<button type="button" class="c${c}" data-tlac="${c}">${c}-Cost</button>`).join('')}<button type="button" class="unl" data-tlaunl><u class="ch-lock"></u>Unlocks</button></div></section>
       <button type="button" class="trc-go" id="tlaGo">${L('Bestes Board suchen', 'Find the best board')}</button>
@@ -5102,10 +5126,11 @@ function tlaMount(){
         <div class="trc-pool">${[1, 2, 3, 4, 5].map(cb).join('')}</div>`, false, 'tla-units')}
       ${lad.rows.length ? tioSec('', L('Belohnungen der Trait Ladder', 'Trait Ladder rewards'), L('Was du ab wie vielen Traits bekommst', 'What you get at each number of traits'), `<div class="trc-lad">${lad.rows.map(r=>`<div><b>${r.n}</b><span>${tlaRw(r)}</span></div>`).join('')}</div>${lad.note ? `<p class="rd-hint">${esc(lad.note)}</p>` : ''}`, false, 'tla-lads') : ''}
     </section>
-    <section class="card trc-res tio-out" id="tlaRes" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true)}<div id="tlaList" aria-live="polite"></div></section>
+    <section class="card trc-res tio-out" id="tlaRes" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true, `<div class="tio-seg tla-view" role="group" aria-label="${L('Ansicht', 'View')}"><button type="button" data-tlav="plan">${L('Stufenplan', 'Tier plan')}</button><button type="button" data-tlav="best">${L('Bestes Board', 'Best board')}</button></div>`)}<div id="tlaList" aria-live="polite"></div></section>
   </div>`;
   app.addEventListener('click', e=>{
     const q = s=>e.target.closest(s); let b;
+    if(b = q('[data-tlav]')){ if(tla.view === b.dataset.tlav) return; tla.view = b.dataset.tlav; return tlaChanged(); }
     if(b = q('[data-tlalv]')){ tla.lv = +b.dataset.tlalv; return tlaChanged(); }
     if(b = q('[data-tlac]')){ const c = +b.dataset.tlac, on = tla.cost.includes(c); if(on && tla.cost.length === 1) return; tla.cost = on ? tla.cost.filter(x=>x !== c) : [...tla.cost, c].sort(); return tlaChanged(); }
     if(q('[data-tlaunl]')){ tla.unl = !tla.unl; return tlaChanged(); }
@@ -5125,21 +5150,23 @@ function tlaFilter(){ const q = $('#tlaQ').value.trim().toLowerCase(); document.
 function tlaForm(){
   const on = (s, f)=>document.querySelectorAll('#tlaApp ' + s).forEach(b=>{ const v = f(b); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
   on('[data-tlalv]', b=>+b.dataset.tlalv === tla.lv); on('[data-tlac]', b=>tla.cost.includes(+b.dataset.tlac)); on('[data-tlaunl]', ()=>tla.unl);
-  on('[data-tlaf]', b=>b.dataset.tlaf === tla.craft); on('[data-tlam]', b=>b.dataset.tlam === tla.mode);
+  on('[data-tlaf]', b=>b.dataset.tlaf === tla.craft); on('[data-tlam]', b=>b.dataset.tlam === tla.mode); on('[data-tlav]', b=>b.dataset.tlav === tla.view);
+  // Stufenplan rechnet fest mit 7 › 9 › 10 Plätzen und ohne gebautes Emblem
+  const pl = tla.view === 'plan'; document.querySelectorAll('#tlaApp .tla-lvsec, #tlaApp .tla-crafts').forEach(s=>{ s.style.display = pl ? 'none' : ''; });
   document.querySelectorAll('#tlaApp [data-tlau]').forEach(b=>{ const n = b.dataset.tlau, c = champBy[n]; b.dataset.m = tla.mark[n] || ''; b.classList.toggle('off', !tla.mark[n] && (!tla.cost.includes(c.c) || (!tla.unl && trcUnl(n)))); });
   document.querySelectorAll('#tlaApp [data-tlae]').forEach(b=>{ const k = tla.emb[b.dataset.tlae] || 0; b.classList.toggle('on', !!k); b.querySelector('em').textContent = k || ''; });
   const u = Object.keys(tla.mark).length, e = Object.values(tla.emb).reduce((a, b)=>a + b, 0), sub = (s, t)=>{ const el = document.querySelector('#tlaApp ' + s + ' summary small'); if(el) el.textContent = t; };
   sub('.tla-units', u ? L(`${u} markiert`, `${u} marked`) : L('Muss aufs Board oder lieber ohne', 'Must be on the board or leave it out'));
   sub('.tla-embs', e ? L(`${e} gewählt`, `${e} chosen`) : L('Auch das Emblem aus dem Augment', 'Including the emblem from the augment'));
   sub('.tla-crafts', tla.craft ? (tla.craft === 'pan' ? 'Frying Pan' : 'Spatula') : L('Spatula oder Frying Pan', 'Spatula or Frying Pan'));
-  const go = $('#tlaGo'); go.classList.toggle('call', !tla.on); go.hidden = tla.on;
+  const go = $('#tlaGo'); go.classList.toggle('call', !tla.on); go.hidden = tla.on; go.textContent = pl ? L('Stufenplan berechnen', 'Build the tier plan') : L('Bestes Board suchen', 'Find the best board');
 }
 const tlaU = (n, sm)=>`<span class="trc-u c${costOf(n)}${tla.mark[n] === 'must' ? ' own' : ''}${sm ? ' sm' : ''}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}${sm ? '' : `<small>${esc(n)}</small>`}</span>`;
 function tlaCard(b, o = {}){
   // gebautes Emblem nur anzeigen, wenn es einen Trait mehr bringt
   const emb0 = o.emb || tla.emb, ce0 = b.e !== undefined && TRC_T[b.e] ? TRC_T[b.e].n : null, embC = ce0 ? {...emb0, [ce0]:(emb0[ce0] || 0) + 1} : emb0;
-  const ce = ce0 && trcTraits(b.us, embC).length > trcTraits(b.us, emb0).length ? ce0 : null, emb = ce ? embC : emb0, ceIt = ce && TRC_EMB.find(it=>emblemTrait(it) === ce);
-  const tr = trcTraits(b.us, emb), list = b.us.slice().sort((x, y)=>costOf(x) - costOf(y) || x.localeCompare(y)), gold = b.us.reduce((s, n)=>s + costOf(n), 0);
+  const ce = ce0 && tlaTraits(b.us, embC).length > tlaTraits(b.us, emb0).length ? ce0 : null, emb = ce ? embC : emb0, ceIt = ce && TRC_EMB.find(it=>emblemTrait(it) === ce);
+  const tr = tlaTraits(b.us, emb), list = b.us.slice().sort((x, y)=>costOf(x) - costOf(y) || x.localeCompare(y)), gold = b.us.reduce((s, n)=>s + costOf(n), 0);
   return `<article class="trc-b"><div class="trc-bh"><b>${tr.length} Traits</b><span>${gold} Gold</span><a href="${trcBuilder(b.us, emb)}">Team Builder →</a></div>
     ${ceIt ? `<p class="trc-cr"><img src="${ceIt.img}" alt="" width="26" height="26" loading="lazy"><span>${L(`Bau dir <b>${esc(ceIt.de || ceIt.en)}</b>`, `Craft <b>${esc(ceIt.en)}</b>`)}</span></p>` : ''}
     <div class="trc-us">${list.map(n=>tlaU(n)).join('')}</div>
@@ -5153,18 +5180,42 @@ function tlaGroup(list){
     if(base) base.sim.push({out:base.us.find(n=>!set.has(n)), in:us.find(n=>!base.set.has(n))}); else out.push({us, set, act:b.act, e:b.e, sim:[]}); });
   return out;
 }
+// Stufenplan: drei Boards nebeneinander (7 › 9 › 10), je Stufe neue Units markiert und „+ rein / − raus“ gegenüber der Stufe davor
+function tlaStage(b, prev, k){
+  const us = b.u.map(i=>TRC_CH[i].n), was = prev ? new Set(prev.u.map(i=>TRC_CH[i].n)) : null, set = new Set(us);
+  const add = was ? us.filter(n=>!was.has(n)) : [], out = was ? [...was].filter(n=>!set.has(n)) : [];
+  const tr = tlaTraits(us, tla.emb), gold = us.reduce((s, n)=>s + costOf(n), 0), rw = tlaLadder().rows.filter(x=>x.n <= tr.length).pop();
+  const list = us.slice().sort((x, y)=>(was && !was.has(x)) - (was && !was.has(y)) || costOf(x) - costOf(y) || x.localeCompare(y));
+  const u = n => tlaU(n).replace('class="trc-u', `class="trc-u${was && !was.has(n) ? ' new' : ''}`);
+  return `<article class="trc-b tla-st"><div class="trc-bh"><b>${tr.length} Traits</b><span>${L(`Level ${us.length}`, `Level ${us.length}`)} · ${gold} Gold</span><a href="${trcBuilder(us, tla.emb)}">Team Builder →</a></div>
+    ${rw ? `<p class="tla-rwl">${L('Belohnung', 'Reward')}: ${tlaRw(rw)}</p>` : ''}
+    ${was ? `<p class="tla-chg">${add.length ? `<span class="add">+ ${add.map(esc).join(', ')}</span>` : ''}${out.length ? `<span class="out">− ${out.map(esc).join(', ')}</span>` : ''}${!add.length && !out.length ? L('Keine Änderung', 'No change') : ''}</p>` : `<p class="tla-chg">${L('Start-Board', 'Starting board')}</p>`}
+    <div class="trc-us">${list.map(u).join('')}</div>
+    <div class="trc-tr">${tr.map(t=>`<span class="trc-t" data-ttt="${esc(t.n)}" data-tk="${t.k}">${traitHex(t.n, traitCls(t), 24)}<b>${t.k}</b><em>${esc(t.n)}</em></span>`).join('')}</div></article>`;
+}
+function tlaPlanShow(el, r){
+  if(r.err === 'full' || !r.plans.length){ el.innerHTML = `<p class="trc-none"><b>${L('Kein Stufenplan gefunden.', 'No tier plan found.')}</b> ${r.err === 'full' ? L('Du hast mehr Units auf „Muss rein“ als Plätze auf Level 7.', 'You marked more units as “Include” than you have slots on level 7.') : L('Schalte mehr Kosten frei oder nimm Units aus „Ohne“ heraus.', 'Allow more costs or remove units from “Exclude”.')}</p>`; return; }
+  const plan = (p, main) => { const st = p.st, acts = st.map(b=>tlaTraits(b.u.map(i=>TRC_CH[i].n), tla.emb).length);
+    const flow = `<p class="tla-flow">${st.map((b, k)=>`<span><b>${acts[k]} Traits</b> ${L(`auf ${b.u.length} Plätzen`, `on ${b.u.length} slots`)}</span>`).join('<i aria-hidden="true">›</i>')}</p>`;
+    const sum = `<p class="tla-sum">${L(`Getauschte Units im ganzen Plan: <b>${p.swap}</b> · 5-Costs im frühen Board: <b>${p.five}</b>`, `Units replaced across the plan: <b>${p.swap}</b> · 5-costs in the early board: <b>${p.five}</b>`)}</p>`;
+    const cards = `<div class="tla-steps">${st.map((b, k)=>tlaStage(b, st[k - 1], k)).join('<i class="tla-arr" aria-hidden="true">›</i>')}</div>`;
+    return main ? flow + sum + cards : `<details class="tla-alt"><summary>${flow}<small>${L(`${p.swap} Tausche · ${p.five} 5-Costs früh`, `${p.swap} swaps · ${p.five} early 5-costs`)}</small></summary>${cards}</details>`; };
+  el.innerHTML = `${plan(r.plans[0], true)}${r.plans.length > 1 ? `<h3 class="rd-h tla-alth">${L('Andere Wege', 'Other routes')}</h3>${r.plans.slice(1).map(p=>plan(p)).join('')}` : ''}
+    <p class="sk-note">${L('Spiel auf Level 7 das erste Board, stell auf Level 9 und 10 nur die markierten Units dazu oder tausch sie ein. Ziel sind die Belohnungsstufen 9, 13 und 14 Traits. Einzigartige Traits zählen nicht, K/DA rechnet mit 2-Sterne-Units. Gold = 1-Sterne-Units.', 'Play the first board on level 7, then on level 9 and 10 only add or swap in the marked units. The goal are the reward tiers 9, 13 and 14 traits. Unique traits don’t count, K/DA assumes 2-star units. Gold = 1-star units.')}</p>`;
+}
 function tlaShow(){
   const el = $('#tlaList'); if(!el) return; $('#tlaRes').classList.remove('busy');
-  if(!tlaRes){ const ring = TRC_T.slice(0, 9);
-    el.innerHTML = `<div class="trc-idle"><div class="trc-ring" aria-hidden="true">${ring.map((t, i)=>`<span style="--a:${i * 40}deg;--d:${i * .18}s">${traitHex(t.n, 'gold', 40)}</span>`).join('')}<b>${tla.lv}<small>${L('Plätze', 'slots')}</small></b></div>
-      <span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L('Welches Board bringt die meisten Traits?', 'Which board gives the most traits?')}</b><span>${L('Wähl links deine Board-Plätze – ich suche das Board mit den meisten aktiven Traits für die Trait Ladder.', 'Pick your board slots on the left – I’ll find the board with the most active traits for Trait Ladder.')}</span></div>`; return; }
+  if(!tlaRes){ const ring = TRC_T.slice(0, 9), pl = tla.view === 'plan';
+    el.innerHTML = `<div class="trc-idle"><div class="trc-ring" aria-hidden="true">${ring.map((t, i)=>`<span style="--a:${i * 40}deg;--d:${i * .18}s">${traitHex(t.n, 'gold', 40)}</span>`).join('')}<b>${pl ? '7›10' : tla.lv}<small>${pl ? 'Level' : L('Plätze', 'slots')}</small></b></div>
+      <span class="dr-ready">${L('Bereit', 'Ready')}</span>${pl ? `<b>${L('Wie komme ich Stufe für Stufe auf 14 Traits?', 'How do I reach 14 traits tier by tier?')}</b><span>${L('Ich plane dir drei Boards: 9 Traits auf Level 7, 13 auf Level 9 und 14 auf Level 10 – mit möglichst wenigen Tauschen dazwischen.', 'I plan three boards for you: 9 traits on level 7, 13 on level 9 and 14 on level 10 – with as few swaps as possible in between.')}</span>` : `<b>${L('Welches Board bringt die meisten Traits?', 'Which board gives the most traits?')}</b><span>${L('Wähl links deine Board-Plätze – ich suche das Board mit den meisten aktiven Traits für die Trait Ladder.', 'Pick your board slots on the left – I’ll find the board with the most active traits for Trait Ladder.')}</span>`}</div>`; return; }
+  if(tlaRes.plan) return tlaPlanShow(el, tlaRes);
   const r = tlaRes, best = Math.max(0, ...r.list.map(b=>b.act)), g = tlaGroup(r.list.filter(b=>b.act === best));   // nur die Boards mit den meisten Traits
   if(r.err === 'full' || !g.length){ el.innerHTML = `<p class="trc-none"><b>${L('Kein passendes Board.', 'No matching board.')}</b> ${r.err === 'full' ? L(`Du hast mehr Units auf „Muss rein“ als Board-Plätze (${tla.lv}).`, `You marked more units as “Include” than you have board slots (${tla.lv}).`) : L('Schalte mehr Kosten frei oder nimm Units aus „Ohne“ heraus.', 'Allow more costs or remove units from “Exclude”.')}</p>`; return; }
   const top = Math.max(...g.map(b=>b.act)), rw = tlaLadder().rows.filter(x=>x.n <= top).pop(), next = tlaLadder().rows.find(x=>x.n > top);
   el.innerHTML = `${rw ? `<p class="trc-rw"><b>${top} Traits</b><span>${L('Trait Ladder', 'Trait Ladder')}: ${tlaRw(rw)}${rw.n < top ? L(` (Stufe ${rw.n})`, ` (tier ${rw.n})`) : ''}</span></p>` : ''}
     <div class="trc-cards">${g.slice(0, tlaMore).map(b=>tlaCard(b)).join('')}</div>
     ${g.length > tlaMore ? `<button type="button" class="trc-more" id="tlaMore">${L('Mehr Boards zeigen', 'Show more boards')}</button>` : ''}
-    <p class="sk-note">${r.stop ? L('Die Suche hat ihr Zeitlimit erreicht – das sind die besten Boards, die ich gefunden habe.', 'The search hit its time limit – these are the best boards I found.') : L('Das sind die Boards mit den meisten Traits für deine Angaben.', 'These are the boards with the most traits for your settings.')} ${next ? L(`Nächste Stufe: ${next.n} Traits.`, `Next tier: ${next.n} traits.`) : ''} ${L('Einzigartige Traits zählen nicht. Gold = 1-Sterne-Units.', 'Unique traits don’t count. Gold = 1-star units.')}</p>`;
+    <p class="sk-note">${r.stop ? L('Die Suche hat ihr Zeitlimit erreicht – das sind die besten Boards, die ich gefunden habe.', 'The search hit its time limit – these are the best boards I found.') : L('Das sind die Boards mit den meisten Traits für deine Angaben.', 'These are the boards with the most traits for your settings.')} ${next ? L(`Nächste Stufe: ${next.n} Traits.`, `Next tier: ${next.n} traits.`) : ''} ${L('Einzigartige Traits zählen nicht, K/DA rechnet mit 2-Sterne-Units. Gold = 1-Sterne-Units.', 'Unique traits don’t count, K/DA assumes 2-star units. Gold = 1-star units.')}</p>`;
 }
 // Artikel unter dem Tool (für Suchmaschinen schon im HTML, siehe data-pre)
 function tlaArticle(){
@@ -5180,6 +5231,7 @@ function tlaArticle(){
     <h3 id="art-emblem">${L('Welches Emblem soll ich für die Trait Ladder bauen?', 'Which emblem should I craft for Trait Ladder?')}</h3>
     <p>${L('Stell im Tool Spatula oder Frying Pan ein. Es probiert jedes Emblem, das du daraus bauen kannst, und zeigt dir, welches die meisten Traits bringt. Ein Emblem zählt nur, wenn es einen Trait auf seine erste Stufe hebt.', 'Set Spatula or Frying Pan in the tool. It tries every emblem you can craft from it and shows you which one gives the most traits. An emblem only counts if it lifts a trait to its first breakpoint.')}</p>`;
   const faq = [[L('Welche Traits zählen für die Trait Ladder?', 'Which traits count for Trait Ladder?'), L('Alle nicht-einzigartigen Traits, die mindestens ihre erste Stufe erreichen. Einzigartige Traits einzelner Champions zählen nicht.', 'All non-unique traits that reach at least their first breakpoint. Unique traits of single champions don’t count.')],
+    [L('Wie komme ich bei der Trait Ladder auf 14 Traits?', 'How do I reach 14 traits with Trait Ladder?'), L('Nimm den Stufenplan im Tool: Er baut dir ein Board mit 9 Traits auf Level 7, das du auf Level 9 zu 13 und auf Level 10 zu 14 Traits erweiterst – mit möglichst wenigen Tauschen und ohne 5-Costs am Anfang.', 'Use the tier plan in the tool: it builds a board with 9 traits on level 7 that you extend to 13 traits on level 9 and 14 on level 10 – with as few swaps as possible and no 5-costs early.')],
     [L('Zählen Embleme für die Trait Ladder?', 'Do emblems count for Trait Ladder?'), L('Ja. Ein Emblem zählt als eine Unit mehr für seinen Trait, wenn der Träger den Trait noch nicht hat. Trag deine Embleme im Tool ein.', 'Yes. An emblem counts as one more unit of its trait if the holder doesn’t have the trait yet. Add your emblems in the tool.')],
     [L('Lohnen sich 10, 11 oder 12 Traits bei der Trait Ladder?', 'Are 10, 11 or 12 traits worth it for Trait Ladder?'), lad.length && !lad.some(x=>x.n === 10) ? L('Nein. Seit Patch 19.1 gibt es dafür keine Belohnung mehr – nach 9 Traits kommt direkt die Stufe 13.', 'No. Since patch 19.1 there is no reward for them – after 9 traits the next tier is 13.') : L('Schau in die Tabelle der Belohnungen oben.', 'Check the reward table above.')],
     [L('Was heißt „Muss rein“ im Trait Ladder Calculator?', 'What does “Include” mean in the Trait Ladder calculator?'), L('Diese Units stehen in jedem Board, das das Tool vorschlägt. Mit „Ohne“ schließt du Units aus, die du nicht spielen willst.', 'These units are in every board the tool suggests. With “Exclude” you leave out units you don’t want to play.')]];
