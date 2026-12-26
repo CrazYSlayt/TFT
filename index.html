@@ -19,7 +19,7 @@
   var wantEn = pref === 'en' || (!pref && !bot && !langs.some(function(l){ return /^de/i.test(l); }));
   if(!en && wantEn && !file){ location.replace('/en' + p + location.search); return; }
   window.TFT_LANG = en ? 'en' : 'de';
-  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=b4acd383ea"><\/script>'); }
+  if(en){ document.documentElement.lang = 'en'; document.write('<script src="assets/js/i18n-en.js?v=eb18ab9d88"><\/script>'); }
 })();
 </script>
 <!-- Google Analytics (G-BTL7VP5CTK): misst jeden Besuch ab dem Aufruf, nicht erst nach Bestätigung im Hinweis-Banner (bewusste Entscheidung).
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://ddragon.leagueoflegends.com">
 <!-- app.js und sim.js stehen am Ende von <body>: hier schon anmelden, damit sie am Handy vor den Bildern geladen werden -->
 <link rel="preload" href="assets/js/sim.js?v=59c25c892a" as="script">
-<link rel="preload" href="assets/js/app.js?v=e2829855cb" as="script">
+<link rel="preload" href="assets/js/app.js?v=448061f474" as="script">
 <!-- Schriften vorladen: sonst tauscht der Browser nach ~0,6 s von der Ersatzschrift auf die Webschrift und Boxen springen um ein paar Pixel (Dashboard, 12.11.) -->
 <link rel="preload" href="assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
 <link rel="preload" href="assets/fonts/BarlowCondensed-800i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/BarlowCondensed-900i-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=56685235ed">
-<link rel="stylesheet" href="assets/css/site.css?v=6421db9e57">
+<link rel="stylesheet" href="assets/css/site.css?v=82daced147">
 <script>
 // Design: das neue TFTClimb-Design gilt für alle. Nur zum Vergleich lässt sich mit ?design=alt das alte Design ansehen
 // (der Browser merkt sich die Wahl), ?design=neu schaltet zurück.
@@ -626,11 +626,11 @@
           <div class="tc-cap"><span>TFT Smeech-Rechner</span><span class="tc-st" data-hits="smeech">Neu</span></div>
         </div>
         <div class="tc-item">
-          <a class="tc" href="/tools/tft-trait-rechner">
-            <div class="tc-text"><h3 class="fc-h3">Trait-Rechner</h3><p>Level und Traits eingeben – alle passenden Boards sehen.</p></div>
+          <a class="tc" href="/tools/tft-trait-ladder-rechner">
+            <div class="tc-text"><h3 class="fc-h3">Trait Ladder Rechner</h3><p>Das Board mit den meisten Traits – mit Emblemen und Spatula.</p></div>
             <div class="tc-art" aria-hidden="true"><img data-src="assets/tools/traitcalc.webp" alt="" loading="lazy" onerror="this.remove()"><span class="tc-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l4 2.3v4.6l-4 2.3-4-2.3V4.8z"/><path d="M7 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/><path d="M17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"/></svg></span></div>
           </a>
-          <div class="tc-cap"><span>TFT Trait-Rechner</span><span class="tc-st" data-hits="traitcalc">Neu</span></div>
+          <div class="tc-cap"><span>TFT Trait Ladder Rechner</span><span class="tc-st" data-hits="traitcalc">Neu</span></div>
         </div>
         <div class="tc-item">
           <a class="tc" href="/tools/tft-streak-rechner">
@@ -697,7 +697,7 @@
           <ul class="ts-list">
             <li><a href="/tools/tft-rolldown-rechner">Rolldown-Rechner</a><span>Rollen oder leveln? Die Chancen, deine Units zu finden – mit Shop-Odds pro Level und Pool-Größen.</span></li>
             <li><a href="/tools/tft-streak-rechner">Streak-Rechner</a><span>Wie viel Gold bringen Zinsen, Win Streak und Lose Streak bis 4-2 – und was kostet dich ein Streak-Bruch?</span></li>
-            <li><a href="/tools/tft-trait-rechner">Trait-Rechner</a><span>Welche Units bringen dir auf deinem Level möglichst viele Traits? Alle passenden Boards auf einen Blick.</span></li>
+            <li><a href="/tools/tft-trait-ladder-rechner">Trait Ladder Rechner</a><span>Welches Board bringt dir für die Trait Ladder die meisten Traits? Mit Emblemen, Spatula und Frying Pan.</span></li>
             <li><a href="/tools/tft-smeech-rechner">Smeech-Rechner</a><span>Wähl eine Comp aus der Tierlist und sieh, mit welchen Tauschen du auf Level 9 Smeech freischaltest.</span></li>
             <li><a href="/tools/tft-fast-8-planer">Fast 8 &amp; Fast 9 Planer</a><span>Wähl dein Ziel wie Level 8 auf 4-2 und sieh Runde für Runde, wann du XP kaufst und wie viel Gold zum Rollen bleibt.</span></li>
             <li><a href="/tools/tft-heartsteel-rechner">Heartsteel-Rechner</a><span>Tipp deine Heartsteel-Champions an und sieh die Boni für dein Team, Heartsteel 7 und jeden Bias.</span></li>
@@ -780,12 +780,12 @@
       <section class="tool-seo ag-art" aria-labelledby="ts-streak" data-pre="streak" data-noi18n></section>
     </div>
 
-    <!-- Trait-Rechner (app.js: trcMount, trcArticle) -->
+    <!-- Trait Ladder Rechner, früher Trait-Rechner (app.js: trcMount, trcArticle) -->
     <div class="tool-view" data-tool="traitcalc" hidden>
       <div class="page-head" data-tool-art="traitcalc" data-art-buddy="builder">
-        <div class="crumb"><a href="/tools">Tools</a> / Trait-Rechner</div>
-        <h1 class="tool-h1"><span class="th-key">TFT Trait-Rechner:</span> Boards mit vielen Traits</h1>
-        <p>Welche Units passen zusammen, damit möglichst viele Traits aktiv sind? Gib dein Level und die Anzahl der Traits ein und sieh alle passenden Boards.</p>
+        <div class="crumb"><a href="/tools">Tools</a> / Trait Ladder Rechner</div>
+        <h1 class="tool-h1"><span class="th-key">TFT Trait Ladder Rechner:</span> Die meisten Traits</h1>
+        <p>Welches Board bringt dir mit der Trait Ladder die meisten Traits? Stell Level, Units und Embleme ein – auch mit Spatula oder Frying Pan – und sieh die besten Boards samt Belohnung.</p>
       </div>
       <div id="trcApp"></div>
       <div class="tio-trust-wrap" data-pre="traitcalc-trust" data-noi18n></div>
@@ -1539,6 +1539,6 @@ document.write('<script src="data/rollen-' + pick.set + '.js"><\/script>');  // 
 })();
 </script>
 <script src="assets/js/sim.js?v=59c25c892a"></script>
-<script src="assets/js/app.js?v=e2829855cb"></script>
+<script src="assets/js/app.js?v=448061f474"></script>
 </body>
 </html>
