@@ -52,6 +52,10 @@
       "destination": "https://www.tftclimb.com/:path*",
       "permanent": true
     },
+    { "source": "/tools/tft-trait-ladder", "destination": "/tools/tft-trait-ladder-rechner", "permanent": true },
+    { "source": "/tools/trait-ladder", "destination": "/tools/tft-trait-ladder-rechner", "permanent": true },
+    { "source": "/en/tools/tft-trait-ladder", "destination": "/en/tools/tft-trait-ladder-calculator", "permanent": true },
+    { "source": "/en/tools/trait-ladder", "destination": "/en/tools/tft-trait-ladder-calculator", "permanent": true },
     { "source": "/tools/tft-trait-rechner", "destination": "/tools/tft-trait-ladder-rechner", "permanent": true },
     { "source": "/tools/tft-trait-rechner/:rest*", "destination": "/tools/tft-trait-ladder-rechner/:rest*", "permanent": true },
     { "source": "/en/tools/tft-trait-calculator", "destination": "/en/tools/tft-trait-ladder-calculator", "permanent": true },
