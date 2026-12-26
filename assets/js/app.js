@@ -1,4 +1,4 @@
-﻿/* TFTClimb – Seitenlogik (früher direkt in index.html). Braucht vorher: data/sets.js + Set-Daten (siehe Lader in index.html) */
+/* TFTClimb – Seitenlogik (früher direkt in index.html). Braucht vorher: data/sets.js + Set-Daten (siehe Lader in index.html) */
 /* ================= ADRESSEN ================= */
 // Online echte Pfade (/tierlist/items), lokal per Doppelklick (file://) wie bisher #/tierlist/items
 const FILE_MODE = location.protocol === 'file:';
@@ -11,7 +11,7 @@ const rawPath = () => (FILE_MODE ? location.hash.replace(/^#/, '') : location.pa
 const curPath = () => { const p = rawPath(); return fromEn(EN ? (p.replace(/^\/en(?=\/|$)/, '') || '/') : p); };
 // Sprechende Adressen für Google: das Keyword steht in der Adresse (/tools/tft-item-drop-chance), intern bleiben die kurzen Schlüssel (drops).
 // Alte Adressen leiten weiter – online per 301 (vercel.json), in der Seite über seoPath(). Gleiche Listen in api/sitemap.js
-const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', smeech:'tft-smeech-rechner', illbeats:'tft-illbeats-mixer', fast8:'tft-fast-8-planer', heartsteel:'tft-heartsteel-rechner'};
+const TOOL_SLUG = {rolldown:'tft-rolldown-rechner', drops:'tft-item-drop-chance', tierlist:'tft-tierlist-maker', simulator:'tft-kampf-simulator', dps:'tft-dps-rechner', augments:'tft-augment-chancen', streak:'tft-streak-rechner', traitcalc:'tft-trait-rechner', ladder:'tft-trait-ladder-calculator', smeech:'tft-smeech-rechner', illbeats:'tft-illbeats-mixer', fast8:'tft-fast-8-planer', heartsteel:'tft-heartsteel-rechner'};
 const CS_SLUG = {roles:'tft-rollen-mana', shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-stufen', orbs:'tft-loot-orbs', loot:'tft-loot-verteilung', damage:'tft-spielerschaden', emblems:'tft-embleme', solo:'tft-stage-1-solo', 'patch-schedule':'tft-patch-plan', carousel:'tft-karussell',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-kronen-und-reife', 'prismatic-quests':'tft-prismatische-quests', 'beach-pop':'tft-beach-pop-instrumente'};   // sonst „tft-“ + Schlüssel
@@ -20,7 +20,7 @@ const ER_SLUG = Object.fromEntries((window.TFT_ARTICLES || []).map(a=>[a.key, a.
 const GUIDE_SLUG_EN = {...GUIDE_SLUG, ...Object.fromEntries((window.TFT_GUIDE_PLAN || []).filter(p=>p.se).map(p=>[p.key, p.se]))};   // englische Adresse (se im Plan), sonst wie deutsch
 // Englische Seite: eigene englische Adressen mit englischem Keyword (/en/tools/tft-rolldown-calculator, /en/library …).
 // toEn() macht aus einem internen (deutschen) Pfad den englischen, fromEn() umgekehrt
-const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', smeech:'tft-smeech-unlock-calculator', illbeats:'tft-illbeats-mixer', fast8:'tft-fast-8-planner', heartsteel:'tft-heartsteel-calculator'};
+const TOOL_SLUG_EN = {rolldown:'tft-rolldown-calculator', drops:'tft-item-drop-odds', tierlist:'tft-tierlist-maker', simulator:'tft-battle-simulator', dps:'tft-dps-calculator', augments:'tft-augment-odds', streak:'tft-streak-calculator', traitcalc:'tft-trait-calculator', ladder:'tft-trait-ladder-calculator', smeech:'tft-smeech-unlock-calculator', illbeats:'tft-illbeats-mixer', fast8:'tft-fast-8-planner', heartsteel:'tft-heartsteel-calculator'};
 const CS_SLUG_EN = {roles:'tft-roles-mana', shop:'tft-shop-odds', power:'tft-hierarchy-of-power', augments:'tft-augment-tiers', orbs:'tft-loot-orbs', loot:'tft-loot-distribution', damage:'tft-player-damage', emblems:'tft-emblems', solo:'tft-solo-stage-1', 'patch-schedule':'tft-patch-schedule', carousel:'tft-carousel',
   'item-builds-1':'tft-1-cost-bis', 'item-builds-2':'tft-2-cost-bis', 'item-builds-3':'tft-3-cost-bis', 'item-builds-4':'tft-4-cost-bis', 'item-builds-5':'tft-5-cost-bis',
   crowns:'tft-crowns-and-circlets', 'prismatic-quests':'tft-prismatic-quests', 'beach-pop':'tft-beach-pop-instruments'};
@@ -5026,6 +5026,167 @@ function trcArticle(){
   return artFrame({id:'ts-traitcalc', h2:L('TFT Trait-Rechner: Boards mit den meisten Traits', 'TFT trait calculator: boards with the most traits'), og:L('tft-trait-rechner', 'tft-trait-calculator'),
     alt:L('TFT Trait-Rechner: Welche Units passen zusammen? – kostenloses Tool von TFTClimb', 'TFT trait calculator: which units fit together? – free tool by TFTClimb'), body, sec, faq, tools:['builder', 'rolldown', 'simulator', 'dps']});
 }
+/* ================= TRAIT LADDER CALCULATOR (/tools/tft-trait-ladder-calculator) ================= */
+// Eigenes Tool (seit 26.12., Wunsch CrazYSlayt, unabhängig vom Trait-Rechner): das Board mit den meisten gleichzeitig aktiven
+// nicht-einzigartigen Traits für das Augment Trait Ladder. Eingaben: Board-Plätze, gehaltene Embleme, ein Emblem aus Spatula oder
+// Frying Pan, Units ein-/ausschließen, erlaubte Kosten. Gerechnet wird mit der Board-Suche trSearch (Worker), immer „meiste Traits“;
+// mit Spatula/Frying Pan einmal je baubarem Emblem (tlaSearch). Belohnungen aus dem Cheatsheet (augTables „trait-ladder“)
+function tlaSearch(o){
+  if(!o.craft || !o.craft.length) return trSearch(o);
+  const per = Math.max(250, Math.floor(o.ms / o.craft.length)), rs = o.craft.map(t=>{ const emb = o.emb.slice(); emb[t]++; return {t, r:trSearch({...o, emb, ms:per})}; });
+  // Bringt das Emblem dem Board wirklich einen Trait mehr? Nützliche zuerst, gleiche Boards nur einmal
+  const helps = (b, t)=>{ let k = o.emb[t] + 1; for(const i of b.u) for(const x of o.C.find(c=>c.i === i).t) if(x === t) k++; return k === o.bp[t]; };
+  const all = rs.flatMap(x=>x.r.list.map(b=>({...b, e:x.t, h:helps(b, x.t)}))), best = Math.max(0, ...all.map(b=>b.act)), seen = new Set();
+  const list = all.filter(b=>b.act === best).sort((a, b)=>b.h - a.h || a.cost - b.cost)
+    .filter(b=>{ const k = b.u.slice().sort((x, y)=>x - y).join(','); if(seen.has(k)) return false; seen.add(k); return true; });
+  return {list:list.slice(0, o.K), stop:rs.some(x=>x.r.stop), err:rs.every(x=>x.r.err === 'full') ? 'full' : undefined};
+}
+const TLA_CRAFT = {spat:'DA_Component_Spatula', pan:'DA_Component_FryingPan'}, TLA_SHOW = 12;
+const tlaCraftEmb = k => TLA_CRAFT[k] ? TRC_EMB.filter(it=>(it.comp || []).includes(TLA_CRAFT[k])) : [];
+const TLA_DEF = () => ({lv:9, cost:[1, 2, 3, 4, 5], unl:true, mark:{}, emb:{}, craft:'', mode:'must', on:false});
+const tla = TLA_DEF(), TLA_KEY = 'tftfreaks_ladder_' + TFT_DATA.set;
+try { const s = JSON.parse(localStorage.getItem(TLA_KEY)); if(s){ tla.lv = TRC_LV.includes(s.lv) ? s.lv : 9; tla.cost = [1, 2, 3, 4, 5].filter(c=>(s.cost || []).includes(c)); if(!tla.cost.length) tla.cost = [1, 2, 3, 4, 5];
+  tla.unl = s.unl !== false; tla.craft = TLA_CRAFT[s.craft] ? s.craft : '';
+  Object.entries(s.mark || {}).forEach(([n, m])=>{ if(TRC_CH.some(c=>c.n === n) && ['must', 'no'].includes(m)) tla.mark[n] = m; });
+  Object.entries(s.emb || {}).forEach(([n, k])=>{ if(TRC_EMB.some(it=>emblemTrait(it) === n)) tla.emb[n] = Math.max(1, Math.min(3, +k || 1)); }); } } catch(e){}
+const tlaSave = () => { try { localStorage.setItem(TLA_KEY, JSON.stringify({...tla, on:undefined, mode:undefined})); } catch(e){} };
+function tlaOpts(o = tla, K = 120, ms = 5000){
+  const not = ((TFT_CUSTOM_SET.traitCalc || {}).not || []).map(p=>p.map(n=>TRC_CH.findIndex(c=>c.n === n)));
+  return {bp:TRC_BP, emb:TRC_T.map(t=>o.emb[t.n] || 0), not, cost:o.cost, N:o.lv, G:3, sort:'traits', K, ms, craft:tlaCraftEmb(o.craft).map(it=>TRC_I[emblemTrait(it)]),
+    C:TRC_CH.map((c, i)=>({i, c:c.c, own:o.mark[c.n] === 'must', must:o.mark[c.n] === 'must', no:o.mark[c.n] === 'no', n:c.n,
+      t:c.t.filter(t=>TRC_I[t] !== undefined).flatMap(t=>Array(unitTraitAdd(c.n, t)).fill(TRC_I[t]))}))
+      .filter(c=>!c.no && (c.must || (o.cost.includes(c.c) && (o.unl || !trcUnl(c.n)) && c.t.length)))};
+}
+// Belohnungen je Stufe: Gold + Text, Zeilen ohne Zahl = Alternative mit Chance
+function tlaLadder(){
+  const t = (CS.augTables ? CS.augTables.list : []).find(x=>x.id === 'trait-ladder') || {}, rows = [];
+  (t.groups || []).flatMap(g=>g.rows || []).forEach(r=>{ const code = r[2] || '', txt = L(r[3], r[4]), g = (code.match(/(?:^| )g(\d+)/) || [])[1], c = (code.match(/(?:^| )c(\d)/) || [])[1], u = code.match(/u(\d)x(\d)/);
+    let s = /^\d/.test(txt) ? txt : c ? `${c} ${txt}` : u ? `${u[2]}× ${txt}` : txt;
+    if(g) s = /^gold$/i.test(r[4]) ? `${g} Gold` : `${g} Gold + ${s}`;
+    if(r[0]) rows.push({n:+r[0], parts:[]}); if(rows.length) rows[rows.length - 1].parts.push((r[1] != null ? r[1] + ' %: ' : '') + s); });
+  return {rows, note:t.note ? L(t.note[0], t.note[1]) : ''};
+}
+const tlaRw = r => r.parts.map(esc).join(L(' oder ', ' or '));
+let tlaWorker = null, tlaJob = 0, tlaRes = null, tlaMore = TLA_SHOW, tlaWait = 0, tlaMounted = false;
+function tlaRun(){
+  const job = ++tlaJob, o = tlaOpts(), done = r=>{ if(job !== tlaJob) return; tlaRes = r; tlaMore = TLA_SHOW; tlaShow(); };
+  if(tlaWorker){ tlaWorker.terminate(); tlaWorker = null; }
+  const el = $('#tlaList'); if(!el) return; $('#tlaRes').classList.add('busy'); if(!tlaRes) el.innerHTML = `<p class="trc-load">${L('Suche das beste Board …', 'Searching for the best board …')}</p>`;
+  try {
+    const url = URL.createObjectURL(new Blob([`${trSearch};${tlaSearch};onmessage=e=>postMessage(tlaSearch(e.data))`], {type:'text/javascript'}));
+    tlaWorker = new Worker(url); tlaWorker.onmessage = e=>{ URL.revokeObjectURL(url); done(e.data); };
+    tlaWorker.onerror = ()=>{ if(job === tlaJob) done(tlaSearch({...o, ms:1500})); };
+    tlaWorker.postMessage(o);
+  } catch(e){ setTimeout(()=>done(tlaSearch({...o, ms:1500})), 20); }
+}
+const tlaChanged = () => { tlaSave(); tlaForm(); if(tla.on){ clearTimeout(tlaWait); tlaWait = setTimeout(tlaRun, 180); } };
+function tlaMount(){
+  if(tlaMounted) return; tlaMounted = true;
+  const app = $('#tlaApp'); if(!app) return;
+  const art = document.querySelector('[data-pre="ladder"]'), trust = document.querySelector('[data-pre="ladder-trust"]');
+  if(trust) trust.innerHTML = tioTrust(L('Champions, Traits und Belohnungen kommen nach jedem Patch frisch aus den Spieldaten – so stimmt dein Board auch nach Änderungen.', 'Champions, traits and rewards are refreshed from the game data after every patch – so your board stays right after changes.'));
+  const lad = tlaLadder();
+  const cb = c=>TRC_CH.filter(x=>x.c === c).sort((a, b)=>a.n.localeCompare(b.n)).map(x=>`<button type="button" class="trc-p c${c}" data-tlau="${esc(x.n)}" data-ttc="${esc(x.n)}" data-q="${esc((x.n + ' ' + x.t.join(' ')).toLowerCase())}" aria-label="${esc(x.n)}"><i style="background-image:${champBg(x.n)}"></i>${trcUnl(x.n) ? '<u class="ch-lock"></u>' : ''}<s></s></button>`).join('');
+  app.innerHTML = `<div class="trc tla">
+    <section class="card trc-in tio-in" aria-label="${L('Deine Angaben', 'Your input')}">
+      ${tioHead(false, tioReset('id="tlaReset"'), L('Board-Plätze wählen und suchen. Alles andere ist optional.', 'Pick your board slots and search. Everything else is optional.'))}
+      <section><h3 class="rd-h">${L('Board-Plätze', 'Board slots')}</h3><div class="trc-lv">${TRC_LV.map(l=>`<button type="button" data-tlalv="${l}">${l}</button>`).join('')}</div></section>
+      <section><h3 class="rd-h">${L('Welche Units?', 'Which units?')}</h3>
+        <div class="trc-costs">${[1, 2, 3, 4, 5].map(c=>`<button type="button" class="c${c}" data-tlac="${c}">${c}-Cost</button>`).join('')}<button type="button" class="unl" data-tlaunl><u class="ch-lock"></u>Unlocks</button></div></section>
+      <button type="button" class="trc-go" id="tlaGo">${L('Bestes Board suchen', 'Find the best board')}</button>
+      ${TRC_EMB.length ? tioSec('', L('Embleme, die du hast', 'Emblems you hold'), L('Auch das Emblem aus dem Augment', 'Including the emblem from the augment'), `<div class="trc-emb">${TRC_EMB.map(it=>`<button type="button" data-tlae="${esc(emblemTrait(it))}" title="${esc(L(it.de || it.en, it.en))}"><img src="${it.img}" alt="${esc(it.en)}" width="38" height="38" loading="lazy"><em></em></button>`).join('')}</div><p class="rd-hint">${L('Klick: +1, bis zu 3. Danach wieder 0.', 'Click: +1, up to 3. Then back to 0.')}</p>`, false, 'tla-embs') : ''}
+      ${tioSec('', L('Emblem bauen', 'Craft an emblem'), L('Spatula oder Frying Pan', 'Spatula or Frying Pan'), `<div class="trc-craft">${[['', L('Keins', 'None'), ''], ['spat', 'Spatula', TLA_CRAFT.spat], ['pan', 'Frying Pan', TLA_CRAFT.pan]].map(([k, l, id])=>{ const it = id && findItem(id); return `<button type="button" data-tlaf="${k}">${it ? `<img src="${it.img}" alt="" width="26" height="26" loading="lazy">` : ''}<span>${l}</span></button>`; }).join('')}</div><p class="rd-hint">${L('Ich probiere jedes Emblem, das du daraus bauen kannst, und zeige dir, welches die meisten Traits bringt.', 'I try every emblem you can craft from it and show you which one gives the most traits.')}</p>`, false, 'tla-crafts')}
+      ${tioSec('', L('Units ein- oder ausschließen', 'Include or exclude units'), L('Muss aufs Board oder lieber ohne', 'Must be on the board or leave it out'), `
+        <div class="trc-ubar"><div class="tio-seg" role="group" aria-label="${L('Markieren als', 'Mark as')}"><button type="button" data-tlam="must">${L('Muss rein', 'Include')}</button><button type="button" data-tlam="no">${L('Ohne', 'Exclude')}</button></div>
+        <input class="input" type="search" id="tlaQ" placeholder="${L('Champion oder Trait', 'Champion or trait')}" aria-label="${L('Champion oder Trait suchen', 'Search champion or trait')}"></div>
+        <div class="trc-pool">${[1, 2, 3, 4, 5].map(cb).join('')}</div>`, false, 'tla-units')}
+      ${lad.rows.length ? tioSec('', L('Belohnungen der Trait Ladder', 'Trait Ladder rewards'), L('Was du ab wie vielen Traits bekommst', 'What you get at each number of traits'), `<div class="trc-lad">${lad.rows.map(r=>`<div><b>${r.n}</b><span>${tlaRw(r)}</span></div>`).join('')}</div>${lad.note ? `<p class="rd-hint">${esc(lad.note)}</p>` : ''}`, false, 'tla-lads') : ''}
+    </section>
+    <section class="card trc-res tio-out" id="tlaRes" aria-label="${L('Dein Ergebnis', 'Your result')}">${tioHead(true)}<div id="tlaList" aria-live="polite"></div></section>
+  </div>`;
+  app.addEventListener('click', e=>{
+    const q = s=>e.target.closest(s); let b;
+    if(b = q('[data-tlalv]')){ tla.lv = +b.dataset.tlalv; return tlaChanged(); }
+    if(b = q('[data-tlac]')){ const c = +b.dataset.tlac, on = tla.cost.includes(c); if(on && tla.cost.length === 1) return; tla.cost = on ? tla.cost.filter(x=>x !== c) : [...tla.cost, c].sort(); return tlaChanged(); }
+    if(q('[data-tlaunl]')){ tla.unl = !tla.unl; return tlaChanged(); }
+    if(b = q('[data-tlaf]')){ tla.craft = b.dataset.tlaf; return tlaChanged(); }
+    if(b = q('[data-tlam]')){ tla.mode = b.dataset.tlam; return tlaForm(); }
+    if(b = q('[data-tlau]')){ const n = b.dataset.tlau; if(tla.mark[n] === tla.mode) delete tla.mark[n]; else tla.mark[n] = tla.mode; return tlaChanged(); }
+    if(b = q('[data-tlae]')){ const n = b.dataset.tlae, k = ((tla.emb[n] || 0) + 1) % 4; if(k) tla.emb[n] = k; else delete tla.emb[n]; return tlaChanged(); }
+    if(q('#tlaGo')){ tla.on = true; tlaForm(); tlaRun(); if(innerWidth < 900) $('#tlaRes').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    if(q('#tlaMore')){ tlaMore += TLA_SHOW; return tlaShow(); }
+    if(q('#tlaReset')){ Object.assign(tla, TLA_DEF()); tlaJob++; if(tlaWorker){ tlaWorker.terminate(); tlaWorker = null; } tlaRes = null; $('#tlaQ').value = ''; tlaFilter(); tlaSave(); tlaForm(); tlaShow(); }
+  });
+  $('#tlaQ').addEventListener('input', tlaFilter);
+  tlaForm(); tlaShow();
+  if(art) setTimeout(()=>{ art.innerHTML = gdTok(tlaArticle()); enHrefs(art); artToc(art); }, 0);
+}
+function tlaFilter(){ const q = $('#tlaQ').value.trim().toLowerCase(); document.querySelectorAll('#tlaApp .trc-pool .trc-p').forEach(b=>{ b.hidden = !!q && !b.dataset.q.includes(q); }); }
+function tlaForm(){
+  const on = (s, f)=>document.querySelectorAll('#tlaApp ' + s).forEach(b=>{ const v = f(b); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
+  on('[data-tlalv]', b=>+b.dataset.tlalv === tla.lv); on('[data-tlac]', b=>tla.cost.includes(+b.dataset.tlac)); on('[data-tlaunl]', ()=>tla.unl);
+  on('[data-tlaf]', b=>b.dataset.tlaf === tla.craft); on('[data-tlam]', b=>b.dataset.tlam === tla.mode);
+  document.querySelectorAll('#tlaApp [data-tlau]').forEach(b=>{ const n = b.dataset.tlau, c = champBy[n]; b.dataset.m = tla.mark[n] || ''; b.classList.toggle('off', !tla.mark[n] && (!tla.cost.includes(c.c) || (!tla.unl && trcUnl(n)))); });
+  document.querySelectorAll('#tlaApp [data-tlae]').forEach(b=>{ const k = tla.emb[b.dataset.tlae] || 0; b.classList.toggle('on', !!k); b.querySelector('em').textContent = k || ''; });
+  const u = Object.keys(tla.mark).length, e = Object.values(tla.emb).reduce((a, b)=>a + b, 0), sub = (s, t)=>{ const el = document.querySelector('#tlaApp ' + s + ' summary small'); if(el) el.textContent = t; };
+  sub('.tla-units', u ? L(`${u} markiert`, `${u} marked`) : L('Muss aufs Board oder lieber ohne', 'Must be on the board or leave it out'));
+  sub('.tla-embs', e ? L(`${e} gewählt`, `${e} chosen`) : L('Auch das Emblem aus dem Augment', 'Including the emblem from the augment'));
+  sub('.tla-crafts', tla.craft ? (tla.craft === 'pan' ? 'Frying Pan' : 'Spatula') : L('Spatula oder Frying Pan', 'Spatula or Frying Pan'));
+  const go = $('#tlaGo'); go.classList.toggle('call', !tla.on); go.hidden = tla.on;
+}
+const tlaU = (n, sm)=>`<span class="trc-u c${costOf(n)}${tla.mark[n] === 'must' ? ' own' : ''}${sm ? ' sm' : ''}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}${sm ? '' : `<small>${esc(n)}</small>`}</span>`;
+function tlaCard(b, o = {}){
+  // gebautes Emblem nur anzeigen, wenn es einen Trait mehr bringt
+  const emb0 = o.emb || tla.emb, ce0 = b.e !== undefined && TRC_T[b.e] ? TRC_T[b.e].n : null, embC = ce0 ? {...emb0, [ce0]:(emb0[ce0] || 0) + 1} : emb0;
+  const ce = ce0 && trcTraits(b.us, embC).length > trcTraits(b.us, emb0).length ? ce0 : null, emb = ce ? embC : emb0, ceIt = ce && TRC_EMB.find(it=>emblemTrait(it) === ce);
+  const tr = trcTraits(b.us, emb), list = b.us.slice().sort((x, y)=>costOf(x) - costOf(y) || x.localeCompare(y)), gold = b.us.reduce((s, n)=>s + costOf(n), 0);
+  return `<article class="trc-b"><div class="trc-bh"><b>${tr.length} Traits</b><span>${gold} Gold</span><a href="${trcBuilder(b.us, emb)}">Team Builder →</a></div>
+    ${ceIt ? `<p class="trc-cr"><img src="${ceIt.img}" alt="" width="26" height="26" loading="lazy"><span>${L(`Bau dir <b>${esc(ceIt.de || ceIt.en)}</b>`, `Craft <b>${esc(ceIt.en)}</b>`)}</span></p>` : ''}
+    <div class="trc-us">${list.map(n=>tlaU(n)).join('')}</div>
+    <div class="trc-tr">${tr.map(t=>`<span class="trc-t" data-ttt="${esc(t.n)}" data-tk="${t.k}">${traitHex(t.n, traitCls(t), 24)}<b>${t.k}</b><em>${esc(t.n)}</em></span>`).join('')}</div>${b.sim && b.sim.length ? `
+    <details class="trc-sim"><summary>${L(`${b.sim.length} Variante${b.sim.length === 1 ? '' : 'n'} mit einer anderen Unit`, `${b.sim.length} variant${b.sim.length === 1 ? '' : 's'} with one different unit`)}</summary><div>${b.sim.map(s=>`<span>${tlaU(s.out, true)}<i aria-hidden="true">→</i>${tlaU(s.in, true)}<small>${esc(s.out)} → ${esc(s.in)}</small></span>`).join('')}</div></details>` : ''}</article>`;
+}
+// Fast gleiche Boards (eine Unit anders, gleiches gebautes Emblem) als Varianten unter dem ersten
+function tlaGroup(list){
+  const out = [];
+  list.forEach(b=>{ const us = b.u.map(i=>TRC_CH[i].n), set = new Set(us), base = out.find(x=>x.e === b.e && x.act === b.act && x.us.filter(n=>!set.has(n)).length === 1);
+    if(base) base.sim.push({out:base.us.find(n=>!set.has(n)), in:us.find(n=>!base.set.has(n))}); else out.push({us, set, act:b.act, e:b.e, sim:[]}); });
+  return out;
+}
+function tlaShow(){
+  const el = $('#tlaList'); if(!el) return; $('#tlaRes').classList.remove('busy');
+  if(!tlaRes){ const ring = TRC_T.slice(0, 9);
+    el.innerHTML = `<div class="trc-idle"><div class="trc-ring" aria-hidden="true">${ring.map((t, i)=>`<span style="--a:${i * 40}deg;--d:${i * .18}s">${traitHex(t.n, 'gold', 40)}</span>`).join('')}<b>${tla.lv}<small>${L('Plätze', 'slots')}</small></b></div>
+      <span class="dr-ready">${L('Bereit', 'Ready')}</span><b>${L('Welches Board bringt die meisten Traits?', 'Which board gives the most traits?')}</b><span>${L('Wähl links deine Board-Plätze – ich suche das Board mit den meisten aktiven Traits für die Trait Ladder.', 'Pick your board slots on the left – I’ll find the board with the most active traits for Trait Ladder.')}</span></div>`; return; }
+  const r = tlaRes, best = Math.max(0, ...r.list.map(b=>b.act)), g = tlaGroup(r.list.filter(b=>b.act === best));   // nur die Boards mit den meisten Traits
+  if(r.err === 'full' || !g.length){ el.innerHTML = `<p class="trc-none"><b>${L('Kein passendes Board.', 'No matching board.')}</b> ${r.err === 'full' ? L(`Du hast mehr Units auf „Muss rein“ als Board-Plätze (${tla.lv}).`, `You marked more units as “Include” than you have board slots (${tla.lv}).`) : L('Schalte mehr Kosten frei oder nimm Units aus „Ohne“ heraus.', 'Allow more costs or remove units from “Exclude”.')}</p>`; return; }
+  const top = Math.max(...g.map(b=>b.act)), rw = tlaLadder().rows.filter(x=>x.n <= top).pop(), next = tlaLadder().rows.find(x=>x.n > top);
+  el.innerHTML = `${rw ? `<p class="trc-rw"><b>${top} Traits</b><span>${L('Trait Ladder', 'Trait Ladder')}: ${tlaRw(rw)}${rw.n < top ? L(` (Stufe ${rw.n})`, ` (tier ${rw.n})`) : ''}</span></p>` : ''}
+    <div class="trc-cards">${g.slice(0, tlaMore).map(b=>tlaCard(b)).join('')}</div>
+    ${g.length > tlaMore ? `<button type="button" class="trc-more" id="tlaMore">${L('Mehr Boards zeigen', 'Show more boards')}</button>` : ''}
+    <p class="sk-note">${r.stop ? L('Die Suche hat ihr Zeitlimit erreicht – das sind die besten Boards, die ich gefunden habe.', 'The search hit its time limit – these are the best boards I found.') : L('Das sind die Boards mit den meisten Traits für deine Angaben.', 'These are the boards with the most traits for your settings.')} ${next ? L(`Nächste Stufe: ${next.n} Traits.`, `Next tier: ${next.n} traits.`) : ''} ${L('Einzigartige Traits zählen nicht. Gold = 1-Sterne-Units.', 'Unique traits don’t count. Gold = 1-star units.')}</p>`;
+}
+// Artikel unter dem Tool (für Suchmaschinen schon im HTML, siehe data-pre)
+function tlaArticle(){
+  const S = TFT_DATA.set, lad = tlaLadder().rows, lr = n => tlaRw(lad.find(r=>r.n === n) || {parts:[]});
+  const r = tlaSearch(tlaOpts({...TLA_DEF()}, 1, 1500)), ex = r.list[0] ? tlaCard({us:r.list[0].u.map(i=>TRC_CH[i].n), act:r.list[0].act, sim:[]}, {emb:{}}) : '';
+  const body = `<p>${L(`Mit dem Augment Trait Ladder bekommst du ein Emblem und eine Belohnung, sobald genug nicht-einzigartige Traits gleichzeitig aktiv sind – danach steigt die nächste Stufe. Der Trait Ladder Calculator geht alle Champions von Set ${S} durch und zeigt dir das Board mit den meisten Traits für deine Board-Plätze.`, `With the Trait Ladder augment you get an emblem and a reward once enough non-unique traits are active at the same time – then the next tier unlocks. The Trait Ladder calculator goes through every Set ${S} champion and shows you the board with the most traits for your board slots.`)}</p>
+    ${lad.length ? `<h3 id="art-belohnungen">${L('Was bringt die Trait Ladder in TFT?', 'What does Trait Ladder give in TFT?')}</h3>
+    <p>${L(`Am meisten lohnen sich 9 Traits (${lr(9)}), 13 Traits (${lr(13)}) und 14 Traits (${lr(14)}).`, `The best tiers are 9 traits (${lr(9)}), 13 traits (${lr(13)}) and 14 traits (${lr(14)}).`)}</p>
+    ${artTw([L('Traits', 'Traits'), L('Belohnung', 'Reward')], lad.map(x=>`<tr><td><b>${x.n}</b></td><td>${tlaRw(x)}</td></tr>`))}
+    <p>${L(`Alle Belohnungen mit Symbolen stehen im Cheatsheet ${artA(csHref('trait-ladder'), 'TFT Trait Ladder')}.`, `Every reward with icons is in the cheatsheet ${artA(csHref('trait-ladder'), 'TFT Trait Ladder')}.`)}</p>` : ''}
+    <h3 id="art-board">${L('Welches TFT Board hat die meisten Traits auf Level 9?', 'Which TFT board has the most traits on level 9?')}</h3>
+    <p>${L(`Ohne Embleme schafft dieses Board auf Level 9 die meisten Traits. Viele Traits bekommst du mit Champions, die zwei oder drei nicht-einzigartige Traits haben, und mit Traits, die schon bei 1 oder 2 Units aktiv sind.`, `Without emblems this board reaches the most traits on level 9. You get many traits with champions that have two or three non-unique traits, and with traits that are active at 1 or 2 units.`)}</p>${ex}
+    <h3 id="art-emblem">${L('Welches Emblem soll ich für die Trait Ladder bauen?', 'Which emblem should I craft for Trait Ladder?')}</h3>
+    <p>${L('Stell im Tool Spatula oder Frying Pan ein. Es probiert jedes Emblem, das du daraus bauen kannst, und zeigt dir, welches die meisten Traits bringt. Ein Emblem zählt nur, wenn es einen Trait auf seine erste Stufe hebt.', 'Set Spatula or Frying Pan in the tool. It tries every emblem you can craft from it and shows you which one gives the most traits. An emblem only counts if it lifts a trait to its first breakpoint.')}</p>`;
+  const faq = [[L('Welche Traits zählen für die Trait Ladder?', 'Which traits count for Trait Ladder?'), L('Alle nicht-einzigartigen Traits, die mindestens ihre erste Stufe erreichen. Einzigartige Traits einzelner Champions zählen nicht.', 'All non-unique traits that reach at least their first breakpoint. Unique traits of single champions don’t count.')],
+    [L('Zählen Embleme für die Trait Ladder?', 'Do emblems count for Trait Ladder?'), L('Ja. Ein Emblem zählt als eine Unit mehr für seinen Trait, wenn der Träger den Trait noch nicht hat. Trag deine Embleme im Tool ein.', 'Yes. An emblem counts as one more unit of its trait if the holder doesn’t have the trait yet. Add your emblems in the tool.')],
+    [L('Lohnen sich 10, 11 oder 12 Traits bei der Trait Ladder?', 'Are 10, 11 or 12 traits worth it for Trait Ladder?'), lad.length && !lad.some(x=>x.n === 10) ? L('Nein. Seit Patch 19.1 gibt es dafür keine Belohnung mehr – nach 9 Traits kommt direkt die Stufe 13.', 'No. Since patch 19.1 there is no reward for them – after 9 traits the next tier is 13.') : L('Schau in die Tabelle der Belohnungen oben.', 'Check the reward table above.')],
+    [L('Was heißt „Muss rein“ im Trait Ladder Calculator?', 'What does “Include” mean in the Trait Ladder calculator?'), L('Diese Units stehen in jedem Board, das das Tool vorschlägt. Mit „Ohne“ schließt du Units aus, die du nicht spielen willst.', 'These units are in every board the tool suggests. With “Exclude” you leave out units you don’t want to play.')]];
+  const sec = {...(lad.length ? {belohnungen:L('Belohnungen', 'Rewards')} : {}), board:L('Bestes Board', 'Best board'), emblem:L('Emblem bauen', 'Crafting an emblem')};
+  return artFrame({id:'ts-ladder', h2:L('TFT Trait Ladder Calculator: das Board mit den meisten Traits', 'TFT Trait Ladder calculator: the board with the most traits'), og:L('tft-trait-ladder-calculator', 'tft-trait-ladder-calculator-en'),
+    alt:L('TFT Trait Ladder Calculator: das Board mit den meisten Traits – kostenloses Tool von TFTClimb', 'TFT Trait Ladder calculator: the board with the most traits – free tool by TFTClimb'), body, sec, faq, tools:['builder', 'rolldown', 'simulator', 'dps']});
+}
 /* ================= SMEECH-RECHNER (/tools/tft-smeech-rechner) ================= */
 // Freischalt-Ziel aus data/custom-<Set>.js traitCalc (Set 19: Smeech, Level 9, 9 nicht-einzigartige Traits). Eingabe: ein Board auf diesem Level – eine Comp aus der
 // Tierlist, die den Champion im Board oder als Cap hat, oder eigene Units – und Embleme. Ergebnis: die kleinsten Tausche bis zum Ziel (Idee CrazYSlayt 2.12.).
@@ -5601,10 +5762,11 @@ function tcSearch(){
     $('#tcNone').hidden = n > 0; tcSecSync(); });
 }
 function renderTools(sub, a, b){
-  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'].includes(sub) ? sub : '';
+  const key = ['rolldown','tierlist','drops','dps','augments','streak','traitcalc','ladder','smeech','illbeats','fast8','heartsteel'].includes(sub) ? sub : '';
   tcSearch();
   if(key==='streak') skMount();
   if(key==='traitcalc') trcMount();
+  if(key==='ladder') tlaMount();
   if(key==='smeech') smMount();
   if(key==='illbeats') ibMount();
   if(key==='fast8') fpMount();
@@ -5746,6 +5908,7 @@ const ART_TOOLS = () => ({
   simulator:['/tools/tft-kampf-simulator', 'simulator', L('Kampf-Simulator', 'Battle simulator'), L('Welches Board gewinnt?', 'Which board wins?')],
   streak:['/tools/tft-streak-rechner', 'streak', L('Streak-Rechner', 'Streak calculator'), L('Was kostet ein Streak-Bruch?', 'What does a broken streak cost?')],
   fast8:['/tools/tft-fast-8-planer', 'streak', L('Fast 8 & Fast 9 Planer', 'Fast 8 & fast 9 planner'), L('Wann kaufst du XP?', 'When do you buy XP?')],
+  ladder:['/tools/tft-trait-ladder-calculator', 'traitcalc', 'Trait Ladder Calculator', L('Das Board mit den meisten Traits', 'The board with the most traits')],
   heartsteel:['/tools/tft-heartsteel-rechner', 'traitcalc', L('Heartsteel-Rechner', 'Heartsteel calculator'), L('Was bringen deine Heartsteel-Boni?', 'What do your Heartsteel bonuses give?')]});
 const artTools = keys => `<div class="art-links">${keys.map(k=>{ const t = ART_TOOLS()[k]; return t ? artCard(t[0], `<img src="${toolArtSrc(t[1], true)}" alt="" width="40" height="40">`, t[2], t[3]) : ''; }).join('')}</div>`;
 // Kopf des Profi-Tipps: kleines Foto, „Profi-Tipp“ und Claudio „CrazYSlayt“
@@ -9704,6 +9867,8 @@ function pageMeta(page, sub){
   if(sub==='heartsteel') return [L(`TFT Heartsteel Rechner ${S} – Boni & Bias`, `TFT Heartsteel Calculator ${S} – Bonuses & Bias`), L('TFT Heartsteel-Rechner: Champions antippen und sofort die Boni für dein Team sehen – dazu Heartsteel 7 und jeden Bias.', 'TFT Heartsteel calculator: tap your champions and instantly see your team bonuses – plus Heartsteel 7 and every bias.')];
   if(sub==='illbeats') return [`TFT Illbeats Mixer ${S} – Dezibel-Rechner`.replace('Dezibel-Rechner', L('Dezibel-Rechner', 'Decibel Calculator')), L('TFT Illbeats Mixer: Schieb die Regler wie im Spiel und sieh sofort, wie viel Leben, AD, AP und Gold-Chance deine Dezibel bringen.',
         'TFT Illbeats mixer: move the sliders like in the game and instantly see how much health, AD, AP and gold chance your decibels give.')];
+      if(sub==='ladder') return [L(`TFT Trait Ladder Calculator ${S} – beste Boards`, `TFT Trait Ladder Calculator ${S} – Most Traits`), L(`TFT Trait Ladder Calculator für ${S}: findet das Board mit den meisten Traits – mit deinen Emblemen, Spatula oder Frying Pan.`,
+        `TFT Trait Ladder calculator for ${S}: finds the board with the most traits – with your emblems, Spatula or Frying Pan.`)];
       if(sub==='traitcalc') return [L(`TFT Trait-Rechner ${S} – die meisten Traits`, `TFT Trait Calculator ${S} – Most Traits`), L(`TFT Trait-Rechner für ${S}: Level und Anzahl Traits eingeben und alle passenden Boards sehen – mit deinen Units und Emblemen.`,
         `TFT trait calculator for ${S}: enter your level and number of traits and see every board that fits – with your units and emblems.`)];
       if(sub==='drops') return [L(`TFT Item-Drop-Chance ${S} – nächste Komponente`, `TFT Item Drop Odds ${S} – Next Component`), L(`TFT Item-Drop-Chance für ${S}: Trag deine Drops aus den Creep-Runden ein und sieh, welche Komponente als Nächstes kommt.`,
@@ -9751,7 +9916,7 @@ function setMeta(page, sub){
   if(FILE_MODE) return;
   if(noindex){ const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.remove(); return; }
   // kanonische Adresse: eine Adresse pro Inhalt (z. B. /bibliothek statt /bibliothek/champions, Builder ohne Team-Code)
-  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
+  const keep = {cheatsheet:csList().map(s=>s[0]), guides:GD_PLAN.map(p=>p.key).filter(gdOpen), tierlist:['items','augments','holds'], bibliothek:['items','traits','augments'], tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','ladder','smeech','illbeats','fast8','heartsteel'], patches:Object.keys(patchBySlug), ranks: rankBy[sub] ? [sub] : [], about:['crazyslayt','humbadobo']}[page] || [];
   const path = SET_TL && page==='tierlist' ? `/tft-set-${TFT_DATA.set}/tierlist` : page==='home' ? '/' : page==='champion' ? champHref(champBySlug[sub].n) : page==='comp' ? compHref(compByKey[sub]) : page==='nextset' ? '/tft-set-' + sub : page==='setnews' ? nwHref(nwBy(sub)) : page==='gameplans' ? (FC_CUR && FC_CUR.p || '/flowcharts') : page==='erklaert' ? '/tft-erklaert' + (sub && ER_BY[sub] && erOpen(sub) ? '/' + ER_SLUG[sub] : '') : seoPath('/' + page + (keep.includes(sub) ? '/' + sub : ''));
   headTag('link[rel="canonical"]', ()=>Object.assign(document.createElement('link'), {rel:'canonical'})).href = location.origin + withLang(path);
   // beide Sprachfassungen für Suchmaschinen verknüpfen
@@ -9768,7 +9933,7 @@ function setMeta(page, sub){
   const chImg = chN && (champImg(chN) || champFallback(chN));
   // Tools mit eigenem Vorschaubild (tools/og-bilder.js, 1200 × 630 PNG) – große Vorschau-Karte bei Google Discover, Discord, X
   const OG_TOOL = Object.fromEntries(Object.entries({augments:['tft-augment-chancen', 'tft-augment-odds'], rolldown:['tft-rolldown-rechner', 'tft-rolldown-calculator'], builder:['tft-team-builder', 'tft-team-builder-en'],
-    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], illbeats:['tft-illbeats-mixer', 'tft-illbeats-mixer-en'], fast8:['tft-fast-8-planer', 'tft-fast-8-planner'], heartsteel:['tft-heartsteel-rechner', 'tft-heartsteel-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
+    dps:['tft-dps-rechner', 'tft-dps-calculator'], drops:['tft-item-drop-chance', 'tft-item-drop-odds'], streak:['tft-streak-rechner', 'tft-streak-calculator'], traitcalc:['tft-trait-rechner', 'tft-trait-calculator'], ladder:['tft-trait-ladder-calculator', 'tft-trait-ladder-calculator-en'], smeech:['tft-smeech-rechner', 'tft-smeech-unlock-calculator'], illbeats:['tft-illbeats-mixer', 'tft-illbeats-mixer-en'], fast8:['tft-fast-8-planer', 'tft-fast-8-planner'], heartsteel:['tft-heartsteel-rechner', 'tft-heartsteel-calculator'], tierlist:['tft-tierlist-maker', 'tft-tierlist-maker-en'], simulator:['tft-kampf-simulator', 'tft-battle-simulator']}).map(([k, [d, e]])=>[k, `assets/og/${L(d, e)}.png`]));
   // Cheatsheets: eigenes Bild je Seite und Sprache (tools/og-bilder.js → assets/og/cs/<adresse>.jpg, englisch en-<adresse>.jpg)
   const csOg = page==='cheatsheet' && (!sub || csList().some(s=>s[0]===sub)) ? csOgImg(sub) : '';
   const nsOg = page==='nextset' ? `assets/og/tft-set-${sub}.jpg` : '';   // tools/og-bilder.js
@@ -9954,7 +10119,7 @@ function route(){
   const pageEl = $('#page-' + pageId); if(pageEl && pageId !== 'tools') toolArtLoad(pageEl);   // Tools: nur das geöffnete Tool (renderTools)
   tnUpdate(isSim ? 'simulator' : page === 'tools' ? sub : '');
   // Seitenbreite: Übersichtsseiten breit wie das Dashboard, Unterseiten (einzelnes Tool, Cheatsheet, Champion, Patch, Rang, Profil, Rechtliches) schmaler
-  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','smeech','illbeats','fast8','heartsteel'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
+  const subOk = {tools:['rolldown','tierlist','simulator','drops','dps','augments','streak','traitcalc','ladder','smeech','illbeats','fast8','heartsteel'], cheatsheet:csList().map(s=>s[0]), patches:Object.keys(patchBySlug), ranks:Object.keys(rankBy), about:['crazyslayt','humbadobo']}[page];
   document.body.dataset.lvl = ['champion','comp','builder','apply','impressum','datenschutz','bedingungen','countdown','setnews'].includes(page) || (subOk && subOk.includes(sub)) ? 'sub' : 'top';
   toolHit(page==='builder' ? 'builder' : page==='tools' && subOk.includes(sub) ? sub : '');
   if(page==='tools' && !sub) tcHits();

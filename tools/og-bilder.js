@@ -294,6 +294,8 @@ function toolPages(){
       en: {file: 'tft-streak-calculator', a: 'TFT Streak ', b: 'Calculator', sub: 'What does a break cost?', chips: ['Interest', 'Streak gold', 'Until 4-2']}},
     {img: 'traitcalc', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-trait-rechner', a: 'TFT Trait-', b: 'Rechner', sub: 'Welche Units passen zusammen?', chips: ['Level', 'Traits', 'Units', 'Embleme']},
       en: {file: 'tft-trait-calculator', a: 'TFT Trait ', b: 'Calculator', sub: 'Which units fit together?', chips: ['Level', 'Traits', 'Units', 'Emblems']}},
+    {img: 'traitcalc', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-trait-ladder-calculator', a: 'TFT Trait Ladder ', b: 'Calculator', sub: 'Das Board mit den meisten Traits', chips: ['Board', 'Embleme', 'Spatula', 'Belohnung']},
+      en: {file: 'tft-trait-ladder-calculator-en', a: 'TFT Trait Ladder ', b: 'Calculator', sub: 'The board with the most traits', chips: ['Board', 'Emblems', 'Spatula', 'Reward']}},
     {img: 'smeech', mascot: '/assets/img/mascot-heimer-wave.webp', de: {file: 'tft-smeech-rechner', a: 'TFT Smeech ', b: 'freischalten', sub: '9 Traits auf Level 9', chips: ['Tierlist-Comps', 'Tausche', 'Embleme']},
       en: {file: 'tft-smeech-unlock-calculator', a: 'TFT Smeech ', b: 'Unlock', sub: '9 traits on level 9', chips: ['Tierlist comps', 'Swaps', 'Emblems']}},
     {img: 'traitcalc', de: {file: 'tft-illbeats-mixer', a: 'TFT Illbeats ', b: 'Mixer', sub: 'Dezibel richtig verteilen', chips: ['Leben', 'AD', 'AP', 'Gold-Chance']},
