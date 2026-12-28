@@ -9167,7 +9167,7 @@ function mfHTML(e){
       <div class="pf-comp mf-comp" id="mf-${e.id}-${k}"><div class="pf-top">${c && c.carry ? `<span class="mf-cu">${pfUnit(c.carry, ((x.items && x.items[c.carry]) || (c.board.find(b=>b.u === c.carry) || {}).i || []).slice(0, 3))}</span>` : ''}<b>${esc(cName(k))}</b>${c ? `<span class="pf-tag">${tierSub(c)}</span>` : ''}</div>
         ${c && c.board && c.board.length ? `<div class="mf-board">${boardHTML(c)}</div>` : ''}
         ${c ? `<a class="mf-tl" href="${withLang(compHref(c))}">${L('Comp in der Tierlist', 'Comp in the tierlist')} ›</a>` : ''}</div>${arr}
-      <div class="pf-card mf-capc">
+      <div class="${(x.cap && x.cap.length) || x.txt || v ? 'pf-card ' : ''}mf-capc">
         ${x.cap && x.cap.length ? `<div class="mf-cap"><b class="mf-capk">Cap</b>${x.cap.map(g=>`<div class="mf-cg">${stars(g.u, g.s)}${g.t ? `<small>${esc(pfL(g.t))}</small>` : ''}</div>`).join('')}</div>` : ''}
         ${x.txt ? `<p>${esc(pfL(x.txt))}</p>` : ''}
         ${v ? `<div class="mf-var"><span>${L('Variante', 'Variant')}: ${vc ? `<a class="art-a" href="${withLang(compHref(vc))}">${esc(vc.name)}</a>` : ''}</span>${pfUnits(v.units, v.items)}<p>${esc(pfL(v.txt))}</p></div>` : ''}
@@ -9189,7 +9189,7 @@ function mfHTML(e){
     <div class="mf-flow">${(()=>{ const TO = 'SABCDX', tierOf = k => (cp(k) || {}).tier || 'X';
       const keys = Object.keys(C).filter(k=>e.flows.some(f=>f.comp === k)).sort((a, b)=>TO.indexOf(tierOf(a)) - TO.indexOf(tierOf(b)));
       return keys.map((k, i)=>{ const t = tierOf(k); return (i && tierOf(keys[i - 1]) === t ? '' : `<div class="mf-tierh" style="--tc:${TIER_COL[t] || '#7b8aa3'}"><b>${t !== 'X' ? t : '–'}</b>${t !== 'X' ? L(`${t}-Tier-Comps`, `${t}-tier comps`) : L('Weitere Comps', 'More comps')}</div>`) + row(k); }).join(''); })()}</div>
-    ${e.tip ? `<div class="pf-card mf-tip"><div class="pf-top"><b>${L('Tipp für AD-Opener', 'Tip for AD openers')}</b></div>${pfUnits(e.tip.units, e.tip.items)}<p>${esc(pfL(e.tip.txt))}</p></div>` : ''}
+    ${e.tip ? `<div class="pf-card mf-tip"><div class="pf-top"><b>${e.tip.name ? esc(pfL(e.tip.name)) : L('Tipp für AD-Opener', 'Tip for AD openers')}</b></div>${pfUnits(e.tip.units, e.tip.items)}<p>${esc(pfL(e.tip.txt))}</p></div>` : ''}
     ${e.avoid && e.avoid.length ? `<h2 class="pf-h">${L('Was ich in TFT meide', 'What I avoid in TFT')}</h2>
     <div class="pf-grid">${e.avoid.map(a=>`<div class="pf-card pf-no"><div class="pf-top"><b>${esc(pfL(a.name))}</b></div>${pfUnits(a.units)}<p>${esc(pfL(a.txt))}</p></div>`).join('')}</div>` : ''}
   </article>`;

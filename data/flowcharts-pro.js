@@ -15,6 +15,50 @@ window.TFT_PROS = [
 // comps: slug = Comp aus unserer Tierlist (Tier und Link kommen von dort), units = Kern, cap = [{u: [...], s: Sterne, t: Text}], var = Variante.
 window.TFT_MATCH_FC = [
   {
+    id: 'crazyslayt-patch-19-2b', set: 19, patch: '19.2b', date: '2026-12-28',
+    sum: {
+      de: ['In Patch 19.2b spiele ich nur Jax, Qiyana, Kayle, Vayne oder Draven – dazu Aurora Alistar aus Promised Protection. Alle anderen Comps versuche ich zu meiden.',
+        'Mein Early Game: 2-Sterne-Gnar plus Olaf oder 2-Sterne-Ziggs, aus dem Spot dann Vayne oder Kayle. Oder ich stelle Kennen auf 1-4 allein aufs Board, mache 10 Gold und spiele Lose-Streak.',
+        'Kann ich auf 2-1 ein Artefakt nehmen, nehme ich es immer – Artefakte sind gerade OP. Danach suche ich die Comp, in der das Artefakt am stärksten ist.',
+        'In Prismatic Party (alle Augments prismatisch) und Scuttle Puddle meide ich Vayne und spiele eher Kayle, Draven oder Jax.'],
+      en: ['In patch 19.2b I only play Jax, Qiyana, Kayle, Vayne or Draven – plus Aurora Alistar from Promised Protection. I try to avoid every other comp.',
+        'My early game: 2-star Gnar plus Olaf or 2-star Ziggs, then Vayne or Kayle from that spot. Or I put Kennen alone on the board at 1-4, make 10 gold and play a lose streak.',
+        'If I can take an artifact at 2-1, I always take it – artifacts are OP right now. Then I look for the comp where that artifact is strongest.',
+        'In Prismatic Party (all augments prismatic) and Scuttle Puddle I avoid Vayne and rather play Kayle, Draven or Jax.']
+    },
+    holds: {de: 'Das ist eine Value-Tierlist, keine Power-Tierlist: Sie zeigt, was dir ein Hold für das ganze Match bringt – nicht, wer die meisten Runden gewinnt. S- und A-Units halte ich fast immer, C- und D-Units fast nie.',
+      en: 'This is a value tierlist, not a power tierlist: it shows what a hold gives you for the whole match – not who wins the most rounds. I almost always hold S and A units and almost never C and D units.'},
+    flows: [
+      {name: {de: '2-Sterne-Gnar + Olaf', en: '2-star Gnar + Olaf'}, units: ['Gnar', 'Olaf'], txt: {de: 'Ich spiele um 2-Sterne-Gnar plus Olaf. Aus dem Spot gehe ich gern in Vayne oder Kayle.', en: 'I play around 2-star Gnar plus Olaf. From that spot I like to go Vayne or Kayle.'}, comp: 'vayne', also: ['kayle']},
+      {name: {de: 'Keine Graves-Items', en: 'No Graves items'}, units: ['Vayne'], its: ["Guinsoo's Rageblade", "Kraken's Fury", 'Last Whisper'], txt: {de: 'Habe ich Wutklinge, Kraken oder Letzter Atemzug statt Graves-Items, spiele ich kein Graves, sondern 4 Juggernaut und 4 Trickshot.', en: 'If I have Rageblade, Kraken or Last Whisper instead of Graves items, I do not play Graves but 4 Juggernaut and 4 Trickshot.'}, comp: 'vayne'},
+      {name: {de: '2-Sterne-Ziggs', en: '2-star Ziggs'}, units: ['Ziggs'], txt: {de: 'Mit 2-Sterne-Ziggs gehe ich aus dem Spot genauso gern in Kayle oder Vayne.', en: 'With a 2-star Ziggs I like to go Kayle or Vayne from that spot just the same.'}, comp: 'kayle', also: ['vayne']},
+      {name: {de: 'Lose-Streak mit Kennen', en: 'Lose streak with Kennen'}, units: ['Kennen'], txt: {de: 'Kennen auf 1-4 allein aufs Board stellen, die Creep-Runde mit Kennen allein machen, 10 Gold machen und Lose-Streak spielen – je nach Komponenten in Jax, Kayle oder Vayne.', en: 'Put Kennen alone on the board at 1-4, play the creep round with Kennen alone, make 10 gold and play a lose streak – into Jax, Kayle or Vayne depending on your components.'}, comp: 'jax', also: ['kayle', 'vayne']},
+      {name: {de: 'Artefakt für Graves', en: 'Artifact for Graves'}, units: ['Graves'], its: ['Titanic Hydra'], txt: {de: 'Ein Artefakt für Graves wie Titanische Hydra geht gut in Graves Vayne.', en: 'An artifact for Graves like Titanic Hydra goes well into Graves Vayne.'}, comp: 'vaynegraves'},
+      {name: {de: "Gambler's Blade auf Kai'Sa", en: "Gambler's Blade on Kai'Sa"}, units: ["Kai'Sa"], its: ["Gambler's Blade", 'Titanic Hydra'], txt: {de: "Gambler's Blade auf Kai'Sa ist sehr stark. Aus Gambler's Blade oder Titanischer Hydra spiele ich gern Kai'Sa Draven.", en: "Gambler's Blade on Kai'Sa is very strong. From Gambler's Blade or Titanic Hydra I like to play Kai'Sa Draven."}, comp: 'draven'},
+      {name: {de: 'Qiyana-Drop', en: 'Qiyana drop'}, units: ['Qiyana'], its: ['Hand Of Justice'], txt: {de: 'Aus einem Qiyana-Drop spiele ich eventuell Qiyana – aber nur, wenn ich alles Wichtige dafür habe: Crit und True Damage online oder zwei Qiyanas mit einer Hand der Gerechtigkeit.', en: 'From a Qiyana drop I might play Qiyana – but only if I have everything important for it: crit and True Damage online, or two Qiyanas with a Hand of Justice.'}, comp: 'qiyana'},
+      {name: 'Promised Protection', units: ['Aurora', 'Alistar'], its: ["Protector's Vow", "Protector's Vow"], txt: {de: 'Aus Promised Protection, dem Vow-Augment, spiele ich Aurora Alistar. Kann ich zwei Protector’s Vow slammen, force ich die Comp wahrscheinlich.', en: 'From Promised Protection, the Vow augment, I play Aurora Alistar. If I can slam two Protector\'s Vows, I will probably force the comp.'}, comp: 'aurora'}
+    ],
+    tip: {name: {de: 'Artefakt auf 2-1', en: 'Artifact at 2-1'}, units: ['Kayle', 'Jax', 'Qiyana', 'Graves'], txt: {de: 'Habe ich auf Stage 2-1 die Chance auf ein Artefakt, nehme ich es immer – Artefakte sind gerade OP. Danach suche ich mir einen Out: die Unit, auf der das Artefakt stark ist – Kayle, Jax, Qiyana, das Lightshield Crest oder ein Item für Graves.', en: 'If I get the chance at an artifact on stage 2-1, I always take it – artifacts are OP right now. Then I look for an out: the unit the artifact is strong on – Kayle, Jax, Qiyana, the Lightshield Crest or an item for Graves.'}},
+    avoid: [
+      {name: {de: 'Vayne in Prismatic Party und Scuttle Puddle', en: 'Vayne in Prismatic Party and Scuttle Puddle'}, units: ['Vayne'], txt: {de: 'In diesen Lobbys meide ich Vayne und spiele eher Kayle, Draven oder Jax.', en: 'In these lobbies I avoid Vayne and rather play Kayle, Draven or Jax.'}},
+      {name: {de: 'Alle anderen Comps', en: 'Every other comp'}, units: [], txt: {de: 'Außer Jax, Qiyana, Kayle, Vayne, Draven und Aurora Alistar versuche ich in Patch 19.2b alle Comps zu meiden.', en: 'Apart from Jax, Qiyana, Kayle, Vayne, Draven and Aurora Alistar I try to avoid every comp in patch 19.2b.'}}
+    ],
+    comps: {
+      jax: {slug: 'set-19-jaxdd'},
+      qiyana: {slug: 'tftf-mx933hae',
+        txt: {de: 'Nur mit allem Wichtigen: Crit und True Damage online oder zwei Qiyanas mit einer Hand der Gerechtigkeit.', en: 'Only with everything important: crit and True Damage online, or two Qiyanas with a Hand of Justice.'}},
+      kayle: {slug: 'tftf-mxg6q7rf'},
+      vayne: {slug: 'set-19-ad-juggs-vayne',
+        txt: {de: '4 Juggernaut und 4 Trickshot, wenn ich keine Graves-Items habe. Pyke versuche ich trotzdem für das Late Game freizuschalten.', en: '4 Juggernaut and 4 Trickshot when I have no Graves items. I still try to unlock Pyke for the late game.'},
+        cap: [{u: ['Vi', 'Pyke', 'Twisted Fate'], t: {de: 'Aus dem Board auf Level 9 gehen und auscappen', en: 'Go level 9 from this board and cap out'}}]},
+      vaynegraves: {slug: 'tftf-mx9infwj',
+        txt: {de: 'Wenn ich bei Vayne von Artefakten spreche, meine ich meistens diese Comp mit Graves.', en: 'When I talk about artifacts in Vayne, I mostly mean this comp with Graves.'}},
+      draven: {slug: 'set-19-draven-kai-sa'},
+      aurora: {slug: 'set-19-backstage-access',
+        txt: {de: 'Entweder ich spiele Lose-Streak – dann darf aber kein Jax-Spieler in der Lobby sein – oder ich habe schon früh etwas Win-Streak, zum Beispiel mit Promised Protection.', en: 'Either I play a lose streak – but then there must be no Jax player in the lobby – or I already have a bit of a win streak early, for example with Promised Protection.'}}
+    }
+  },
+  {
     id: 'crazyslayt-patch-19-1c', set: 19, patch: '19.1c', date: '2026-12-13',
     sum: {
       de: ['S- und A-Holds halte ich fast immer, C- und D-Holds fast nie. Die Hold-Tierlist ist eine Value-Tierlist, keine Power-Tierlist.',
