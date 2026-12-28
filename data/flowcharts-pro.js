@@ -17,7 +17,7 @@ window.TFT_MATCH_FC = [
   {
     id: 'crazyslayt-patch-19-2b', set: 19, patch: '19.2b', date: '2026-12-28',
     // Kernpunkte oben (keys) statt Stichpunkt-Liste; flat = Reihen in Datenreihenfolge ohne Tier-Vermerk; list = Opener mit mehreren Ziel-Comps
-    flat: true,
+    flat: true, noHolds: true,
     sum: {
       de: ['In Patch 19.2b spiele ich nur Jax, Kayle, Vayne, Qiyana oder Draven – dazu Aurora Alistar aus Promised Protection. Jede andere Comp meide ich.',
         'Mein Stage-1-Plan: Kennen auf 1-4 allein aufs Board, 10 Gold machen und Lose-Streak spielen – außer ich habe 2-Sterne-Gnar oder Olaf, 2-Sterne-Ziggs oder einen Jax- oder Qiyana-Drop.',
@@ -676,7 +676,7 @@ window.TFT_ARTIFACT_FC = [
       {it: 'Titanic Hydra', u: ["Kai'Sa", 'Graves'], list: ['set-19-draven-kai-sa', 'tftf-mx9infwj'], txt: {de: "Gut auf Kai'Sa oder Graves.", en: "Good on Kai'Sa or Graves."}},
       {it: 'Hellfire Hatchet', u: ['Graves'], list: ['tftf-mx9infwj'], txt: {de: 'Gehört auf Graves.', en: 'Goes on Graves.'}},
       {it: 'Silvermere Dawn', u: ['Senna', 'Draven', 'Graves'], list: [{s: 'set-19-senna-steel', top: {de: 'Sehr stark', en: 'Very strong'}}, {s: 'set-19-draven-kai-sa', top: {de: 'Auf Draven', en: 'On Draven'}}, {s: 'tftf-mx9infwj', top: {de: 'Okay auf Graves', en: 'Okay on Graves'}}], txt: {de: 'Sehr stark in Senna-Reroll. Sonst auf Draven in Draven Kai’Sa, auf Graves ist es okay.', en: 'Very strong in Senna reroll. Otherwise on Draven in Draven Kai\'Sa – on Graves it is okay.'}},
-      {it: 'Gold Collector', list: ['set-19-jazz-jinx', 'set-19-ad-juggs-vayne', 'tftf-mx9infwj'], txt: {de: 'Nur mit direktem IE-Slam – dann geht es in Jinx oder Vayne.', en: 'Only with a direct IE slam – then it goes into Jinx or Vayne.'}},
+      {it: 'Gold Collector', list: ['tftf-mx933hae', 'set-19-jazz-jinx', 'set-19-ad-juggs-vayne', 'tftf-mx9infwj'], txt: {de: 'Qiyana mag Gold Collector. Mit direktem IE-Slam geht es außerdem in Jinx oder Vayne.', en: 'Qiyana likes Gold Collector. With a direct IE slam it also goes into Jinx or Vayne.'}},
       {it: 'Horizon Focus', list: ['set-19-backstage-access'], txt: {de: 'Damit spiele ich die Aurora-Comp.', en: 'With this I play the Aurora comp.'}}
     ]
   }

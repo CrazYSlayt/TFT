@@ -9164,27 +9164,22 @@ function renderFlowcharts(sub, p2, p3){
   body.innerHTML = fc.empty ? `<p class="gpf-note fc-empty">${esc(fc.empty)}</p>` : '';
   if(fc.key === 'items'){ renderGpFlows(); const h = location.hash && document.getElementById(location.hash.slice(1)); if(h) setTimeout(()=>h.scrollIntoView({behavior:'smooth', block:'start'}), 150); }
 }
-// Comp-Kopf in Listen-Reihen (Match- und Artifact-Flowchart): Carry mit Items, Name als Link zur Tierlist, Tier · Stil, optional Marke (true = „Lieber“ oder eigener Text)
-const fcCompHead = (c, top) => `<div class="pf-comp mf-li${top ? ' top' : ''}"><span class="mf-cu">${pfUnit(c.carry, ((c.board.find(b=>b.u === c.carry) || {}).i || []).slice(0, 3))}</span>
-  <span class="mf-lt"><a class="mf-cn" href="${withLang(compHref(c))}">${esc(c.name)}</a><small>${c.tier !== 'X' ? c.tier + '-Tier · ' : ''}${esc(c.style || '')}</small></span>${top ? `<span class="mf-pref">${esc(top === true ? L('Lieber', 'Preferred') : pfL(top))}</span>` : ''}</div>`;
-// Verzweigung: senkrechte Linie, von der ein Pfeil auf jede Comp zeigt. items = [[comp, marke], …]
-const fcBranch = items => `<div class="mf-br">${items.filter(x=>x[0]).map(([c, top])=>`<div class="mf-bi">${fcCompHead(c, top)}</div>`).join('')}</div>`;
-// Artifact Flowchart (/flowcharts/tft-artifact-flowchart, Daten TFT_ARTIFACT_FC, ART_FC oben bei MATCH_FC): je Artefakt eine Reihe → Comps → kurze Erklärung
+// Kompakte Reihe (Match- und Artifact-Flowchart): links der Opener (Name, Champions, Items), daneben je Comp ein Pfeil + Comp-Chip (Link zur Tierlist),
+// darunter eine kurze Beschreibung. comps = [[comp, marke], …], marke true = „Lieber“ oder eigener Text
+const fcArr = '<svg class="mf-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg>';
+const fcChip = (c, top) => `<a class="mf-c2${top ? ' top' : ''}" href="${withLang(compHref(c))}"><img src="${champImg(c.carry)}" alt="" data-ttc="${esc(c.carry)}" width="36" height="36" loading="lazy"><span><b>${esc(c.name)}</b><small>${c.tier !== 'X' ? c.tier + '-Tier · ' : ''}${esc(c.style || '')}</small></span>${top ? `<em>${esc(top === true ? L('Lieber', 'Preferred') : pfL(top))}</em>` : ''}</a>`;
+const fcRow2 = (head, comps, desc) => { comps = comps.filter(x=>x[0]); return `<div class="mf-r2"><div class="mf-r2-top"><div class="mf-r2-op">${head}</div><div class="mf-r2-cs${comps.length > 3 ? ' many' : ''}">${comps.map(([c, top])=>`<span class="mf-r2-c">${fcArr}${fcChip(c, top)}</span>`).join('')}</div></div>${desc ? `<div class="mf-r2-d">${desc}</div>` : ''}</div>`; };// Artifact Flowchart (/flowcharts/tft-artifact-flowchart, Daten TFT_ARTIFACT_FC, ART_FC oben bei MATCH_FC): je Artefakt eine Reihe → Comps → kurze Erklärung
 const afItName = it => EN ? it.en : it.de || it.en;
 function afHTML(e){
-  const arr = `<div class="mf-ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>`;
   const row = r => { const it = findItem(r.it); if(!it) return '';
-    return `<div class="mf-r mf-lr af-r"><div class="pf-op mf-op af-op"><div class="pf-top"><img class="af-ic" src="${it.img}" alt="" data-tti="${esc(it.id)}" width="48" height="48" loading="lazy"><span class="af-n"><b>${esc(afItName(it))}</b>${!EN && it.de && it.de !== it.en ? `<small>${esc(it.en)}</small>` : ''}</span><span class="mf-k">${L('Artefakt', 'Artifact')}</span></div>
-      ${(r.u || []).length ? `<div class="af-on"><span>${L('Auf', 'On')}</span>${pfUnits(r.u)}</div>` : ''}</div>
-      ${fcBranch(r.list.map(x=>[compBySlug[x.s || x], x.top]))}${arr}
-      <div class="pf-card mf-capc"><p>${esc(pfL(r.txt))}</p></div></div>`; };
+    return fcRow2(`<img class="af-ic" src="${it.img}" alt="" data-tti="${esc(it.id)}" width="40" height="40" loading="lazy"><span class="af-n"><b>${esc(afItName(it))}</b>${!EN && it.de && it.de !== it.en ? `<small>${esc(it.en)}</small>` : ''}</span>${(r.u || []).length ? `<span class="af-on"><span>${L('auf', 'on')}</span>${pfUnits(r.u)}</span>` : ''}`,
+      r.list.map(x=>[compBySlug[x.s || x], x.top]), r.txt ? `<p>${esc(pfL(r.txt))}</p>` : ''); };
   return `<article class="pf mf af" id="pf-${esc(e.id)}">
     <div class="pf-head mf-head"><div class="pf-info">
       <div class="pf-meta"><span>Patch ${esc(e.patch)} · ${esc(nwDay(e.date))}</span></div>
       <a class="pf-who" href="${withLang('/flowcharts/tft-match-flowchart')}"><span class="pp-pic sm"><img src="assets/img/coach/selbstbewusst.webp" alt="CrazYSlayt" loading="lazy"></span><span><b>CrazYSlayt</b><small>${L('mein Patchplan', 'my patch plan')} ›</small></span></a>
       <p class="mf-unless">${esc(pfL(e.txt))}</p></div></div>
     <h2 class="pf-h">${L(`TFT Artefakte in Patch ${esc(e.patch)}: welche Comp?`, `TFT artifacts in patch ${esc(e.patch)}: which comp?`)}</h2>
-    <div class="mf-heads" aria-hidden="true"><span>${L('Artefakt', 'Artifact')}</span><i></i><span>Comp</span><i></i><span>${L('Warum', 'Why')}</span></div>
     <div class="mf-flow">${e.rows.map(row).join('')}</div>
   </article>`;
 }
@@ -9216,10 +9211,9 @@ function mfHTML(e){
   // Kernpunkte oben (e.keys): Symbole links, Text, rechts Augments, darunter Comps aus der Tierlist
   const keyCard = x => `<div class="mf-key"><div class="mf-key-ic">${(x.u || []).length ? pfUnits(x.u) : ''}${its(x.its)}</div><div class="mf-key-tx"><p>${esc(pfL(x.t))}</p>${(x.go || []).length ? `<div class="mf-also">${x.go.map(chipTL).join('')}</div>` : ''}</div>${(x.aug || []).length ? `<div class="mf-key-aug"><span>Augment</span>${x.aug.map(augIc).join('')}</div>` : ''}</div>`;
   // Opener mit mehreren Zielen (f.list): nur die Comp-Köpfe untereinander, jeweils klickbar
-  // Listen-Eintrag: 'key' oder {k, top:true} (= bevorzugte Comp, Marke „Lieber“); Cap kommt aus f.cap. Pfeil vom Opener zu jeder Comp (fcBranch)
-  const listRow = f => `<div class="mf-r mf-lr"><div class="mf-ops">${opCard(f)}</div>
-      ${fcBranch(f.list.map(x=>[cp(x.k || x), x.top]))}${arr}
-      <div class="${f.note || (f.cap && f.cap.length) ? 'pf-card ' : ''}mf-capc">${f.cap && f.cap.length ? `<div class="mf-cap"><b class="mf-capk">Cap</b>${f.cap.map(g=>`<div class="mf-cg">${stars(g.u, g.s)}${g.t ? `<small>${esc(pfL(g.t))}</small>` : ''}</div>`).join('')}</div>` : ''}${f.note ? `<p>${esc(pfL(f.note))}</p>` : ''}</div></div>`;
+  // Listen-Eintrag: 'key' oder {k, top:true} (= bevorzugte Comp, Marke „Lieber“); Cap kommt aus f.cap. Je Comp ein Pfeil (fcRow2)
+  const listRow = f => fcRow2(`<b class="mf-r2-n">${esc(pfL(f.name))}</b>${pfUnits(f.units)}${its(f.its)}`, f.list.map(x=>[cp(x.k || x), x.top]),
+    `<p>${esc(pfL(f.txt))}${f.note ? ' ' + esc(pfL(f.note)) : ''}</p>${f.cap && f.cap.length ? `<div class="mf-r2-cap"><b class="mf-capk">Cap</b>${f.cap.map(g=>`${stars(g.u, g.s)}${g.t ? `<small>${esc(pfL(g.t))}</small>` : ''}`).join('')}</div>` : ''}`);
   const row = k => { const x = C[k] || {}, c = cp(k), v = x.var, vc = v && compBySlug[v.slug];
     return `<div class="mf-r">
       <div class="mf-ops">${e.flows.filter(f=>f.comp === k).map(opCard).join('')}</div>${arr}
@@ -9241,11 +9235,11 @@ function mfHTML(e){
       </div>
     </div>
     ${e.keys ? `<div class="mf-keys">${e.keys.map(keyCard).join('')}</div>` : ''}
-    ${T.some(t=>hold(t).length) ? `<h2 class="pf-h">${L(`Meine TFT Holds für Patch ${esc(e.patch)}`, `My TFT holds for patch ${esc(e.patch)}`)}</h2>
+    ${!e.noHolds && T.some(t=>hold(t).length) ? `<h2 class="pf-h">${L(`Meine TFT Holds für Patch ${esc(e.patch)}`, `My TFT holds for patch ${esc(e.patch)}`)}</h2>
     <p class="pf-tlp mf-note">${esc(pfL(e.holds))} <a class="art-a" href="${withLang('/tierlist/holds')}">${L('Zur Holds-Tierlist', 'Open the holds tierlist')}</a></p>
     <div class="pf-tl mf-holds">${T.filter(t=>hold(t).length).map(t=>`<div class="pf-tlr${'CD'.includes(t) ? ' mf-off' : ''}" style="--tc:${TIER_COL[t]}"><b>${t}</b>${pfUnits(hold(t))}<span class="mf-hk">${'SA'.includes(t) ? L('fast immer halten', 'almost always hold') : 'CD'.includes(t) ? L('fast nie halten', 'almost never hold') : L('je nach Lage', 'depends')}</span></div>`).join('')}</div>` : ''}
     <h2 class="pf-h">${L('Mein TFT Flowchart: Opener, Comp und Cap', 'My TFT flowchart: opener, comp and cap')}</h2>
-    <div class="mf-heads" aria-hidden="true"><span>Opener</span><i></i><span>Comp</span><i></i><span>${L('Cap und Anmerkungen', 'Cap and notes')}</span></div>
+    ${e.flat ? '' : `<div class="mf-heads" aria-hidden="true"><span>Opener</span><i></i><span>Comp</span><i></i><span>${L('Cap und Anmerkungen', 'Cap and notes')}</span></div>`}
     <div class="mf-flow">${(()=>{ const TO = 'SABCDX', tierOf = k => (cp(k) || {}).tier || 'X';
       const keys = Object.keys(C).filter(k=>e.flows.some(f=>f.comp === k));
       // flat: Reihen in der Reihenfolge der Daten, ohne Tier-Vermerk; zuerst die Listen-Opener, dann „Es sei denn …“
