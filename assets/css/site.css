@@ -1760,6 +1760,24 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mf-board .hex-items{bottom:1px}
 .mf-board .hex-items img{width:12px;height:12px;border-radius:2px;border-width:.5px}
 .mf-board .hex-stars{top:-3px;font-size:.55rem}
+.mf-cn{font-weight:700;font-size:1.02rem;margin-right:auto;color:#fff;text-decoration:none}
+.mf-cn::after{content:' ›';color:var(--accent,#3ee0d0)}
+.mf-cn:hover{color:var(--accent,#3ee0d0);text-decoration:underline}
+/* Listen-Opener (z. B. Lose-Streak): nur Comp-Köpfe untereinander */
+.mf-list{display:flex;flex-direction:column;gap:8px;align-self:start}
+.mf-li{padding:8px 12px}.mf-li .mf-cu{margin-bottom:0}
+.mf-unless{margin:6px 0 0;padding:10px 14px;border-left:3px solid var(--accent,#3ee0d0);border-radius:0 12px 12px 0;background:rgba(46,230,214,.07);font-size:1rem;font-weight:700;color:#fff}
+/* Kernpunkte oben: Symbole + Text + Augments rechts */
+.mf-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+.mf-key{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1px solid rgba(46,230,214,.35);background:linear-gradient(135deg,rgba(46,230,214,.10),rgba(4,16,26,.55));box-shadow:0 0 18px rgba(46,230,214,.08)}
+.mf-key-ic{flex:none;display:flex;flex-direction:column;gap:6px;max-width:42%}
+.mf-key-ic .pf-us{flex-wrap:wrap}
+.mf-key-ic .mf-its{margin-top:0}
+.mf-key-tx{flex:1;min-width:0}.mf-key-tx>p{margin:0;font-size:1rem;line-height:1.5;color:#fff}
+.mf-key-tx .mf-also{margin-top:10px}.mf-key-tx .pf-chip{padding:5px 10px}
+.mf-key-aug{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding-left:12px;border-left:1px solid rgba(46,230,214,.25)}
+.mf-key-aug>span{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+@media (max-width:900px){ .mf-keys{grid-template-columns:minmax(0,1fr)} .mf-key{flex-wrap:wrap} .mf-key-ic{max-width:none} }
 .mf-capc .mf-cap{margin-top:0;padding-top:0;border-top:0}
 .mf-capc>p{margin-top:12px}
 .mf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
