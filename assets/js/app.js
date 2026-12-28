@@ -4853,7 +4853,9 @@ function trSearch(o){
   while(!res.length && !stop && goal > 1 && !o.fixed) run(--goal);   // fixed: Ziel nicht senken (Smeech-Rechner, Emblem-Varianten)
   return {list:res.slice(0, K), goal, stop, full:res.length >= K, n, time:Date.now() - t0};
 }
-const TRC_T = TFT_DATA.traits.filter(t=>!(t.bp.length === 1 && +t.bp[0] === 1)), TRC_I = Object.fromEntries(TRC_T.map((t, i)=>[t.n, i])), TRC_BP = TRC_T.map(t=>+t.bp[0]);
+// Collab zählt nie als Trait (Units wechseln ständig – Wunsch CrazYSlayt)
+const TRC_NO = new Set(['Collab']);
+const TRC_T = TFT_DATA.traits.filter(t=>!(t.bp.length === 1 && +t.bp[0] === 1) && !TRC_NO.has(t.n)), TRC_I = Object.fromEntries(TRC_T.map((t, i)=>[t.n, i])), TRC_BP = TRC_T.map(t=>STAR_TRAITS.has(t.n) ? Math.max(STAR_TRAIT_MIN, Math.ceil(+t.bp[0] / 2)) : +t.bp[0]);   // Sterne-Traits (K/DA): immer mit 2-Sterne-Units rechnen (Wunsch CrazYSlayt)
 const TRC_CH = champions.filter(c=>c.c <= 5), TRC_LV = [6, 7, 8, 9, 10], TRC_SHOW = 12;
 const TRC_EMB = ITEMS.filter(it=>emblemTrait(it) && TRC_I[emblemTrait(it)] !== undefined);
 const TRC_DEF = () => ({lv:9, n:9, cost:[1, 2, 3, 4, 5], unl:true, sort:'cheap', mark:{}, emb:{}, mode:'own', on:false});
@@ -4953,7 +4955,7 @@ function trcBuilder(us, emb = trc.emb, s = 1){
 function trcTraits(us, emb = trc.emb, BP = TRC_BP){
   const cnt = {}; us.forEach(n=>champBy[n].t.forEach(t=>{ cnt[t] = (cnt[t] || 0) + unitTraitAdd(n, t); })); Object.entries(emb).forEach(([t, k])=>{ cnt[t] = (cnt[t] || 0) + k; });
   // Sterne-Traits (K/DA): mit eigenen Stufen (BP) zählen Units als 2 Sterne
-  return Object.entries(cnt).filter(([n, k])=>TRC_I[n] !== undefined && k >= BP[TRC_I[n]]).map(([n, k])=>{ const t = traitBy[n], bp = t.bp.map(Number), ks = BP !== TRC_BP && STAR_TRAITS.has(n) ? k * 2 : k, lvl = Math.max(1, bp.filter(x=>x <= ks).length), st = t.bs ? t.bs[lvl - 1] : 0;
+  return Object.entries(cnt).filter(([n, k])=>TRC_I[n] !== undefined && k >= BP[TRC_I[n]]).map(([n, k])=>{ const t = traitBy[n], bp = t.bp.map(Number), ks = STAR_TRAITS.has(n) ? k * 2 : k, lvl = Math.max(1, bp.filter(x=>x <= ks).length), st = t.bs ? t.bs[lvl - 1] : 0;
     return {n, k, lvl, uniq:false, cls:(st && st !== 4 && TRAIT_STYLE[st]) || (lvl === bp.length && lvl > 1 ? 3 : lvl > 1 ? 2 : 1)}; }).sort((a, b)=>b.cls - a.cls || b.k - a.k || a.n.localeCompare(b.n));
 }
 const trcU = (n, sm)=>`<span class="trc-u c${costOf(n)}${trc.mark[n] === 'own' || trc.mark[n] === 'must' ? ' own' : ''}${sm ? ' sm' : ''}" data-ttc="${esc(n)}"><i style="background-image:${champBg(n)}"></i>${trcUnl(n) ? '<u class="ch-lock"></u>' : ''}${sm ? '' : `<small>${esc(n)}</small>`}</span>`;
@@ -4986,7 +4988,7 @@ function trcShow(){
     ${unlock ? `<p class="trc-goal">${trcU(goal.champ, true)}<span>${L(`Jedes dieser Boards schaltet <b>${esc(goal.champ)}</b> frei.`, `Each of these boards unlocks <b>${esc(goal.champ)}</b>.`)}</span></p>` : ''}
     <div class="trc-cards">${g.slice(0, trcMore).map(b=>trcCard(b.us, {miss:hasOwn ? b.miss : undefined, sim:b.sim})).join('')}</div>
     ${g.length > trcMore ? `<button type="button" class="trc-more" id="trcMore">${L('Mehr Boards zeigen', 'Show more boards')}</button>` : ''}
-    <p class="sk-note">${r.full || r.stop ? L('Gezeigt werden die besten Treffer nach deiner Sortierung – es gibt noch mehr.', 'These are the best hits for your sorting – there are more.') : L(`Das sind alle ${r.list.length} Boards.`, `These are all ${r.list.length} boards.`)} ${L('Einzigartige Traits zählen nicht. Gold = 1-Sterne-Units.', 'Unique traits don’t count. Gold = 1-star units.')}${(T.stars || []).map(n=>' ' + L(`${n} zählt Sterne statt Units – gerechnet wird mit 1-Stern-Units.`, `${n} counts stars instead of units – calculated with 1-star units.`)).join('')}${TRC_I.Collab !== undefined ? ' ' + L('Collab zählt mit der Standardgruppe – in deiner Partie können es andere Champions sein.', 'Collab uses the default group – your game may have other champions.') : ''}</p>`;
+    <p class="sk-note">${r.full || r.stop ? L('Gezeigt werden die besten Treffer nach deiner Sortierung – es gibt noch mehr.', 'These are the best hits for your sorting – there are more.') : L(`Das sind alle ${r.list.length} Boards.`, `These are all ${r.list.length} boards.`)} ${L('Einzigartige Traits zählen nicht, K/DA rechnet mit 2-Sterne-Units. Gold = 1-Sterne-Units.', 'Unique traits don’t count, K/DA assumes 2-star units. Gold = 1-star units.')}${(T.stars || []).map(n=>' ' + L(`${n} zählt Sterne statt Units – gerechnet wird mit 1-Stern-Units.`, `${n} counts stars instead of units – calculated with 1-star units.`)).join('')}${TRC_I.Collab !== undefined ? ' ' + L('Collab zählt mit der Standardgruppe – in deiner Partie können es andere Champions sein.', 'Collab uses the default group – your game may have other champions.') : ''}</p>`;
 }
 // Artikel unter dem Rechner (für Suchmaschinen schon im HTML, siehe data-pre)
 function trcArticle(){
@@ -5063,7 +5065,7 @@ function tlaPlan(o){
 }
 const TLA_CRAFT = {spat:'DA_Component_Spatula', pan:'DA_Component_FryingPan'}, TLA_SHOW = 12;
 // K/DA zählt Sterne: ab Level 7 stehen meist 2-Sterne-Units, also reichen 2 Units (wie traitladder.com)
-const TLA_BP = TRC_T.map((t, i)=>STAR_TRAITS.has(t.n) ? Math.max(STAR_TRAIT_MIN, Math.ceil(+t.bp[0] / 2)) : TRC_BP[i]), tlaTraits = (us, emb) => trcTraits(us, emb, TLA_BP);
+const TLA_BP = TRC_BP, tlaTraits = (us, emb) => trcTraits(us, emb, TLA_BP);
 const tlaCraftEmb = k => TLA_CRAFT[k] ? TRC_EMB.filter(it=>(it.comp || []).includes(TLA_CRAFT[k])) : [];
 const TLA_DEF = () => ({lv:9, cost:[1, 2, 3, 4, 5], unl:true, mark:{}, emb:{}, craft:'', view:'plan', mode:'must', on:false});
 const tla = TLA_DEF(), TLA_KEY = 'tftfreaks_ladder_' + TFT_DATA.set;
