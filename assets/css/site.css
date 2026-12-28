@@ -1765,7 +1765,27 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 .mf-cn:hover{color:var(--accent,#3ee0d0);text-decoration:underline}
 /* Listen-Opener (z. B. Lose-Streak): nur Comp-Köpfe untereinander */
 .mf-list{display:flex;flex-direction:column;gap:8px;align-self:start}
-.mf-li{padding:8px 12px}.mf-li .mf-cu{margin-bottom:0}
+.mf-li{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:62px;box-sizing:border-box}.mf-li .mf-cu{margin-bottom:0}
+.mf-lt{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:auto}
+.mf-lt small{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-li .mf-cn{margin-right:0}
+/* Verzweigung: vom Opener eine Linie, von ihr ein Pfeil auf jede Comp */
+.mf-lr>.mf-br{grid-column:2/4}
+.mf-lr>.mf-ar{align-self:start;height:62px}
+.mf-br{position:relative;display:flex;flex-direction:column;gap:8px;padding-left:36px;align-self:start}
+.mf-br::before{content:'';position:absolute;left:10px;top:31px;bottom:31px;width:2px;border-radius:2px;background:var(--accent,#3ee0d0);opacity:.75}
+.mf-br::after{content:'';position:absolute;left:-8px;top:31px;width:20px;height:2px;background:var(--accent,#3ee0d0);opacity:.75}
+.mf-bi{position:relative}
+.mf-bi::before{content:'';position:absolute;left:-26px;top:50%;width:20px;height:2px;margin-top:-1px;background:var(--accent,#3ee0d0);opacity:.75}
+.mf-bi::after{content:'';position:absolute;left:-9px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:7px solid var(--accent,#3ee0d0);border-right:0}
+/* Artifact Flowchart */
+.af-ic{width:48px;height:48px;border-radius:10px;border:1px solid rgba(242,193,78,.5)}
+.af-n{display:flex;flex-direction:column;margin-right:auto}.af-n b{font-size:1.05rem}.af-n small{font-size:.8rem;color:var(--muted)}
+.af-on{display:flex;align-items:center;gap:8px;margin-top:10px}.af-on>span{font-size:.85rem;color:var(--muted)}
+.af-pv .fc-pu{display:flex;align-items:center;gap:6px;justify-content:flex-start}
+.af-pvh{margin:14px 0 6px;font-weight:700}.af-pvh a{color:var(--accent,#3ee0d0);text-decoration:none}.af-pvh a:hover{text-decoration:underline}
+.mf-li.top{border-color:rgba(46,230,214,.55);box-shadow:0 0 14px rgba(46,230,214,.12)}
+.mf-pref{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(46,230,214,.16);color:#7ff7ec}
 .mf-unless{margin:6px 0 0;padding:10px 14px;border-left:3px solid var(--accent,#3ee0d0);border-radius:0 12px 12px 0;background:rgba(46,230,214,.07);font-size:1rem;font-weight:700;color:#fff}
 /* Kernpunkte oben: Symbole + Text + Augments rechts */
 .mf-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 6px}
@@ -1813,6 +1833,8 @@ a.tc:hover .fc-art-match img{transform:scale(1.05)}
 @media (max-width:1180px){
   .mf-heads{display:none}
   .mf-r{grid-template-columns:minmax(0,1fr)}
+  .mf-lr>.mf-br{grid-column:auto}
+  .mf-br::after{display:none}
   .mf-ar svg{transform:rotate(90deg)}
   .mf-board .board{--hx:min(40px,calc((100vw - 110px) / 7.6))}
 }

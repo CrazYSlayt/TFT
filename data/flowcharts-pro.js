@@ -29,7 +29,7 @@ window.TFT_MATCH_FC = [
         'In Prismatic Party (all augments prismatic) and Scuttle Puddle I do not play Vayne – the comp does not cap as high as the other boards.']
     },
     keys: [
-      {go: ['jax', 'kayle', 'vayne', 'qiyana', 'draven', 'aurora'], t: {de: 'In Patch 19.2b spiele ich nur Jax, Kayle, Vayne, Qiyana oder Draven – dazu Aurora Alistar aus Promised Protection. Jede andere Comp meide ich.', en: 'In patch 19.2b I only play Jax, Kayle, Vayne, Qiyana or Draven – plus Aurora Alistar from Promised Protection. I avoid every other comp.'}},
+      {go: ['jax', 'kayle', 'vayne', 'vaynegraves', 'qiyana', 'draven', 'aurora'], t: {de: 'In Patch 19.2b spiele ich nur Jax, Kayle, Vayne, Qiyana oder Draven – dazu Aurora Alistar aus Promised Protection. Jede andere Comp meide ich.', en: 'In patch 19.2b I only play Jax, Kayle, Vayne, Qiyana or Draven – plus Aurora Alistar from Promised Protection. I avoid every other comp.'}},
       {u: ['Kennen'], t: {de: 'Mein Stage-1-Plan: Kennen auf 1-4 allein aufs Board, 10 Gold machen und Lose-Streak spielen – außer ich habe 2-Sterne-Gnar oder Olaf, 2-Sterne-Ziggs oder einen Jax- oder Qiyana-Drop.', en: 'My stage 1 plan: Kennen alone on the board at 1-4, make 10 gold and play a lose streak – unless I have a 2-star Gnar or Olaf, a 2-star Ziggs or a Jax or Qiyana drop.'}},
       {its: ['Titanic Hydra', "Gambler's Blade", 'Lightshield Crest'], aug: ['Portable Forge'], go: ['vaynegraves', 'draven', 'aurora'], t: {de: 'Kann ich auf 2-1 ein Artefakt nehmen – zum Beispiel über Portable Forge –, nehme ich es immer. Artefakte sind gerade OP. Danach suche ich die Unit, auf der es stark ist: Kayle, Jax, Qiyana, Lightshield Crest oder ein Item für Graves – auch Aurora oder Kai’Sa Draven gehen.', en: 'If I can take an artifact at 2-1 – for example through Portable Forge – I always take it. Artifacts are OP right now. Then I look for the unit it is strong on: Kayle, Jax, Qiyana, Lightshield Crest or an item for Graves – Aurora or Kai\'Sa Draven work too.'}},
       {u: ['Vayne'], go: ['kayle', 'draven', 'jax'], t: {de: 'In Prismatic Party (alle Augments prismatisch) und Scuttle Puddle spiele ich kein Vayne – die Comp cappt nicht so hoch wie die anderen Boards. Dann lieber Kayle, Draven oder Jax.', en: 'In Prismatic Party (all augments prismatic) and Scuttle Puddle I do not play Vayne – the comp does not cap as high as the other boards. Then rather Kayle, Draven or Jax.'}}
@@ -38,34 +38,39 @@ window.TFT_MATCH_FC = [
       en: 'This is a value tierlist, not a power tierlist: it shows what a hold gives you for the whole match – not who wins the most rounds. I almost always hold S and A units and almost never C and D units.'},
     unless: {de: 'Das ist mein Stage-1-Gameplan – es sei denn, ich habe 2-Sterne-Gnar oder Olaf, 2-Sterne-Ziggs oder einen Jax- oder Qiyana-Drop:', en: 'That is my stage 1 gameplan – unless I have a 2-star Gnar or Olaf, a 2-star Ziggs or a Jax or Qiyana drop:'},
     flows: [
-      {name: {de: 'Lose-Streak mit Kennen', en: 'Lose streak with Kennen'}, units: ['Kennen'], txt: {de: 'Kennen auf 1-4 allein aufs Board stellen, die Creep-Runde mit Kennen allein machen und 10 Gold machen – wahrscheinlich geht es dann in die Lose-Streak. Daraus kannst du alles spielen.', en: 'Put Kennen alone on the board at 1-4, play the creep round with Kennen alone and make 10 gold – you will probably go into a lose streak. You can play anything from there.'},
-        list: ['jax', 'kayle', 'vayne', 'qiyana', 'draven'], note: {de: 'Je nach Komponenten eine 2-Cost-Reroll, eine 3-Cost-Reroll oder eine starke 4-Cost-Comp.', en: 'Depending on your components a 2-cost reroll, a 3-cost reroll or a strong 4-cost comp.'}},
-      {name: {de: 'Jax-Drop', en: 'Jax drop'}, units: ['Jax'], txt: {de: 'Droppt mir Jax, spiele ich Jax Sera.', en: 'If Jax drops, I play Jax Sera.'}, comp: 'jax'},
-      {name: {de: '2-Sterne-Ziggs', en: '2-star Ziggs'}, units: ['Ziggs'], txt: {de: 'Mit 2-Sterne-Ziggs gehe ich aus dem Spot gern in Kayle oder Vayne.', en: 'With a 2-star Ziggs I like to go Kayle or Vayne from that spot.'}, comp: 'kayle', also: ['vayne']},
-      {name: {de: '2-Sterne-Gnar + Olaf', en: '2-star Gnar + Olaf'}, units: ['Gnar', 'Olaf'], txt: {de: 'Ich spiele um 2-Sterne-Gnar, Olaf oder beide. Aus dem Spot gehe ich gern in Vayne oder Kayle.', en: 'I play around a 2-star Gnar, Olaf or both. From that spot I like to go Vayne or Kayle.'}, comp: 'vayne', also: ['kayle']},
-      {name: {de: 'Keine Graves-Items', en: 'No Graves items'}, units: ['Vayne'], its: ["Guinsoo's Rageblade", "Kraken's Fury", 'Last Whisper'], txt: {de: 'Habe ich Wutklinge, Kraken oder Letzter Atemzug statt Graves-Items, spiele ich kein Graves, sondern 4 Juggernaut und 4 Trickshot.', en: 'If I have Rageblade, Kraken or Last Whisper instead of Graves items, I do not play Graves but 4 Juggernaut and 4 Trickshot.'}, comp: 'vayne'},
-      {name: {de: 'Artefakt für Graves', en: 'Artifact for Graves'}, units: ['Graves'], its: ['Titanic Hydra'], txt: {de: 'Ein Artefakt für Graves wie Titanische Hydra geht gut in Graves Vayne.', en: 'An artifact for Graves like Titanic Hydra goes well into Graves Vayne.'}, comp: 'vaynegraves'},
-      {name: {de: 'Qiyana-Drop', en: 'Qiyana drop'}, units: ['Qiyana'], its: ['Hand Of Justice'], txt: {de: 'Aus einem Qiyana-Drop spiele ich eventuell Qiyana – aber nur, wenn ich alles Wichtige dafür habe: Crit und True Damage online oder zwei Qiyanas mit einer Hand der Gerechtigkeit.', en: 'From a Qiyana drop I might play Qiyana – but only if I have everything important for it: crit and True Damage online, or two Qiyanas with a Hand of Justice.'}, comp: 'qiyana'},
-      {name: {de: "Gambler's Blade auf Kai'Sa", en: "Gambler's Blade on Kai'Sa"}, units: ["Kai'Sa"], its: ["Gambler's Blade", 'Titanic Hydra'], txt: {de: "Gambler's Blade auf Kai'Sa ist sehr stark. Aus Gambler's Blade oder Titanischer Hydra spiele ich gern Kai'Sa Draven.", en: "Gambler's Blade on Kai'Sa is very strong. From Gambler's Blade or Titanic Hydra I like to play Kai'Sa Draven."}, comp: 'draven'},
-      {name: 'Promised Protection', units: ['Aurora', 'Alistar'], its: ["Protector's Vow", "Protector's Vow"], txt: {de: 'Aus Promised Protection, dem Vow-Augment, spiele ich Aurora Alistar. Kann ich zwei Protector’s Vow slammen, force ich die Comp wahrscheinlich.', en: 'From Promised Protection, the Vow augment, I play Aurora Alistar. If I can slam two Protector\'s Vows, I will probably force the comp.'}, comp: 'aurora'}
+      {s1: true, name: {de: 'Lose-Streak mit Kennen', en: 'Lose streak with Kennen'}, units: ['Kennen'], txt: {de: 'Kennen auf 1-4 allein aufs Board stellen, die Creep-Runde mit Kennen allein machen und 10 Gold machen – wahrscheinlich geht es dann in die Lose-Streak. Daraus kannst du alles spielen.', en: 'Put Kennen alone on the board at 1-4, play the creep round with Kennen alone and make 10 gold – you will probably go into a lose streak. You can play anything from there.'},
+        list: ['jax', 'kayle', 'vayne', 'vaynegraves', 'qiyana', 'draven'], note: {de: 'Je nach Komponenten eine 2-Cost-Reroll, eine 3-Cost-Reroll oder eine starke 4-Cost-Comp.', en: 'Depending on your components a 2-cost reroll, a 3-cost reroll or a strong 4-cost comp.'}},
+      {name: {de: 'Jax-Drop', en: 'Jax drop'}, units: ['Jax'], txt: {de: 'Droppt mir Jax, spiele ich Jax Sera.', en: 'If Jax drops, I play Jax Sera.'}, list: ['jax'], note: {de: 'Jax Sera ist eine 2-Cost-Reroll. Artefakte wie Dawncore, Lich Bane, Lightshield Crest oder Blighting Jewel für Seraphine passen perfekt dazu.', en: 'Jax Sera is a 2-cost reroll. Artifacts like Dawncore, Lich Bane, Lightshield Crest or Blighting Jewel for Seraphine fit it perfectly.'}},
+      {name: {de: '2-Sterne-Ziggs', en: '2-star Ziggs'}, units: ['Ziggs'], txt: {de: 'Aus 2-Sterne-Ziggs spiele ich lieber Kayle, weil ich Ziggs dort über Mel spielen kann. Vayne geht auch.', en: 'From a 2-star Ziggs I prefer Kayle because I can play Ziggs there through Mel. Vayne works too.'},
+        list: [{k: 'kayle', top: true}, 'vayne', 'vaynegraves'], note: {de: 'Mel ist meistens zu teuer in der Comp, und du musst die anderen Sachen hitten.', en: 'Mel is usually too expensive in the comp, and you have to hit the other pieces.'}},
+      {name: {de: '2-Sterne-Gnar + Olaf', en: '2-star Gnar + Olaf'}, units: ['Gnar', 'Olaf'], txt: {de: 'Ich spiele um 2-Sterne-Gnar, Olaf oder beide. Theoretisch geht Kayle oder Vayne – lieber Vayne.', en: 'I play around a 2-star Gnar, Olaf or both. In theory Kayle or Vayne work – I prefer Vayne.'},
+        list: [{k: 'vayne', top: true}, {k: 'vaynegraves', top: true}, 'kayle'], note: {de: 'Ohne Graves-Items spiele ich Vayne Juggs, mit Graves-Items oder einem Graves-Artefakt Bikini Vayne. Kayle geht theoretisch auch.', en: 'Without Graves items I play Vayne Juggs, with Graves items or a Graves artifact Bikini Vayne. Kayle works in theory too.'}},
+      {name: {de: 'Keine Graves-Items', en: 'No Graves items'}, units: ['Vayne'], its: ["Guinsoo's Rageblade", "Kraken's Fury", 'Last Whisper'], txt: {de: 'Habe ich Wutklinge, Kraken oder Letzter Atemzug statt Graves-Items, spiele ich kein Graves, sondern 4 Juggernaut und 4 Trickshot.', en: 'If I have Rageblade, Kraken or Last Whisper instead of Graves items, I do not play Graves but 4 Juggernaut and 4 Trickshot.'},
+        list: ['vayne'], cap: [{u: ['Vi', 'Pyke', 'Twisted Fate'], t: {de: 'Aus dem Board auf Level 9 gehen und auscappen', en: 'Go level 9 from this board and cap out'}}], note: {de: 'Pyke versuche ich trotzdem für das Late Game freizuschalten.', en: 'I still try to unlock Pyke for the late game.'}},
+      {name: {de: 'Artefakt für Graves', en: 'Artifact for Graves'}, units: ['Graves'], its: ['Hellfire Hatchet', 'Titanic Hydra'], txt: {de: 'Ein Artefakt für Graves wie Hellfire Hatchet oder Titanische Hydra geht gut in Graves Vayne.', en: 'An artifact for Graves like Hellfire Hatchet or Titanic Hydra goes well into Graves Vayne.'},
+        list: ['vaynegraves'], note: {de: 'Wenn ich bei Vayne von Artefakten spreche, meine ich meistens diese Comp mit Graves.', en: 'When I talk about artifacts in Vayne, I mostly mean this comp with Graves.'}},
+      {name: {de: 'Qiyana-Drop', en: 'Qiyana drop'}, units: ['Qiyana'], its: ['Hand Of Justice'], txt: {de: 'Aus einem Qiyana-Drop spiele ich eventuell Qiyana – aber nur, wenn ich alles Wichtige dafür habe.', en: 'From a Qiyana drop I might play Qiyana – but only if I have everything important for it.'},
+        list: ['qiyana'], note: {de: 'Nur mit Crit und True Damage online oder zwei Qiyanas mit einer Hand der Gerechtigkeit.', en: 'Only with crit and True Damage online, or two Qiyanas with a Hand of Justice.'}},
+      {name: {de: "Gambler's Blade auf Kai'Sa", en: "Gambler's Blade on Kai'Sa"}, units: ["Kai'Sa"], its: ["Gambler's Blade", 'Titanic Hydra'], txt: {de: "Gambler's Blade auf Kai'Sa ist sehr stark. Aus Gambler's Blade oder Titanischer Hydra spiele ich gern Kai'Sa Draven.", en: "Gambler's Blade on Kai'Sa is very strong. From Gambler's Blade or Titanic Hydra I like to play Kai'Sa Draven."}, list: ['draven'], note: {de: 'Gambler’s Blade gehört auf Kai’Sa, so gut es geht. Auch Titanische Hydra auf Kai’Sa oder Silvermere Dawn auf Draven passen hier.', en: 'Gambler\'s Blade goes on Kai\'Sa whenever you can. Titanic Hydra on Kai\'Sa or Silvermere Dawn on Draven fit here too.'}},
+      {name: 'Promised Protection', units: ['Aurora', 'Alistar'], its: ["Protector's Vow", "Protector's Vow"], txt: {de: 'Aus Promised Protection, dem Vow-Augment, spiele ich Aurora Alistar. Kann ich zwei Protector’s Vow slammen, force ich die Comp wahrscheinlich.', en: 'From Promised Protection, the Vow augment, I play Aurora Alistar. If I can slam two Protector\'s Vows, I will probably force the comp.'},
+        list: ['aurora'], note: {de: 'Entweder ich spiele Lose-Streak – dann darf aber kein Jax-Spieler in der Lobby sein – oder ich habe schon früh etwas Win-Streak, zum Beispiel mit Promised Protection.', en: 'Either I play a lose streak – but then there must be no Jax player in the lobby – or I already have a bit of a win streak early, for example with Promised Protection.'}},
+      {name: {de: 'Viele AP- und AD-Items (selten)', en: 'Lots of AP and AD items (rare)'}, units: ['Jinx', 'Yuumi'], txt: {de: 'Ganz selten: Droppen mir im Game viele AP- und AD-Items, also beides, gibt es kaum eine Comp, die das gut verwertet. Dann kann Jinx mit Yuumi Sinn machen.', en: 'Very rare: if I get lots of AP and AD items during the game, so both, there is hardly a comp that uses them well. Then Jinx with Yuumi can make sense.'},
+        list: ['jinx'], note: {de: 'Mit der Comp brauchst du echt Tempo.', en: 'You really need tempo with this comp.'}}
     ],
     avoid: [
       {name: {de: 'Jede andere Comp', en: 'Every other comp'}, units: [], txt: {de: 'Außer Jax, Kayle, Vayne, Qiyana, Draven und Aurora Alistar meide ich in Patch 19.2b jede Comp.', en: 'Apart from Jax, Kayle, Vayne, Qiyana, Draven and Aurora Alistar I avoid every comp in patch 19.2b.'}},
+      {name: {de: 'Ahri und Jinx', en: 'Ahri and Jinx'}, units: ['Ahri', 'Jinx'], txt: {de: 'Beide Comps brauchen vorher Tempo und sind gerade einfach nicht gut genug. Jinx spiele ich nur im seltenen Fall mit vielen AP- und AD-Items.', en: 'Both comps need tempo beforehand and are simply not good enough right now. I only play Jinx in the rare case with lots of AP and AD items.'}},
       {name: {de: 'Vayne in Prismatic Party und Scuttle Puddle', en: 'Vayne in Prismatic Party and Scuttle Puddle'}, units: ['Vayne'], txt: {de: 'In diesen Lobbys spiele ich kein Vayne, weil die Comp nicht so hoch cappt wie die anderen Boards. Dann lieber Kayle, Draven oder Jax.', en: 'In these lobbies I do not play Vayne because the comp does not cap as high as the other boards. Then rather Kayle, Draven or Jax.'}}
     ],
     comps: {
       jax: {slug: 'set-19-jaxdd'},
       kayle: {slug: 'tftf-mxg6q7rf'},
-      vayne: {slug: 'set-19-ad-juggs-vayne',
-        txt: {de: '4 Juggernaut und 4 Trickshot, wenn ich keine Graves-Items habe. Pyke versuche ich trotzdem für das Late Game freizuschalten.', en: '4 Juggernaut and 4 Trickshot when I have no Graves items. I still try to unlock Pyke for the late game.'},
-        cap: [{u: ['Vi', 'Pyke', 'Twisted Fate'], t: {de: 'Aus dem Board auf Level 9 gehen und auscappen', en: 'Go level 9 from this board and cap out'}}]},
-      vaynegraves: {slug: 'tftf-mx9infwj',
-        txt: {de: 'Wenn ich bei Vayne von Artefakten spreche, meine ich meistens diese Comp mit Graves.', en: 'When I talk about artifacts in Vayne, I mostly mean this comp with Graves.'}},
-      qiyana: {slug: 'tftf-mx933hae',
-        txt: {de: 'Nur mit allem Wichtigen: Crit und True Damage online oder zwei Qiyanas mit einer Hand der Gerechtigkeit.', en: 'Only with everything important: crit and True Damage online, or two Qiyanas with a Hand of Justice.'}},
+      vayne: {slug: 'set-19-ad-juggs-vayne'},
+      vaynegraves: {slug: 'tftf-mx9infwj'},
+      qiyana: {slug: 'tftf-mx933hae'},
       draven: {slug: 'set-19-draven-kai-sa'},
-      aurora: {slug: 'set-19-backstage-access',
-        txt: {de: 'Entweder ich spiele Lose-Streak – dann darf aber kein Jax-Spieler in der Lobby sein – oder ich habe schon früh etwas Win-Streak, zum Beispiel mit Promised Protection.', en: 'Either I play a lose streak – but then there must be no Jax player in the lobby – or I already have a bit of a win streak early, for example with Promised Protection.'}}
+      aurora: {slug: 'set-19-backstage-access'},
+      jinx: {slug: 'set-19-jazz-jinx'}
     }
   },
   {
@@ -648,6 +653,31 @@ window.TFT_PRO_FC = [
       {unit: 'Jax', t: 846, items: ['Bloodthirster', "Titan's Resolve"], txt: {de: 'Schon mit 1 Stern stark mit BT und Titans.', en: 'Strong even at 1-star with BT and Titan\'s.'}},
       {unit: 'Viego', t: 627, txt: {de: 'Die 3-Kosten-Slayer sind stark.', en: 'The 3-cost Slayers are strong.'}},
       {unit: 'Qiyana', t: 629, txt: {de: 'Lieblings-Unit aus dem True-Damage-Opener.', en: 'Favourite unit out of the True Damage opener.'}}
+    ]
+  }
+];
+
+// TFTClimb Artifact Flowchart (/flowcharts/tft-artifact-flowchart): CrazYSlayts Artefakte je Patch, neuester zuerst. Vorschau unter dem Item-Holder Flowchart.
+// rows: it = Artefakt (englischer Name), u = Träger (optional), list = Comp-Slugs aus unserer Tierlist oder {s, top} (top = Marke, z. B. „Am besten“), txt = kurze Erklärung
+window.TFT_ARTIFACT_FC = [
+  {
+    id: 'crazyslayt-artifacts-19-2b', set: 19, patch: '19.2b', date: '2026-12-28',
+    txt: {de: 'Artefakte sind gerade OP: Kann ich auf 2-1 eines nehmen, nehme ich es immer. Hier steht, in welche Comp ich mit welchem Artefakt gehe.', en: 'Artifacts are OP right now: if I can take one at 2-1, I always take it. Here is which comp I go into with which artifact.'},
+    rows: [
+      {it: 'Statikk Shiv', u: ['Kayle'], list: [{s: 'tftf-mxg6q7rf', top: {de: 'Am besten', en: 'Best'}}], txt: {de: 'Das beste Artefakt für Kayle.', en: 'The best artifact for Kayle.'}},
+      {it: "Wit's End", u: ['Kayle'], list: ['tftf-mxg6q7rf'], txt: {de: 'Gut in Kayle.', en: 'Good in Kayle.'}},
+      {it: 'Flickerblades', u: ['Kayle'], list: ['tftf-mxg6q7rf'], txt: {de: 'Okay für Kayle – Statikk Shiv ist besser.', en: 'Okay for Kayle – Statikk Shiv is better.'}},
+      {it: 'Blighting Jewel', u: ['Seraphine'], list: ['set-19-jaxdd'], txt: {de: 'Gut für Seraphine – deshalb spiele ich damit Jax Sera.', en: 'Good for Seraphine – that is why I play Jax Sera with it.'}},
+      {it: 'Dawncore', list: ['set-19-jaxdd'], txt: {de: 'Damit spiele ich Jax.', en: 'With this I play Jax.'}},
+      {it: 'Lich Bane', list: ['set-19-jaxdd'], txt: {de: 'Damit spiele ich Jax.', en: 'With this I play Jax.'}},
+      {it: 'Lightshield Crest', list: ['set-19-jaxdd'], txt: {de: 'Damit spiele ich Jax.', en: 'With this I play Jax.'}},
+      {it: 'Mittens', u: ['Qiyana'], list: ['tftf-mx933hae'], txt: {de: 'Mittens geht in Qiyana.', en: 'Mittens goes into Qiyana.'}},
+      {it: "Gambler's Blade", u: ["Kai'Sa"], list: ['set-19-draven-kai-sa'], txt: {de: "Auf Kai'Sa, so gut es geht.", en: "On Kai'Sa whenever you can."}},
+      {it: 'Titanic Hydra', u: ["Kai'Sa", 'Graves'], list: ['set-19-draven-kai-sa', 'tftf-mx9infwj'], txt: {de: "Gut auf Kai'Sa oder Graves.", en: "Good on Kai'Sa or Graves."}},
+      {it: 'Hellfire Hatchet', u: ['Graves'], list: ['tftf-mx9infwj'], txt: {de: 'Gehört auf Graves.', en: 'Goes on Graves.'}},
+      {it: 'Silvermere Dawn', u: ['Senna', 'Draven', 'Graves'], list: [{s: 'set-19-senna-steel', top: {de: 'Sehr stark', en: 'Very strong'}}, {s: 'set-19-draven-kai-sa', top: {de: 'Auf Draven', en: 'On Draven'}}, {s: 'tftf-mx9infwj', top: {de: 'Okay auf Graves', en: 'Okay on Graves'}}], txt: {de: 'Sehr stark in Senna-Reroll. Sonst auf Draven in Draven Kai’Sa, auf Graves ist es okay.', en: 'Very strong in Senna reroll. Otherwise on Draven in Draven Kai\'Sa – on Graves it is okay.'}},
+      {it: 'Gold Collector', list: ['set-19-jazz-jinx', 'set-19-ad-juggs-vayne', 'tftf-mx9infwj'], txt: {de: 'Nur mit direktem IE-Slam – dann geht es in Jinx oder Vayne.', en: 'Only with a direct IE slam – then it goes into Jinx or Vayne.'}},
+      {it: 'Horizon Focus', list: ['set-19-backstage-access'], txt: {de: 'Damit spiele ich die Aurora-Comp.', en: 'With this I play the Aurora comp.'}}
     ]
   }
 ];
