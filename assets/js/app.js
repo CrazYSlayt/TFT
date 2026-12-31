@@ -619,9 +619,10 @@ function panel2HTML(c){
   const prioItems = c.carousel.map(findItem).filter(Boolean), augs = c.augs.map(id=>augById[id]).filter(Boolean).slice(0, 6);
   const stUnits = cp2StageUnits(c);
   // eigene Stage-Texte: Original in planN (CrazYSlayt schreibt meist englisch). Deutsche Seite zeigt seit 23.12. das Original (sein Wunsch:
-  // keine Übersetzung), englische Seite planNEn, falls er mal deutsch geschrieben hat – fehlt die, steht das Original
+  // keine Übersetzung), englische Seite planNEn, falls er mal deutsch geschrieben hat – fehlt die, steht das Original.
+  // Seit 29.12. sind die Stage-Kästen auch auf der deutschen Seite komplett englisch: Titel und Standard-Stichpunkte immer englisch
   const plan = (STAGE_PLAN[c.style] || STAGE_PLAN['4-Cost Fast 8']).map((p, i)=>{ const k = 'plan' + (i + 2), own = c[k] && L(c[k], c[k + 'En'] || c[k]);
-    return [L(p[0], p[1]), own ? own.split('\n').filter(Boolean) : L(p[2], p[3]), stUnits[i]]; });
+    return [p[1], own ? own.split('\n').filter(Boolean) : p[3], stUnits[i]]; });
   const alts = variants.filter(v=>v !== c), trs = compTraits(c);
   const combRows = [cp2Core(c)];
   const itemImg = (it, n) => `<button class="cp2-it" data-item="${it.id}" title="${esc(L(it.de || it.en, it.en))}"><img src="${it.img}" alt="${esc(L(it.de || it.en, it.en))}" loading="lazy">${n ? `<b>${n}</b>` : ''}<span></span></button>`;
